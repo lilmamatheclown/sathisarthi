@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline-variant": "#e0bfba", "background": "#fbf9f5", "primary": "#a83223", "surface-container": "#efeeea", "error-container": "#ffdad6", "primary-container": "#c94a38", "primary-fixed-dim": "#ffb4a8", "on-tertiary": "#ffffff", "inverse-primary": "#ffb4a8", "on-secondary": "#ffffff", "surface-dim": "#dbdad6", "tertiary-fixed-dim": "#80d5cb", "on-primary-fixed": "#410100", "inverse-on-surface": "#f2f0ed", "surface": "#fbf9f5", "on-tertiary-container": "#f3fffc", "surface-variant": "#e4e2de", "error": "#ba1a1a", "tertiary-fixed": "#9cf2e8", "surface-container-highest": "#e4e2de", "on-secondary-container": "#586377", "on-surface-variant": "#58413d", "tertiary": "#006860", "on-background": "#1b1c1a", "secondary-container": "#d5e0f8", "on-tertiary-fixed": "#00201d", "on-tertiary-fixed-variant": "#00504a", "secondary-fixed-dim": "#bcc7de", "on-primary-fixed-variant": "#8a1c10", "secondary": "#545f73", "surface-container-low": "#f5f3ef", "surface-container-lowest": "#ffffff", "surface-container-high": "#eae8e4", "on-error": "#ffffff", "tertiary-container": "#248279", "primary-fixed": "#ffdad4", "on-error-container": "#93000a", "on-primary-container": "#fffbff", "surface-bright": "#fbf9f5", "on-primary": "#ffffff", "on-surface": "#1b1c1a", "inverse-surface": "#30312e", "secondary-fixed": "#d8e3fb", "outline": "#8c716c", "surface-tint": "#ab3425", "on-secondary-fixed-variant": "#3c475a", "on-secondary-fixed": "#111c2d" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "margin": "1rem", "space-lg": "1.5rem", "space-md": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-xl": "2rem" }, "fontFamily": { "headline-md": ["Plus Jakarta Sans"], "disclaimer": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"] }, "fontSize": { "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "disclaimer": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{margin:0;padding:0;min-height:100%;background-color:#fbf9f5;color:#1b1c1a;-webkit-tap-highlight-color:transparent;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between max-w-[480px] mx-auto w-full"><div class="flex items-center gap-space-sm min-w-0"><button class="w-11 h-11 -ml-2 flex items-center justify-center text-on-surface hover:text-primary transition-colors active:scale-95" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="Sathi Platonic Marketplace Logo" class="h-8 w-auto object-contain shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrA9DeLK_v1V9zFZfX8pdk1Qp42yUF9WON6NLmKpDLuudS1XeOViPWVjAMzPjuO58pzfyqX29IwUR4MDZlaewDM1lSWB_0o18N1sb7xIqs_m7PjitQtu7Vv46BHTykvx6l02-Hpye6vPrAes3MjZgUpbE3erU7kD7mhcamx6WubVuwgfBcSou3Vi2g0QEwpv_99kI0qtdSRQcZERoaRWh6-LWBx8mJ97xZYmVcFDu9b7"/><h1 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">Companion Profile Details</h1></div><div class="flex items-center gap-space-sm shrink-0"><div class="w-8 h-8 rounded-full overflow-hidden shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAo31Dm3I-hWgi0cOuLjL9q3E73ftjfJAad1AcctTfST54NCCLeMS0l_DW0m3T35aERRHQ_NNch-whvERbslQ8o1TXQSP27WtMx84rCM1oXTDhk1eYsYnSp5D6yE5l3gn2vJTiq7NbFDgiP-iZSsjgBemkw9k_eQKHUQUJdBzubHperXsDU7BdZ9cZEcgLHIG2zTZbZg4oPdZfmZq7D_BOwLfgsQ041HIaUc53KObcV"/></div></div></div></header><main class="flex flex-col relative w-full max-w-[480px] mx-auto px-margin pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-28">
+<!-- Modal / Checkout Chrome -->
+<div class="flex items-center justify-between py-space-sm mb-space-xs">
+<div class="flex items-center gap-space-xs min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">lock</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Confirm Booking &amp; Escrow Hold</h2>
+</div>
+<button aria-label="Dismiss checkout" class="w-11 h-11 -mr-2 flex items-center justify-center text-on-surface-variant hover:text-primary active:scale-95 transition-transform" onclick="history.back()" type="button">
+<span class="material-symbols-outlined text-[22px]">close</span>
+</button>
+</div>
+<!-- Stage Indicator -->
+<div class="bg-surface-container-low rounded-xl p-space-sm mb-space-md shadow-sm">
+<div class="flex items-center justify-between mb-1.5">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-tertiary text-[18px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider">Step 2 of 2</span>
+</div>
+<span class="font-disclaimer text-disclaimer text-on-surface-variant font-medium">Safe Checkout Guarantee</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface">Payment &amp; Safety Authorization</p>
+<div class="w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden mt-2">
+<div class="bg-tertiary h-full rounded-full w-full"></div>
+</div>
+</div>
+<!-- Booking Summary Card -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-md">
+<!-- Companion compact profile -->
+<div class="flex items-start gap-space-sm mb-space-sm">
+<div class="relative shrink-0">
+<img class="w-14 h-14 rounded-full object-cover shadow-sm" data-alt="Warm editorial portrait of Aanya S, a 28-year-old Indian architect and heritage guide with a graceful smile, wearing an elegant terracotta handloom kurta, standing in a sunlit Jaipur haveli courtyard with sandstone pillars and soft golden hour light, shot on medium format lens." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsJUcIkkPXG1HqwNiiFiKEp_NwPaoLmyFQWeKYalenG-fFHUwB2-CPobruzsPMmgfgPSGSWsmlA9Wn7rbhXrjBwORDdkdiBAcgaBbh84HCr_ugW6i_qhOz4Ll8nAOEwAgofU60fAkqfFJF1ZlQ3fuTkUJObAmFLPp8f7SJErAl8mSGwnEWQQtKHnwC6nuhj5-rPW7UNtS_x2LzMvx4uJ-csgjem3CO7iEFA-9GiKtb"/>
+<span class="absolute -bottom-1 -right-1 bg-tertiary text-on-tertiary rounded-full w-5 h-5 flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">Aanya S.</h3>
+<span class="bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm inline-flex items-center gap-1 shrink-0">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">star</span>
+            4.9 (42)
+          </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Architect &amp; Heritage Enthusiast</p>
+<div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed px-2 py-0.5 rounded-full font-label-sm text-label-sm uppercase flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+            Govt ID Verified
+          </span>
+<span class="bg-surface-container text-on-surface-variant px-2 py-0.5 rounded-full font-disclaimer text-disclaimer">Jaipur</span>
+</div>
+</div>
+</div>
+<!-- Booking Specs -->
+<div class="bg-surface-container-low rounded-lg p-space-sm flex flex-col gap-space-xs mt-space-sm">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">explore</span>
+<div class="min-w-0">
+<span class="font-disclaimer text-disclaimer text-on-surface-variant block">Selected Experience</span>
+<p class="font-label-md text-label-md text-on-surface">Heritage &amp; Art Walk (Amer &amp; City Palace courtyards)</p>
+</div>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">event</span>
+<div class="min-w-0">
+<span class="font-disclaimer text-disclaimer text-on-surface-variant block">Date &amp; Duration</span>
+<p class="font-label-md text-label-md text-on-surface">Saturday, Nov 29, 2026 • 3:30 PM – 5:30 PM (2 hrs)</p>
+</div>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">pin_drop</span>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="font-disclaimer text-disclaimer text-on-surface-variant">Designated Public Point</span>
+<span class="bg-tertiary/10 text-tertiary font-label-sm text-label-sm px-1.5 py-0.5 rounded">Strictly Public Venue</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface mt-0.5">The Stepwell Cafe (Near Amer Fort steps) – Main Courtyard Seating</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Transparent Escrow Price Breakdown -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-md">
+<div class="flex items-center justify-between mb-space-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Escrow Billing Details</h3>
+<span class="font-disclaimer text-disclaimer text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock_clock</span>
+        Protected Hold
+      </span>
+</div>
+<div class="flex flex-col gap-2 font-body-sm text-body-sm text-on-surface-variant mb-space-sm">
+<div class="flex items-center justify-between">
+<span>Companion Hourly Base (₹850 × 2 hrs)</span>
+<span class="font-label-md text-label-md text-on-surface">₹1,700</span>
+</div>
+<div class="flex items-start justify-between">
+<div class="flex flex-col pr-2">
+<span class="text-on-surface font-medium flex items-center gap-1">
+            Safety &amp; Escrow Protection Fee
+            <span class="material-symbols-outlined text-tertiary text-[14px]">info</span>
+</span>
+<span class="font-disclaimer text-disclaimer text-on-surface-variant">Live GPS verification, SOS desk &amp; dispute cover</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface shrink-0">₹150</span>
+</div>
+<div class="flex items-center justify-between">
+<span>GST (18% on platform protection fee)</span>
+<span class="font-label-md text-label-md text-on-surface">₹27</span>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-sm flex items-center justify-between mb-space-sm">
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block">Total Escrow Authorization</span>
+<span class="font-disclaimer text-disclaimer text-on-surface-variant">Held securely in RBI-compliant escrow account</span>
+</div>
+<span class="font-headline-lg text-headline-lg text-primary font-bold">₹1,877</span>
+</div>
+<!-- Escrow Protection Explainer Box -->
+<div class="bg-tertiary/10 rounded-xl p-space-sm flex items-start gap-space-sm">
+<div class="bg-tertiary text-on-tertiary w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+<div class="flex-1">
+<p class="font-label-md text-label-md text-tertiary font-bold mb-0.5">100% Escrow Protected Booking</p>
+<p class="font-body-sm text-body-sm text-on-surface leading-snug">
+          Payment is authorized now and held safely in escrow. Funds are <strong>ONLY released to Aanya</strong> after both parties check in at the public venue via GPS and the meetup successfully concludes. Zero cash handling permitted.
+        </p>
+</div>
+</div>
+</section>
+<!-- Payment Method Selection (India-First Razorpay Styling) -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-md">
+<div class="flex items-center justify-between mb-space-sm">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Payment Method</h3>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant">Instant Escrow Hold via Razorpay</p>
+</div>
+<span class="bg-surface-container text-on-surface-variant px-2 py-0.5 rounded font-label-sm text-label-sm uppercase">Instant Hold</span>
+</div>
+<!-- Payment Tab/Radio Selector -->
+<div class="flex flex-col gap-space-xs" id="payment-options">
+<!-- UPI (Recommended) -->
+<label class="payment-method-card bg-surface-container-low rounded-xl p-space-sm flex flex-col gap-2.5 cursor-pointer transition-all shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<input checked="" class="w-5 h-5 accent-tertiary cursor-pointer" name="payment_choice" type="radio" value="upi"/>
+<div>
+<div class="flex items-center gap-1.5">
+<span class="font-label-lg text-label-lg text-on-surface">UPI (Recommended)</span>
+<span class="bg-primary-fixed text-on-primary-fixed px-1.5 py-0.5 rounded font-label-sm text-label-sm">Instant</span>
+</div>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant">Google Pay, PhonePe, Paytm, BHIM</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-tertiary text-[22px]">account_balance_wallet</span>
+</div>
+<!-- Quick UPI App Buttons -->
+<div class="flex items-center gap-2 pt-1 overflow-x-auto">
+<button class="bg-surface-container-lowest px-3 py-1.5 rounded-full font-label-sm text-label-sm text-on-surface shadow-sm hover:bg-surface active:scale-95 transition-transform flex items-center gap-1 shrink-0" type="button">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+            GPay
+          </button>
+<button class="bg-surface-container-lowest px-3 py-1.5 rounded-full font-label-sm text-label-sm text-on-surface shadow-sm hover:bg-surface active:scale-95 transition-transform flex items-center gap-1 shrink-0" type="button">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+            PhonePe
+          </button>
+<button class="bg-surface-container-lowest px-3 py-1.5 rounded-full font-label-sm text-label-sm text-on-surface shadow-sm hover:bg-surface active:scale-95 transition-transform flex items-center gap-1 shrink-0" type="button">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+            Paytm UPI
+          </button>
+</div>
+<!-- UPI ID Input -->
+<div class="relative mt-1">
+<input class="w-full h-11 px-3 pr-20 bg-surface-container-lowest rounded-lg font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:bg-surface shadow-sm" placeholder="Enter Virtual Payment Address (e.g. name@okhdfcbank)" type="text"/>
+<button class="absolute right-2 top-2 h-7 px-2.5 bg-secondary text-on-secondary rounded font-label-sm text-label-sm active:scale-95 transition-transform" type="button">Verify</button>
+</div>
+</label>
+<!-- Cards -->
+<label class="payment-method-card bg-surface-container-low rounded-xl p-space-sm flex items-center justify-between cursor-pointer shadow-sm">
+<div class="flex items-center gap-space-sm">
+<input class="w-5 h-5 accent-tertiary cursor-pointer" name="payment_choice" type="radio" value="cards"/>
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block">Credit &amp; Debit Cards</span>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant">Visa, Mastercard, RuPay &amp; Amex</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[22px]">credit_card</span>
+</label>
+<!-- NetBanking -->
+<label class="payment-method-card bg-surface-container-low rounded-xl p-space-sm flex items-center justify-between cursor-pointer shadow-sm">
+<div class="flex items-center gap-space-sm">
+<input class="w-5 h-5 accent-tertiary cursor-pointer" name="payment_choice" type="radio" value="netbanking"/>
+<div>
+<span class="font-label-lg text-label-lg text-on-surface block">NetBanking</span>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant">HDFC, ICICI, SBI, Axis &amp; 48 more</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[22px]">account_balance</span>
+</label>
+</div>
+<!-- Security & Encryption Badge -->
+<div class="mt-space-sm flex items-center justify-center gap-2 py-2 px-3 bg-surface-container rounded-lg text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-tertiary" style="font-variation-settings: 'FILL' 1;">enhanced_encryption</span>
+<span class="font-disclaimer text-disclaimer font-medium">256-bit Encrypted by Razorpay • PCI-DSS Level 1 Certified</span>
+</div>
+</section>
+<!-- Platonic Safety & Code of Conduct Checkbox -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm mb-space-md">
+<div class="flex items-center gap-2 mb-space-xs text-primary">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">handshake</span>
+<h3 class="font-label-lg text-label-lg font-bold">Platonic Dignity Commitment</h3>
+</div>
+<label class="flex items-start gap-space-sm cursor-pointer p-space-sm bg-surface-container-low rounded-xl shadow-sm mb-space-xs">
+<input checked="" class="w-5 h-5 mt-0.5 accent-primary cursor-pointer shrink-0 rounded" id="platonic-consent" type="checkbox"/>
+<div class="min-w-0">
+<p class="font-body-sm text-body-sm text-on-surface leading-tight font-medium">
+          I confirm this meetup is <strong>strictly platonic, non-sexual, and in a verified public venue</strong>. I agree to Sathi Dignity Terms and understand off-app cash solicitation results in an immediate permanent ban.
+        </p>
+</div>
+</label>
+<!-- Cancellation Policy Note -->
+<div class="flex items-center gap-1.5 px-space-xs pt-1 text-on-surface-variant font-disclaimer text-disclaimer">
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+<span>Free cancellation &amp; 100% escrow release back to source up to <strong>4 hours before</strong> the meetup.</span>
+</div>
+</section>
+<!-- Sticky Bottom Action Bar -->
+<div class="fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest/95 backdrop-blur-xl shadow-xl pb-safe">
+<div class="max-w-[480px] mx-auto px-margin py-3 flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-disclaimer text-disclaimer text-on-surface-variant block">Total Escrow Hold</span>
+<div class="flex items-baseline gap-1">
+<span class="font-headline-md text-headline-md font-bold text-on-surface">₹1,877</span>
+<span class="font-disclaimer text-disclaimer text-tertiary font-semibold">(Due Now)</span>
+</div>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-disclaimer text-disclaimer">
+<span class="material-symbols-outlined text-[14px] text-tertiary">lock</span>
+<span>Funds protected</span>
+</div>
+</div>
+<button class="w-full h-12 bg-primary text-on-primary rounded-xl font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md hover:bg-primary-container active:scale-[0.98] transition-all" id="pay-button" onclick="handleEscrowPayment()" type="button">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">security</span>
+<span>Authorize &amp; Hold ₹1,877 via Razorpay</span>
+</button>
+<p class="text-center font-disclaimer text-disclaimer text-on-surface-variant">
+        No money transferred to companion until meetup GPS completion.
+      </p>
+</div>
+</div>
+</div>
+<script>
+  function handleEscrowPayment() {
+    const consent = document.getElementById('platonic-consent');
+    if (!consent || !consent.checked) {
+      alert('Please confirm the Platonic Dignity Commitment before continuing.');
+      return;
+    }
+
+    const btn = document.getElementById('pay-button');
+    if (btn) {
+      btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[20px]">sync</span> Authorizing Escrow...';
+      btn.disabled = true;
+      btn.classList.add('opacity-80');
+
+      setTimeout(() => {
+        btn.innerHTML = '<span class="material-symbols-outlined text-[20px]">check_circle</span> Escrow Authorized!';
+        btn.classList.remove('bg-primary');
+        btn.classList.add('bg-tertiary');
+        
+        setTimeout(() => {
+          alert('Escrow Hold Successful! ₹1,877 safely secured. Aanya S. has been notified for Saturday 3:30 PM at The Stepwell Cafe.');
+          window.location.reload();
+        }, 600);
+      }, 1200);
+    }
+  }
+</script></main></body></html>

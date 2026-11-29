@@ -1,0 +1,1244 @@
+import React, { useState } from 'react';
+import {
+  STEPWELL_LANDMARK_URL,
+  STEPWELL_MAP_URL,
+  TRUST_CAFE_URL,
+  USER_AVATAR_URL,
+} from '../../data/sathiData';
+import {
+  BookingRecord,
+  ChatMessage,
+  Companion,
+  IncomingCompanionRequest,
+  OperationsSubTab,
+  UserSession,
+} from '../../types/sathi';
+import { sathiApi } from '../../api/client';
+import { Icon } from '../common/Icon';
+import { SafeImage } from '../common/SafeImage';
+
+interface OperationsHubProps {
+  activeSubTab: OperationsSubTab;
+  onSelectSubTab: (tab: OperationsSubTab) => void;
+  bookings: BookingRecord[];
+  companions: Companion[];
+  chatMessages: ChatMessage[];
+  incomingRequest: IncomingCompanionRequest;
+  userSession: UserSession;
+  onOpenProfile: (companion: Companion) => void;
+  onToggleSave: (companionId: string) => void;
+  onSendChatMessage: (text: string) => Promise<void> | void;
+  onCompleteLiveMeetup: (bookingId: string) => void;
+  onCancelBooking: (bookingId: string) => void;
+  onOpenReview: (booking: BookingRecord) => void;
+  onUpdateIncomingRequest: (status: IncomingCompanionRequest['status']) => void;
+  onCompleteLiveness: () => void;
+  onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
+}
+
+export const OperationsHub: React.FC<OperationsHubProps> = ({
+  activeSubTab,
+  onSelectSubTab,
+  bookings,
+  companions,
+  chatMessages,
+  incomingRequest,
+  userSession,
+  onOpenProfile,
+  onToggleSave,
+  onSendChatMessage,
+  onCompleteLiveMeetup,
+  onCancelBooking,
+  onOpenReview,
+  onUpdateIncomingRequest,
+  onCompleteLiveness,
+  onToast,
+}) => {
+  const [bookingFilter, setBookingFilter] = useState<'upcoming' | 'past' | 'cancelled'>('upcoming');
+  const [agreementModalOpen, setAgreementModalOpen] = useState(false);
+  const [sosModalOpen, setSosModalOpen] = useState(false);
+  const [sosDispatched, setSosDispatched] = useState(false);
+  const [safetyShieldOpen, setSafetyShieldOpen] = useState(false);
+  const [chatContextExpanded, setChatContextExpanded] = useState(true);
+  const [chatInput, setChatInput] = useState('');
+  const [moderationWarning, setModerationWarning] = useState('');
+  const [exportedDataJson, setExportedDataJson] = useState<string | null>(null);
+
+  // Companion dashboard state
+  const [acceptingBookings, setAcceptingBookings] = useState(true);
+  const [weeklySlots, setWeeklySlots] = useState<
+    Record<string, 'open' | 'morning' | 'evening' | 'off'>
+  >({
+    Mon: 'evening',
+    Tue: 'evening',
+    Wed: 'open',
+    Thu: 'open',
+    Fri: 'morning',
+    Sat: 'open',
+    Sun: 'open',
+  });
+
+  // Liveness verification simulator state
+  const [livenessScanning, setLivenessScanning] = useState(false);
+
+  const liveBooking = bookings.find((b) => b.status === 'live');
+  const filteredBookings = bookings.filter((b) => b.status === bookingFilter);
+  const savedCompanions = companions.filter((c) =>
+    userSession.savedCompanionIds.includes(c.id)
+  );
+
+  const handleChatSubmit = async (rawText?: string) => {
+    const textToSend = (rawText ?? chatInput).trim();
+    if (!textToSend) return;
+
+    setModerationWarning('');
+    try {
+      await onSendChatMessage(textToSend);
+      if (!rawText) setChatInput('');
+    } catch (err) {
+      setModerationWarning(
+        err instanceof Error
+          ? err.message
+          : 'Safety Moderation Guard blocked this message.'
+      );
+    }
+  };
+
+  const handleExportMyData = async () => {
+    try {
+      const payload = await sathiApi.exportMyData();
+      setExportedDataJson(JSON.stringify(payload, null, 2));
+      onToast('DPDP personal data export generated cleanly below.', 'teal');
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Unable to export data.', 'terracotta');
+    }
+  };
+
+  const triggerLivenessScan = () => {
+    if (userSession.livenessCompleted || livenessScanning) return;
+    setLivenessScanning(true);
+    setTimeout(() => {
+      setLivenessScanning(false);
+      onCompleteLiveness();
+    }, 1500);
+  };
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-14 space-y-6">
+      {/* Sub-Navigation Pills Row */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-3 md:p-4 shadow-xs">
+        <div>
+          <h1 className="text-lg md:text-xl font-extrabold text-on-surface">
+            Operations, Safety & Live Meetup Hub
+          </h1>
+          <p className="text-xs text-on-surface-variant">
+            Manage active geofenced meetups, companion earnings, moderated chat & KYC tiers
+          </p>
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-surface-container-low p-1.5 rounded-2xl">
+          {[
+            { id: 'live-meetups' as OperationsSubTab, label: 'Live Meetup Hub', icon: 'radar' },
+            {
+              id: 'saved-profiles' as OperationsSubTab,
+              label: `Saved (${userSession.savedCompanionIds.length})`,
+              icon: 'favorite',
+            },
+            {
+              id: 'companion-dashboard' as OperationsSubTab,
+              label: 'Companion Earnings',
+              icon: 'account_balance_wallet',
+            },
+            { id: 'safety-chat' as OperationsSubTab, label: 'Safety Chat', icon: 'shield_lock' },
+            { id: 'verification' as OperationsSubTab, label: 'Trust & KYC Tiers', icon: 'verified_user' },
+          ].map((tab) => {
+            const active = activeSubTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => onSelectSubTab(tab.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all min-h-[38px] ${
+                  active
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                }`}
+              >
+                <Icon name={tab.icon} className="text-[16px]" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* TAB 1: LIVE MEETUP HUB */}
+      {activeSubTab === 'live-meetups' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left 8 Cols: Live Geofence + Bookings List */}
+          <div className="lg:col-span-8 space-y-6">
+            {liveBooking ? (
+              <section className="bg-surface-container-lowest rounded-3xl border-2 border-tertiary/50 overflow-hidden shadow-md">
+                {/* Live Geofence Header */}
+                <div className="bg-gradient-to-r from-[#00504a] to-[#006860] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="relative flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-200 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-teal-300" />
+                    </span>
+                    <div>
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-teal-100">
+                        Active Geofenced Meetup • {liveBooking.id}
+                      </div>
+                      <h2 className="text-base md:text-lg font-extrabold">
+                        {liveBooking.activityTitle} with {liveBooking.companionName}
+                      </h2>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="px-3 py-1 rounded-xl bg-white/15 text-xs font-extrabold tabular-nums">
+                      {liveBooking.remainingMinutes ?? 38} mins remaining
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSosModalOpen(true)}
+                      className="px-3 py-1.5 rounded-xl bg-error text-white text-xs font-extrabold hover:opacity-95 flex items-center gap-1 shadow-sm"
+                    >
+                      <Icon name="emergency_share" className="text-[15px]" />
+                      SOS
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-5 md:p-6 space-y-5">
+                  {/* Companion & Venue Row */}
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div className="md:col-span-7 flex items-start gap-3.5">
+                      <SafeImage
+                        src={liveBooking.companionAvatar}
+                        alt={liveBooking.companionName}
+                        fallbackText={liveBooking.companionName}
+                        className="w-16 h-16 rounded-2xl object-cover border border-outline-variant/40 shrink-0"
+                      />
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-extrabold text-on-surface">
+                            {liveBooking.companionName}
+                          </span>
+                          <span className="text-[11px] font-bold text-tertiary tabular-nums">
+                            ★ {liveBooking.companionRating} • {liveBooking.companionWalks} walks
+                          </span>
+                        </div>
+                        <p className="text-xs font-semibold text-primary">
+                          {liveBooking.venueName}
+                        </p>
+                        <p className="text-[11px] text-on-surface-variant">
+                          {liveBooking.venueArea} • {liveBooking.timeRange}
+                        </p>
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => onSelectSubTab('safety-chat')}
+                            className="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface flex items-center gap-1 border border-outline-variant/40"
+                          >
+                            <Icon name="chat" className="text-[14px] text-primary" />
+                            Safety Chat
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setAgreementModalOpen(true)}
+                            className="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface flex items-center gap-1 border border-outline-variant/40"
+                          >
+                            <Icon name="description" className="text-[14px] text-tertiary" />
+                            Platonic Agreement
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Map Preview Card */}
+                    <div className="md:col-span-5 relative rounded-2xl overflow-hidden border border-outline-variant/40 h-28">
+                      <SafeImage
+                        src={STEPWELL_MAP_URL}
+                        alt="The Stepwell Cafe Live Geofence Map"
+                        fallbackText="Amer Geofence"
+                        className="w-full h-full object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-2.5 text-white">
+                        <span className="text-[10px] font-bold tabular-nums">
+                          {liveBooking.coordinates || '26.9248° N, 75.8246° E'}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-tertiary text-[10px] font-bold">
+                          Inside Zone
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 3-Checkpoint Verification Timeline */}
+                  <div className="bg-surface-container-low rounded-2xl p-4 border border-outline-variant/30">
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-3">
+                      3-Checkpoint Escrow Verification Timeline
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="bg-surface-container-lowest rounded-xl p-3 border border-tertiary/40">
+                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-tertiary">
+                          <Icon name="check_circle" filled className="text-[16px]" />
+                          1. Mutual Geo Check-In
+                        </div>
+                        <p className="text-[11px] text-on-surface-variant mt-1">
+                          Verified 3:28 PM inside Stepwell Cafe perimeter.
+                        </p>
+                      </div>
+                      <div className="bg-surface-container-lowest rounded-xl p-3 border border-tertiary/40">
+                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-tertiary">
+                          <Icon name="check_circle" filled className="text-[16px]" />
+                          2. Midpoint Safety Ping
+                        </div>
+                        <p className="text-[11px] text-on-surface-variant mt-1">
+                          Acknowledged by both parties at 4:30 PM.
+                        </p>
+                      </div>
+                      <div className="bg-surface-container-lowest rounded-xl p-3 border border-primary/40">
+                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-primary">
+                          <Icon name="pending" className="text-[16px]" />
+                          3. Mutual Departure
+                        </div>
+                        <p className="text-[11px] text-on-surface-variant mt-1">
+                          Tap below to release ₹{liveBooking.escrowAmount.toLocaleString('en-IN')} escrow & rate.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bottom Action Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onToast(
+                          'Discreet Safety Check logged. Sathi Trust Desk is monitoring.',
+                          'teal'
+                        )
+                      }
+                      className="px-4 py-2.5 rounded-xl bg-tertiary-fixed/60 hover:bg-tertiary-fixed text-on-tertiary-fixed text-xs font-bold flex items-center gap-1.5"
+                    >
+                      <Icon name="shield" className="text-[16px]" />
+                      Discreet Safety Check-In
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onCompleteLiveMeetup(liveBooking.id)}
+                      className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5"
+                    >
+                      <Icon name="task_alt" className="text-[16px]" />
+                      Verify Departure & End Session
+                    </button>
+                  </div>
+                </div>
+              </section>
+            ) : (
+              <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-base font-extrabold text-on-surface">
+                    No Active Live Meetup Right Now
+                  </h2>
+                  <p className="text-xs text-on-surface-variant mt-0.5">
+                    Your recent session ended safely and escrow funds were settled.
+                  </p>
+                </div>
+                <span className="px-3 py-1.5 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed text-xs font-bold">
+                  All Clear
+                </span>
+              </div>
+            )}
+
+            {/* Upcoming / Past / Cancelled Bookings */}
+            <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 md:p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-base font-extrabold text-on-surface">
+                  Your Meetup Ledger
+                </h2>
+                <div className="flex items-center gap-1 bg-surface-container-low p-1 rounded-xl">
+                  {(['upcoming', 'past', 'cancelled'] as const).map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => setBookingFilter(status)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-colors ${
+                        bookingFilter === status
+                          ? 'bg-surface-container-lowest text-primary shadow-xs'
+                          : 'text-on-surface-variant'
+                      }`}
+                    >
+                      {status} (
+                      {bookings.filter((b) => b.status === status).length})
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {filteredBookings.length === 0 ? (
+                <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-5 text-center">
+                  No {bookingFilter} bookings in your ledger.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {filteredBookings.map((bk) => (
+                    <div
+                      key={bk.id}
+                      className="rounded-2xl border border-outline-variant/35 bg-surface-container-low/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    >
+                      <div className="flex items-start gap-3.5">
+                        <SafeImage
+                          src={bk.companionAvatar}
+                          alt={bk.companionName}
+                          fallbackText={bk.companionName}
+                          className="w-12 h-12 rounded-xl object-cover shrink-0"
+                        />
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-extrabold text-on-surface">
+                              {bk.companionName}
+                            </span>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-surface-container text-on-surface-variant tabular-nums">
+                              {bk.id}
+                            </span>
+                          </div>
+                          <p className="text-xs font-semibold text-primary">
+                            {bk.activityTitle}
+                          </p>
+                          <p className="text-[11px] text-on-surface-variant">
+                            {bk.venueName} • {bk.dateLabel} ({bk.timeRange})
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2">
+                        <div className="text-sm font-extrabold text-on-surface tabular-nums">
+                          ₹{bk.escrowAmount.toLocaleString('en-IN')}
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {bk.status === 'upcoming' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => onSelectSubTab('safety-chat')}
+                                className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface"
+                              >
+                                Message
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onCancelBooking(bk.id)}
+                                className="px-3 py-1.5 rounded-lg bg-error-container/70 text-on-error-container text-xs font-bold"
+                              >
+                                Cancel
+                              </button>
+                            </>
+                          )}
+                          {bk.status === 'past' && !bk.reviewed && (
+                            <button
+                              type="button"
+                              onClick={() => onOpenReview(bk)}
+                              className="px-3.5 py-1.5 rounded-lg bg-primary text-white text-xs font-bold"
+                            >
+                              Rate Meetup
+                            </button>
+                          )}
+                          {bk.status === 'past' && bk.reviewed && (
+                            <span className="px-2.5 py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-bold">
+                              Reviewed ✓
+                            </span>
+                          )}
+                          {bk.status === 'cancelled' && (
+                            <span className="px-2.5 py-1 rounded-lg bg-surface-container text-outline text-[11px] font-bold">
+                              Escrow Refunded
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right 4 Cols: Plus Status, Escrow Guarantee & Emergency Helplines */}
+          <aside className="lg:col-span-4 space-y-5">
+            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 space-y-3 shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
+                  Active Plan
+                </span>
+                <span className="px-2.5 py-0.5 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-bold">
+                  {userSession.planName}
+                </span>
+              </div>
+              <div className="text-sm font-bold text-on-surface tabular-nums">
+                {userSession.enquiriesRemaining} of {userSession.enquiriesTotal} monthly
+                verified enquiries remaining
+              </div>
+              <div className="h-2 rounded-full bg-surface-container overflow-hidden">
+                <div
+                  className="h-full bg-tertiary rounded-full"
+                  style={{
+                    width: `${
+                      (userSession.enquiriesRemaining / userSession.enquiriesTotal) * 100
+                    }%`,
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 space-y-3 shadow-xs">
+              <h3 className="text-sm font-extrabold text-on-surface flex items-center gap-2">
+                <Icon name="lock" className="text-tertiary text-[18px]" />
+                RBI Nodal Escrow Guarantee
+              </h3>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                Every rupee is held in a segregated nodal account. Zero direct cash or UPI
+                transfers are allowed at the meetup venue.
+              </p>
+            </div>
+
+            <div className="bg-[#fff2f0] rounded-3xl border border-error/30 p-5 space-y-3">
+              <h3 className="text-sm font-extrabold text-error flex items-center gap-2">
+                <Icon name="support_agent" className="text-[18px]" />
+                24/7 Emergency & Safety Desk
+              </h3>
+              <div className="space-y-1.5 text-xs font-bold text-on-surface tabular-nums">
+                <div>National Emergency Police: 112</div>
+                <div>Women’s Safety Helpline: 1091</div>
+                <div>Consumer Grievance Line: 1915</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSosModalOpen(true)}
+                className="w-full py-2.5 rounded-xl bg-error text-white text-xs font-extrabold"
+              >
+                Trigger Live SOS Protocol
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* TAB 1B: SAVED PROFILES */}
+      {activeSubTab === 'saved-profiles' && (
+        <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-extrabold text-on-surface">
+                Saved Companion Shortlist
+              </h2>
+              <p className="text-xs text-on-surface-variant">
+                Companions you bookmarked for upcoming public outings and walks.
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-xl bg-primary-fixed/50 text-primary text-xs font-extrabold tabular-nums">
+              {savedCompanions.length} Saved
+            </span>
+          </div>
+
+          {savedCompanions.length === 0 ? (
+            <div className="bg-surface-container-low rounded-2xl p-8 text-center space-y-2">
+              <p className="text-sm font-bold text-on-surface">No Saved Companions Yet</p>
+              <p className="text-xs text-on-surface-variant">
+                Tap the bookmark heart icon on any companion card to shortlist them here.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {savedCompanions.map((comp) => (
+                <div
+                  key={comp.id}
+                  className="bg-surface-container-low/60 rounded-3xl border border-outline-variant/40 overflow-hidden flex flex-col justify-between"
+                >
+                  <div className="h-44 relative overflow-hidden">
+                    <SafeImage
+                      src={comp.avatar}
+                      alt={comp.avatarAlt}
+                      fallbackText={comp.name}
+                      className="w-full h-full object-cover object-top"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => onToggleSave(comp.id)}
+                      aria-label={`Remove ${comp.name} from saved`}
+                      className="absolute top-3 right-3 w-8 h-8 rounded-xl bg-white/95 text-primary flex items-center justify-center shadow-sm"
+                    >
+                      <Icon name="favorite" filled className="text-[18px]" />
+                    </button>
+                  </div>
+                  <div className="p-4 space-y-2">
+                    <h3 className="text-sm font-extrabold text-on-surface">
+                      {comp.name}, {comp.age}
+                    </h3>
+                    <p className="text-xs font-semibold text-primary">{comp.tagline}</p>
+                    <p className="text-[11px] text-on-surface-variant">{comp.neighborhood}</p>
+                    <div className="flex items-center justify-between pt-2">
+                      <span className="text-sm font-extrabold tabular-nums">
+                        ₹{comp.hourlyRate}/hr
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onOpenProfile(comp)}
+                        className="px-3.5 py-1.5 rounded-xl bg-primary text-white text-xs font-bold"
+                      >
+                        View Profile
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* TAB 2: COMPANION DASHBOARD & ESCROW EARNINGS */}
+      {activeSubTab === 'companion-dashboard' && (
+        <div className="space-y-6">
+          {/* Host Status & Live Booking Toggle */}
+          <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+            <div className="flex items-center gap-4">
+              <SafeImage
+                src={USER_AVATAR_URL}
+                alt="Companion Host"
+                fallbackText="AS"
+                className="w-14 h-14 rounded-2xl object-cover border border-outline-variant/40"
+              />
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-lg font-extrabold text-on-surface">
+                    Companion Host Ledger • Jaipur Hub
+                  </h2>
+                  <span className="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed text-[10px] font-extrabold">
+                    Tier 3 Verified
+                  </span>
+                </div>
+                <p className="text-xs text-on-surface-variant mt-0.5">
+                  Hourly Honorarium: ₹850/hr • RBI Nodal Auto-Settlement (T+1 day)
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setAcceptingBookings((prev) => !prev);
+                onToast(
+                  !acceptingBookings
+                    ? 'Host visibility enabled: accepting public bookings.'
+                    : 'Host visibility paused: existing bookings remain active.',
+                  'teal'
+                );
+              }}
+              className={`px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-colors ${
+                acceptingBookings
+                  ? 'bg-tertiary text-white'
+                  : 'bg-surface-container text-on-surface-variant'
+              }`}
+            >
+              <Icon
+                name={acceptingBookings ? 'toggle_on' : 'toggle_off'}
+                className="text-[22px]"
+              />
+              {acceptingBookings ? 'Accepting Public Bookings' : 'Booking Intake Paused'}
+            </button>
+          </div>
+
+          {/* 3-Metric Escrow Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 shadow-xs">
+              <div className="text-xs font-bold text-on-surface-variant">
+                Total Settled Escrow Earnings
+              </div>
+              <div className="text-3xl font-extrabold text-on-surface tabular-nums mt-1">
+                ₹24,650
+              </div>
+              <div className="text-[11px] font-bold text-tertiary mt-1">
+                +18% vs last month • 0 disputes
+              </div>
+            </div>
+            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 shadow-xs">
+              <div className="text-xs font-bold text-on-surface-variant">
+                Pending Escrow Release
+              </div>
+              <div className="text-3xl font-extrabold text-primary tabular-nums mt-1">
+                ₹1,700
+              </div>
+              <div className="text-[11px] font-semibold text-on-surface-variant mt-1">
+                Unlocks upon mutual Stepwell Cafe departure
+              </div>
+            </div>
+            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 shadow-xs">
+              <div className="text-xs font-bold text-on-surface-variant">
+                Completion & Boundary Score
+              </div>
+              <div className="text-3xl font-extrabold text-tertiary tabular-nums mt-1">
+                100%
+              </div>
+              <div className="text-[11px] font-semibold text-on-surface-variant mt-1">
+                42/42 verified public meetups
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Incoming Booking Request Card */}
+            <section className="lg:col-span-7 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-extrabold text-on-surface">
+                  Incoming Verified Client Request
+                </h3>
+                <span className="px-2.5 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed text-[11px] font-extrabold tabular-nums">
+                  {incomingRequest.id}
+                </span>
+              </div>
+
+              <div className="flex items-start gap-4 bg-surface-container-low/70 p-4 rounded-2xl border border-outline-variant/30">
+                <SafeImage
+                  src={incomingRequest.clientAvatar}
+                  alt={incomingRequest.clientName}
+                  fallbackText={incomingRequest.clientName}
+                  className="w-14 h-14 rounded-2xl object-cover shrink-0"
+                />
+                <div className="flex-1 space-y-1">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-sm font-extrabold text-on-surface">
+                      {incomingRequest.clientName}
+                    </span>
+                    <span className="text-base font-extrabold text-primary tabular-nums">
+                      ₹{incomingRequest.escrowAmount.toLocaleString('en-IN')} Escrow
+                    </span>
+                  </div>
+                  <div className="text-[11px] font-bold text-tertiary">
+                    {incomingRequest.verificationNote}
+                  </div>
+                  <div className="text-xs font-bold text-on-surface pt-1">
+                    {incomingRequest.activityTitle}
+                  </div>
+                  <div className="text-xs text-on-surface-variant">
+                    {incomingRequest.dateTimeLabel} {incomingRequest.durationLabel}
+                  </div>
+                  <div className="text-xs font-semibold text-primary">
+                    {incomingRequest.venueName}
+                  </div>
+                  <p className="text-xs italic text-on-surface-variant pt-1">
+                    {incomingRequest.clientNote}
+                  </p>
+                </div>
+              </div>
+
+              {incomingRequest.status === 'pending' ? (
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => onUpdateIncomingRequest('accepted')}
+                    className="flex-1 py-3 rounded-xl bg-tertiary text-white text-xs font-extrabold hover:opacity-95"
+                  >
+                    Accept & Lock Escrow Slot
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateIncomingRequest('reschedule_sent')}
+                    className="px-4 py-3 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface"
+                  >
+                    Suggest Different Slot / Decline
+                  </button>
+                </div>
+              ) : (
+                <div className="p-3.5 rounded-xl bg-tertiary-fixed/50 text-on-tertiary-fixed text-xs font-bold flex items-center justify-between">
+                  <span>
+                    {incomingRequest.status === 'accepted'
+                      ? 'Booking Accepted — Escrow slot confirmed for Saturday Dec 6.'
+                      : 'Alternative slot suggestion sent to Vikram P.'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateIncomingRequest('pending')}
+                    className="underline text-[11px]"
+                  >
+                    Reset
+                  </button>
+                </div>
+              )}
+            </section>
+
+            {/* 7-Day Weekly Availability Slot Editor */}
+            <section className="lg:col-span-5 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-4">
+              <div>
+                <h3 className="text-base font-extrabold text-on-surface">
+                  7-Day Public Window Editor
+                </h3>
+                <p className="text-xs text-on-surface-variant">
+                  Tap a day to cycle available public hosting windows.
+                </p>
+              </div>
+              <div className="space-y-2">
+                {Object.entries(weeklySlots).map(([day, mode]) => {
+                  const nextMap: Record<
+                    'open' | 'morning' | 'evening' | 'off',
+                    'open' | 'morning' | 'evening' | 'off'
+                  > = {
+                    open: 'morning',
+                    morning: 'evening',
+                    evening: 'off',
+                    off: 'open',
+                  };
+                  const labelMap = {
+                    open: 'All Daylight Windows',
+                    morning: 'Morning (09:30–12:30)',
+                    evening: 'Afternoon / Twilight',
+                    off: 'Unavailable',
+                  };
+                  return (
+                    <button
+                      key={day}
+                      type="button"
+                      onClick={() =>
+                        setWeeklySlots((prev) => ({
+                          ...prev,
+                          [day]: nextMap[mode],
+                        }))
+                      }
+                      className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/30 text-xs transition-colors"
+                    >
+                      <span className="font-extrabold text-on-surface">{day}</span>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-lg font-bold text-[11px] ${
+                          mode === 'off'
+                            ? 'bg-surface-container-high text-outline'
+                            : 'bg-tertiary-fixed text-on-tertiary-fixed'
+                        }`}
+                      >
+                        {labelMap[mode]}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: SAFETY-MODERATED IN-APP MESSAGING */}
+      {activeSubTab === 'safety-chat' && (
+        <div className="max-w-4xl mx-auto bg-surface-container-lowest rounded-3xl border border-outline-variant/40 overflow-hidden shadow-md">
+          {/* Boundary Protection Banner */}
+          <div className="bg-tertiary-fixed/60 border-b border-tertiary/25 px-5 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs font-bold text-on-tertiary-fixed">
+              <Icon name="shield_lock" className="text-[18px]" />
+              <span>
+                AI-Moderated Platonic Chat • Phone numbers, cash requests & off-app handles
+                are masked
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSafetyShieldOpen(true)}
+              className="px-3 py-1.5 rounded-lg bg-tertiary text-white text-[11px] font-bold shrink-0"
+            >
+              Safety Shield
+            </button>
+          </div>
+
+          {/* Collapsible Booking Context */}
+          <div className="border-b border-outline-variant/30 px-5 py-3 bg-surface-container-low/60">
+            <button
+              type="button"
+              onClick={() => setChatContextExpanded((p) => !p)}
+              className="w-full flex items-center justify-between text-xs font-bold text-on-surface"
+            >
+              <span>
+                Session: Aanya S. • The Stepwell Cafe (Today 3:30 PM – 5:30 PM)
+              </span>
+              <Icon
+                name={chatContextExpanded ? 'expand_less' : 'expand_more'}
+                className="text-[18px]"
+              />
+            </button>
+            {chatContextExpanded && (
+              <div className="mt-2 text-[11px] text-on-surface-variant flex flex-wrap gap-3">
+                <span>Booking ID: STH-JP-8842</span>
+                <span>•</span>
+                <span className="text-tertiary font-bold">GPS Boundary: Verified</span>
+                <span>•</span>
+                <span className="tabular-nums font-bold">Escrow: ₹1,877 Locked</span>
+              </div>
+            )}
+          </div>
+
+          {/* Messages Stream */}
+          <div className="p-5 space-y-3.5 max-h-[420px] overflow-y-auto bg-[#fcfbf8]">
+            {chatMessages.map((msg) => {
+              if (msg.sender === 'system') {
+                return (
+                  <div
+                    key={msg.id}
+                    className="mx-auto max-w-lg bg-tertiary-fixed/40 border border-tertiary/25 rounded-2xl px-4 py-2.5 text-center"
+                  >
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary">
+                      {msg.systemTitle} • {msg.time}
+                    </div>
+                    <p className="text-xs text-on-tertiary-fixed font-medium mt-0.5">
+                      {msg.text}
+                    </p>
+                  </div>
+                );
+              }
+              const isUser = msg.sender === 'user';
+              return (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+                >
+                  <div
+                    className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed shadow-xs ${
+                      isUser
+                        ? 'bg-primary text-white rounded-br-sm'
+                        : 'bg-surface-container-lowest border border-outline-variant/40 text-on-surface rounded-bl-sm'
+                    }`}
+                  >
+                    <p>{msg.text}</p>
+                    {msg.landmarkImage && (
+                      <div className="mt-2 rounded-xl overflow-hidden border border-outline-variant/30">
+                        <SafeImage
+                          src={msg.landmarkImage || STEPWELL_LANDMARK_URL}
+                          alt={msg.landmarkLabel || 'Venue landmark photo'}
+                          fallbackText="Table 4"
+                          className="w-56 h-32 object-cover"
+                        />
+                        <div className="px-2.5 py-1 bg-surface-container-low text-[10px] font-bold text-on-surface">
+                          {msg.landmarkLabel}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-[10px] text-outline mt-1 px-1">
+                    {msg.time} {msg.status === 'read' ? '• Read' : ''}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Quick-Reply Chips + Composer */}
+          <div className="p-4 border-t border-outline-variant/30 bg-surface-container-lowest space-y-3">
+            {moderationWarning && (
+              <div className="p-3 rounded-xl bg-error-container text-on-error-container text-xs font-bold flex items-center gap-2">
+                <Icon name="gpp_maybe" className="text-[17px]" />
+                {moderationWarning}
+              </div>
+            )}
+
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              {[
+                'Reached the main entrance',
+                'Seated near the courtyard counter',
+                'Ready for midpoint safety check',
+              ].map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => handleChatSubmit(chip)}
+                  className="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-[11px] font-semibold whitespace-nowrap text-on-surface"
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleChatSubmit();
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Write a public meetup message (try typing a phone number to test guard)..."
+                className="flex-1 rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-medium text-on-surface"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container flex items-center gap-1"
+              >
+                <span>Send</span>
+                <Icon name="send" className="text-[15px]" />
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: TRUST, SAFETY & VERIFICATION HUB */}
+      {activeSubTab === 'verification' && (
+        <div className="space-y-6">
+          {/* Verification Milestones Banner */}
+          <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
+            <div className="space-y-1.5">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+                Trust & KYC Progress
+              </div>
+              <h2 className="text-xl font-extrabold text-on-surface">
+                {userSession.livenessCompleted ? '3 of 4' : '2 of 4'} Verification
+                Milestones Completed
+              </h2>
+              <p className="text-xs text-on-surface-variant">
+                Complete your 5-second facial liveness check to unlock Tier 3 Priority Escrow.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={triggerLivenessScan}
+              disabled={userSession.livenessCompleted || livenessScanning}
+              className={`px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2 shrink-0 ${
+                userSession.livenessCompleted
+                  ? 'bg-tertiary-fixed text-on-tertiary-fixed'
+                  : 'bg-primary text-white hover:bg-primary-container'
+              }`}
+            >
+              <Icon
+                name={userSession.livenessCompleted ? 'verified' : 'face_retouching_natural'}
+                className="text-[18px]"
+              />
+              {userSession.livenessCompleted
+                ? 'Tier 3 Liveness Verified ✓'
+                : livenessScanning
+                  ? 'Scanning 3D Liveness...'
+                  : 'Start 5-Second Liveness Selfie'}
+            </button>
+          </div>
+
+          {/* 4-Tier Verification Matrix */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                tier: 'Tier 1',
+                title: 'Mobile + OTP + 18+ Oath',
+                status: 'Completed',
+                done: true,
+                desc: 'SIM-bound phone verification and binding platonic age declaration.',
+              },
+              {
+                tier: 'Tier 2',
+                title: 'DigiLocker Aadhaar KYC',
+                status: 'Completed',
+                done: true,
+                desc: 'Encrypted UIDAI demographic verification with zero raw document storage.',
+              },
+              {
+                tier: 'Tier 3',
+                title: '3D Biometric Liveness',
+                status: userSession.livenessCompleted ? 'Completed' : 'Action Required',
+                done: userSession.livenessCompleted,
+                desc: 'Anti-spoofing 5-second video selfie matched against DigiLocker portrait.',
+              },
+              {
+                tier: 'Tier 4',
+                title: 'Police Clearance Declaration',
+                status: 'Optional for Pro Hosts',
+                done: false,
+                desc: 'State e-Verification certificate for Tier 4 Wedding Plus-One hosts.',
+              },
+            ].map((item) => (
+              <div
+                key={item.tier}
+                className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 flex flex-col justify-between gap-3 shadow-xs"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-primary">{item.tier}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                        item.done
+                          ? 'bg-tertiary-fixed text-on-tertiary-fixed'
+                          : 'bg-surface-container text-on-surface-variant'
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-extrabold text-on-surface">{item.title}</h3>
+                  <p className="text-xs text-on-surface-variant leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Strict Dignity Contract Card + DPDP Data Export */}
+          <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <div className="md:col-span-4 rounded-2xl overflow-hidden h-44">
+              <SafeImage
+                src={TRUST_CAFE_URL}
+                alt="Public cafe platonic meetup atmosphere"
+                fallbackText="Public Venues"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="md:col-span-8 space-y-3">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+                Strict Dignity & DPDP Act 2023 Rights
+              </span>
+              <h3 className="text-lg font-extrabold text-on-surface">
+                Public Zones Only & Full Personal Data Portability
+              </h3>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                Sathi prohibits private residences, hotel rooms, closed-door vehicles, and
+                off-platform cash payments. Under the DPDP Act 2023, you may download your
+                stored account and booking records anytime.
+              </p>
+              <button
+                type="button"
+                onClick={handleExportMyData}
+                className="px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-xs font-bold text-on-surface inline-flex items-center gap-1.5"
+              >
+                <Icon name="download" className="text-[16px] text-primary" />
+                Export My Personal Data (DPDP JSON)
+              </button>
+              {exportedDataJson && (
+                <pre className="mt-2 p-3 rounded-xl bg-surface-container-low text-[11px] overflow-x-auto max-h-48 border border-outline-variant/40">
+                  {exportedDataJson}
+                </pre>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Platonic Agreement Modal */}
+      {agreementModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border border-outline-variant/40">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-on-surface">
+                Signed Mutual Platonic Charter
+              </h3>
+              <button
+                type="button"
+                onClick={() => setAgreementModalOpen(false)}
+                className="p-1.5 rounded-xl bg-surface-container-low"
+              >
+                <Icon name="close" className="text-[18px]" />
+              </button>
+            </div>
+            <div className="text-xs text-on-surface-variant space-y-2 leading-relaxed bg-surface-container-low rounded-2xl p-4">
+              <p>
+                <strong>Booking Ref:</strong> STH-JP-8842 • Timestamped OTP Consent
+              </p>
+              <p>
+                Both <strong>Aarav S.</strong> and <strong>Aanya S.</strong> affirm that this
+                session at <strong>The Stepwell Cafe</strong> is 100% platonic, in open
+                public view, and governed by RBI nodal escrow release rules.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAgreementModalOpen(false)}
+              className="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold"
+            >
+              Close Charter
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* SOS Emergency Modal (replaces browser alert/confirm) */}
+      {sosModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border-2 border-error">
+            <div className="flex items-center gap-2 text-error">
+              <Icon name="emergency" filled className="text-[24px]" />
+              <h3 className="text-base font-extrabold">
+                Sathi Priority SOS Protocol
+              </h3>
+            </div>
+            {!sosDispatched ? (
+              <>
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  Triggering Priority SOS shares your live GPS coordinates with the Sathi
+                  24/7 Safety Desk (+91 080 4122-7788) and your designated emergency contact,
+                  and pauses escrow settlement immediately.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSosDispatched(true);
+                      onToast(
+                        'Priority SOS alert logged with Safety Desk. Live GPS shared.',
+                        'terracotta'
+                      );
+                    }}
+                    className="flex-1 py-2.5 rounded-xl bg-error text-white text-xs font-extrabold"
+                  >
+                    Confirm & Alert Desk
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSosModalOpen(false)}
+                    className="px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="p-3.5 rounded-2xl bg-error-container text-on-error-container text-xs font-bold">
+                  Safety Desk Callback Initiated • Ticket #SOS-2091 • Dial 112 for
+                  immediate local police assistance.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSosDispatched(false);
+                    setSosModalOpen(false);
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-on-surface text-white text-xs font-bold"
+                >
+                  Close
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Safety Shield Modal */}
+      {safetyShieldOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl">
+            <h3 className="text-base font-extrabold text-on-surface flex items-center gap-2">
+              <Icon name="shield" className="text-tertiary" />
+              Active Chat Safety Shield
+            </h3>
+            <ul className="text-xs text-on-surface-variant space-y-2 list-disc pl-4">
+              <li>Automatic masking of personal phone numbers & WhatsApp/Telegram handles.</li>
+              <li>Real-time flagging of cash solicitation or private venue suggestions.</li>
+              <li>Immutable audit logs preserved for 180 days per IT Rules 2021.</li>
+            </ul>
+            <button
+              type="button"
+              onClick={() => setSafetyShieldOpen(false)}
+              className="w-full py-2.5 rounded-xl bg-tertiary text-white text-xs font-bold"
+            >
+              Got It
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,85 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  calculateBookingQuote,
+  canTransitionBookingStatus,
+  filterAndSortCompanions,
+  hasBookingOverlap,
+  moderateMessageContent,
+  slugifyCompanion,
+} from './marketplaceRules';
+import { INITIAL_COMPANIONS } from '../data/sathiData';
+
+test('calculateBookingQuote computes server-authoritative pricing & 18% GST', () => {
+  const quote = calculateBookingQuote(850, 2);
+  assert.equal(quote.baseFee, 1700);
+  assert.equal(quote.platformFee, 150);
+  assert.equal(quote.gstFee, 27);
+  assert.equal(quote.totalEscrow, 1877);
+  assert.equal(quote.currency, 'INR');
+});
+
+test('calculateBookingQuote rejects invalid rates or durations', () => {
+  assert.throws(() => calculateBookingQuote(100, 2));
+  assert.throws(() => calculateBookingQuote(850, 0));
+  assert.throws(() => calculateBookingQuote(850, 24));
+});
+
+test('canTransitionBookingStatus enforces role permissions and state graph', () => {
+  assert.equal(canTransitionBookingStatus('upcoming', 'live', 'customer'), true);
+  assert.equal(canTransitionBookingStatus('live', 'past', 'customer'), true);
+  assert.equal(canTransitionBookingStatus('past', 'upcoming', 'admin'), false);
+  assert.equal(canTransitionBookingStatus('requested', 'declined', 'customer'), false);
+  assert.equal(canTransitionBookingStatus('requested', 'declined', 'companion'), true);
+});
+
+test('hasBookingOverlap blocks double booking on identical companion slot', () => {
+  const existing = [
+    {
+      companionId: 'aanya-s',
+      dateLabel: 'Sat, Dec 06, 2026',
+      timeRange: '03:30 PM (+2 hrs)',
+      status: 'upcoming' as const,
+    },
+  ];
+  assert.equal(
+    hasBookingOverlap(existing, {
+      companionId: 'aanya-s',
+      dateLabel: 'Sat, Dec 06, 2026',
+      startTime: '03:30 PM',
+    }),
+    true
+  );
+  assert.equal(
+    hasBookingOverlap(existing, {
+      companionId: 'aanya-s',
+      dateLabel: 'Sun, Dec 07, 2026',
+      startTime: '03:30 PM',
+    }),
+    false
+  );
+});
+
+test('moderateMessageContent masks phone numbers and prohibited off-app phrases', () => {
+  assert.equal(moderateMessageContent('See you at Table 4 near the courtyard').allowed, true);
+  assert.equal(moderateMessageContent('Call me on 9829044120').allowed, false);
+  assert.equal(moderateMessageContent('Ping me on whatsapp instead').allowed, false);
+  assert.equal(moderateMessageContent('Let us meet at a hotel room').allowed, false);
+});
+
+test('slugifyCompanion generates clean SEO slugs', () => {
+  assert.equal(slugifyCompanion('Aanya S.', 'Jaipur'), 'aanya-s-jaipur');
+  assert.equal(slugifyCompanion('Rohan D.', 'Delhi NCR'), 'rohan-d-delhi-ncr');
+});
+
+test('filterAndSortCompanions filters unapproved profiles from public results', () => {
+  const sample = INITIAL_COMPANIONS.map((c, i) => ({
+    ...c,
+    slug: slugifyCompanion(c.name, c.city),
+    status: i === 0 ? ('approved' as const) : ('pending_review' as const),
+    isDemo: true,
+  }));
+  const publicResults = filterAndSortCompanions(sample, { city: 'Jaipur' });
+  assert.equal(publicResults.length, 1);
+  assert.equal(publicResults[0].id, sample[0].id);
+});

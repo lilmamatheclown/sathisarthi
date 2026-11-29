@@ -1,0 +1,233 @@
+import {
+  BookingRecord,
+  BookingStatus,
+  CityHub,
+  Companion,
+  UserRole,
+} from '../types/sathi';
+
+export interface BookingQuote {
+  hourlyRate: number;
+  durationHours: number;
+  baseFee: number;
+  platformFee: number;
+  gstFee: number;
+  totalEscrow: number;
+  currency: 'INR';
+}
+
+export function calculateBookingQuote(
+  hourlyRate: number,
+  durationHours: number
+): BookingQuote {
+  const safeRate = Math.round(Number(hourlyRate));
+  const safeHours = Number(durationHours);
+
+  if (!Number.isFinite(safeRate) || safeRate < 500 || safeRate > 5000) {
+    throw new Error('Hourly rate must be between ₹500 and ₹5,000.');
+  }
+  if (!Number.isFinite(safeHours) || safeHours < 1 || safeHours > 12) {
+    throw new Error('Booking duration must be between 1 and 12 hours.');
+  }
+
+  const baseFee = Math.round(safeRate * safeHours);
+  const platformFee = 150;
+  const gstFee = Math.round(platformFee * 0.18);
+  const totalEscrow = baseFee + platformFee + gstFee;
+
+  return {
+    hourlyRate: safeRate,
+    durationHours: safeHours,
+    baseFee,
+    platformFee,
+    gstFee,
+    totalEscrow,
+    currency: 'INR',
+  };
+}
+
+export function slugifyCompanion(name: string, city: string): string {
+  const raw = `${name}-${city}`
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return raw || `companion-${Date.now()}`;
+}
+
+export function canTransitionBookingStatus(
+  current: BookingStatus,
+  next: BookingStatus,
+  actorRole: UserRole
+): boolean {
+  if (current === next) return false;
+
+  const transitions: Record<BookingStatus, BookingStatus[]> = {
+    requested: ['upcoming', 'declined', 'cancelled'],
+    upcoming: ['live', 'cancelled', 'past'],
+    live: ['past', 'cancelled'],
+    past: [],
+    cancelled: [],
+    declined: [],
+  };
+
+  if (!transitions[current]?.includes(next)) {
+    return false;
+  }
+
+  if (next === 'declined') {
+    return actorRole === 'companion' || actorRole === 'admin';
+  }
+  if (next === 'live') {
+    return actorRole === 'customer' || actorRole === 'companion' || actorRole === 'admin';
+  }
+  return true;
+}
+
+export function hasBookingOverlap(
+  existingBookings: Pick<BookingRecord, 'companionId' | 'dateLabel' | 'timeRange' | 'status'>[],
+  candidate: { companionId: string; dateLabel: string; startTime: string }
+): boolean {
+  const activeStatuses = new Set<BookingStatus>(['requested', 'upcoming', 'live']);
+  const normDate = candidate.dateLabel.trim().toLowerCase();
+  const normTime = candidate.startTime.trim().toLowerCase();
+
+  return existingBookings.some((b) => {
+    if (b.companionId !== candidate.companionId) return false;
+    if (!activeStatuses.has(b.status)) return false;
+    return (
+      b.dateLabel.trim().toLowerCase() === normDate &&
+      b.timeRange.trim().toLowerCase().startsWith(normTime)
+    );
+  });
+}
+
+export interface ModerationResult {
+  allowed: boolean;
+  reason?: string;
+}
+
+export function moderateMessageContent(text: string): ModerationResult {
+  const cleaned = text.trim();
+  if (!cleaned) {
+    return { allowed: false, reason: 'Message cannot be empty.' };
+  }
+  if (cleaned.length > 600) {
+    return { allowed: false, reason: 'Message exceeds 600 character limit.' };
+  }
+
+  const phonePattern = /(\+91[\s-]?)?[6-9]\d{9}|\d{5}\s?\d{5}/;
+  const emailPattern = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-z]{2,}/i;
+  const offPlatformPattern =
+    /\b(whatsapp|telegram|signal|snapchat|cash|paytm me directly|gpay me directly|hotel room|oyo|my place|private flat|bedroom|massage)\b/i;
+
+  if (phonePattern.test(cleaned) || emailPattern.test(cleaned)) {
+    return {
+      allowed: false,
+      reason:
+        'Safety Moderation Guard: Phone numbers and private email addresses are masked in chat.',
+    };
+  }
+  if (offPlatformPattern.test(cleaned)) {
+    return {
+      allowed: false,
+      reason:
+        'Safety Moderation Guard: Off-app handles, direct cash requests, and private locations violate Sathi Platonic Code.',
+    };
+  }
+
+  return { allowed: true };
+}
+
+export interface CompanionFilterParams {
+  city?: CityHub | 'All';
+  neighborhoodKeys?: string[];
+  activity?: string;
+  minVettingTier?: number;
+  maxHourlyRate?: number;
+  availableTodayOnly?: boolean;
+  weekendOnly?: boolean;
+  language?: string;
+  searchQuery?: string;
+  sortBy?: 'recommended' | 'rating' | 'rate-low' | 'rate-high';
+  includeUnapproved?: boolean;
+}
+
+export function filterAndSortCompanions(
+  companions: Companion[],
+  params: CompanionFilterParams
+): Companion[] {
+  const q = (params.searchQuery || '').trim().toLowerCase();
+
+  const filtered = companions.filter((c) => {
+    if (!params.includeUnapproved && c.status !== 'approved') {
+      return false;
+    }
+
+    if (params.city && params.city !== 'All') {
+      const cityMatches =
+        c.city === params.city || (q.length > 0 && c.city.toLowerCase().includes(q));
+      if (!cityMatches && q.length === 0) return false;
+    }
+
+    if (params.neighborhoodKeys && params.neighborhoodKeys.length > 0) {
+      if (!params.neighborhoodKeys.includes(c.neighborhoodKey)) return false;
+    }
+
+    if (params.activity && params.activity !== 'All') {
+      const actLower = params.activity.toLowerCase();
+      const hasCat = c.activityCategories.some((cat) => cat.toLowerCase() === actLower);
+      const hasAct = c.activities.some((a) => a.toLowerCase().includes(actLower));
+      if (!hasCat && !hasAct) return false;
+    }
+
+    if (params.minVettingTier && c.vettingTier < params.minVettingTier) {
+      return false;
+    }
+
+    if (params.maxHourlyRate && c.hourlyRate > params.maxHourlyRate) {
+      return false;
+    }
+
+    if (params.availableTodayOnly && !c.availableToday) return false;
+    if (params.weekendOnly && !c.weekendOnly) return false;
+
+    if (params.language && params.language !== 'All') {
+      if (!c.languages.includes(params.language)) return false;
+    }
+
+    if (q.length > 0) {
+      const haystack = [
+        c.name,
+        c.tagline,
+        c.city,
+        c.neighborhood,
+        c.bio,
+        ...c.activities,
+        ...c.languages,
+      ]
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(q)) return false;
+    }
+
+    return true;
+  });
+
+  const sorted = [...filtered];
+  if (params.sortBy === 'rating') {
+    sorted.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
+  } else if (params.sortBy === 'rate-low') {
+    sorted.sort((a, b) => a.hourlyRate - b.hourlyRate || b.rating - a.rating);
+  } else if (params.sortBy === 'rate-high') {
+    sorted.sort((a, b) => b.hourlyRate - a.hourlyRate || b.rating - a.rating);
+  } else {
+    sorted.sort(
+      (a, b) =>
+        b.vettingTier - a.vettingTier ||
+        b.rating - a.rating ||
+        a.id.localeCompare(b.id)
+    );
+  }
+
+  return sorted;
+}

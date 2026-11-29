@@ -1,0 +1,844 @@
+import React, { useMemo, useState } from 'react';
+import {
+  ACTIVITY_FORMATS,
+  CITY_HUBS,
+  CITY_NEIGHBORHOODS,
+} from '../../data/sathiData';
+import { filterAndSortCompanions } from '../../domain/marketplaceRules';
+import { CityHub, Companion } from '../../types/sathi';
+import { Icon } from '../common/Icon';
+import { SafeImage } from '../common/SafeImage';
+
+interface MarketplaceDiscoveryProps {
+  companions: Companion[];
+  savedIds: string[];
+  selectedCity: CityHub;
+  searchQuery: string;
+  onSelectCity: (city: CityHub) => void;
+  onSearchChange: (q: string) => void;
+  onOpenProfile: (companion: Companion) => void;
+  onToggleSave: (companionId: string) => void;
+  onToast: (message: string, tone?: 'teal' | 'terracotta') => void;
+}
+
+export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
+  companions,
+  savedIds,
+  selectedCity,
+  searchQuery,
+  onSelectCity,
+  onSearchChange,
+  onOpenProfile,
+  onToggleSave,
+  onToast,
+}) => {
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [selectedNeighborhoods, setSelectedNeighborhoods] = useState<string[]>([]);
+  const [selectedActivity, setSelectedActivity] = useState<string>('All');
+  const [minVettingTier, setMinVettingTier] = useState<number>(2);
+  const [maxHourlyRate, setMaxHourlyRate] = useState<number>(1500);
+  const [availableTodayOnly, setAvailableTodayOnly] = useState(false);
+  const [weekendOnly, setWeekendOnly] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState<string>('All');
+  const [sortBy, setSortBy] = useState<'recommended' | 'rating' | 'rate-low' | 'rate-high'>('recommended');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [quickEnquiryTarget, setQuickEnquiryTarget] = useState<Companion | null>(null);
+  const [enquiryNote, setEnquiryNote] = useState('');
+  const [enquiryActivity, setEnquiryActivity] = useState('Cafe Chats');
+  const [activeMapCompanionId, setActiveMapCompanionId] = useState<string>('aanya-s');
+
+  const cityNeighborhoods = CITY_NEIGHBORHOODS[selectedCity] || [];
+
+  const filteredCompanions = useMemo(
+    () =>
+      filterAndSortCompanions(companions, {
+        city: selectedCity,
+        neighborhoodKeys: selectedNeighborhoods,
+        activity: selectedActivity,
+        minVettingTier,
+        maxHourlyRate,
+        availableTodayOnly,
+        weekendOnly,
+        language: selectedLanguage,
+        searchQuery,
+        sortBy,
+      }),
+    [
+      companions,
+      selectedCity,
+      selectedNeighborhoods,
+      selectedActivity,
+      minVettingTier,
+      maxHourlyRate,
+      availableTodayOnly,
+      weekendOnly,
+      selectedLanguage,
+      searchQuery,
+      sortBy,
+    ]
+  );
+
+  const toggleNeighborhood = (key: string) => {
+    setSelectedNeighborhoods((prev) =>
+      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
+    );
+  };
+
+  const resetFilters = () => {
+    setSelectedNeighborhoods([]);
+    setSelectedActivity('All');
+    setMinVettingTier(2);
+    setMaxHourlyRate(1500);
+    setAvailableTodayOnly(false);
+    setWeekendOnly(false);
+    setSelectedLanguage('All');
+    onSearchChange('');
+  };
+
+  const activeMapCompanion =
+    filteredCompanions.find((c) => c.id === activeMapCompanionId) ||
+    filteredCompanions[0] ||
+    companions[0];
+
+  const renderFiltersContent = () => (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-bold text-on-surface flex items-center gap-2">
+          <Icon name="tune" className="text-primary text-[18px]" />
+          Discovery Filters
+        </h3>
+        <button
+          type="button"
+          onClick={resetFilters}
+          className="text-xs font-bold text-primary hover:underline"
+        >
+          Reset All
+        </button>
+      </div>
+
+      <div>
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2.5">
+          {selectedCity} Neighborhoods
+        </p>
+        <div className="space-y-1.5">
+          {cityNeighborhoods.map((nb) => {
+            const checked = selectedNeighborhoods.includes(nb.key);
+            return (
+              <label
+                key={nb.key}
+                className={`flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer text-xs font-medium border transition-colors ${
+                  checked
+                    ? 'bg-primary-fixed/30 border-primary/40 text-on-surface font-semibold'
+                    : 'bg-surface-container-low/60 border-transparent hover:bg-surface-container text-on-surface-variant'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleNeighborhood(nb.key)}
+                    className="rounded border-outline text-primary focus:ring-primary"
+                  />
+                  {nb.label}
+                </span>
+                <span className="tabular-nums text-[11px] text-outline">{nb.count}</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2.5">
+          Activity Format
+        </p>
+        <div className="grid grid-cols-1 gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSelectedActivity('All')}
+            className={`text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
+              selectedActivity === 'All'
+                ? 'bg-primary text-white'
+                : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
+            }`}
+          >
+            <span>All Public Activities</span>
+            <Icon name="apps" className="text-[16px]" />
+          </button>
+          {ACTIVITY_FORMATS.map((act) => {
+            const active = selectedActivity === act.id;
+            return (
+              <button
+                key={act.id}
+                type="button"
+                onClick={() => setSelectedActivity(act.id)}
+                className={`text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between transition-colors ${
+                  active
+                    ? 'bg-primary text-white'
+                    : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <span>{act.emoji}</span>
+                  {act.label}
+                </span>
+                <Icon name={act.icon} className="text-[16px]" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2.5">
+          Minimum Verification Tier
+        </p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {[
+            { tier: 2, label: 'Tier 2+' },
+            { tier: 3, label: 'Tier 3+' },
+            { tier: 4, label: 'Tier 4' },
+          ].map((t) => (
+            <button
+              key={t.tier}
+              type="button"
+              onClick={() => setMinVettingTier(t.tier)}
+              className={`py-2 rounded-xl text-xs font-bold border transition-colors ${
+                minVettingTier === t.tier
+                  ? 'bg-tertiary text-white border-tertiary'
+                  : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:bg-surface-container'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-[11px] text-on-surface-variant mt-1.5">
+          Badges summarize verified steps completed; never treated as guaranteed safety.
+        </p>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
+            Max Hourly Honorarium
+          </p>
+          <span className="tabular-nums text-xs font-extrabold text-primary">
+            ₹{maxHourlyRate.toLocaleString('en-IN')}/hr
+          </span>
+        </div>
+        <input
+          type="range"
+          aria-label="Maximum hourly honorarium"
+          min={500}
+          max={2500}
+          step={50}
+          value={maxHourlyRate}
+          onChange={(e) => setMaxHourlyRate(Number(e.target.value))}
+          className="w-full accent-primary cursor-pointer"
+        />
+        <div className="flex justify-between text-[10px] text-outline font-semibold tabular-nums mt-1">
+          <span>₹500</span>
+          <span>₹1,500</span>
+          <span>₹2,500</span>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
+          Schedule Window
+        </p>
+        <label className="flex items-center justify-between px-3 py-2 bg-surface-container-low rounded-xl cursor-pointer text-xs font-semibold">
+          <span>Available Today</span>
+          <input
+            type="checkbox"
+            checked={availableTodayOnly}
+            onChange={(e) => setAvailableTodayOnly(e.target.checked)}
+            className="rounded text-primary focus:ring-primary"
+          />
+        </label>
+        <label className="flex items-center justify-between px-3 py-2 bg-surface-container-low rounded-xl cursor-pointer text-xs font-semibold">
+          <span>Weekend Specialist</span>
+          <input
+            type="checkbox"
+            checked={weekendOnly}
+            onChange={(e) => setWeekendOnly(e.target.checked)}
+            className="rounded text-primary focus:ring-primary"
+          />
+        </label>
+      </div>
+
+      <div>
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2">
+          Spoken Language
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {['All', 'English', 'Hindi', 'French', 'Punjabi', 'Rajasthani'].map((lang) => (
+            <button
+              key={lang}
+              type="button"
+              onClick={() => setSelectedLanguage(lang)}
+              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
+                selectedLanguage === lang
+                  ? 'bg-on-surface text-white border-on-surface'
+                  : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:bg-surface-container'
+              }`}
+            >
+              {lang}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-12 space-y-6">
+      {/* Discovery Hero Strip */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#fff5f2] via-surface-container-lowest to-[#eefaf8] border border-outline-variant/40 p-6 md:p-8 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="max-w-2xl space-y-2.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-tertiary-fixed/70 text-on-tertiary-fixed text-xs font-bold">
+              <Icon name="verified_user" filled className="text-[15px]" />
+              <span>18+ Only • Public Venues Mandatory • Transparent INR Rates</span>
+            </div>
+            <h1 className="text-[26px] md:text-[32px] leading-[1.18] font-extrabold tracking-tight text-on-surface">
+              Discover Approved Platonic Companions in{' '}
+              <span className="text-primary">{selectedCity}</span>
+            </h1>
+            <p className="text-sm text-on-surface-variant leading-relaxed">
+              Filter verified hosts for heritage walks, cafe chats, and public cultural
+              events. Private contact details remain masked inside Sathi.
+            </p>
+          </div>
+        </div>
+
+        {/* Search & City Bar */}
+        <div className="mt-6 bg-surface-container-lowest rounded-2xl border border-outline-variant/50 p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2 shadow-sm">
+          <div className="flex items-center gap-2 px-3 py-2 bg-surface-container-low rounded-xl md:w-56">
+            <Icon name="location_city" className="text-primary text-[18px]" />
+            <select
+              aria-label="Select City Hub"
+              value={selectedCity}
+              onChange={(e) => {
+                onSelectCity(e.target.value as CityHub);
+                setSelectedNeighborhoods([]);
+              }}
+              className="w-full bg-transparent text-xs font-bold text-on-surface focus:outline-none cursor-pointer"
+            >
+              {CITY_HUBS.map((hub) => (
+                <option key={hub.id} value={hub.id}>
+                  {hub.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex-1 flex items-center gap-2 px-3 py-2">
+            <Icon name="search" className="text-outline text-[18px]" />
+            <input
+              type="text"
+              aria-label="Filter companions by interest, name, or area"
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search by interest (stepwell, theatre, pour-over), companion name, or area..."
+              className="w-full bg-transparent text-xs md:text-sm font-medium text-on-surface placeholder:text-outline focus:outline-none"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                className="text-xs font-semibold text-outline hover:text-primary"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 px-1">
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(true)}
+              className="lg:hidden flex-1 md:flex-none px-3.5 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold text-on-surface flex items-center justify-center gap-1.5 border border-outline-variant/40"
+            >
+              <Icon name="tune" className="text-[16px]" />
+              Filters
+            </button>
+
+            <div className="flex items-center bg-surface-container-low p-1 rounded-xl border border-outline-variant/30">
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors ${
+                  viewMode === 'grid'
+                    ? 'bg-surface-container-lowest text-primary shadow-xs'
+                    : 'text-on-surface-variant'
+                }`}
+              >
+                <Icon name="grid_view" className="text-[15px]" />
+                Grid
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('map')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors ${
+                  viewMode === 'map'
+                    ? 'bg-surface-container-lowest text-primary shadow-xs'
+                    : 'text-on-surface-variant'
+                }`}
+              >
+                <Icon name="map" className="text-[15px]" />
+                Venue Map
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Activity Strip */}
+        <div className="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button
+            type="button"
+            onClick={() => setSelectedActivity('All')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors min-h-[36px] ${
+              selectedActivity === 'All'
+                ? 'bg-on-surface text-white'
+                : 'bg-surface-container-lowest/90 border border-outline-variant/40 text-on-surface-variant hover:border-primary/40'
+            }`}
+          >
+            All Formats
+          </button>
+          {ACTIVITY_FORMATS.map((act) => {
+            const active = selectedActivity === act.id;
+            return (
+              <button
+                key={act.id}
+                type="button"
+                onClick={() => setSelectedActivity(act.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors min-h-[36px] ${
+                  active
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'bg-surface-container-lowest/90 border border-outline-variant/40 text-on-surface-variant hover:border-primary/40'
+                }`}
+              >
+                <span>{act.emoji}</span>
+                {act.label}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Main Split */}
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        <aside className="hidden lg:block w-[320px] shrink-0 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 sticky top-24 shadow-xs">
+          {renderFiltersContent()}
+        </aside>
+
+        <div className="flex-1 min-w-0 w-full space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-surface-container-lowest rounded-2xl border border-outline-variant/35 px-4 py-3">
+            <div className="text-xs font-semibold text-on-surface-variant">
+              Showing{' '}
+              <span className="font-extrabold text-on-surface tabular-nums">
+                {filteredCompanions.length}
+              </span>{' '}
+              approved companions in{' '}
+              <span className="font-bold text-primary">{selectedCity}</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label htmlFor="sort-companions" className="text-xs font-semibold text-on-surface-variant">
+                Sort:
+              </label>
+              <select
+                id="sort-companions"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                className="bg-surface-container-low border border-outline-variant/40 rounded-xl px-3 py-1.5 text-xs font-bold text-on-surface"
+              >
+                <option value="recommended">Recommended</option>
+                <option value="rating">Highest Rated</option>
+                <option value="rate-low">Honorarium: Low to High</option>
+                <option value="rate-high">Honorarium: High to Low</option>
+              </select>
+            </div>
+          </div>
+
+          {filteredCompanions.length === 0 ? (
+            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-10 text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-primary-fixed/40 text-primary flex items-center justify-center mx-auto">
+                <Icon name="search_off" className="text-[24px]" />
+              </div>
+              <h3 className="text-base font-bold text-on-surface">
+                No approved companions match these filters in {selectedCity}
+              </h3>
+              <p className="text-xs text-on-surface-variant max-w-md mx-auto">
+                Try broadening your honorarium cap, switching neighborhoods, or clearing
+                activity filters.
+              </p>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-colors"
+              >
+                Reset Discovery Filters
+              </button>
+            </div>
+          ) : viewMode === 'map' ? (
+            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div className="lg:col-span-7 relative rounded-2xl overflow-hidden border border-outline-variant/40 bg-[#f2efe8] min-h-[380px] flex flex-col justify-between p-4">
+                <svg
+                  viewBox="0 0 600 380"
+                  className="absolute inset-0 w-full h-full opacity-80"
+                  aria-label={`${selectedCity} Public Companion Zones Map`}
+                >
+                  <rect width="600" height="380" fill="#f3efe7" />
+                  <path d="M 40 90 Q 220 40 360 140 T 560 110" stroke="#d8d1c5" strokeWidth="12" fill="none" />
+                  <path d="M 80 310 Q 260 220 420 260 T 570 220" stroke="#d8d1c5" strokeWidth="10" fill="none" />
+                  <circle cx="290" cy="185" r="78" fill="#9cf2e8" fillOpacity="0.28" stroke="#006860" strokeDasharray="5 5" />
+                </svg>
+
+                <div className="relative z-10 flex items-center justify-between">
+                  <span className="px-3 py-1.5 rounded-xl bg-surface-container-lowest/95 border border-outline-variant/40 text-xs font-bold text-on-surface shadow-xs flex items-center gap-1.5">
+                    <Icon name="radar" className="text-tertiary text-[16px]" />
+                    {selectedCity} Public Meetup Districts
+                  </span>
+                </div>
+
+                <div className="relative z-10 flex flex-wrap gap-2.5 my-auto py-8 justify-center">
+                  {filteredCompanions.map((comp) => {
+                    const selected = activeMapCompanion?.id === comp.id;
+                    return (
+                      <button
+                        key={comp.id}
+                        type="button"
+                        onClick={() => setActiveMapCompanionId(comp.id)}
+                        className={`px-3 py-2 rounded-2xl border shadow-md flex items-center gap-2 transition-all ${
+                          selected
+                            ? 'bg-primary text-white border-primary scale-105'
+                            : 'bg-surface-container-lowest text-on-surface border-outline-variant/50 hover:border-primary'
+                        }`}
+                      >
+                        <SafeImage
+                          src={comp.avatar}
+                          alt={comp.name}
+                          fallbackText={comp.name}
+                          className="w-7 h-7 rounded-full object-cover border border-white/60"
+                        />
+                        <div className="text-left">
+                          <div className="text-xs font-bold leading-tight">{comp.name}</div>
+                          <div className={`text-[10px] tabular-nums ${selected ? 'text-white/90' : 'text-on-surface-variant'}`}>
+                            ₹{comp.hourlyRate}/hr
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="relative z-10 text-[11px] font-semibold text-on-surface-variant bg-surface-container-lowest/90 px-3 py-1.5 rounded-xl self-start border border-outline-variant/30">
+                  Coarse neighborhood areas only — exact private addresses never exposed
+                </div>
+              </div>
+
+              {activeMapCompanion && (
+                <div className="lg:col-span-5 flex flex-col justify-between bg-surface-container-low/70 rounded-2xl border border-outline-variant/40 p-5 space-y-4">
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-3.5">
+                      <SafeImage
+                        src={activeMapCompanion.avatar}
+                        alt={activeMapCompanion.avatarAlt}
+                        fallbackText={activeMapCompanion.name}
+                        className="w-16 h-16 rounded-2xl object-cover border border-outline-variant/40 shrink-0"
+                      />
+                      <div>
+                        <h3 className="text-lg font-extrabold text-on-surface">
+                          {activeMapCompanion.name}
+                        </h3>
+                        <p className="text-xs font-semibold text-primary">
+                          {activeMapCompanion.tagline}
+                        </p>
+                        <p className="text-xs text-on-surface-variant mt-1">
+                          {activeMapCompanion.neighborhood}
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-xs text-on-surface-variant leading-relaxed">
+                      {activeMapCompanion.bio}
+                    </p>
+                  </div>
+                  <div className="pt-3 border-t border-outline-variant/30 flex items-center justify-between gap-3">
+                    <div className="text-lg font-extrabold text-on-surface tabular-nums">
+                      ₹{activeMapCompanion.hourlyRate}
+                      <span className="text-xs font-medium text-on-surface-variant">/hr</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenProfile(activeMapCompanion)}
+                      className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold"
+                    >
+                      View Profile & Book
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+              {filteredCompanions.map((comp) => {
+                const isSaved = savedIds.includes(comp.id);
+                return (
+                  <article
+                    key={comp.id}
+                    className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="relative h-60 bg-surface-container-high overflow-hidden">
+                        <SafeImage
+                          src={comp.avatar}
+                          alt={comp.avatarAlt}
+                          fallbackText={comp.name}
+                          className="w-full h-full object-cover object-top"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+
+                        <div className="absolute top-3 left-3 right-14 flex items-center gap-1.5">
+                          <span className="px-2.5 py-1 rounded-lg bg-tertiary text-white text-[11px] font-bold flex items-center gap-1 shadow-sm truncate">
+                            <Icon name="verified_user" filled className="text-[13px] shrink-0" />
+                            <span className="truncate">
+                              Tier {comp.vettingTier} • {comp.verificationLabel}
+                            </span>
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          aria-label={isSaved ? `Unsave ${comp.name}` : `Save ${comp.name}`}
+                          onClick={() => onToggleSave(comp.id)}
+                          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-primary flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+                        >
+                          <Icon name="favorite" filled={isSaved} className="text-[18px]" />
+                        </button>
+
+                        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between text-white">
+                          <div>
+                            <h2 className="text-lg font-extrabold leading-tight">
+                              {comp.name}, {comp.age}
+                            </h2>
+                            <p className="text-[11px] font-medium text-white/90 flex items-center gap-1 mt-0.5">
+                              <Icon name="location_on" className="text-[13px]" />
+                              {comp.neighborhood}
+                            </p>
+                          </div>
+                          <div className="px-2 py-1 rounded-lg bg-black/55 backdrop-blur-sm text-xs font-extrabold tabular-nums flex items-center gap-1">
+                            <Icon name="star" filled className="text-amber-300 text-[14px]" />
+                            {comp.rating.toFixed(2)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-4 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-xs font-bold text-primary truncate">{comp.tagline}</p>
+                          <div className="flex items-center gap-1 shrink-0">
+                            {comp.isSponsored && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 text-[10px] font-bold">
+                                Sponsored
+                              </span>
+                            )}
+                            {comp.isDemo && (
+                              <span className="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-[10px] font-semibold">
+                                Sample
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-2">
+                          {comp.bio}
+                        </p>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {comp.activities.slice(0, 3).map((act) => (
+                            <span
+                              key={act}
+                              className="px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface text-[11px] font-semibold border border-outline-variant/30"
+                            >
+                              {act}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="flex items-center justify-between text-[11px] text-on-surface-variant pt-1">
+                          <span className="flex items-center gap-1">
+                            <Icon name="translate" className="text-[14px] text-outline" />
+                            {comp.languages.join(', ')}
+                          </span>
+                          <span className="tabular-nums font-semibold">
+                            {comp.reviewCount} reviews
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="px-4 py-3.5 bg-surface-container-low/65 border-t border-outline-variant/30 flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-base font-extrabold text-on-surface tabular-nums">
+                          ₹{comp.hourlyRate}
+                          <span className="text-[11px] font-medium text-on-surface-variant">
+                            /hr
+                          </span>
+                        </div>
+                        <div className="text-[10px] font-semibold text-outline tabular-nums">
+                          Min {comp.minHours} hrs • Public Venue
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setQuickEnquiryTarget(comp);
+                            setEnquiryActivity(comp.activities[0] || 'Cafe Chats');
+                            setEnquiryNote('');
+                          }}
+                          className="px-3 py-2 rounded-xl border border-outline-variant/60 bg-surface-container-lowest text-xs font-bold text-on-surface hover:bg-surface-container transition-colors min-h-[38px]"
+                        >
+                          Enquire
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onOpenProfile(comp)}
+                          className="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-colors min-h-[38px]"
+                        >
+                          Profile
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile Filter Drawer */}
+      {mobileFiltersOpen && (
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
+          <div className="bg-surface-container-lowest w-full md:max-w-md max-h-[85vh] overflow-y-auto rounded-t-3xl md:rounded-3xl p-5 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
+              <span className="text-sm font-extrabold text-on-surface">
+                Filter Companions
+              </span>
+              <button
+                type="button"
+                aria-label="Close filters"
+                onClick={() => setMobileFiltersOpen(false)}
+                className="p-1.5 rounded-xl bg-surface-container-low text-on-surface"
+              >
+                <Icon name="close" className="text-[18px]" />
+              </button>
+            </div>
+            {renderFiltersContent()}
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(false)}
+              className="w-full py-3 rounded-xl bg-primary text-white text-xs font-bold"
+            >
+              Show {filteredCompanions.length} Companions
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Enquiry Modal */}
+      {quickEnquiryTarget && (
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface-container-lowest w-full max-w-md rounded-3xl border border-outline-variant/40 p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <SafeImage
+                  src={quickEnquiryTarget.avatar}
+                  alt={quickEnquiryTarget.name}
+                  fallbackText={quickEnquiryTarget.name}
+                  className="w-11 h-11 rounded-xl object-cover"
+                />
+                <div>
+                  <h3 className="text-sm font-extrabold text-on-surface">
+                    Quick Platonic Enquiry • {quickEnquiryTarget.name}
+                  </h3>
+                  <p className="text-[11px] text-on-surface-variant">
+                    Avg response {quickEnquiryTarget.avgResponse} • Moderated intro
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close enquiry dialog"
+                onClick={() => setQuickEnquiryTarget(null)}
+                className="p-1.5 rounded-xl hover:bg-surface-container-low"
+              >
+                <Icon name="close" className="text-[18px]" />
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">
+                  Topic / Public Activity
+                </label>
+                <select
+                  value={enquiryActivity}
+                  onChange={(e) => setEnquiryActivity(e.target.value)}
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2.5 text-xs font-semibold"
+                >
+                  {quickEnquiryTarget.activities.map((act) => (
+                    <option key={act} value={act}>
+                      {act}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">
+                  Short Public Meetup Intro
+                </label>
+                <textarea
+                  rows={3}
+                  value={enquiryNote}
+                  onChange={(e) => setEnquiryNote(e.target.value)}
+                  placeholder="Share preferred public cafe, timing, or cultural topic..."
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const targetName = quickEnquiryTarget.name;
+                  setQuickEnquiryTarget(null);
+                  onToast(`Moderated enquiry sent to ${targetName}.`, 'teal');
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-colors"
+              >
+                Send Moderated Enquiry
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = quickEnquiryTarget;
+                  setQuickEnquiryTarget(null);
+                  onOpenProfile(target);
+                }}
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold text-on-surface hover:bg-surface-container"
+              >
+                Full Profile
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

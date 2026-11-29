@@ -1,0 +1,530 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { INITIAL_SUBSCRIPTION_PLANS } from '../src/data/cmsContent';
+import {
+  INITIAL_BOOKINGS,
+  INITIAL_CHAT_MESSAGES,
+  INITIAL_COMPANIONS,
+  INITIAL_INCOMING_REQUEST,
+} from '../src/data/sathiData';
+
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'sathi-data')
+  : path.resolve(process.cwd(), 'data');
+
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+export const db = new DatabaseSync(path.join(DATA_DIR, 'sathi.db'));
+
+db.exec(`
+  PRAGMA journal_mode = WAL;
+  PRAGMA foreign_keys = ON;
+
+  CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    auth_user_id TEXT UNIQUE,
+    role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer', 'companion', 'moderator', 'admin')),
+    display_name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    phone TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    city TEXT NOT NULL DEFAULT 'Jaipur',
+    kyc_status TEXT NOT NULL DEFAULT 'KYC Verified',
+    liveness_completed INTEGER NOT NULL DEFAULT 0,
+    age_confirmed INTEGER NOT NULL DEFAULT 1,
+    platonic_consent INTEGER NOT NULL DEFAULT 1,
+    active_plan_key TEXT NOT NULL DEFAULT 'customer-plus',
+    enquiries_remaining INTEGER NOT NULL DEFAULT 4,
+    enquiries_total INTEGER NOT NULL DEFAULT 10,
+    is_deleted INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    role TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS admin_credentials (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    email TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    claimed_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS companions (
+    id TEXT PRIMARY KEY,
+    slug TEXT UNIQUE NOT NULL,
+    owner_user_id TEXT,
+    status TEXT NOT NULL DEFAULT 'approved' CHECK (status IN ('draft', 'pending_review', 'approved', 'changes_requested', 'suspended')),
+    is_demo INTEGER NOT NULL DEFAULT 1,
+    is_sponsored INTEGER NOT NULL DEFAULT 0,
+    accepting_bookings INTEGER NOT NULL DEFAULT 1,
+    name TEXT NOT NULL,
+    age INTEGER NOT NULL CHECK (age >= 18),
+    tagline TEXT NOT NULL,
+    city TEXT NOT NULL,
+    neighborhood TEXT NOT NULL,
+    neighborhood_key TEXT NOT NULL,
+    rating REAL NOT NULL DEFAULT 5.0,
+    review_count INTEGER NOT NULL DEFAULT 0,
+    hourly_rate INTEGER NOT NULL CHECK (hourly_rate >= 500 AND hourly_rate <= 5000),
+    min_hours INTEGER NOT NULL DEFAULT 2,
+    vetting_tier INTEGER NOT NULL DEFAULT 3,
+    verification_label TEXT NOT NULL,
+    languages_json TEXT NOT NULL,
+    bio TEXT NOT NULL,
+    extended_bio TEXT NOT NULL,
+    interests_json TEXT NOT NULL,
+    activities_json TEXT NOT NULL,
+    activity_categories_json TEXT NOT NULL,
+    preferred_venues_json TEXT NOT NULL,
+    avatar TEXT NOT NULL,
+    avatar_alt TEXT NOT NULL,
+    available_today INTEGER NOT NULL DEFAULT 1,
+    weekend_only INTEGER NOT NULL DEFAULT 0,
+    member_since TEXT NOT NULL,
+    completion_rate TEXT NOT NULL,
+    avg_response TEXT NOT NULL,
+    public_spots_json TEXT NOT NULL,
+    permitted_activities_json TEXT NOT NULL,
+    availability_matrix_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_companions_status_city ON companions(status, city);
+
+  CREATE TABLE IF NOT EXISTS saved_profiles (
+    user_id TEXT NOT NULL,
+    companion_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, companion_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS bookings (
+    id TEXT PRIMARY KEY,
+    customer_id TEXT NOT NULL,
+    companion_id TEXT NOT NULL,
+    companion_name TEXT NOT NULL,
+    companion_role TEXT NOT NULL,
+    companion_avatar TEXT NOT NULL,
+    companion_rating REAL NOT NULL,
+    companion_walks INTEGER NOT NULL,
+    activity_title TEXT NOT NULL,
+    venue_name TEXT NOT NULL,
+    venue_area TEXT NOT NULL,
+    date_label TEXT NOT NULL,
+    time_range TEXT NOT NULL,
+    duration_hours REAL NOT NULL,
+    base_fee INTEGER NOT NULL,
+    platform_fee INTEGER NOT NULL,
+    gst_fee INTEGER NOT NULL,
+    escrow_amount INTEGER NOT NULL,
+    payment_method TEXT NOT NULL,
+    payment_status TEXT NOT NULL DEFAULT 'authorized_test',
+    status TEXT NOT NULL CHECK (status IN ('requested', 'live', 'upcoming', 'past', 'cancelled', 'declined')),
+    remaining_minutes INTEGER,
+    coordinates TEXT,
+    reviewed INTEGER NOT NULL DEFAULT 0,
+    idempotency_key TEXT UNIQUE,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_bookings_customer ON bookings(customer_id, status);
+  CREATE INDEX IF NOT EXISTS idx_bookings_companion ON bookings(companion_id, status);
+
+  CREATE TABLE IF NOT EXISTS booking_events (
+    id TEXT PRIMARY KEY,
+    booking_id TEXT NOT NULL,
+    actor_user_id TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    note TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS messages (
+    id TEXT PRIMARY KEY,
+    booking_id TEXT NOT NULL,
+    sender_user_id TEXT,
+    sender TEXT NOT NULL CHECK (sender IN ('companion', 'user', 'system')),
+    text TEXT NOT NULL,
+    time_label TEXT NOT NULL,
+    status TEXT,
+    landmark_image TEXT,
+    landmark_label TEXT,
+    system_title TEXT,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS reviews (
+    id TEXT PRIMARY KEY,
+    booking_id TEXT UNIQUE NOT NULL,
+    companion_id TEXT NOT NULL,
+    author_user_id TEXT NOT NULL,
+    author_name TEXT NOT NULL,
+    initials TEXT NOT NULL,
+    rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+    tags_json TEXT NOT NULL,
+    comment TEXT NOT NULL,
+    activity_title TEXT NOT NULL,
+    duration_label TEXT NOT NULL,
+    boundary_flagged INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS incoming_requests (
+    id TEXT PRIMARY KEY,
+    client_name TEXT NOT NULL,
+    client_avatar TEXT NOT NULL,
+    verification_note TEXT NOT NULL,
+    escrow_amount INTEGER NOT NULL,
+    activity_title TEXT NOT NULL,
+    date_time_label TEXT NOT NULL,
+    duration_label TEXT NOT NULL,
+    venue_name TEXT NOT NULL,
+    client_note TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'accepted', 'reschedule_sent'))
+  );
+
+  CREATE TABLE IF NOT EXISTS subscription_plans (
+    key TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    audience TEXT NOT NULL CHECK (audience IN ('customer', 'companion')),
+    monthly_price_inr INTEGER NOT NULL,
+    annual_price_inr INTEGER NOT NULL,
+    badge TEXT NOT NULL,
+    highlighted INTEGER NOT NULL DEFAULT 0,
+    enquiries_limit INTEGER NOT NULL,
+    features_json TEXT NOT NULL,
+    active INTEGER NOT NULL DEFAULT 1
+  );
+
+  CREATE TABLE IF NOT EXISTS support_tickets (
+    id TEXT PRIMARY KEY,
+    user_id TEXT,
+    category TEXT NOT NULL,
+    booking_ref TEXT,
+    description TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS payment_provider_events (
+    event_id TEXT PRIMARY KEY,
+    provider TEXT NOT NULL,
+    event_type TEXT NOT NULL,
+    payload_summary TEXT NOT NULL,
+    processed_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS admin_audit_logs (
+    id TEXT PRIMARY KEY,
+    actor_name TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target_type TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  );
+`);
+
+try {
+  db.exec(`ALTER TABLE users ADD COLUMN auth_user_id TEXT UNIQUE`);
+} catch {
+  // column already exists
+}
+
+export function normalizePhone(raw: string): string {
+  const cleaned = raw.replace(/[\s\-().]/g, '');
+  if (!cleaned) return '';
+  if (cleaned.startsWith('+')) return cleaned;
+  const digits = cleaned.replace(/\D/g, '');
+  if (digits.length === 10 && /^[6-9]/.test(digits)) {
+    return `+91${digits}`;
+  }
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+${digits}`;
+  }
+  return cleaned;
+}
+
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+export function verifyPassword(password: string, storedHash: string): boolean {
+  const [salt, keyHex] = storedHash.split(':');
+  if (!salt || !keyHex) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const storedBuf = Buffer.from(keyHex, 'hex');
+  if (derived.length !== storedBuf.length) return false;
+  return crypto.timingSafeEqual(derived, storedBuf);
+}
+
+export function hashToken(token: string): string {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+export function seedDatabaseIfEmpty(): void {
+  const userCount = db.prepare('SELECT COUNT(*) AS count FROM users').get() as { count: number };
+  if (userCount.count === 0) {
+    const now = new Date().toISOString();
+    const demoPassHash = hashPassword(crypto.randomBytes(16).toString('hex'));
+
+    const insertUser = db.prepare(`
+      INSERT INTO users (
+        id, role, display_name, email, phone, password_hash, city,
+        kyc_status, liveness_completed, active_plan_key, enquiries_remaining, enquiries_total, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    insertUser.run(
+      'usr-aarav-demo',
+      'customer',
+      'Aarav S.',
+      'aarav.s@example.in',
+      '+91 98*** **412',
+      demoPassHash,
+      'Jaipur',
+      'KYC Verified',
+      0,
+      'customer-plus',
+      4,
+      10,
+      now
+    );
+
+    insertUser.run(
+      'usr-aanya-demo',
+      'companion',
+      'Aanya S.',
+      'aanya.s@example.in',
+      '+91 98*** **811',
+      demoPassHash,
+      'Jaipur',
+      'KYC Verified',
+      1,
+      'companion-pro',
+      200,
+      200,
+      now
+    );
+
+    db.prepare(`INSERT OR IGNORE INTO saved_profiles (user_id, companion_id, created_at) VALUES (?, ?, ?)`).run(
+      'usr-aarav-demo',
+      'aanya-s',
+      now
+    );
+  }
+
+  const companionCount = db.prepare('SELECT COUNT(*) AS count FROM companions').get() as { count: number };
+  if (companionCount.count === 0) {
+    const now = new Date().toISOString();
+    const insertComp = db.prepare(`
+      INSERT INTO companions (
+        id, slug, owner_user_id, status, is_demo, is_sponsored, accepting_bookings,
+        name, age, tagline, city, neighborhood, neighborhood_key, rating, review_count,
+        hourly_rate, min_hours, vetting_tier, verification_label, languages_json,
+        bio, extended_bio, interests_json, activities_json, activity_categories_json,
+        preferred_venues_json, avatar, avatar_alt, available_today, weekend_only,
+        member_since, completion_rate, avg_response, public_spots_json,
+        permitted_activities_json, availability_matrix_json, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    for (const c of INITIAL_COMPANIONS) {
+      insertComp.run(
+        c.id,
+        c.slug,
+        c.id === 'aanya-s' ? 'usr-aanya-demo' : null,
+        'approved',
+        1,
+        c.id === 'pooja-r' ? 1 : 0,
+        1,
+        c.name,
+        c.age,
+        c.tagline,
+        c.city,
+        c.neighborhood,
+        c.neighborhoodKey,
+        c.rating,
+        c.reviewCount,
+        c.hourlyRate,
+        c.minHours,
+        c.vettingTier,
+        c.verificationLabel,
+        JSON.stringify(c.languages),
+        c.bio,
+        c.extendedBio,
+        JSON.stringify(c.interests),
+        JSON.stringify(c.activities),
+        JSON.stringify(c.activityCategories),
+        JSON.stringify(c.preferredVenues),
+        c.avatar,
+        c.avatarAlt,
+        c.availableToday ? 1 : 0,
+        c.weekendOnly ? 1 : 0,
+        c.memberSince,
+        c.completionRate,
+        c.avgResponse,
+        JSON.stringify(c.publicSpots),
+        JSON.stringify(c.permittedActivities),
+        JSON.stringify(c.availabilityMatrix),
+        now
+      );
+
+      for (const rev of c.reviews) {
+        db.prepare(`
+          INSERT OR IGNORE INTO reviews (
+            id, booking_id, companion_id, author_user_id, author_name, initials,
+            rating, tags_json, comment, activity_title, duration_label, boundary_flagged, created_at
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `).run(
+          rev.id,
+          `seed-${rev.id}`,
+          c.id,
+          'usr-seed',
+          rev.author,
+          rev.initials,
+          rev.rating,
+          JSON.stringify(['Strictly Platonic']),
+          rev.comment,
+          rev.activity,
+          rev.duration,
+          0,
+          rev.date
+        );
+      }
+    }
+  }
+
+  const bookingCount = db.prepare('SELECT COUNT(*) AS count FROM bookings').get() as { count: number };
+  if (bookingCount.count === 0) {
+    const now = new Date().toISOString();
+    const insertBk = db.prepare(`
+      INSERT INTO bookings (
+        id, customer_id, companion_id, companion_name, companion_role, companion_avatar,
+        companion_rating, companion_walks, activity_title, venue_name, venue_area,
+        date_label, time_range, duration_hours, base_fee, platform_fee, gst_fee,
+        escrow_amount, payment_method, payment_status, status, remaining_minutes,
+        coordinates, reviewed, idempotency_key, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    for (const b of INITIAL_BOOKINGS) {
+      const baseFee = Math.max(0, b.escrowAmount - 177);
+      insertBk.run(
+        b.id,
+        'usr-aarav-demo',
+        b.companionId,
+        b.companionName,
+        b.companionRole,
+        b.companionAvatar,
+        b.companionRating,
+        b.companionWalks,
+        b.activityTitle,
+        b.venueName,
+        b.venueArea,
+        b.dateLabel,
+        b.timeRange,
+        b.durationHours,
+        baseFee,
+        150,
+        27,
+        b.escrowAmount,
+        'UPI (Sandbox)',
+        b.status === 'past' ? 'settled' : 'authorized_test',
+        b.status,
+        b.remainingMinutes ?? null,
+        b.coordinates ?? null,
+        b.reviewed ? 1 : 0,
+        `seed-${b.id}`,
+        now
+      );
+    }
+  }
+
+  const msgCount = db.prepare('SELECT COUNT(*) AS count FROM messages').get() as { count: number };
+  if (msgCount.count === 0) {
+    const now = new Date().toISOString();
+    const insertMsg = db.prepare(`
+      INSERT INTO messages (
+        id, booking_id, sender_user_id, sender, text, time_label, status,
+        landmark_image, landmark_label, system_title, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    for (const m of INITIAL_CHAT_MESSAGES) {
+      insertMsg.run(
+        m.id,
+        'STH-JP-8842',
+        m.sender === 'user' ? 'usr-aarav-demo' : null,
+        m.sender,
+        m.text,
+        m.time,
+        m.status ?? null,
+        m.landmarkImage ?? null,
+        m.landmarkLabel ?? null,
+        m.systemTitle ?? null,
+        now
+      );
+    }
+  }
+
+  const reqCount = db.prepare('SELECT COUNT(*) AS count FROM incoming_requests').get() as { count: number };
+  if (reqCount.count === 0) {
+    const r = INITIAL_INCOMING_REQUEST;
+    db.prepare(`
+      INSERT INTO incoming_requests (
+        id, client_name, client_avatar, verification_note, escrow_amount,
+        activity_title, date_time_label, duration_label, venue_name, client_note, status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      r.id,
+      r.clientName,
+      r.clientAvatar,
+      r.verificationNote,
+      r.escrowAmount,
+      r.activityTitle,
+      r.dateTimeLabel,
+      r.durationLabel,
+      r.venueName,
+      r.clientNote,
+      r.status
+    );
+  }
+
+  const planCount = db.prepare('SELECT COUNT(*) AS count FROM subscription_plans').get() as { count: number };
+  if (planCount.count === 0) {
+    const insertPlan = db.prepare(`
+      INSERT INTO subscription_plans (
+        key, name, audience, monthly_price_inr, annual_price_inr,
+        badge, highlighted, enquiries_limit, features_json, active
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    for (const p of INITIAL_SUBSCRIPTION_PLANS) {
+      insertPlan.run(
+        p.key,
+        p.name,
+        p.audience,
+        p.monthlyPriceInr,
+        p.annualPriceInr,
+        p.badge,
+        p.highlighted ? 1 : 0,
+        p.enquiriesLimit,
+        JSON.stringify(p.features),
+        p.active ? 1 : 0
+      );
+    }
+  }
+}

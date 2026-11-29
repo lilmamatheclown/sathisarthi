@@ -1,0 +1,530 @@
+import React, { useState } from 'react';
+import { ACTIVITY_FORMATS, CITY_HUBS, JAIPUR_VENUES } from '../../data/sathiData';
+import { CityHub, Companion } from '../../types/sathi';
+import { Icon } from '../common/Icon';
+import { SafeImage } from '../common/SafeImage';
+
+interface CompanionOnboardingWizardProps {
+  selectedCity: CityHub;
+  onSubmitApplication: (payload: {
+    name: string;
+    age: number;
+    tagline: string;
+    city: CityHub;
+    neighborhood: string;
+    hourlyRate: number;
+    bio: string;
+    activities: string[];
+    languages: string[];
+    availableToday: boolean;
+    zeroRomanceOath: true;
+    publicVenuesOath: true;
+  }) => Promise<Companion>;
+  onOpenAdmin: () => void;
+  onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
+}
+
+const SAMPLE_AVATAR =
+  'https://lh3.googleusercontent.com/aida-public/AB6AXuDXScQ9UkBCU2GQXdf_zxBYEtQ2habw7WXZMDKva3ojv3eU-SSkVIqCT0MC9o9ow30l_u3Zn0in6gJO0UEOevhsHOTXs8DT3itxRm63dohs0yrKB1sUjbmILToG6gXXH-R1V_map9Ybyetw4fUU_5Dwnam43lyEk24bYv6HaqDJOZ6jH6CVHMRZcNcyIke4B2O9k2PBwY8vxRnOoBfV8w8cMGACCYVD5EbBIpcDtTZ2';
+
+export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps> = ({
+  selectedCity,
+  onSubmitApplication,
+  onOpenAdmin,
+  onToast,
+}) => {
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(2);
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedCompanion, setSubmittedCompanion] = useState<Companion | null>(null);
+
+  // Step 1: Eligibility & Contact
+  const [fullName, setFullName] = useState('Kavya M.');
+  const [age, setAge] = useState(27);
+  const [phone, setPhone] = useState('+91 98290 44120');
+  const [city, setCity] = useState<CityHub>(selectedCity);
+
+  // Step 2: Public Profile & Live Card Preview
+  const [tagline, setTagline] = useState('Curator & Heritage Tea Host');
+  const [neighborhood, setNeighborhood] = useState('C-Scheme & Civil Lines');
+  const [selectedInterests, setSelectedInterests] = useState<string[]>([
+    'Heritage Walks',
+    'Cafe Chats',
+    'Art Galleries',
+  ]);
+  const [bio, setBio] = useState(
+    'Museum educator & bookshop regular. Always happy to walk through quiet galleries, decode local craft markets, and share pour-over coffee.'
+  );
+
+  // Step 3: Rates, Escrow Bank & Availability
+  const [hourlyRate, setHourlyRate] = useState(850);
+  const [upiSettlement, setUpiSettlement] = useState('kavya.host@okhdfcbank');
+  const [availableToday, setAvailableToday] = useState(true);
+
+  // Step 4: Aadhaar & Zero-Romance Pledge
+  const [aadhaarLast4, setAadhaarLast4] = useState('7842');
+  const [zeroRomanceOath, setZeroRomanceOath] = useState(true);
+  const [publicVenuesOath, setPublicVenuesOath] = useState(true);
+
+  const toggleInterest = (label: string) => {
+    setSelectedInterests((prev) =>
+      prev.includes(label) ? prev.filter((item) => item !== label) : [...prev, label]
+    );
+  };
+
+  const handlePublish = async () => {
+    if (!zeroRomanceOath || !publicVenuesOath) {
+      onToast(
+        'Both Zero-Romance and Public Venues Only oaths are required to submit.',
+        'terracotta'
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const created = await onSubmitApplication({
+        name: fullName.trim() || 'Kavya M.',
+        age: Math.max(18, age),
+        tagline: tagline.trim() || 'Verified Sathi Host',
+        city,
+        neighborhood: neighborhood.trim() || 'C-Scheme',
+        hourlyRate,
+        bio: bio.trim(),
+        activities:
+          selectedInterests.length > 0 ? selectedInterests : ['Cafe Chats', 'Heritage Walks'],
+        languages: ['English', 'Hindi'],
+        availableToday,
+        zeroRomanceOath: true,
+        publicVenuesOath: true,
+      });
+      setSubmittedCompanion(created);
+    } catch (err) {
+      onToast(
+        err instanceof Error ? err.message : 'Unable to submit companion application.',
+        'terracotta'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (submittedCompanion) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 md:px-8 pt-8 pb-24">
+        <div className="bg-surface-container-lowest rounded-3xl border border-tertiary/40 p-6 md:p-8 shadow-md space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed text-xs font-extrabold">
+            <Icon name="pending_actions" className="text-[16px]" />
+            Status: Pending Admin Moderation
+          </div>
+          <h1 className="text-2xl font-extrabold text-on-surface">
+            Application Submitted for {submittedCompanion.name}
+          </h1>
+          <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
+            Your listing ({submittedCompanion.city} • ₹{submittedCompanion.hourlyRate}/hr) is
+            stored in our moderation queue. To enforce 18+ safety and zero romantic
+            solicitation, new profiles only become visible in public Marketplace Discovery
+            and sitemap.xml after Admin approval.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold"
+            >
+              Open Admin Moderation Console →
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSubmittedCompanion(null);
+                setStep(2);
+              }}
+              className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface"
+            >
+              Submit Another Application
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-14 space-y-6">
+      {/* Header & Stepper */}
+      <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 md:p-6 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+              Companion Registration & Onboarding
+            </span>
+            <h1 className="text-xl md:text-2xl font-extrabold text-on-surface mt-0.5">
+              Host Verified Platonic Experiences on Sathi
+            </h1>
+          </div>
+          <button
+            type="button"
+            onClick={() => onToast('Onboarding draft saved safely.', 'teal')}
+            className="px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface border border-outline-variant/40 self-start"
+          >
+            Save Draft
+          </button>
+        </div>
+
+        {/* 4-Step Indicator */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+          {[
+            { num: 1 as const, label: '1. Eligibility & Phone' },
+            { num: 2 as const, label: '2. Public Profile' },
+            { num: 3 as const, label: '3. Rates & Escrow' },
+            { num: 4 as const, label: '4. Aadhaar & Oath' },
+          ].map((s) => (
+            <button
+              key={s.num}
+              type="button"
+              onClick={() => setStep(s.num)}
+              className={`py-2.5 px-3 rounded-xl text-xs font-bold text-left border transition-all ${
+                step === s.num
+                  ? 'bg-primary text-white border-primary shadow-sm'
+                  : step > s.num
+                    ? 'bg-tertiary-fixed/50 text-on-tertiary-fixed border-tertiary/30'
+                    : 'bg-surface-container-low text-on-surface-variant border-outline-variant/30'
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 60/40 Desktop Layout: Form + Live Public Card Preview */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section className="lg:col-span-7 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-7 shadow-xs space-y-5">
+          {step === 1 && (
+            <div className="space-y-4">
+              <h2 className="text-lg font-extrabold text-on-surface">
+                Step 1: 18+ Eligibility & City Hub
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                    Public Display Alias
+                  </label>
+                  <input
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                    Verified Age (18+ Mandatory)
+                  </label>
+                  <input
+                    type="number"
+                    min={18}
+                    max={75}
+                    value={age}
+                    onChange={(e) => setAge(Number(e.target.value))}
+                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                    Primary Metro City
+                  </label>
+                  <select
+                    value={city}
+                    onChange={(e) => setCity(e.target.value as CityHub)}
+                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
+                  >
+                    {CITY_HUBS.map((h) => (
+                      <option key={h.id} value={h.id}>
+                        {h.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                    SIM-Verified Mobile (+91)
+                  </label>
+                  <input
+                    type="text"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold tabular-nums"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4">
+              <h2 className="text-lg font-extrabold text-on-surface">
+                Step 2: Public Profile & Platonic Hangouts
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                    Professional / Cultural Tagline
+                  </label>
+                  <input
+                    type="text"
+                    value={tagline}
+                    onChange={(e) => setTagline(e.target.value)}
+                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                    Preferred Public Neighborhoods
+                  </label>
+                  <input
+                    type="text"
+                    value={neighborhood}
+                    onChange={(e) => setNeighborhood(e.target.value)}
+                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-2">
+                  Select Permitted Public Hangout Categories
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {ACTIVITY_FORMATS.map((act) => {
+                    const active = selectedInterests.includes(act.id);
+                    return (
+                      <button
+                        key={act.id}
+                        type="button"
+                        onClick={() => toggleInterest(act.id)}
+                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                          active
+                            ? 'bg-primary text-white border-primary'
+                            : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40'
+                        }`}
+                      >
+                        {act.emoji} {act.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                  Conversational Bio (AI-Moderated)
+                </label>
+                <textarea
+                  rows={4}
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  className="w-full rounded-2xl border border-outline-variant/50 bg-surface-container-low p-3.5 text-xs leading-relaxed"
+                />
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-4">
+              <h2 className="text-lg font-extrabold text-on-surface">
+                Step 3: Hourly Honorarium & Nodal Settlement
+              </h2>
+              <div>
+                <div className="flex justify-between text-xs font-bold mb-1.5">
+                  <span>Hourly Platonic Honorarium</span>
+                  <span className="text-primary tabular-nums text-sm">
+                    ₹{hourlyRate}/hr
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={500}
+                  max={2500}
+                  step={50}
+                  value={hourlyRate}
+                  onChange={(e) => setHourlyRate(Number(e.target.value))}
+                  className="w-full accent-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                  Verified UPI / Bank Handle for T+1 Escrow Payouts
+                </label>
+                <input
+                  type="text"
+                  value={upiSettlement}
+                  onChange={(e) => setUpiSettlement(e.target.value)}
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
+                />
+              </div>
+
+              <label className="flex items-center justify-between p-3.5 rounded-2xl bg-surface-container-low cursor-pointer text-xs font-bold">
+                <span>Show "Today Open" badge upon publication</span>
+                <input
+                  type="checkbox"
+                  checked={availableToday}
+                  onChange={(e) => setAvailableToday(e.target.checked)}
+                  className="rounded text-primary focus:ring-primary"
+                />
+              </label>
+            </div>
+          )}
+
+          {step === 4 && (
+            <div className="space-y-4">
+              <h2 className="text-lg font-extrabold text-on-surface">
+                Step 4: DigiLocker Aadhaar & Zero-Romance Pledge
+              </h2>
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                  Aadhaar Last 4 Digits (DigiLocker Tokenized)
+                </label>
+                <input
+                  type="text"
+                  maxLength={4}
+                  value={aadhaarLast4}
+                  onChange={(e) => setAadhaarLast4(e.target.value)}
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-bold tabular-nums"
+                />
+              </div>
+
+              <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-surface-container-low cursor-pointer text-xs leading-relaxed">
+                <input
+                  type="checkbox"
+                  checked={zeroRomanceOath}
+                  onChange={(e) => setZeroRomanceOath(e.target.checked)}
+                  className="mt-0.5 rounded text-primary focus:ring-primary"
+                />
+                <span>
+                  <strong>Zero-Romance & Zero-Solicitation Oath:</strong> I affirm my
+                  companionship profile is 100% platonic, intellectual, and social.
+                </span>
+              </label>
+
+              <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-surface-container-low cursor-pointer text-xs leading-relaxed">
+                <input
+                  type="checkbox"
+                  checked={publicVenuesOath}
+                  onChange={(e) => setPublicVenuesOath(e.target.checked)}
+                  className="mt-0.5 rounded text-primary focus:ring-primary"
+                />
+                <span>
+                  <strong>100% Public Venues Mandate:</strong> I will only accept
+                  bookings at geofenced public cafes, museums, and cultural hubs.
+                </span>
+              </label>
+            </div>
+          )}
+
+          {/* Wizard Navigation Footer */}
+          <div className="pt-4 border-t border-outline-variant/30 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={step === 1}
+              onClick={() => setStep((s) => Math.max(1, s - 1) as 1 | 2 | 3 | 4)}
+              className="px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold text-on-surface disabled:opacity-40"
+            >
+              Previous
+            </button>
+
+            {step < 4 ? (
+              <button
+                type="button"
+                onClick={() => setStep((s) => Math.min(4, s + 1) as 1 | 2 | 3 | 4)}
+                className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold hover:bg-primary-container"
+              >
+                Continue to Step {step + 1}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={handlePublish}
+                className="px-5 py-2.5 rounded-xl bg-tertiary text-white text-xs font-extrabold hover:opacity-95 flex items-center gap-1.5 disabled:opacity-60"
+              >
+                <Icon name="publish" className="text-[16px]" />
+                {submitting ? 'Submitting Application...' : 'Submit for Moderation Review'}
+              </button>
+            )}
+          </div>
+        </section>
+
+        {/* Right 5 Cols: Live Public Card Preview */}
+        <aside className="lg:col-span-5 space-y-3 sticky top-24">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+              Live Marketplace Card Preview
+            </span>
+            <span className="text-[11px] font-semibold text-on-surface-variant">
+              Updates as you type
+            </span>
+          </div>
+
+          <article className="bg-surface-container-lowest rounded-3xl border border-outline-variant/50 overflow-hidden shadow-md">
+            <div className="relative h-56 bg-surface-container-high overflow-hidden">
+              <SafeImage
+                src={SAMPLE_AVATAR}
+                alt={fullName}
+                fallbackText={fullName}
+                className="w-full h-full object-cover object-top"
+              />
+              <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-tertiary text-white text-[11px] font-bold">
+                Tier 3 • 3D Liveness
+              </span>
+              {availableToday && (
+                <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-white/95 text-on-tertiary-fixed text-[10px] font-extrabold">
+                  Today Open
+                </span>
+              )}
+              <div className="absolute bottom-3 left-4 right-4 text-white flex items-end justify-between">
+                <div>
+                  <h3 className="text-lg font-extrabold">
+                    {fullName || 'Your Display Alias'}, {age}
+                  </h3>
+                  <p className="text-[11px] text-white/90">
+                    {neighborhood}, {city}
+                  </p>
+                </div>
+                <span className="px-2 py-1 rounded-lg bg-black/55 text-xs font-extrabold tabular-nums">
+                  ★ 5.00
+                </span>
+              </div>
+            </div>
+
+            <div className="p-4 space-y-3">
+              <p className="text-xs font-bold text-primary">{tagline}</p>
+              <p className="text-xs text-on-surface-variant leading-relaxed">{bio}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {selectedInterests.map((item) => (
+                  <span
+                    key={item}
+                    className="px-2.5 py-1 rounded-lg bg-surface-container-low text-[11px] font-semibold border border-outline-variant/30"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+              <div className="pt-3 border-t border-outline-variant/30 flex items-center justify-between">
+                <span className="text-base font-extrabold text-on-surface tabular-nums">
+                  ₹{hourlyRate}
+                  <span className="text-xs font-medium text-on-surface-variant">/hr</span>
+                </span>
+                <span className="px-3 py-1.5 rounded-xl bg-primary-fixed/50 text-primary text-xs font-bold">
+                  Escrow Ready
+                </span>
+              </div>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </div>
+  );
+};

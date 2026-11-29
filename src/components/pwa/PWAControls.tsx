@@ -1,0 +1,130 @@
+import React, { useEffect, useState } from 'react';
+import { Icon } from '../common/Icon';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
+export const PWAInstallButton: React.FC = () => {
+  const [deferredPrompt, setDeferredPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+  const [isIOS, setIsIOS] = useState(false);
+  const [showIOSGuide, setShowIOSGuide] = useState(false);
+
+  useEffect(() => {
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsInstalled(isStandalone);
+
+    const ua = window.navigator.userAgent.toLowerCase();
+    setIsIOS(/iphone|ipad|ipod/.test(ua));
+
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    const handleInstalled = () => {
+      setIsInstalled(true);
+      setDeferredPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleInstalled);
+    };
+  }, []);
+
+  if (isInstalled) return null;
+
+  if (deferredPrompt) {
+    return (
+      <button
+        type="button"
+        onClick={async () => {
+          await deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            setIsInstalled(true);
+            setDeferredPrompt(null);
+          }
+        }}
+        className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-bold text-on-surface transition-colors min-h-[40px]"
+      >
+        <Icon name="download" className="text-primary text-[16px]" />
+        Install App
+      </button>
+    );
+  }
+
+  if (isIOS) {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setShowIOSGuide(true)}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface min-h-[40px]"
+        >
+          <Icon name="ios_share" className="text-primary text-[16px]" />
+          Install PWA
+        </button>
+        {showIOSGuide && (
+          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+            <div className="bg-surface-container-lowest max-w-sm w-full rounded-3xl p-6 space-y-3 shadow-2xl border border-outline-variant/40">
+              <h3 className="text-base font-extrabold text-on-surface">
+                Install Sathi on iPhone / iPad
+              </h3>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                1. Tap the <strong>Share</strong> icon in Safari toolbar.
+                <br />
+                2. Scroll down and select <strong>Add to Home Screen</strong>.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowIOSGuide(false)}
+                className="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold"
+              >
+                Got It
+              </button>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  }
+
+  return null;
+};
+
+export const OfflineIndicator: React.FC = () => {
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  if (isOnline) return null;
+
+  return (
+    <div
+      role="alert"
+      className="fixed bottom-20 md:bottom-6 left-4 z-50 flex items-center gap-2 rounded-xl bg-amber-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg"
+    >
+      <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
+      Offline Mode — Bookings & chat paused until connection returns.
+    </div>
+  );
+};

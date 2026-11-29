@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline-variant": "#e0bfba", "background": "#fbf9f5", "primary": "#a83223", "surface-container": "#efeeea", "error-container": "#ffdad6", "primary-container": "#c94a38", "primary-fixed-dim": "#ffb4a8", "on-tertiary": "#ffffff", "inverse-primary": "#ffb4a8", "on-secondary": "#ffffff", "surface-dim": "#dbdad6", "tertiary-fixed-dim": "#80d5cb", "on-primary-fixed": "#410100", "inverse-on-surface": "#f2f0ed", "surface": "#fbf9f5", "on-tertiary-container": "#f3fffc", "surface-variant": "#e4e2de", "error": "#ba1a1a", "tertiary-fixed": "#9cf2e8", "surface-container-highest": "#e4e2de", "on-secondary-container": "#586377", "on-surface-variant": "#58413d", "tertiary": "#006860", "on-background": "#1b1c1a", "secondary-container": "#d5e0f8", "on-tertiary-fixed": "#00201d", "on-tertiary-fixed-variant": "#00504a", "secondary-fixed-dim": "#bcc7de", "on-primary-fixed-variant": "#8a1c10", "secondary": "#545f73", "surface-container-low": "#f5f3ef", "surface-container-lowest": "#ffffff", "surface-container-high": "#eae8e4", "on-error": "#ffffff", "tertiary-container": "#248279", "primary-fixed": "#ffdad4", "on-error-container": "#93000a", "on-primary-container": "#fffbff", "surface-bright": "#fbf9f5", "on-primary": "#ffffff", "on-surface": "#1b1c1a", "inverse-surface": "#30312e", "secondary-fixed": "#d8e3fb", "outline": "#8c716c", "surface-tint": "#ab3425", "on-secondary-fixed-variant": "#3c475a", "on-secondary-fixed": "#111c2d" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "margin": "1rem", "space-lg": "1.5rem", "space-md": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-xl": "2rem" }, "fontFamily": { "headline-md": ["Plus Jakarta Sans"], "disclaimer": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"] }, "fontSize": { "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "disclaimer": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{margin:0;padding:0;min-height:100%;background-color:#fbf9f5;color:#1b1c1a;-webkit-tap-highlight-color:transparent;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between max-w-[480px] mx-auto w-full"><div class="flex items-center gap-space-sm min-w-0"><button class="w-11 h-11 -ml-2 flex items-center justify-center text-on-surface hover:text-primary transition-colors active:scale-95" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="Sathi Platonic Marketplace Logo" class="h-8 w-auto object-contain shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrA9DeLK_v1V9zFZfX8pdk1Qp42yUF9WON6NLmKpDLuudS1XeOViPWVjAMzPjuO58pzfyqX29IwUR4MDZlaewDM1lSWB_0o18N1sb7xIqs_m7PjitQtu7Vv46BHTykvx6l02-Hpye6vPrAes3MjZgUpbE3erU7kD7mhcamx6WubVuwgfBcSou3Vi2g0QEwpv_99kI0qtdSRQcZERoaRWh6-LWBx8mJ97xZYmVcFDu9b7"/><h1 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">Identity Verification Flow</h1></div><div class="flex items-center gap-space-sm shrink-0"><div class="w-8 h-8 rounded-full overflow-hidden shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAo31Dm3I-hWgi0cOuLjL9q3E73ftjfJAad1AcctTfST54NCCLeMS0l_DW0m3T35aERRHQ_NNch-whvERbslQ8o1TXQSP27WtMx84rCM1oXTDhk1eYsYnSp5D6yE5l3gn2vJTiq7NbFDgiP-iZSsjgBemkw9k_eQKHUQUJdBzubHperXsDU7BdZ9cZEcgLHIG2zTZbZg4oPdZfmZq7D_BOwLfgsQ041HIaUc53KObcV"/></div></div></div></header><main class="flex flex-col relative w-full max-w-[480px] mx-auto px-margin pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-10">
+<!-- Hero Trust Card -->
+<section class="mt-4 bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-tertiary-container/15 flex items-center justify-center text-tertiary shrink-0">
+<span class="material-symbols-outlined text-[28px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm uppercase mb-1">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+          Vetted Ecosystem
+        </div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Trust &amp; Identity Verification</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+          Sathi maintains a strictly safe, platonic environment. All companions and clients undergo tiered verification before confirmed in-person meetups.
+        </p>
+</div>
+</div>
+<!-- Verification Progress Metric -->
+<div class="mt-space-md pt-space-sm bg-surface-container-low rounded-lg p-3">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-md text-label-md text-on-surface">Verification Milestones</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">2 of 4 Cleared</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-variant overflow-hidden">
+<div class="h-full bg-tertiary rounded-full transition-all duration-500 w-1/2"></div>
+</div>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant mt-2 flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">lock</span>
+        End-to-end encrypted compliance under DPDP Act 2023.
+      </p>
+</div>
+</section>
+<!-- Editorial Companion Framing (Delight Moment) -->
+<section class="mt-4 bg-surface-container-low rounded-xl p-space-md flex items-center gap-3">
+<div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="A warm, smiling young Indian woman sitting in an airy sunlit Bengaluru botanical cafe, wearing a linen kurta, holding a terracotta pottery tea cup with natural sunlight casting soft warm glows on wooden furniture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBi96VMPKErElMMTNQjkqbfdGN25VqUXhUo0WGt7tP9dQLllLvS4HAjSkoUJyvlCoka8_ApUWoAHqVdaeMmjqgYq6dB1C5D9S7dmQ3mqtyh-47mc2YpWWo21dc-A4VCWlQ6TydDXIwWGHUt6zUKwJ8BZd9MDeOmZARx5JUM8K1_Er93i-toBTPyQ_E2Emmkhmm3iNufo_-_KPap0gVRnuOXyDZiejXX-3MJVTdMOqq7"/>
+</div>
+<div class="flex-1 min-w-0">
+<span class="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider">Meetup Guarantee</span>
+<p class="font-body-sm text-body-sm text-on-surface font-medium line-clamp-2 mt-0.5">
+        Verified members experience 100% verified mutual safety badges before cafe meetups.
+      </p>
+</div>
+</section>
+<!-- Verification Tiers Stack -->
+<section class="mt-4 flex flex-col gap-3">
+<h3 class="font-headline-sm text-headline-sm text-on-surface px-1">Verification Tiers</h3>
+<!-- Tier 1: Phone & Age -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-tertiary-container/15 text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<span class="font-label-sm text-label-sm text-secondary font-bold">TIER 1</span>
+<span class="px-2 py-0.2 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">Completed</span>
+</div>
+<h4 class="font-label-lg text-label-lg text-on-surface mt-0.5">18+ Age &amp; Phone Verification</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Mobile <span class="font-mono font-medium text-on-surface">+91 98*** **412</span> validated via dual-channel OTP verification.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Tier 2: DigiLocker Government ID -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">hourglass_top</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label-sm text-label-sm text-secondary font-bold">TIER 2</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">In Review</span>
+</div>
+<h4 class="font-label-lg text-label-lg text-on-surface mt-0.5">Government ID Validation</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">DigiLocker / Aadhaar offline verification via licensed RBI &amp; UIDAI partner.</p>
+<div class="mt-2.5 p-2 rounded-lg bg-surface-container-low flex items-start gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">privacy_tip</span>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant">Zero ID document storage on public servers. Masked Aadhaar tokenized with SHA-256 vault encryption.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Tier 3: Liveness & Video Selfie (Action Required) -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-primary"></div>
+<div class="flex items-start gap-3 pl-1">
+<div class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">face</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label-sm text-label-sm text-primary font-bold">TIER 3</span>
+<span class="px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm font-bold animate-pulse">Action Required</span>
+</div>
+<h4 class="font-label-lg text-label-lg text-on-surface mt-0.5">Liveness &amp; Video Selfie</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Real-time anti-spoofing biometric check to match with verified government credentials.</p>
+<!-- Interactive Action Card -->
+<div class="mt-3 bg-surface-container-low rounded-xl p-3 flex flex-col items-center text-center">
+<div class="w-14 h-14 rounded-full bg-surface-container-highest flex items-center justify-center mb-2 text-primary">
+<span class="material-symbols-outlined text-[30px]">photo_camera_front</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface">5-Second Facial Turn Scan</p>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant max-w-[280px] mt-0.5">Good lighting, glasses removed. Instant automated validation without manual recording.</p>
+<button class="mt-3 w-full py-2.5 px-4 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-sm" id="livenessBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">camera_indoor</span>
+              Take 5-Second Liveness Selfie
+            </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Tier 4: Code of Conduct & Pledge -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label-sm text-label-sm text-secondary font-bold">TIER 4</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-variant text-on-surface-variant font-label-sm text-label-sm font-semibold">Signed</span>
+</div>
+<h4 class="font-label-lg text-label-lg text-on-surface mt-0.5">Platonic Code of Conduct &amp; Safety Pledge</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Digital charter accepted on Oct 24, 2024 at 14:32 IST under hash ID <span class="font-mono text-on-surface text-disclaimer">#SATHI-PLT-88219</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Liveness Feedback Modal (Hidden by default) -->
+<div class="hidden mt-4 bg-tertiary-container/10 rounded-xl p-space-md" id="selfieFeedback">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">done_all</span>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg text-tertiary">Liveness Check Queued</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Camera permission requested. Keep face centered.</p>
+</div>
+</div>
+</div>
+<!-- Platonic Safety Rules & Grievance Mechanism -->
+<section class="mt-6 flex flex-col gap-3">
+<div class="px-1 flex items-center justify-between">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">4 Golden Safety Pillars</h3>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant">Non-negotiable conduct rules across all Indian metropolitans</p>
+</div>
+<span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+</div>
+<!-- Pillar 1: Strictly Public Places -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed shrink-0 font-bold font-headline-sm">
+          1
+        </div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface">Strictly Public Places Only</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Meetups occur exclusively at verified public venues: cafes, bookshops, art galleries, curated malls, and open cultural festivals.
+          </p>
+<div class="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-error-container text-on-error-container font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">block</span>
+            Never private residences, rental apartments, or hotel rooms
+          </div>
+</div>
+</div>
+</div>
+<!-- Pillar 2: Zero Tolerance for Intimacy -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed shrink-0 font-bold font-headline-sm">
+          2
+        </div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface">Zero Tolerance for Intimacy</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Sathi is strictly platonic. Romance, sexual overtures, or solicitation trigger immediate device-level deactivation, forfeiture of platform deposits, and potential law enforcement escalation.
+          </p>
+</div>
+</div>
+</div>
+<!-- Pillar 3: Emergency & Support Helpline -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed shrink-0 font-bold font-headline-sm">
+          3
+        </div>
+<div class="flex-1 min-w-0">
+<h4 class="font-label-lg text-label-lg text-on-surface">In-App Emergency &amp; Quick Dial</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Live location sharing with your trusted contacts, instant discreet panic button, and 24/7 dedicated safety desk.
+          </p>
+<div class="mt-3 grid grid-cols-2 gap-2">
+<a class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold active:scale-95 transition-transform" href="tel:1091">
+<span class="material-symbols-outlined text-primary text-[18px]">call</span>
+              Women Line 1091
+            </a>
+<a class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold active:scale-95 transition-transform" href="tel:112">
+<span class="material-symbols-outlined text-primary text-[18px]">local_police</span>
+              Police SOS 112
+            </a>
+</div>
+</div>
+</div>
+</div>
+<!-- Pillar 4: Grievance Officer & Legal Compliance -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed shrink-0 font-bold font-headline-sm">
+          4
+        </div>
+<div class="flex-1 min-w-0">
+<h4 class="font-label-lg text-label-lg text-on-surface">Grievance Redressal Officer</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Appointed under Rule 3(2) of Information Technology (Intermediary Guidelines) &amp; Digital Personal Data Protection Act (DPDP), 2023.
+          </p>
+<div class="mt-3 p-3 rounded-lg bg-surface-container-low space-y-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary">Officer:</span>
+<span class="font-label-md text-label-md text-on-surface">Ms. Radhika Menon</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary">Email:</span>
+<span class="font-label-sm text-label-sm text-primary font-mono">grievance@sathiapp.in</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-secondary">SLA:</span>
+<span class="font-label-sm text-label-sm text-on-surface">Acknowledgement within 24 hrs</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Warm Policy Notice Card -->
+<section class="mt-4 bg-surface-container-low rounded-xl p-space-md relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1.5 h-full bg-secondary"></div>
+<div class="pl-2">
+<div class="flex items-center gap-1.5 text-secondary font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Strict Dignity Contract</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+        Respect companion autonomy. Cancelled meetups without 4-hour prior notice or failure to show up at designated public spots will impact trust scores and incur platform cancellation penalties.
+      </p>
+</div>
+</section>
+<!-- Primary CTAs Floating Layout -->
+<section class="mt-6 flex flex-col gap-3">
+<button class="w-full h-12 bg-primary text-on-primary font-label-lg text-label-lg rounded-xl flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">videocam</span>
+      Complete Liveness Verification
+    </button>
+<a class="w-full h-11 bg-surface-container-lowest text-secondary font-label-md text-label-md rounded-xl flex items-center justify-center gap-2 shadow-sm hover:bg-surface-container-low active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined text-[18px]">download_for_offline</span>
+      Download Platonic Safety Guide (PDF)
+    </a>
+</section>
+<!-- Micro Interaction Script -->
+<script>
+    const btn = document.getElementById('livenessBtn');
+    const feedback = document.getElementById('selfieFeedback');
+    if (btn && feedback) {
+      btn.addEventListener('click', () => {
+        feedback.classList.remove('hidden');
+        feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+  </script>
+</div></main></body></html>

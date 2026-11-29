@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline-variant": "#e0bfba", "background": "#fbf9f5", "primary": "#a83223", "surface-container": "#efeeea", "error-container": "#ffdad6", "primary-container": "#c94a38", "primary-fixed-dim": "#ffb4a8", "on-tertiary": "#ffffff", "inverse-primary": "#ffb4a8", "on-secondary": "#ffffff", "surface-dim": "#dbdad6", "tertiary-fixed-dim": "#80d5cb", "on-primary-fixed": "#410100", "inverse-on-surface": "#f2f0ed", "surface": "#fbf9f5", "on-tertiary-container": "#f3fffc", "surface-variant": "#e4e2de", "error": "#ba1a1a", "tertiary-fixed": "#9cf2e8", "surface-container-highest": "#e4e2de", "on-secondary-container": "#586377", "on-surface-variant": "#58413d", "tertiary": "#006860", "on-background": "#1b1c1a", "secondary-container": "#d5e0f8", "on-tertiary-fixed": "#00201d", "on-tertiary-fixed-variant": "#00504a", "secondary-fixed-dim": "#bcc7de", "on-primary-fixed-variant": "#8a1c10", "secondary": "#545f73", "surface-container-low": "#f5f3ef", "surface-container-lowest": "#ffffff", "surface-container-high": "#eae8e4", "on-error": "#ffffff", "tertiary-container": "#248279", "primary-fixed": "#ffdad4", "on-error-container": "#93000a", "on-primary-container": "#fffbff", "surface-bright": "#fbf9f5", "on-primary": "#ffffff", "on-surface": "#1b1c1a", "inverse-surface": "#30312e", "secondary-fixed": "#d8e3fb", "outline": "#8c716c", "surface-tint": "#ab3425", "on-secondary-fixed-variant": "#3c475a", "on-secondary-fixed": "#111c2d" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "margin": "1rem", "space-lg": "1.5rem", "space-md": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-xl": "2rem" }, "fontFamily": { "headline-md": ["Plus Jakarta Sans"], "disclaimer": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"] }, "fontSize": { "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "disclaimer": ["12px", { "lineHeight": "16px", "fontWeight": "500" }], "label-md": ["13px", { "lineHeight": "18px", "fontWeight": "600" }], "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "700" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "label-lg": ["15px", { "lineHeight": "20px", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{margin:0;padding:0;min-height:100%;background-color:#fbf9f5;color:#1b1c1a;-webkit-tap-highlight-color:transparent;}body{overscroll-behavior-y:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-margin flex items-center justify-between max-w-[480px] mx-auto w-full"><div class="flex items-center gap-space-sm min-w-0"><button class="w-11 h-11 -ml-2 flex items-center justify-center text-on-surface hover:text-primary transition-colors active:scale-95" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><img alt="Sathi Platonic Marketplace Logo" class="h-8 w-auto object-contain shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrA9DeLK_v1V9zFZfX8pdk1Qp42yUF9WON6NLmKpDLuudS1XeOViPWVjAMzPjuO58pzfyqX29IwUR4MDZlaewDM1lSWB_0o18N1sb7xIqs_m7PjitQtu7Vv46BHTykvx6l02-Hpye6vPrAes3MjZgUpbE3erU7kD7mhcamx6WubVuwgfBcSou3Vi2g0QEwpv_99kI0qtdSRQcZERoaRWh6-LWBx8mJ97xZYmVcFDu9b7"/><h1 class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">Companion Profile Details</h1></div><div class="flex items-center gap-space-sm shrink-0"><div class="w-8 h-8 rounded-full overflow-hidden shrink-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAo31Dm3I-hWgi0cOuLjL9q3E73ftjfJAad1AcctTfST54NCCLeMS0l_DW0m3T35aERRHQ_NNch-whvERbslQ8o1TXQSP27WtMx84rCM1oXTDhk1eYsYnSp5D6yE5l3gn2vJTiq7NbFDgiP-iZSsjgBemkw9k_eQKHUQUJdBzubHperXsDU7BdZ9cZEcgLHIG2zTZbZg4oPdZfmZq7D_BOwLfgsQ041HIaUc53KObcV"/></div></div></div></header><main class="flex flex-col relative w-full max-w-[480px] mx-auto px-margin pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-8">
+<!-- Companion Subheader & Status Strip -->
+<div class="bg-surface-container-low px-margin py-3 rounded-xl mb-3 flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="relative shrink-0">
+<img class="w-11 h-11 rounded-full object-cover shadow-sm" data-alt="Warm and smiling portrait of Aanya, a professional Indian female heritage companion wearing a tasteful terracotta kurta in natural daylight with architectural backdrop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7-MVvW3n7G5NSyQQCjkJ94ishd4PiUQVt8MknFt8X1Buxw2S_cExhwC4qBl_ABzwtt6_FcC4MKqisH7QdkP84pZE6CvBsvEtHWLnq7qIRFSlYKbEKCtLVFkUwetqdgyl0y0oiVBL-cObqq3VUrTLkk5x5bIy5f3JoSm5zF45I15R_PJPIc5t-7YKAKFgs3rqpbTnkg7XZlvUFWtr2Lr-M-b9bE5B1f0QfKntJA85t"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-tertiary rounded-full ring-2 ring-surface-container-low" title="Active now"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">Aanya S.</span>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-tertiary/10 text-tertiary text-label-sm font-label-sm font-bold uppercase shrink-0">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+            Govt ID
+          </span>
+</div>
+<span class="text-body-sm font-body-sm text-on-surface-variant truncate">Heritage &amp; Art Companion</span>
+</div>
+</div>
+<!-- Safety Shield Trigger -->
+<button aria-label="Open safety shield and emergency menu" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-surface-container-highest text-primary font-label-sm text-label-sm hover:bg-primary-fixed transition-all active:scale-95 shrink-0" id="safetyMenuTrigger" type="button">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="hidden sm:inline">Safety</span>
+</button>
+</div>
+<!-- Persistent Safety AI Monitoring Alert Banner -->
+<div class="bg-surface-container-lowest rounded-xl p-3 mb-3 shadow-sm flex items-start gap-2.5">
+<div class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-primary text-[17px]">policy</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-0.5">
+<p class="font-label-md text-label-md text-primary font-bold">Platonic Safety Protocol Active</p>
+<span class="text-disclaimer font-disclaimer text-on-surface-variant/80">AI Monitored</span>
+</div>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant leading-snug">
+        Boundary protection enabled. Never share personal phone numbers, off-platform payment, or meet outside verified public coordinates.
+      </p>
+</div>
+</div>
+<!-- Booking Context Accordion / Card -->
+<div class="bg-surface-container-lowest rounded-xl p-3.5 mb-4 shadow-sm">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-tertiary text-on-tertiary uppercase font-bold tracking-wider shrink-0">In Progress</span>
+<span class="text-disclaimer font-disclaimer text-on-surface-variant truncate">Booking #STH-JP-8821</span>
+</div>
+<button class="text-tertiary font-label-sm text-label-sm flex items-center gap-0.5 hover:underline" id="toggleDetailsBtn" type="button">
+<span>Details</span>
+<span class="material-symbols-outlined text-[16px] transition-transform duration-200" id="accordionArrow">expand_more</span>
+</button>
+</div>
+<div class="flex items-start gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary text-[19px] shrink-0 mt-0.5">explore</span>
+<div class="min-w-0 flex-1">
+<h2 class="font-label-lg text-label-lg font-bold text-on-surface truncate">Heritage &amp; Art Walk</h2>
+<div class="flex flex-wrap items-center gap-y-1 gap-x-2 text-disclaimer font-disclaimer text-on-surface-variant mt-0.5">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary">schedule</span>
+            Today 3:30 PM
+          </span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary">location_on</span>
+            The Stepwell Cafe Courtyard (Public)
+          </span>
+</div>
+</div>
+</div>
+<!-- Collapsible Booking Micro-Specs -->
+<div class="hidden mt-3 pt-2.5 border-t border-surface-container flex flex-col gap-2" id="bookingDetailsSnippet">
+<div class="flex items-center justify-between text-disclaimer font-disclaimer">
+<span class="text-on-surface-variant">Agreed Platonic Rate</span>
+<span class="font-bold text-on-surface">₹750 / hr (Escrow Secured)</span>
+</div>
+<div class="flex items-center justify-between text-disclaimer font-disclaimer">
+<span class="text-on-surface-variant">Public Venue Protocol</span>
+<span class="text-tertiary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">verified</span>
+          Verified Open Commercial Space
+        </span>
+</div>
+<div class="flex items-center justify-between text-disclaimer font-disclaimer">
+<span class="text-on-surface-variant">Emergency Geo-Tracking</span>
+<span class="text-tertiary font-semibold">Active (Safety Desk Synced)</span>
+</div>
+</div>
+</div>
+<!-- Chat Message Stream -->
+<div class="flex flex-col space-y-3.5 mb-4">
+<!-- Stream Date Stamp -->
+<div class="flex items-center justify-center my-1">
+<span class="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant font-disclaimer text-disclaimer">
+        Today 2:15 PM
+      </span>
+</div>
+<!-- Message 1: Aanya (Companion) -->
+<div class="flex items-end gap-2 max-w-[85%] self-start">
+<img class="w-7 h-7 rounded-full object-cover shrink-0 mb-1 shadow-sm" data-alt="Close-up crop of companion Aanya smiling gently with warm sunlight and soft bokeh background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDx1LDGV_kpHPhv2D5V1mkzpmbayiOpYeEf682x21TGFZKHr0yFGMRcJGHagLJzNTq-4Au5cGTzilupXVtZPgHEh0D_gZW-BWvqQ2J5NLTen_tk9M4UqIA7zrHPeGNq605eIM8qrQ3Sx4kC46hQCojr4tKAFhQDtiUjotFbj1ZqmBe1SfP5wjzmbCtdknml7O5rplYUTLxGP9p-Qegwh4Ifg5t77HbsPPPmh9ajyWRC"/>
+<div class="flex flex-col">
+<div class="bg-surface-container-lowest text-on-surface rounded-2xl rounded-bl-xs p-3.5 shadow-sm">
+<p class="font-body-md text-body-md leading-relaxed">
+            Namaste Rahul! Looking forward to exploring the Stepwell and palace courtyards this afternoon. I will be wearing a terracotta kurta and carrying an art journal.
+          </p>
+</div>
+<span class="text-disclaimer font-disclaimer text-on-surface-variant mt-1 ml-1">2:16 PM • Verified Safe Channel</span>
+</div>
+</div>
+<!-- Message 2: Rahul (Customer) -->
+<div class="flex items-end gap-2 max-w-[85%] self-end flex-row-reverse">
+<div class="flex flex-col items-end">
+<div class="bg-primary text-on-primary rounded-2xl rounded-br-xs p-3.5 shadow-sm">
+<p class="font-body-md text-body-md leading-relaxed">
+            Hi Aanya, looking forward to it. I will be near the courtyard fountain by 3:25 PM.
+          </p>
+</div>
+<div class="flex items-center gap-1 mt-1 mr-1">
+<span class="text-disclaimer font-disclaimer text-on-surface-variant">2:20 PM</span>
+<span class="material-symbols-outlined text-[13px] text-tertiary" style="font-variation-settings: 'FILL' 1;">done_all</span>
+</div>
+</div>
+</div>
+<!-- System Bot Geofence Notification -->
+<div class="self-center my-2 w-full max-w-[92%]">
+<div class="bg-tertiary/10 rounded-xl p-2.5 flex items-center gap-2.5 shadow-sm">
+<div class="w-7 h-7 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]">fmd_good</span>
+</div>
+<div class="min-w-0 flex-1">
+<p class="font-label-sm text-label-sm text-tertiary font-bold tracking-tight">GPS Geofence Activated</p>
+<p class="font-disclaimer text-disclaimer text-on-tertiary-fixed-variant leading-snug">
+            Both parties are within 50 meters of The Stepwell Cafe. Check-in confirmed at 3:28 PM.
+          </p>
+</div>
+</div>
+</div>
+<!-- Message 3: Aanya (Arrival) -->
+<div class="flex items-end gap-2 max-w-[85%] self-start">
+<img class="w-7 h-7 rounded-full object-cover shrink-0 mb-1 shadow-sm" data-alt="Profile avatar portrait of Aanya in terracotta attire" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBf-bbN9LfaGzgsglDwMFEI5GYyMvO0Qpe5bBEoebbQeakIp19DpMZt14hPcRApBFQXA9wx4laUH7aKkggTaa4szUU2Ql96cv-OPiXv7GsZ5sHDC8UvvniG3ykQh6-8JGWz3-3lPwB1l6txiksGqcY_5cVJB2ZgsaNdLFln97IIWjwHYW1BgfXHpd-vs9SRT5Lr-o-efL1bTs8pIv0ZxsAm2obIhnOrKgzhFbtPQFO2"/>
+<div class="flex flex-col">
+<div class="bg-surface-container-lowest text-on-surface rounded-2xl rounded-bl-xs p-3.5 shadow-sm">
+<p class="font-body-md text-body-md leading-relaxed">
+            I have arrived at the outdoor table under the arched awning. See you here!
+          </p>
+</div>
+<span class="text-disclaimer font-disclaimer text-on-surface-variant mt-1 ml-1">3:29 PM</span>
+</div>
+</div>
+<!-- Dynamic appended messages target container -->
+<div class="flex flex-col space-y-3.5" id="dynamicMessagesSlot"></div>
+</div>
+<!-- Soft Venue Preview Visual Card (Moments of Delight & Place Context) -->
+<div class="bg-surface-container-lowest rounded-xl p-3 mb-4 shadow-sm">
+<div class="flex items-center justify-between mb-2">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-bold">Public Meetup Landmark</span>
+<span class="text-disclaimer font-disclaimer text-tertiary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[13px]">lock</span> Secured Public Area
+      </span>
+</div>
+<div class="relative w-full h-28 rounded-lg overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Serene architectural photo of the Stepwell Cafe courtyard in India with ancient geometric stone steps, terracotta pots, open-air arches, bright afternoon sun" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVQYYJIItaiy2ErX5n-a_IM8Vzbf1Lo8tda3eNxUv6ZFhIn53cMVOoGbyZY8NrOtK8oc4XtLYSpAFiwqV8Uhlp20MO4rOs1BgxniQCO8XoDyDq6lFskP3Wh3wbWT1nR5pylaMC3_Wiwvz0iwk0Gk6yoJtE1m7bfv3IwK2p9PNeNtrRHlWz1uwN7ewrnSiNc1teDZK-r5cjvdwGy3SbOSik5c3pNTM4TVV3b9PvsmPR"/>
+<div class="absolute inset-0 bg-gradient-to-t from-on-background/70 via-transparent to-transparent flex items-end p-2.5">
+<div class="text-on-tertiary">
+<p class="font-label-md text-label-md font-bold text-on-secondary">The Stepwell Cafe &amp; Heritage Square</p>
+<p class="font-disclaimer text-disclaimer text-on-secondary/80">Designated Safe Spot #JP-04</p>
+</div>
+</div>
+</div>
+</div>
+<!-- In-Chat Prompt Suggestions (Boundary Preserving) -->
+<div class="flex items-center gap-2 overflow-x-auto pb-2 mb-2 no-scrollbar">
+<button class="quick-reply-chip px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest text-disclaimer font-disclaimer font-medium whitespace-nowrap active:scale-95 transition-all" type="button">
+      “I am walking up now”
+    </button>
+<button class="quick-reply-chip px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest text-disclaimer font-disclaimer font-medium whitespace-nowrap active:scale-95 transition-all" type="button">
+      “Table spotted near courtyard”
+    </button>
+<button class="quick-reply-chip px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest text-disclaimer font-disclaimer font-medium whitespace-nowrap active:scale-95 transition-all" type="button">
+      “Share landmark photo”
+    </button>
+</div>
+<!-- Message Input Bar with Safety Controls -->
+<div class="bg-surface-container-lowest rounded-2xl p-2.5 shadow-md mb-2">
+<form class="flex flex-col gap-2" id="chatForm" onsubmit="return false;">
+<div class="flex items-center gap-2">
+<!-- Landmark Attachment Trigger (Restricted) -->
+<button class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors shrink-0" id="landmarkAttachBtn" title="Attach Landmark / Public Spot photo only" type="button">
+<span class="material-symbols-outlined text-[20px]">add_location_alt</span>
+</button>
+<!-- Message Field with Safe Placeholder -->
+<div class="relative flex-1 min-w-0">
+<input autocomplete="off" class="w-full h-11 pl-3 pr-2 rounded-xl bg-surface text-on-surface text-body-md font-body-md placeholder:text-on-surface-variant/60 focus:outline-none focus:bg-surface-container-lowest shadow-inner transition-all" id="chatInput" placeholder="Type a message... (Strictly platonic communication)" type="text"/>
+</div>
+<!-- Send Button -->
+<button class="w-11 h-11 rounded-xl bg-primary text-on-primary flex items-center justify-center hover:bg-primary-container transition-all active:scale-95 shadow-sm shrink-0" id="sendBtn" type="submit">
+<span class="material-symbols-outlined text-[20px]">send</span>
+</button>
+</div>
+<!-- Action Sub-row: Safety Assist & Geolocation Ping -->
+<div class="flex items-center justify-between pt-1 px-1">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+<span class="text-disclaimer font-disclaimer">Sathi Moderation Engine Active</span>
+</div>
+<!-- Emergency Discreet Safety Assist Trigger -->
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-error-container text-error hover:bg-error hover:text-on-error transition-all font-label-sm text-label-sm font-bold active:scale-95" id="discreetSafetyBtn" type="button">
+<span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">emergency_home</span>
+          Discreet Safety Assist
+        </button>
+</div>
+</form>
+</div>
+<!-- Bottom Legal & Conduct Affirmation -->
+<p class="text-center text-disclaimer font-disclaimer text-on-surface-variant/70 px-4">
+    All communications protected under Sathi Community Dignity Guidelines. End-to-end audit log preserved for booking safety.
+  </p>
+<!-- Safety Shield Slide-Up Modal / Sheet (Hidden by default) -->
+<div class="fixed inset-0 z-50 bg-inverse-surface/40 backdrop-blur-sm hidden items-end justify-center p-0 transition-opacity" id="safetyModal">
+<div class="bg-surface-container-lowest w-full max-w-[480px] rounded-t-2xl p-5 shadow-2xl flex flex-col gap-4 animate-in slide-in-from-bottom duration-200">
+<div class="flex items-center justify-between pb-2 border-b border-surface-container">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">shield_person</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Sathi Safety Shield</h3>
+<p class="text-disclaimer font-disclaimer text-on-surface-variant">Instant protection &amp; live escalation desk</p>
+</div>
+</div>
+<button class="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface" id="closeSafetyModal" type="button">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="space-y-2.5">
+<!-- Option 1: Live Concierge Escalation -->
+<button class="w-full text-left p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-between transition-colors" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-tertiary text-[22px]">support_agent</span>
+<div>
+<p class="font-label-md text-label-md font-bold text-on-surface">Call Platonic Concierge</p>
+<p class="text-disclaimer font-disclaimer text-on-surface-variant">Discreet 24/7 tele-support for on-site comfort</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
+</button>
+<!-- Option 2: Report Uncomfortable Language / Off-platform ask -->
+<button class="w-full text-left p-3 rounded-xl bg-surface-container-low hover:bg-surface-container flex items-center justify-between transition-colors" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[22px]">report_problem</span>
+<div>
+<p class="font-label-md text-label-md font-bold text-on-surface">Flag Message or Boundary Issue</p>
+<p class="text-disclaimer font-disclaimer text-on-surface-variant">Instant anonymous review by platform moderator</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">chevron_right</span>
+</button>
+<!-- Option 3: Immediate SOS Public Intervention -->
+<button class="w-full text-left p-3 rounded-xl bg-error-container text-on-error-container hover:bg-error hover:text-on-error flex items-center justify-between transition-colors" type="button">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">emergency</span>
+<div>
+<p class="font-label-md text-label-md font-bold">Emergency Safe Exit Request</p>
+<p class="text-disclaimer font-disclaimer opacity-90">Sends alert to venue security &amp; local emergency contacts</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+<div class="bg-surface-container p-2.5 rounded-lg text-center">
+<p class="text-disclaimer font-disclaimer text-on-surface-variant">
+          Emergency response monitored in Jaipur central territory.
+        </p>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function initChatInteractions() {
+    const toggleDetailsBtn = document.getElementById('toggleDetailsBtn');
+    const bookingDetailsSnippet = document.getElementById('bookingDetailsSnippet');
+    const accordionArrow = document.getElementById('accordionArrow');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const dynamicMessagesSlot = document.getElementById('dynamicMessagesSlot');
+    const quickReplyChips = document.querySelectorAll('.quick-reply-chip');
+    const safetyMenuTrigger = document.getElementById('safetyMenuTrigger');
+    const discreetSafetyBtn = document.getElementById('discreetSafetyBtn');
+    const safetyModal = document.getElementById('safetyModal');
+    const closeSafetyModal = document.getElementById('closeSafetyModal');
+    const landmarkAttachBtn = document.getElementById('landmarkAttachBtn');
+
+    // Accordion Toggle
+    if (toggleDetailsBtn && bookingDetailsSnippet && accordionArrow) {
+      toggleDetailsBtn.addEventListener('click', () => {
+        const isHidden = bookingDetailsSnippet.classList.contains('hidden');
+        if (isHidden) {
+          bookingDetailsSnippet.classList.remove('hidden');
+          accordionArrow.style.transform = 'rotate(180deg)';
+        } else {
+          bookingDetailsSnippet.classList.add('hidden');
+          accordionArrow.style.transform = 'rotate(0deg)';
+        }
+      });
+    }
+
+    // Modal Triggers
+    const openModal = () => {
+      if (safetyModal) {
+        safetyModal.classList.remove('hidden');
+        safetyModal.classList.add('flex');
+      }
+    };
+
+    const closeModal = () => {
+      if (safetyModal) {
+        safetyModal.classList.add('hidden');
+        safetyModal.classList.remove('flex');
+      }
+    };
+
+    if (safetyMenuTrigger) safetyMenuTrigger.addEventListener('click', openModal);
+    if (discreetSafetyBtn) discreetSafetyBtn.addEventListener('click', openModal);
+    if (closeSafetyModal) closeSafetyModal.addEventListener('click', closeModal);
+    if (safetyModal) {
+      safetyModal.addEventListener('click', (e) => {
+        if (e.target === safetyModal) closeModal();
+      });
+    }
+
+    // Landmark attachment trigger simulated feedback
+    if (landmarkAttachBtn) {
+      landmarkAttachBtn.addEventListener('click', () => {
+        appendSystemNotice('Public Landmark Camera opened: Images are verified for public safety compliance.');
+      });
+    }
+
+    // Send Message Handler
+    const handleSend = (text) => {
+      const msg = (text || chatInput.value || '').trim();
+      if (!msg) return;
+
+      // Create Rahul message bubble
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const userBubble = document.createElement('div');
+      userBubble.className = 'flex items-end gap-2 max-w-[85%] self-end flex-row-reverse animate-in fade-in slide-in-from-bottom-2 duration-150';
+      userBubble.innerHTML = `
+        <div class="flex flex-col items-end">
+          <div class="bg-primary text-on-primary rounded-2xl rounded-br-xs p-3.5 shadow-sm">
+            <p class="font-body-md text-body-md leading-relaxed">${escapeHtml(msg)}</p>
+          </div>
+          <div class="flex items-center gap-1 mt-1 mr-1">
+            <span class="text-disclaimer font-disclaimer text-on-surface-variant">${timeStr}</span>
+            <span class="material-symbols-outlined text-[13px] text-tertiary" style="font-variation-settings: 'FILL' 1;">done</span>
+          </div>
+        </div>
+      `;
+      dynamicMessagesSlot.appendChild(userBubble);
+      chatInput.value = '';
+
+      // Auto response simulating companion acknowledgment
+      setTimeout(() => {
+        const companionBubble = document.createElement('div');
+        companionBubble.className = 'flex items-end gap-2 max-w-[85%] self-start animate-in fade-in slide-in-from-bottom-2 duration-200';
+        companionBubble.innerHTML = `
+          <img src="placeholder" data-alt="Companion Aanya smiling politely in outdoor courtyard" class="w-7 h-7 rounded-full object-cover shrink-0 mb-1 shadow-sm"/>
+          <div class="flex flex-col">
+            <div class="bg-surface-container-lowest text-on-surface rounded-2xl rounded-bl-xs p-3.5 shadow-sm">
+              <p class="font-body-md text-body-md leading-relaxed">Wonderful! I see you approaching the courtyard archways. Waving right now.</p>
+            </div>
+            <span class="text-disclaimer font-disclaimer text-on-surface-variant mt-1 ml-1">${timeStr}</span>
+          </div>
+        `;
+        dynamicMessagesSlot.appendChild(companionBubble);
+      }, 900);
+    };
+
+    const appendSystemNotice = (text) => {
+      const notice = document.createElement('div');
+      notice.className = 'self-center my-1 w-full max-w-[92%] animate-in fade-in duration-150';
+      notice.innerHTML = `
+        <div class="bg-surface-container-high rounded-xl p-2 flex items-center justify-center gap-1.5 text-center">
+          <span class="material-symbols-outlined text-[14px] text-tertiary">info</span>
+          <span class="font-disclaimer text-disclaimer text-on-surface-variant">${escapeHtml(text)}</span>
+        </div>
+      `;
+      dynamicMessagesSlot.appendChild(notice);
+    };
+
+    if (chatForm) {
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        handleSend();
+      });
+    }
+
+    quickReplyChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const cleanText = chip.innerText.replace(/["“”]/g, '').trim();
+        handleSend(cleanText);
+      });
+    });
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+  })();
+</script></main></body></html>

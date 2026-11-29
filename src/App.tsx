@@ -1,0 +1,786 @@
+import React, { useEffect, useState } from 'react';
+import { sathiApi, setAuthToken } from './api/client';
+import { AdminDashboard } from './components/admin/AdminDashboard';
+import { AuthEligibilityModal } from './components/auth/AuthEligibilityModal';
+import { BookingCheckout } from './components/checkout/BookingCheckout';
+import { Icon } from './components/common/Icon';
+import { MarketplaceDiscovery } from './components/discovery/MarketplaceDiscovery';
+import { HomePage } from './components/home/HomePage';
+import { Footer } from './components/layout/Footer';
+import { Navbar } from './components/layout/Navbar';
+import { CompanionOnboardingWizard } from './components/onboarding/CompanionOnboardingWizard';
+import { OperationsHub } from './components/operations/OperationsHub';
+import { MembershipPricing } from './components/pricing/MembershipPricing';
+import { CompanionProfile } from './components/profile/CompanionProfile';
+import { OfflineIndicator } from './components/pwa/PWAControls';
+import { PostMeetupReview } from './components/review/PostMeetupReview';
+import {
+  BlogAndLegalView,
+  LocalActivityPage,
+  LocalCityPage,
+} from './components/seo/LocalSeoPages';
+import { SafetyAndSupportHub } from './components/support/SafetyAndSupportHub';
+import {
+  ACTIVITY_SEO_GUIDES,
+  BLOG_ARTICLES,
+  CITY_SEO_GUIDES,
+  INITIAL_SUBSCRIPTION_PLANS,
+} from './data/cmsContent';
+import {
+  INITIAL_BOOKINGS,
+  INITIAL_CHAT_MESSAGES,
+  INITIAL_COMPANIONS,
+  INITIAL_INCOMING_REQUEST,
+  INITIAL_USER_SESSION,
+} from './data/sathiData';
+import {
+  AppRoute,
+  BlogArticle,
+  BookingDraft,
+  BookingRecord,
+  ChatMessage,
+  CityHub,
+  Companion,
+  IncomingCompanionRequest,
+  LegalDocKey,
+  OperationsSubTab,
+  SubscriptionPlan,
+  UserSession,
+} from './types/sathi';
+import { applySeoMetadata, buildRoutePath } from './utils/seoManager';
+import { getSupabaseClient } from './lib/supabase';
+
+function parseLocationToRoute(
+  pathname: string,
+  allCompanions: Companion[]
+): {
+  route: AppRoute;
+  city?: CityHub;
+  activitySlug?: string;
+  companionSlug?: string;
+  blogSlug?: string;
+  legalKey?: LegalDocKey;
+} {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/') return { route: 'home' };
+  if (clean === '/companions') return { route: 'explore' };
+  if (clean === '/checkout') return { route: 'checkout' };
+  if (clean === '/dashboard') return { route: 'operations' };
+  if (clean === '/become-a-companion') return { route: 'onboarding' };
+  if (clean === '/pricing') return { route: 'pricing' };
+  if (clean === '/how-it-works') return { route: 'how-it-works' };
+  if (clean === '/safety') return { route: 'safety-support' };
+  if (clean === '/faq') return { route: 'faq' };
+  if (clean === '/admin') return { route: 'admin' };
+  if (clean === '/review') return { route: 'review' };
+  if (clean === '/blog') return { route: 'blog' };
+  if (clean.startsWith('/blog/')) {
+    return { route: 'blog', blogSlug: clean.slice('/blog/'.length) };
+  }
+  if (
+    clean === '/privacy' ||
+    clean === '/terms' ||
+    clean === '/community-guidelines' ||
+    clean === '/cancellation-refund-policy'
+  ) {
+    return { route: 'legal', legalKey: clean.slice(1) as LegalDocKey };
+  }
+  if (clean.startsWith('/cities/')) {
+    const slug = clean.slice('/cities/'.length);
+    const guide = CITY_SEO_GUIDES.find((g) => g.slug === slug);
+    return { route: 'city', city: guide?.city || 'Jaipur' };
+  }
+  if (clean.startsWith('/activities/')) {
+    const slug = clean.slice('/activities/'.length);
+    const found = ACTIVITY_SEO_GUIDES.find((a) => a.slug === slug);
+    return { route: 'activity', activitySlug: found?.slug || 'heritage-walks' };
+  }
+  if (clean.startsWith('/companions/')) {
+    const slug = clean.slice('/companions/'.length);
+    const matched = allCompanions.find((c) => c.slug === slug || c.id === slug);
+    return { route: 'profile', companionSlug: matched?.slug || slug };
+  }
+  return { route: 'home' };
+}
+
+export default function App() {
+  const initialParsed = parseLocationToRoute(window.location.pathname, INITIAL_COMPANIONS);
+
+  const [activeRoute, setActiveRoute] = useState<AppRoute>(initialParsed.route);
+  const [activeOpsTab, setActiveOpsTab] = useState<OperationsSubTab>('live-meetups');
+  const [selectedCity, setSelectedCity] = useState<CityHub>(initialParsed.city || 'Jaipur');
+  const [selectedActivitySlug, setSelectedActivitySlug] = useState<string>(
+    initialParsed.activitySlug || 'heritage-walks'
+  );
+  const [selectedBlogArticle, setSelectedBlogArticle] = useState<BlogArticle | undefined>(
+    initialParsed.blogSlug
+      ? BLOG_ARTICLES.find((a) => a.slug === initialParsed.blogSlug)
+      : undefined
+  );
+  const [selectedLegalKey, setSelectedLegalKey] = useState<LegalDocKey>(
+    initialParsed.legalKey || 'privacy'
+  );
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const [companions, setCompanions] = useState<Companion[]>(INITIAL_COMPANIONS);
+  const [plans, setPlans] = useState<SubscriptionPlan[]>(INITIAL_SUBSCRIPTION_PLANS);
+  const [selectedCompanion, setSelectedCompanion] = useState<Companion>(
+    (initialParsed.companionSlug &&
+      INITIAL_COMPANIONS.find(
+        (c) =>
+          c.slug === initialParsed.companionSlug || c.id === initialParsed.companionSlug
+      )) ||
+      INITIAL_COMPANIONS[0]
+  );
+  const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
+  const [bookings, setBookings] = useState<BookingRecord[]>(INITIAL_BOOKINGS);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(INITIAL_CHAT_MESSAGES);
+  const [incomingRequest, setIncomingRequest] = useState<IncomingCompanionRequest>(
+    INITIAL_INCOMING_REQUEST
+  );
+  const [reviewTarget, setReviewTarget] = useState<BookingRecord | null>(null);
+  const [userSession, setUserSession] = useState<UserSession>(INITIAL_USER_SESSION);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
+  const [toast, setToast] = useState<{
+    message: string;
+    tone: 'teal' | 'terracotta';
+  } | null>(null);
+
+  const showToast = (message: string, tone: 'teal' | 'terracotta' = 'teal') => {
+    setToast({ message, tone });
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4200);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const hydrateProtectedData = async () => {
+    try {
+      const [bkRes, msgRes, incRes] = await Promise.all([
+        sathiApi.getBookings(),
+        sathiApi.getMessages(),
+        sathiApi.getIncomingRequest(),
+      ]);
+      setBookings(bkRes.bookings);
+      if (msgRes.messages.length > 0) setChatMessages(msgRes.messages);
+      if (incRes.incomingRequest) setIncomingRequest(incRes.incomingRequest);
+    } catch {
+      // keep preview defaults if user is signed out
+    }
+  };
+
+  const refreshPublicCompanions = async () => {
+    try {
+      const res = await sathiApi.getCompanions();
+      if (res.companions.length > 0) {
+        setCompanions(res.companions);
+        setSelectedCompanion((prev) => {
+          const updated = res.companions.find((c) => c.id === prev.id || c.slug === prev.slug);
+          return updated || res.companions[0];
+        });
+      }
+    } catch {
+      // ignore fallback
+    }
+  };
+
+  // Boot initial public catalog & active Supabase Auth or sandbox customer session
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const sb = getSupabaseClient();
+        let activeSession: UserSession | undefined;
+
+        if (sb) {
+          const { data } = await sb.auth.getSession();
+          const token = data.session?.access_token;
+          if (token) {
+            try {
+              const exchanged = await sathiApi.exchangeSupabaseSession({ accessToken: token });
+              activeSession = exchanged.session;
+            } catch {
+              // ignore stale Supabase token and fall back
+            }
+          }
+        }
+
+        const [compRes, plansRes] = await Promise.all([
+          sathiApi.getCompanions(),
+          sathiApi.getPlans(),
+        ]);
+
+        if (!activeSession) {
+          const demoRes = await sathiApi.switchDemoSession('customer');
+          activeSession = demoRes.session;
+        }
+
+        if (cancelled) return;
+
+        if (compRes.companions.length > 0) {
+          setCompanions(compRes.companions);
+          if (initialParsed.companionSlug) {
+            const match = compRes.companions.find(
+              (c) =>
+                c.slug === initialParsed.companionSlug ||
+                c.id === initialParsed.companionSlug
+            );
+            if (match) setSelectedCompanion(match);
+          } else {
+            setSelectedCompanion(compRes.companions[0]);
+          }
+        }
+        if (plansRes.plans.length > 0) setPlans(plansRes.plans);
+        if (activeSession) {
+          if (activeSession.token) setAuthToken(activeSession.token);
+          setUserSession(activeSession);
+          await hydrateProtectedData();
+        }
+      } catch {
+        // Offline / fallback mode retains local data
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Browser back/forward sync
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parseLocationToRoute(window.location.pathname, companions);
+      setActiveRoute(parsed.route);
+      if (parsed.city) setSelectedCity(parsed.city);
+      if (parsed.activitySlug) setSelectedActivitySlug(parsed.activitySlug);
+      if (parsed.legalKey) setSelectedLegalKey(parsed.legalKey);
+      if (parsed.blogSlug) {
+        setSelectedBlogArticle(BLOG_ARTICLES.find((b) => b.slug === parsed.blogSlug));
+      } else {
+        setSelectedBlogArticle(undefined);
+      }
+      if (parsed.companionSlug) {
+        const match = companions.find(
+          (c) => c.slug === parsed.companionSlug || c.id === parsed.companionSlug
+        );
+        if (match) setSelectedCompanion(match);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [companions]);
+
+  // Dynamic SEO / GEO / AIO meta + JSON-LD updater
+  useEffect(() => {
+    applySeoMetadata({
+      route: activeRoute,
+      city: selectedCity,
+      companion: selectedCompanion,
+      activitySlug: selectedActivitySlug,
+      blogArticle: selectedBlogArticle,
+      legalKey: selectedLegalKey,
+    });
+  }, [
+    activeRoute,
+    selectedCity,
+    selectedCompanion,
+    selectedActivitySlug,
+    selectedBlogArticle,
+    selectedLegalKey,
+  ]);
+
+  const navigate = (
+    route: AppRoute,
+    opsTab?: OperationsSubTab,
+    overrides?: {
+      city?: CityHub;
+      companion?: Companion;
+      activitySlug?: string;
+      blogArticle?: BlogArticle;
+      legalKey?: LegalDocKey;
+    }
+  ) => {
+    const nextCity = overrides?.city || selectedCity;
+    const nextComp = overrides?.companion || selectedCompanion;
+    const nextActSlug = overrides?.activitySlug || selectedActivitySlug;
+    const nextBlog = overrides && 'blogArticle' in overrides ? overrides.blogArticle : selectedBlogArticle;
+    const nextLegal = overrides?.legalKey || selectedLegalKey;
+
+    setActiveRoute(route);
+    if (opsTab) setActiveOpsTab(opsTab);
+    if (overrides?.city) setSelectedCity(overrides.city);
+    if (overrides?.companion) setSelectedCompanion(overrides.companion);
+    if (overrides?.activitySlug) setSelectedActivitySlug(overrides.activitySlug);
+    if (overrides && 'blogArticle' in overrides) setSelectedBlogArticle(overrides.blogArticle);
+    if (overrides?.legalKey) setSelectedLegalKey(overrides.legalKey);
+
+    const nextPath = buildRoutePath({
+      route,
+      city: nextCity,
+      companion: nextComp,
+      activitySlug: nextActSlug,
+      blogArticle: nextBlog,
+      legalKey: nextLegal,
+    });
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenProfile = (companion: Companion) => {
+    navigate('profile', undefined, { companion });
+  };
+
+  const handleProceedToCheckout = (draft: BookingDraft) => {
+    setBookingDraft(draft);
+    navigate('checkout');
+  };
+
+  const handleToggleSave = async (companionId: string) => {
+    if (!userSession.signedIn) {
+      setAuthModalOpen(true);
+      showToast('Sign in to save companions to your shortlist.', 'terracotta');
+      return;
+    }
+    try {
+      const res = await sathiApi.toggleSaveCompanion(companionId);
+      setUserSession((prev) => ({ ...prev, savedCompanionIds: res.savedCompanionIds }));
+      const isNowSaved = res.savedCompanionIds.includes(companionId);
+      showToast(
+        isNowSaved
+          ? 'Companion saved to your shortlist.'
+          : 'Removed companion from shortlist.',
+        'teal'
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to update shortlist.', 'terracotta');
+    }
+  };
+
+  const handleCompleteEscrow = async (draft: BookingDraft, paymentMethodLabel: string) => {
+    if (!userSession.signedIn) {
+      setAuthModalOpen(true);
+      throw new Error('Please sign in first to create a booking.');
+    }
+    const res = await sathiApi.createBooking({
+      companionId: draft.companion.id,
+      activityTitle: draft.activityTitle,
+      dateLabel: draft.date,
+      startTime: draft.startTime,
+      durationHours: draft.durationHours,
+      venueName: draft.venueName,
+      paymentMethod: paymentMethodLabel,
+      platonicConsent: true,
+      publicVenueConsent: true,
+      idempotencyKey: `bk-${draft.companion.id}-${draft.date}-${draft.startTime}-${Date.now()}`,
+    });
+
+    setBookings((prev) => [res.booking, ...prev]);
+    setUserSession((prev) => ({
+      ...prev,
+      enquiriesRemaining: Math.max(0, prev.enquiriesRemaining - 1),
+    }));
+    navigate('operations', 'live-meetups');
+    showToast(
+      `Booking ${res.booking.id} confirmed (${res.paymentDisclosure}).`,
+      'teal'
+    );
+  };
+
+  const handleSendChatMessage = async (text: string) => {
+    const activeBookingId =
+      bookings.find((b) => b.status === 'live' || b.status === 'upcoming')?.id || 'STH-JP-8842';
+    const res = await sathiApi.sendMessage(activeBookingId, text);
+    setChatMessages((prev) => [...prev, res.message]);
+  };
+
+  const handleCompleteLiveMeetup = async (bookingId: string) => {
+    try {
+      await sathiApi.transitionBooking(bookingId, 'past');
+      const target = bookings.find((b) => b.id === bookingId);
+      setBookings((prev) =>
+        prev.map((b) =>
+          b.id === bookingId
+            ? { ...b, status: 'past', remainingMinutes: 0, reviewed: false }
+            : b
+        )
+      );
+      if (target) {
+        setReviewTarget({ ...target, status: 'past', reviewed: false });
+        navigate('review');
+        showToast(
+          `Departure verified for ${bookingId}! Sandbox settlement finalized.`,
+          'teal'
+        );
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to complete session.', 'terracotta');
+    }
+  };
+
+  const handleCancelBooking = async (bookingId: string) => {
+    try {
+      await sathiApi.transitionBooking(bookingId, 'cancelled');
+      setBookings((prev) =>
+        prev.map((b) => (b.id === bookingId ? { ...b, status: 'cancelled' } : b))
+      );
+      showToast(
+        `Booking ${bookingId} cancelled. Refund marked in sandbox ledger.`,
+        'teal'
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to cancel booking.', 'terracotta');
+    }
+  };
+
+  const handleSubmitReview = async (
+    bookingId: string,
+    rating: number,
+    comment: string,
+    tags: string[],
+    boundaryFlagged: boolean
+  ) => {
+    try {
+      await sathiApi.submitReview({
+        bookingId,
+        rating,
+        tags,
+        comment,
+        boundaryFlagged,
+      });
+      setBookings((prev) =>
+        prev.map((b) => (b.id === bookingId ? { ...b, reviewed: true } : b))
+      );
+      await refreshPublicCompanions();
+      setReviewTarget(null);
+      navigate('operations', 'live-meetups');
+      showToast('Verified post-meetup review published.', 'teal');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to publish review.', 'terracotta');
+    }
+  };
+
+  const handleSubmitCompanionApplication = async (payload: {
+    name: string;
+    age: number;
+    tagline: string;
+    city: CityHub;
+    neighborhood: string;
+    hourlyRate: number;
+    bio: string;
+    activities: string[];
+    languages: string[];
+    availableToday: boolean;
+    zeroRomanceOath: true;
+    publicVenuesOath: true;
+  }) => {
+    if (!userSession.signedIn) {
+      setAuthModalOpen(true);
+      throw new Error('Sign in before submitting a companion application.');
+    }
+    const res = await sathiApi.submitCompanionApplication(payload);
+    showToast(
+      `Application for ${res.companion.name} queued for Admin Moderation.`,
+      'teal'
+    );
+    return res.companion;
+  };
+
+  const handleSelectPlan = async (planKey: string, billingCycle: 'monthly' | 'annual') => {
+    if (!userSession.signedIn) {
+      setAuthModalOpen(true);
+      showToast('Sign in to switch your membership plan.', 'terracotta');
+      return;
+    }
+    try {
+      const res = await sathiApi.switchPlan(planKey, billingCycle);
+      setUserSession((prev) => ({
+        ...prev,
+        planName: res.planName,
+        enquiriesRemaining: res.enquiriesRemaining,
+        enquiriesTotal: res.enquiriesTotal,
+      }));
+      showToast(`Membership updated to ${res.planName} (${billingCycle}).`, 'teal');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to update plan.', 'terracotta');
+    }
+  };
+
+  const liveCount = bookings.filter((b) => b.status === 'live').length;
+
+  return (
+    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+      <Navbar
+        activeRoute={activeRoute}
+        activeOpsTab={activeOpsTab}
+        selectedCity={selectedCity}
+        searchQuery={searchQuery}
+        userSession={userSession}
+        liveBookingCount={liveCount}
+        onSelectCity={(city) => {
+          setSelectedCity(city);
+          if (activeRoute !== 'explore' && activeRoute !== 'city') {
+            navigate('explore', undefined, { city });
+          }
+        }}
+        onNavigate={(route, opsTab) => navigate(route, opsTab)}
+        onSearchChange={setSearchQuery}
+        onOpenAuth={() => setAuthModalOpen(true)}
+      />
+
+      <OfflineIndicator />
+
+      <main className="flex-1">
+        {activeRoute === 'home' && (
+          <HomePage
+            companions={companions}
+            plans={plans}
+            savedIds={userSession.savedCompanionIds}
+            onNavigate={(route) => navigate(route)}
+            onSelectCityPage={(city) => navigate('city', undefined, { city })}
+            onSelectActivityPage={(slug) => navigate('activity', undefined, { activitySlug: slug })}
+            onOpenProfile={handleOpenProfile}
+            onToggleSave={handleToggleSave}
+            onOpenBlog={(article) => navigate('blog', undefined, { blogArticle: article })}
+          />
+        )}
+
+        {activeRoute === 'explore' && (
+          <MarketplaceDiscovery
+            companions={companions}
+            savedIds={userSession.savedCompanionIds}
+            selectedCity={selectedCity}
+            searchQuery={searchQuery}
+            onSelectCity={setSelectedCity}
+            onSearchChange={setSearchQuery}
+            onOpenProfile={handleOpenProfile}
+            onToggleSave={handleToggleSave}
+            onToast={showToast}
+          />
+        )}
+
+        {activeRoute === 'city' && (
+          <LocalCityPage
+            city={selectedCity}
+            companions={companions}
+            onBackHome={() => navigate('home')}
+            onExploreCity={(city) => navigate('explore', undefined, { city })}
+            onOpenProfile={handleOpenProfile}
+          />
+        )}
+
+        {activeRoute === 'activity' && (
+          <LocalActivityPage
+            activitySlug={selectedActivitySlug}
+            companions={companions}
+            onBackHome={() => navigate('home')}
+            onOpenProfile={handleOpenProfile}
+          />
+        )}
+
+        {activeRoute === 'profile' && (
+          <CompanionProfile
+            companion={selectedCompanion}
+            isSaved={userSession.savedCompanionIds.includes(selectedCompanion.id)}
+            onBack={() => navigate('explore')}
+            onToggleSave={handleToggleSave}
+            onProceedToCheckout={handleProceedToCheckout}
+            onToast={showToast}
+          />
+        )}
+
+        {activeRoute === 'checkout' && (
+          bookingDraft ? (
+            <BookingCheckout
+              draft={bookingDraft}
+              onBackToProfile={() => navigate('profile')}
+              onCompleteEscrow={handleCompleteEscrow}
+            />
+          ) : (
+            <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+              <h1 className="text-xl font-extrabold text-on-surface">
+                Select a Companion Slot Before Checkout
+              </h1>
+              <p className="text-xs text-on-surface-variant">
+                Choose a verified companion and public venue window to review your booking
+                breakdown.
+              </p>
+              <button
+                type="button"
+                onClick={() => navigate('explore')}
+                className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold"
+              >
+                Explore Companions
+              </button>
+            </div>
+          )
+        )}
+
+        {activeRoute === 'operations' && (
+          <OperationsHub
+            activeSubTab={activeOpsTab}
+            onSelectSubTab={setActiveOpsTab}
+            bookings={bookings}
+            companions={companions}
+            chatMessages={chatMessages}
+            incomingRequest={incomingRequest}
+            userSession={userSession}
+            onOpenProfile={handleOpenProfile}
+            onToggleSave={handleToggleSave}
+            onSendChatMessage={handleSendChatMessage}
+            onCompleteLiveMeetup={handleCompleteLiveMeetup}
+            onCancelBooking={handleCancelBooking}
+            onOpenReview={(bk) => {
+              setReviewTarget(bk);
+              navigate('review');
+            }}
+            onUpdateIncomingRequest={async (status) => {
+              try {
+                await sathiApi.decideIncomingRequest(incomingRequest.id, status);
+                setIncomingRequest((prev) => ({ ...prev, status }));
+                showToast(
+                  status === 'accepted'
+                    ? 'Booking request accepted into active schedule.'
+                    : 'Alternative slot suggestion sent.',
+                  'teal'
+                );
+              } catch (err) {
+                showToast(err instanceof Error ? err.message : 'Action failed.', 'terracotta');
+              }
+            }}
+            onCompleteLiveness={async () => {
+              try {
+                await sathiApi.completeLiveness();
+                setUserSession((prev) => ({
+                  ...prev,
+                  livenessCompleted: true,
+                  kycStatus: 'KYC Verified',
+                }));
+                showToast('Tier 3 Liveness check recorded for this account.', 'teal');
+              } catch (err) {
+                showToast(err instanceof Error ? err.message : 'Unable to record liveness.', 'terracotta');
+              }
+            }}
+            onToast={showToast}
+          />
+        )}
+
+        {activeRoute === 'onboarding' && (
+          <CompanionOnboardingWizard
+            selectedCity={selectedCity}
+            onSubmitApplication={handleSubmitCompanionApplication}
+            onOpenAdmin={() => navigate('admin')}
+            onToast={showToast}
+          />
+        )}
+
+        {activeRoute === 'pricing' && (
+          <MembershipPricing
+            plans={plans}
+            currentPlan={userSession.planName}
+            onSelectPlan={handleSelectPlan}
+          />
+        )}
+
+        {(activeRoute === 'how-it-works' ||
+          activeRoute === 'safety-support' ||
+          activeRoute === 'faq') && (
+          <SafetyAndSupportHub
+            mode={activeRoute}
+            onNavigate={(route, opsTab) => navigate(route, opsTab)}
+            onToast={showToast}
+          />
+        )}
+
+        {(activeRoute === 'blog' || activeRoute === 'legal') && (
+          <BlogAndLegalView
+            mode={activeRoute === 'blog' ? 'blog' : 'legal'}
+            article={selectedBlogArticle}
+            legalKey={selectedLegalKey}
+            onSelectArticle={(art) => navigate('blog', undefined, { blogArticle: art })}
+            onSelectLegal={(key) => navigate('legal', undefined, { legalKey: key })}
+            onNavigate={(route) => navigate(route)}
+          />
+        )}
+
+        {activeRoute === 'admin' && (
+          <AdminDashboard
+            userSession={userSession}
+            onAdminAuthenticated={async (session) => {
+              setUserSession(session);
+              await hydrateProtectedData();
+              showToast('Signed in to Sathi Admin & Moderation Center.', 'teal');
+            }}
+            onModerationUpdated={refreshPublicCompanions}
+            onToast={showToast}
+          />
+        )}
+
+        {activeRoute === 'review' && (reviewTarget || bookings[0]) && (
+          <PostMeetupReview
+            booking={reviewTarget || bookings[0]}
+            onCancel={() => navigate('operations', 'live-meetups')}
+            onSubmitReview={handleSubmitReview}
+          />
+        )}
+      </main>
+
+      <Footer
+        onNavigate={(route, opsTab) => navigate(route, opsTab)}
+        onSelectCityPage={(city) => navigate('city', undefined, { city })}
+        onSelectLegal={(legalKey) => navigate('legal', undefined, { legalKey })}
+      />
+
+      <AuthEligibilityModal
+        open={authModalOpen}
+        userSession={userSession}
+        onClose={() => setAuthModalOpen(false)}
+        onSessionChange={async (session, message) => {
+          setUserSession(session);
+          await hydrateProtectedData();
+          showToast(message, 'teal');
+        }}
+        onSignedOut={() => {
+          setUserSession({
+            ...INITIAL_USER_SESSION,
+            signedIn: false,
+            id: '',
+            name: 'Guest Explorer',
+            email: '',
+            savedCompanionIds: [],
+          });
+          setBookings([]);
+          showToast('Signed out securely.', 'teal');
+        }}
+        onOpenAdmin={() => navigate('admin')}
+      />
+
+      {/* Non-blocking In-App Toast Banner */}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 max-w-sm rounded-2xl px-4 py-3 shadow-xl border flex items-center gap-2.5 text-xs font-bold ${
+            toast.tone === 'terracotta'
+              ? 'bg-primary text-white border-primary-container'
+              : 'bg-tertiary text-white border-tertiary-container'
+          }`}
+        >
+          <Icon name="verified_user" filled className="text-[18px] shrink-0" />
+          <span className="flex-1">{toast.message}</span>
+          <button
+            type="button"
+            aria-label="Dismiss alert"
+            onClick={() => setToast(null)}
+            className="opacity-80 hover:opacity-100"
+          >
+            <Icon name="close" className="text-[16px]" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

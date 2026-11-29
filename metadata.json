@@ -1,0 +1,6 @@
+{
+  "name": "Sathi — Strictly Platonic Companionship Marketplace",
+  "description": "India's curated public-only, government-ID-vetted platonic companionship marketplace with RBI-compliant escrow protection, GPS-geofenced venues, and 24x7 safety moderation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

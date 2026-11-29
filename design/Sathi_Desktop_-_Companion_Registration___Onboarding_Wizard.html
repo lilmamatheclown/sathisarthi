@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"secondary-container":"#d5e0f8","tertiary":"#006860","tertiary-fixed-dim":"#80d5cb","inverse-surface":"#30312e","secondary":"#545f73","on-error-container":"#93000a","on-tertiary-container":"#f3fffc","surface-dim":"#dbdad6","tertiary-container":"#248279","primary":"#a83223","outline":"#8c716c","on-primary-fixed-variant":"#8a1c10","on-primary-container":"#fffbff","on-secondary-fixed-variant":"#3c475a","primary-container":"#c94a38","outline-variant":"#e0bfba","secondary-fixed-dim":"#bcc7de","surface-container":"#efeeea","on-tertiary-fixed-variant":"#00504a","on-surface":"#1b1c1a","on-background":"#1b1c1a","surface":"#fbf9f5","on-surface-variant":"#58413d","tertiary-fixed":"#9cf2e8","inverse-primary":"#ffb4a8","on-error":"#ffffff","surface-variant":"#e4e2de","surface-container-high":"#eae8e4","on-tertiary":"#ffffff","primary-fixed-dim":"#ffb4a8","on-secondary-container":"#586377","surface-tint":"#ab3425","secondary-fixed":"#d8e3fb","surface-container-low":"#f5f3ef","on-secondary":"#ffffff","on-tertiary-fixed":"#00201d","surface-container-lowest":"#ffffff","surface-bright":"#fbf9f5","on-primary-fixed":"#410100","primary-fixed":"#ffdad4","on-secondary-fixed":"#111c2d","on-primary":"#ffffff","error":"#ba1a1a","error-container":"#ffdad6","surface-container-highest":"#e4e2de","inverse-on-surface":"#f2f0ed","background":"#fbf9f5"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{margin:"1rem","space-xl":"2rem","space-xs":"0.25rem","space-sm":"0.5rem",gutter:"1rem","space-md":"1rem","space-lg":"1.5rem"},fontFamily:{"body-sm":["Plus Jakarta Sans"],"label-lg":["Plus Jakarta Sans"],"headline-sm":["Plus Jakarta Sans"],"body-md":["Plus Jakarta Sans"],"display-lg":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"body-lg":["Plus Jakarta Sans"],"label-sm":["Plus Jakarta Sans"],"headline-lg":["Plus Jakarta Sans"],"headline-md":["Plus Jakarta Sans"],disclaimer:["Plus Jakarta Sans"]},fontSize:{"body-sm":["13px",{lineHeight:"18px",fontWeight:"400"}],"label-lg":["15px",{lineHeight:"20px",fontWeight:"600"}],"headline-sm":["18px",{lineHeight:"24px",fontWeight:"600"}],"body-md":["14px",{lineHeight:"20px",fontWeight:"400"}],"display-lg":["32px",{lineHeight:"40px",letterSpacing:"-0.02em",fontWeight:"700"}],"label-md":["13px",{lineHeight:"18px",fontWeight:"600"}],"body-lg":["16px",{lineHeight:"24px",fontWeight:"400"}],"label-sm":["11px",{lineHeight:"14px",letterSpacing:"0.04em",fontWeight:"700"}],"headline-lg":["26px",{lineHeight:"34px",letterSpacing:"-0.015em",fontWeight:"700"}],"headline-md":["22px",{lineHeight:"28px",letterSpacing:"-0.01em",fontWeight:"600"}],disclaimer:["12px",{lineHeight:"16px",fontWeight:"500"}]}}}};</script></head><body class="bg-surface text-on-surface font-body-md text-body-md"><header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-20 max-w-7xl mx-auto px-6 lg:px-12 flex items-center justify-between gap-6"><div class="flex items-center gap-6"><a class="flex items-center gap-3" data-path="explore-companions" href="#"><div class="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-on-primary font-headline-sm text-headline-sm font-bold shadow-[0_2px_8px_-2px_rgba(30,41,59,0.04)]">स</div><div class="flex flex-col"><div class="flex items-center gap-1.5"><span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">Sathi</span><span class="font-label-sm text-label-sm font-bold text-on-surface-variant tracking-normal">सार्थी</span></div><span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider font-bold">Strictly Platonic</span></div></a><div class="h-7 w-px bg-surface-variant hidden lg:block"></div><div class="relative hidden lg:flex items-center"><div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container hover:bg-surface-container-high transition-colors cursor-pointer"><span class="material-symbols-outlined text-[16px] text-tertiary">location_on</span><select class="bg-transparent text-on-surface font-label-md text-label-md cursor-pointer focus:outline-none appearance-none pr-5"><option value="jaipur">Jaipur (Pink City)</option><option value="delhi-ncr">Delhi NCR</option><option value="bengaluru">Bengaluru</option><option value="mumbai">Mumbai</option></select><span class="material-symbols-outlined text-[16px] text-on-surface-variant pointer-events-none absolute right-2.5">expand_more</span></div></div></div><nav class="hidden xl:flex items-center gap-1" data-active-classes="bg-primary-container text-on-primary-container font-label-md text-label-md rounded-lg shadow-sm"><a class="px-3 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="explore-companions" href="#">Explore Companions</a><a class="px-3 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="how-it-works" href="#">How It Works</a><a class="px-3 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="safety-and-code-of-conduct" href="#">Safety &amp; Code of Conduct</a><a class="px-3 py-2 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#">Pricing</a><a aria-current="page" class="px-3 py-2 transition-all bg-primary-container text-on-primary-container font-label-md text-label-md rounded-lg shadow-sm" data-path="become-a-companion" href="#">Become a Companion</a></nav><div class="flex items-center gap-3.5"><div class="hidden md:flex items-center relative"><span class="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-variant">search</span><input class="w-56 lg:w-64 pl-9 pr-12 py-2 rounded-xl bg-surface-container text-on-surface font-body-sm text-body-sm placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all" placeholder="Search verified companions, interests..." type="text"/><kbd class="absolute right-2.5 px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">⌘K</kbd></div><a class="relative p-2.5 rounded-full bg-surface-container-low hover:bg-surface-container transition-colors" data-path="notifications" href="#"><span class="material-symbols-outlined text-[20px] text-on-surface-variant">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary"></span></a><div class="flex items-center gap-2 pl-2"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden md:flex flex-col"><span class="font-label-md text-label-md text-on-surface leading-tight">Aarav S.</span><span class="font-label-sm text-label-sm text-tertiary flex items-center gap-0.5"><span class="material-symbols-outlined text-[13px]">verified_user</span>KYC Verified</span></div></div></div></div></header><main class="w-full pt-20 bg-surface min-h-[calc(100vh-80px)]"><div class="max-w-7xl mx-auto px-6 lg:px-12 pt-6"><nav class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm mb-4"><a class="hover:text-on-surface transition-colors flex items-center gap-1" data-path="explore-companions" href="#"><span class="material-symbols-outlined text-[14px]">home</span>Home</a><span class="text-outline-variant">/</span><span class="text-tertiary font-bold capitalize">Platonic Marketplace</span></nav></div><div class="flex flex-col w-full">
+<div class="max-w-7xl mx-auto w-full px-6 lg:px-12 py-4">
+<!-- Top Wizard Stepper (Card Surface) -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-6 shadow-sm mb-10">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
+<!-- Step 1: Completed -->
+<div class="flex items-center gap-3.5 group cursor-default">
+<div class="w-10 h-10 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center font-label-md text-label-md shadow-sm shrink-0">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-tertiary block font-bold">Step 01 • Done</span>
+<span class="font-label-md text-label-md text-on-surface truncate block font-bold">Eligibility &amp; Phone</span>
+</div>
+</div>
+<!-- Step 2: Active -->
+<div class="flex items-center gap-3.5 bg-surface-container-low p-2.5 rounded-lg shrink-0">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline-sm text-headline-sm shadow-sm shrink-0">
+            2
+          </div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-primary block font-bold">Step 02 • Active</span>
+<span class="font-label-md text-label-md text-on-surface truncate block font-bold">Public Profile &amp; Hangouts</span>
+</div>
+</div>
+<!-- Step 3: Next -->
+<div class="flex items-center gap-3.5 opacity-60">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-md text-label-md shrink-0">
+            3
+          </div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant block font-bold">Step 03</span>
+<span class="font-label-md text-label-md text-on-surface truncate block">Rates, Escrow &amp; Slots</span>
+</div>
+</div>
+<!-- Step 4: Next -->
+<div class="flex items-center gap-3.5 opacity-60">
+<div class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center font-label-md text-label-md shrink-0">
+            4
+          </div>
+<div class="min-w-0">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant block font-bold">Step 04</span>
+<span class="font-label-md text-label-md text-on-surface truncate block">Aadhaar &amp; Zero-Romance Pledge</span>
+</div>
+</div>
+</div>
+<!-- Micro Progress Meter -->
+<div class="w-full bg-surface-container-high h-1.5 rounded-full mt-6 overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-500 w-[50%]"></div>
+</div>
+</div>
+<!-- Main Body: 60% Form / 40% Sticky Real-Time Preview -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+<!-- LEFT COLUMN: Form Elements (60% ~ col-span-7) -->
+<div class="lg:col-span-7 space-y-8">
+<!-- Header Unit -->
+<div class="space-y-2">
+<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[15px] text-tertiary">verified_user</span>
+            Strict Platonic Protocol • Section 4
+          </div>
+<h1 class="font-display-lg text-display-lg text-on-surface">Craft Your Public Companion Listing</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+            Meet cultured travelers, cafe enthusiasts, and locals for strictly public outings. You maintain 100% control over your schedule, approved activities, and client selections.
+          </p>
+</div>
+<!-- Form Block Container -->
+<form class="space-y-8" onsubmit="event.preventDefault();">
+<!-- Section 1: Alias & Safety Notice -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm space-y-4">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface flex items-center gap-2" for="displayAlias">
+                Display Alias / Preferred First Name
+                <span class="text-primary">*</span>
+</label>
+<span class="font-label-sm text-label-sm text-tertiary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock</span> Encrypted Vault
+              </span>
+</div>
+<div class="relative">
+<input class="w-full h-12 px-4 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary transition-all" id="displayAlias" maxlength="24" oninput="updatePreviewName(this.value)" placeholder="e.g. Aanya, Dev, Meera" type="text" value="Aanya"/>
+<span class="material-symbols-outlined absolute right-4 top-3 text-tertiary text-[20px]">badge</span>
+</div>
+<!-- Warm Amber Policy Notice Callout -->
+<div class="bg-surface-container-low rounded-xl p-4 flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">privacy_tip</span>
+<div class="space-y-0.5">
+<p class="font-label-md text-label-md text-on-surface">Identity Firewall Active</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Your legal Aadhaar full name, home address, and government identifiers are never published. Only your vetted first alias appears to clients searching Jaipur.
+                </p>
+</div>
+</div>
+</div>
+<!-- Section 2: City & Permitted Neighborhoods -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm space-y-5">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">City &amp; Permitted Neighborhoods</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                Choose the exact zones in Jaipur where you are comfortable meeting clients in public venues.
+              </p>
+</div>
+<div class="flex flex-wrap gap-2.5" id="neighborhoodContainer">
+<button class="locality-chip px-4 py-2 rounded-full font-label-md text-label-md bg-secondary text-on-secondary shadow-sm transition-all flex items-center gap-1.5" data-locality="C-Scheme" onclick="toggleLocality(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                C-Scheme
+              </button>
+<button class="locality-chip px-4 py-2 rounded-full font-label-md text-label-md bg-secondary text-on-secondary shadow-sm transition-all flex items-center gap-1.5" data-locality="Civil Lines" onclick="toggleLocality(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                Civil Lines
+              </button>
+<button class="locality-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5" data-locality="Malviya Nagar" onclick="toggleLocality(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                Malviya Nagar
+              </button>
+<button class="locality-chip px-4 py-2 rounded-full font-label-md text-label-md bg-secondary text-on-secondary shadow-sm transition-all flex items-center gap-1.5" data-locality="Raja Park" onclick="toggleLocality(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                Raja Park
+              </button>
+<button class="locality-chip px-4 py-2 rounded-full font-label-md text-label-md bg-surface-container-high text-on-surface hover:bg-surface-container transition-all flex items-center gap-1.5" data-locality="Bapu Bazaar" onclick="toggleLocality(this)" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                Bapu Bazaar Arts
+              </button>
+</div>
+<div class="text-right">
+<span class="font-disclaimer text-disclaimer text-tertiary font-bold flex items-center justify-end gap-1">
+<span class="material-symbols-outlined text-[14px]">my_location</span>
+                Radius capped at 12km from verified residency
+              </span>
+</div>
+</div>
+<!-- Section 3: Permitted Social Activities Grid -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm space-y-5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Permitted Social Activities</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Select experiences you genuinely delight in hosting.</p>
+</div>
+<div class="px-2.5 py-1 rounded bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1 self-start sm:self-auto">
+<span class="material-symbols-outlined text-[14px] text-tertiary">storefront</span>
+                Public Venues Only
+              </div>
+</div>
+<!-- Grid of activity cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="activitiesGrid">
+<!-- Card 1 -->
+<div class="activity-card cursor-pointer p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col justify-between h-32 relative selected" onclick="toggleActivityCard(this, 'Coffee &amp; Cafes')">
+<div class="flex items-center justify-between">
+<div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-[20px]">local_cafe</span>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px] check-icon" style="font-variation-settings: 'FILL' 1;">check_box</span>
+</div>
+<div>
+<h3 class="font-label-md text-label-md text-on-surface font-bold">Coffee &amp; Cafes</h3>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant truncate">Artisanal roasters &amp; book nooks</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="activity-card cursor-pointer p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col justify-between h-32 relative selected" onclick="toggleActivityCard(this, 'City Guide')">
+<div class="flex items-center justify-between">
+<div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-[20px]">museum</span>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px] check-icon" style="font-variation-settings: 'FILL' 1;">check_box</span>
+</div>
+<div>
+<h3 class="font-label-md text-label-md text-on-surface font-bold">City Guide &amp; Heritage</h3>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant truncate">Amer Fort, Jantar Mantar walks</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="activity-card cursor-pointer p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col justify-between h-32 relative" onclick="toggleActivityCard(this, 'Shopping &amp; Bazaars')">
+<div class="flex items-center justify-between">
+<div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface-variant shadow-xs">
+<span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] check-icon">check_box_outline_blank</span>
+</div>
+<div>
+<h3 class="font-label-md text-label-md text-on-surface font-bold">Shopping &amp; Bazaars</h3>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant truncate">Textile sourcing &amp; jewelry hunt</p>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="activity-card cursor-pointer p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col justify-between h-32 relative selected" onclick="toggleActivityCard(this, 'Film &amp; Theatre')">
+<div class="flex items-center justify-between">
+<div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-primary shadow-xs">
+<span class="material-symbols-outlined text-[20px]">theater_comedy</span>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px] check-icon" style="font-variation-settings: 'FILL' 1;">check_box</span>
+</div>
+<div>
+<h3 class="font-label-md text-label-md text-on-surface font-bold">Film &amp; Theatre</h3>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant truncate">JKK art plays &amp; Raj Mandir cinema</p>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="activity-card cursor-pointer p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col justify-between h-32 relative" onclick="toggleActivityCard(this, 'Language Practice')">
+<div class="flex items-center justify-between">
+<div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface-variant shadow-xs">
+<span class="material-symbols-outlined text-[20px]">translate</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] check-icon">check_box_outline_blank</span>
+</div>
+<div>
+<h3 class="font-label-md text-label-md text-on-surface font-bold">Language Practice</h3>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant truncate">Hindi, Marwari, conversational</p>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="activity-card cursor-pointer p-4 rounded-xl bg-surface-container-low hover:bg-surface-container transition-all flex flex-col justify-between h-32 relative" onclick="toggleActivityCard(this, 'Cultural Galas')">
+<div class="flex items-center justify-between">
+<div class="w-9 h-9 rounded-lg bg-surface-container-lowest flex items-center justify-center text-on-surface-variant shadow-xs">
+<span class="material-symbols-outlined text-[20px]">festival</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] check-icon">check_box_outline_blank</span>
+</div>
+<div>
+<h3 class="font-label-md text-label-md text-on-surface font-bold">Cultural Galas</h3>
+<p class="font-disclaimer text-disclaimer text-on-surface-variant truncate">Lit fests, book launches &amp; fairs</p>
+</div>
+</div>
+</div>
+<!-- Warning Callout on Platonic Venue Boundary -->
+<div class="p-3.5 rounded-lg bg-error-container text-on-error-container flex items-center gap-2.5">
+<span class="material-symbols-outlined text-[18px] shrink-0 text-error">gavel</span>
+<span class="font-disclaimer text-disclaimer leading-normal">
+                Strict Notice: Private residences, hotel rooms, or secluded non-public spaces are system-blocked. Violators face immediate Aadhaar debarment under Indian Penal Code provisions.
+              </span>
+</div>
+</div>
+<!-- Section 4: About You & Bio -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm space-y-4">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">About You &amp; Topics You Love</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Describe your conversational style, hobbies, and favorite local lore.</p>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-tertiary" id="charCounter">268 / 500</span>
+</div>
+<textarea class="w-full p-4 rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary transition-all resize-none" id="bioInput" maxlength="500" oninput="handleBioChange(this)" rows="4">Literature researcher and tea enthusiast residing in Jaipur for 6 years. I love guiding solo travelers through Jawahar Kala Kendra art exhibits, discussing post-colonial history over cold brew, and helping newcomers find genuine block-print artisans without the tourist markup.</textarea>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+<div class="p-3 rounded-lg bg-surface-container-low flex items-start gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">tips_and_updates</span>
+<span class="font-disclaimer text-disclaimer text-on-surface-variant">
+<strong>Great prompt:</strong> Mention favorite local street foods, quiet reading gardens, or historical architecture eras.
+                </span>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low flex items-start gap-2">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">block</span>
+<span class="font-disclaimer text-disclaimer text-on-surface-variant">
+<strong>Avoid:</strong> Do not include phone numbers, social handles, or hints at romantic companionship.
+                </span>
+</div>
+</div>
+</div>
+<!-- Section 5: Languages Spoken -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm space-y-4">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Languages Spoken Fluently</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Select all languages you comfortably converse in.</p>
+</div>
+<div class="flex flex-wrap gap-2" id="languagesContainer">
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary text-on-secondary font-label-md text-label-md">
+                English (Fluent)
+                <button class="material-symbols-outlined text-[15px] hover:opacity-80" type="button">close</button>
+</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary text-on-secondary font-label-md text-label-md">
+                Hindi (Native)
+                <button class="material-symbols-outlined text-[15px] hover:opacity-80" type="button">close</button>
+</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary text-on-secondary font-label-md text-label-md">
+                Marwari (Conversational)
+                <button class="material-symbols-outlined text-[15px] hover:opacity-80" type="button">close</button>
+</span>
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+                Add French, German, or Regional
+              </button>
+</div>
+</div>
+<!-- Section 6: Public Atmosphere Photos -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm space-y-4">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Public Atmosphere Photos</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Upload 2 to 4 photos strictly taken in well-lit public or cultural settings.</p>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">2/4 Uploaded</span>
+</div>
+<!-- Upload Guidelines Banner -->
+<div class="p-3.5 rounded-xl bg-surface-container-low grid grid-cols-1 sm:grid-cols-2 gap-2 font-disclaimer text-disclaimer text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[16px]">check_circle</span>
+<span>Well-lit cafes, galleries, monuments, street walks</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error text-[16px]">cancel</span>
+<span>Bedroom selfies, gym mirrors &amp; heavy filters banned</span>
+</div>
+</div>
+<!-- Thumbnails & Dropzone Grid -->
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
+<!-- Photo 1: Primary -->
+<div class="relative rounded-xl overflow-hidden aspect-[4/5] bg-surface-container-high shadow-xs group">
+<img alt="Aanya companion primary profile in Jaipur cafe" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="Editorial portrait of a warm and dignified 28-year-old Indian woman named Aanya sitting outdoors at an artisanal courtyard cafe in Jaipur with terracotta walls, soft natural morning sunlight, drinking spiced chai, looking thoughtfully at the camera, wearing an elegant mustard linen kurta, platonic, candid, documentary style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCECnT8GtokmIW6jVWBELwGoK6NIlU8zGKdtq_62Qplv9Epsy89aK9AWet_1S7URsnKuj2rVvJAB3FMNaq9GQ4UGwhCV_dVsH5WB5vJC8hsBudRNhjnY7GT2MHrt9iyJ6FIh0-PbjlTOVptj4sI9KA5lJjwM4Qrf5dChMAwEBWUvG9qWwhgFlwSxeQiwhu7xgHOXR1bjFSKXtim0DqEil-vUiuiyKH2oDJ0G7jSXVqo"/>
+<div class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-tertiary text-on-tertiary font-label-sm text-label-sm font-bold shadow-sm">
+                  Primary
+                </div>
+<button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-inverse-surface/80 text-inverse-on-surface flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" title="Remove image" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+<div class="absolute bottom-2 left-2 right-2 px-2 py-1 rounded bg-inverse-surface/80 text-inverse-on-surface font-disclaimer text-disclaimer truncate">
+                  Jaipur Art Cafe • Public Vetted
+                </div>
+</div>
+<!-- Photo 2: Secondary Outing -->
+<div class="relative rounded-xl overflow-hidden aspect-[4/5] bg-surface-container-high shadow-xs group">
+<img alt="Aanya exploring Jaipur textiles outdoor market" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" data-alt="A candid lifestyle shot of a young Indian companion browsing handloom fabrics at an open-air heritage craft market in Rajasthan, natural golden hour lighting, smiling warmly while examining indigo block print stoles, cinematic depth of field, authentic platonic atmosphere" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiQJq649cNGaMmfeDQRvWun1vm_1n_ZzXM052XmDNRp0j7gJUBYpL_ywjMtr-R4ZJZevzJp9qQv2uUGDPoHzqBxYWwst8pHBqx5_lYI6ZSZChNDsMExuXeF98IzcgYQYB2bbpSQXjTg6YYEjYSaZsFvjlUvpjSmLGaKK5UZSulnn6zMr9Q9Ovtukoik6--jnrFwPQdnQLYlz17w3o7c1Uz9AuW4vLdZJJ0Q64TTReY"/>
+<button class="absolute top-2 right-2 w-7 h-7 rounded-full bg-inverse-surface/80 text-inverse-on-surface flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" title="Remove image" type="button">
+<span class="material-symbols-outlined text-[16px]">delete</span>
+</button>
+<div class="absolute bottom-2 left-2 right-2 px-2 py-1 rounded bg-inverse-surface/80 text-inverse-on-surface font-disclaimer text-disclaimer truncate">
+                  Bapu Bazaar • Daytime Walk
+                </div>
+</div>
+<!-- Dropzone Target -->
+<div class="rounded-xl border-2 border-dashed border-outline-variant/60 hover:border-primary bg-surface-container-low hover:bg-surface-container flex flex-col items-center justify-center p-4 text-center cursor-pointer transition-colors aspect-[4/5]">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center text-primary mb-2">
+<span class="material-symbols-outlined text-[22px]">add_photo_alternate</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface font-bold">Add 3rd Photo</span>
+<span class="font-disclaimer text-disclaimer text-on-surface-variant mt-1">JPG, PNG up to 8MB</span>
+<span class="mt-3 px-2.5 py-1 rounded-full bg-surface-container text-tertiary font-label-sm text-label-sm font-bold">
+                  Public Scene Only
+                </span>
+</div>
+</div>
+</div>
+<!-- Bottom Wizard Navigation Actions -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 pb-12">
+<button class="w-full sm:w-auto px-6 h-12 rounded-xl bg-surface-container text-on-surface font-label-lg text-label-lg hover:bg-surface-container-high transition-colors flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+              Save Draft
+            </button>
+<div class="flex items-center gap-3 w-full sm:w-auto">
+<button class="w-1/3 sm:w-auto px-4 h-12 rounded-xl bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[18px]">arrow_back</span>
+                Back
+              </button>
+<button class="w-2/3 sm:w-auto px-8 h-12 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg shadow-md hover:bg-primary-container active:scale-[0.98] transition-all flex items-center justify-center gap-2" type="button">
+<span>Continue to Rates &amp; Availability</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</form>
+</div>
+<!-- RIGHT COLUMN: Sticky Real-time Desktop Preview Card & Trust (40% ~ col-span-5) -->
+<div class="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+<!-- Live Card Preview Meta Header -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-tertiary"></span>
+</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-bold">
+              Live Public Card Preview
+            </span>
+</div>
+<span class="font-disclaimer text-disclaimer text-on-surface-variant">Desktop Search View</span>
+</div>
+<!-- The Companion Card (As seen in search results) -->
+<div class="bg-surface-container-lowest rounded-xl overflow-hidden shadow-xl transition-all duration-300">
+<!-- Image Container with Overlays -->
+<div class="relative h-64 w-full bg-surface-container-high overflow-hidden">
+<img alt="Companion Listing Preview" class="w-full h-full object-cover" data-alt="Close portrait of Aanya, a stylish and gentle 28-year-old companion in a brightly lit cafe in Jaipur, natural lighting, wearing a minimal terracotta dress, calm and trustworthy expression, verified platonic companion profile" id="previewHeroImg" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7srM8QuMGVjchpS1UHF_Fhe2N6VN4CMH1o1rOm7y8zIxR_tKMozvU9tVOoTTGbKlVxTDoJfj7yQ5QfuwgJdo1og8kyu7_O0uVtMMF7WSJ5Sdt64BZf0u0QObErdVmXPWKpStidbq0oPrEjiIFkXj3b6NNKvCvxoyvVQbQdZMdRus0_LUAMfHRKE_vEuo9vzwG25jHHxJegBM2hlQZWosIi_6-8Q2aGC1zam7oJsnL"/>
+<div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-black/20"></div>
+<!-- Top Trust Badges -->
+<div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+<span class="px-2.5 py-1 rounded-full bg-tertiary text-on-tertiary font-label-sm text-label-sm font-bold flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[13px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+                Tier 2 Govt ID
+              </span>
+<span class="px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-on-surface font-label-sm text-label-sm font-bold flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[13px] text-tertiary">check</span>
+                Zero-Romance Signee
+              </span>
+</div>
+<!-- Rating badge on top right -->
+<div class="absolute top-3 right-3 px-2 py-1 rounded-md bg-inverse-surface/70 backdrop-blur-md text-on-primary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">star</span>
+<span>New Host</span>
+</div>
+<!-- Bottom Floating Profile Info on Image -->
+<div class="absolute bottom-3 left-4 right-4 text-on-primary flex items-end justify-between">
+<div>
+<div class="flex items-center gap-2">
+<h3 class="font-headline-lg text-headline-lg text-on-primary font-bold" id="previewName">Aanya, 28</h3>
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim" title="Online for public bookings"></span>
+</div>
+<div class="flex items-center gap-1.5 text-on-primary/90 font-body-sm text-body-sm mt-0.5">
+<span class="material-symbols-outlined text-[15px] text-tertiary-fixed">location_on</span>
+<span id="previewCityText">Jaipur • C-Scheme &amp; 2 others</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-disclaimer text-disclaimer text-on-primary/80 uppercase block">Est. Rate</span>
+<span class="font-headline-sm text-headline-sm font-bold text-on-primary">₹1,200<span class="font-body-sm text-body-sm font-normal">/hr</span></span>
+</div>
+</div>
+</div>
+<!-- Card Content Body -->
+<div class="p-5 space-y-4">
+<!-- Bio Snippet Preview -->
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-3 leading-relaxed" id="previewBioText">
+              Literature researcher and tea enthusiast residing in Jaipur for 6 years. I love guiding solo travelers through Jawahar Kala Kendra art exhibits, discussing post-colonial history over cold brew, and helping newcomers find genuine block-print artisans without the tourist markup.
+            </p>
+<!-- Activity Tags Preview -->
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider block mb-2 font-bold">
+                Permitted Experiences
+              </span>
+<div class="flex flex-wrap gap-1.5" id="previewTagsContainer">
+<span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary">local_cafe</span> Coffee &amp; Cafes
+                </span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary">museum</span> City Guide
+                </span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary">theater_comedy</span> Film &amp; Theatre
+                </span>
+</div>
+</div>
+<!-- Booking Escrow Snapshot -->
+<div class="p-3 rounded-lg bg-surface-container-low flex items-center justify-between text-on-surface">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary text-[18px]">account_balance_wallet</span>
+<span class="font-label-sm text-label-sm">Protected by Sathi Escrow</span>
+</div>
+<span class="font-disclaimer text-disclaimer text-tertiary font-bold">100% Payout Guaranteed</span>
+</div>
+<!-- Action Mock -->
+<div class="pt-1">
+<button class="w-full h-11 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md opacity-90 cursor-not-allowed flex items-center justify-center gap-1.5" disabled="" type="button">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>Request Platonic Outing (Client View)</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Community Dignity & Safety Guarantee (Sathi Compliance Box) -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm space-y-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">policy</span>
+</div>
+<div>
+<h3 class="font-label-lg text-label-lg text-on-surface font-bold">Dignity &amp; Vetting Guarantee</h3>
+<span class="font-disclaimer text-disclaimer text-tertiary font-bold">IT Rules 2021 • DPDP Act 2023</span>
+</div>
+</div>
+<div class="space-y-3 font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">timer</span>
+<span><strong>24-Hour Review SLA:</strong> Our Jaipur-based trust officers review your submitted public photos and bio within 24 hours.</span>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">pin_drop</span>
+<span><strong>Geo-Fenced Public Zones:</strong> Clients can only book meetups in pre-approved public restaurants, museums, and lit avenues.</span>
+</div>
+<div class="flex items-start gap-2.5">
+<span class="material-symbols-outlined text-tertiary text-[18px] shrink-0 mt-0.5">phone_locked</span>
+<span><strong>Masked Communication:</strong> In-app VoIP and chat ensure your personal phone number remains permanently shielded.</span>
+</div>
+</div>
+<div class="pt-2 border-t border-surface-container-high/60 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Need onboarding guidance?</span>
+<a class="font-label-sm text-label-sm text-primary font-bold hover:underline flex items-center gap-0.5" href="#">
+              Chat with Safety Desk
+              <span class="material-symbols-outlined text-[14px]">arrow_outward</span>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Inline Vanilla Interaction Script -->
+<script>
+    function updatePreviewName(val) {
+      const target = document.getElementById('previewName');
+      if (target) {
+        target.innerText = (val.trim().length > 0 ? val.trim() : 'Aanya') + ', 28';
+      }
+    }
+
+    function handleBioChange(el) {
+      const countEl = document.getElementById('charCounter');
+      const previewBio = document.getElementById('previewBioText');
+      if (countEl) {
+        countEl.innerText = el.value.length + ' / 500';
+      }
+      if (previewBio) {
+        previewBio.innerText = el.value.length > 0 
+          ? el.value 
+          : 'Write a warm summary of your interests to preview your listing description here.';
+      }
+    }
+
+    function toggleLocality(btn) {
+      const isSelected = btn.classList.contains('bg-secondary');
+      if (isSelected) {
+        btn.classList.remove('bg-secondary', 'text-on-secondary');
+        btn.classList.add('bg-surface-container-high', 'text-on-surface');
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (icon) icon.innerText = 'add';
+      } else {
+        btn.classList.remove('bg-surface-container-high', 'text-on-surface');
+        btn.classList.add('bg-secondary', 'text-on-secondary');
+        const icon = btn.querySelector('.material-symbols-outlined');
+        if (icon) icon.innerText = 'check_circle';
+      }
+      updatePreviewNeighborhoods();
+    }
+
+    function updatePreviewNeighborhoods() {
+      const selected = Array.from(document.querySelectorAll('.locality-chip.bg-secondary'))
+        .map(b => b.getAttribute('data-locality'));
+      const textNode = document.getElementById('previewCityText');
+      if (textNode) {
+        if (selected.length === 0) {
+          textNode.innerText = 'Jaipur &bull; Select zones';
+        } else if (selected.length === 1) {
+          textNode.innerText = 'Jaipur &bull; ' + selected[0];
+        } else {
+          textNode.innerText = 'Jaipur &bull; ' + selected[0] + ' & ' + (selected.length - 1) + ' others';
+        }
+      }
+    }
+
+    function toggleActivityCard(card, activityTitle) {
+      const isSelected = card.classList.contains('selected');
+      const iconSpan = card.querySelector('.check-icon');
+      
+      if (isSelected) {
+        card.classList.remove('selected');
+        if (iconSpan) {
+          iconSpan.innerText = 'check_box_outline_blank';
+          iconSpan.classList.remove('text-primary');
+          iconSpan.classList.add('text-on-surface-variant');
+          iconSpan.style.fontVariationSettings = "'FILL' 0";
+        }
+      } else {
+        card.classList.add('selected');
+        if (iconSpan) {
+          iconSpan.innerText = 'check_box';
+          iconSpan.classList.remove('text-on-surface-variant');
+          iconSpan.classList.add('text-primary');
+          iconSpan.style.fontVariationSettings = "'FILL' 1";
+        }
+      }
+      refreshPreviewTags();
+    }
+
+    function refreshPreviewTags() {
+      const container = document.getElementById('previewTagsContainer');
+      if (!container) return;
+
+      const selectedCards = document.querySelectorAll('.activity-card.selected');
+      container.innerHTML = '';
+
+      if (selectedCards.length === 0) {
+        container.innerHTML = '<span class="font-disclaimer text-disclaimer text-on-surface-variant italic">No activities selected yet</span>';
+        return;
+      }
+
+      selectedCards.forEach(card => {
+        const title = card.querySelector('h3') ? card.querySelector('h3').innerText : 'Activity';
+        const icon = card.querySelector('.material-symbols-outlined') ? card.querySelector('.material-symbols-outlined').innerText : 'label';
+        
+        const badge = document.createElement('span');
+        badge.className = 'px-2.5 py-1 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1';
+        badge.innerHTML = '<span class="material-symbols-outlined text-[13px] text-tertiary">' + icon + '</span> ' + title;
+        container.appendChild(badge);
+      });
+    }
+  </script>
+</div></main><footer class="w-full bg-surface-container-low mt-20 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="max-w-7xl mx-auto px-6 lg:px-12 py-16"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12"><div class="lg:col-span-2 space-y-4"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary font-headline-sm text-headline-sm font-bold">स</div><div><span class="font-headline-sm text-headline-sm font-bold text-on-surface tracking-tight">Sathi</span><span class="font-body-sm text-body-sm text-on-surface-variant block">India's Trusted Platonic Companionship Ecosystem</span></div></div><p class="font-body-md text-body-md text-on-surface-variant max-w-sm">Fostering authentic social connection, event accompaniment, and city exploration under strict non-romantic ethical standards with 100% government ID verification.</p><div class="flex items-center gap-3 pt-2"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-tertiary font-label-sm text-label-sm font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Aadhaar / DigiLocker Verified</span><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-tertiary font-label-sm text-label-sm font-bold"><span class="material-symbols-outlined text-[14px]">gavel</span>Zero Romance Policy</span></div></div><div><h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-4">Platform</h4><ul class="space-y-2.5 font-body-sm text-body-sm text-on-surface-variant"><li><a class="hover:text-on-surface transition-colors" data-path="explore-companions" href="#">Find Companions</a></li><li><a class="hover:text-on-surface transition-colors" data-path="how-it-works" href="#">How Booking Works</a></li><li><a class="hover:text-on-surface transition-colors" data-path="become-a-companion" href="#">Become a Companion</a></li><li><a class="hover:text-on-surface transition-colors" data-path="pricing" href="#">Escrow &amp; Transparent Rates</a></li><li><a class="hover:text-on-surface transition-colors" data-path="community-guidelines" href="#">Companion Handbook</a></li></ul></div><div><h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-4">Safety &amp; Compliance</h4><ul class="space-y-2.5 font-body-sm text-body-sm text-on-surface-variant"><li><a class="hover:text-on-surface transition-colors" data-path="safety-and-code-of-conduct" href="#">Safety Guidelines</a></li><li><a class="hover:text-on-surface transition-colors" data-path="grievance-redressal" href="#">Grievance Redressal</a></li><li><a class="hover:text-on-surface transition-colors" data-path="dpdp-privacy" href="#">DPDP Act Privacy Policy</a></li><li><a class="hover:text-on-surface transition-colors" data-path="terms-of-service" href="#">Terms of Service</a></li><li><a class="hover:text-on-surface transition-colors" data-path="in-person-rules" href="#">Public-Only Meetup Policy</a></li></ul></div><div><h4 class="font-label-lg text-label-lg font-bold text-on-surface mb-4">Emergency &amp; Support</h4><div class="space-y-3 font-body-sm text-body-sm"><div class="p-3 rounded-xl bg-surface-container"><span class="font-label-sm text-label-sm font-bold text-error uppercase block mb-1">National Hotlines</span><div class="text-on-surface font-label-md text-label-md">Police Emergency: <span class="font-bold text-primary">112</span></div><div class="text-on-surface font-label-md text-label-md">Women Helpline: <span class="font-bold text-primary">1091</span></div></div><div class="p-3 rounded-xl bg-surface-container"><span class="font-label-sm text-label-sm font-bold text-tertiary uppercase block mb-1">Sathi 24x7 Trust Helpline</span><span class="font-label-md text-label-md text-on-surface font-bold">+91 (080) 4122-7788</span></div></div></div></div><div class="pt-8 mt-4 bg-surface-container rounded-xl p-6"><div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4"><div class="space-y-1"><span class="font-label-sm text-label-sm font-bold uppercase text-on-surface">Statutory Grievance Officer (IT Rules, 2021)</span><p class="font-body-sm text-body-sm text-on-surface-variant">Mr. Rajeshwar Meena | Email: <a class="text-primary underline font-medium" href="mailto:grievance@sathiapp.in">grievance@sathiapp.in</a> | Office: Cyber Park, Level 4, Sector 44, Gurugram, HR 122003</p></div><div class="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm font-bold"><span class="material-symbols-outlined text-[14px] text-tertiary">verified</span>DPDP Act 2023 Compliant</div></div><p class="font-disclaimer text-disclaimer text-on-surface-variant leading-relaxed">Sathi operates under strict compliance with the Digital Personal Data Protection (DPDP) Act, 2023, Information Technology Act, 2000, and prevailing Indian penal statutes. All companions and clients undergo mandatory government ID verification. Bookings are strictly restricted to public places. Solicitations of romantic, sexual, or illegal engagement result in immediate ban and referral to law enforcement.</p></div><div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-body-sm text-body-sm text-on-surface-variant"><p>© 2025 Sathi Companionship Technologies Pvt. Ltd. All rights reserved.</p><div class="flex items-center gap-6"><a class="hover:text-on-surface transition-colors" data-path="dpdp-privacy" href="#">Privacy Policy</a><a class="hover:text-on-surface transition-colors" data-path="terms-of-service" href="#">Terms</a><a class="hover:text-on-surface transition-colors" data-path="safety-and-code-of-conduct" href="#">Code of Conduct</a></div></div></div></footer></body></html>

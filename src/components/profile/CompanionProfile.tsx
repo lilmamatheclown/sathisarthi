@@ -1,0 +1,650 @@
+import React, { useMemo, useState } from 'react';
+import { BookingDraft, Companion } from '../../types/sathi';
+import { Icon } from '../common/Icon';
+import { SafeImage } from '../common/SafeImage';
+
+interface CompanionProfileProps {
+  companion: Companion;
+  isSaved: boolean;
+  onBack: () => void;
+  onToggleSave: (companionId: string) => void;
+  onProceedToCheckout: (draft: BookingDraft) => void;
+  onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
+}
+
+export const CompanionProfile: React.FC<CompanionProfileProps> = ({
+  companion,
+  isSaved,
+  onBack,
+  onToggleSave,
+  onProceedToCheckout,
+  onToast,
+}) => {
+  const [selectedActivityTitle, setSelectedActivityTitle] = useState(
+    companion.permittedActivities[0]?.title || companion.activities[0] || 'Heritage & Architectural Walk'
+  );
+  const [selectedDate, setSelectedDate] = useState('Sat, Dec 06, 2026');
+  const [selectedStartTime, setSelectedStartTime] = useState('03:30 PM');
+  const [durationHours, setDurationHours] = useState<number>(Math.max(2, companion.minHours));
+  const [selectedVenue, setSelectedVenue] = useState(
+    companion.publicSpots[0]?.name || companion.preferredVenues[0] || 'Caffé Palladio'
+  );
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+
+  const pricing = useMemo(() => {
+    const baseFee = companion.hourlyRate * durationHours;
+    const platformFee = 150;
+    const gstFee = Math.round(platformFee * 0.18);
+    const totalEscrow = baseFee + platformFee + gstFee;
+    return { baseFee, platformFee, gstFee, totalEscrow };
+  }, [companion.hourlyRate, durationHours]);
+
+  const handleBookNow = () => {
+    onProceedToCheckout({
+      companion,
+      activityTitle: selectedActivityTitle,
+      date: selectedDate,
+      durationHours,
+      startTime: selectedStartTime,
+      venueName: selectedVenue,
+      ...pricing,
+    });
+  };
+
+  const renderCalculatorBody = () => (
+    <div className="space-y-4">
+      <div className="flex items-baseline justify-between border-b border-outline-variant/30 pb-3">
+        <div>
+          <span className="text-2xl font-extrabold text-on-surface tabular-nums">
+            ₹{companion.hourlyRate}
+          </span>
+          <span className="text-xs font-semibold text-on-surface-variant"> / hour</span>
+        </div>
+        <span className="px-2.5 py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-bold flex items-center gap-1">
+          <Icon name="lock" className="text-[13px]" />
+          RBI Escrow Protected
+        </span>
+      </div>
+
+      {/* Activity Format */}
+      <div>
+        <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
+          Permitted Public Activity
+        </label>
+        <select
+          value={selectedActivityTitle}
+          onChange={(e) => setSelectedActivityTitle(e.target.value)}
+          className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2.5 text-xs font-semibold text-on-surface"
+        >
+          {companion.permittedActivities.length > 0 ? (
+            companion.permittedActivities.map((act) => (
+              <option key={act.id} value={act.title}>
+                {act.title}
+              </option>
+            ))
+          ) : (
+            <option value={selectedActivityTitle}>{selectedActivityTitle}</option>
+          )}
+        </select>
+      </div>
+
+      {/* Date & Start Time */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <div>
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
+            Selected Date
+          </label>
+          <select
+            value={selectedDate}
+            onChange={(e) => setSelectedDate(e.target.value)}
+            className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-2.5 py-2.5 text-xs font-semibold text-on-surface"
+          >
+            <option value="Fri, Dec 05, 2026">Fri, Dec 05</option>
+            <option value="Sat, Dec 06, 2026">Sat, Dec 06</option>
+            <option value="Sun, Dec 07, 2026">Sun, Dec 07</option>
+            <option value="Thu, Dec 04, 2026">Thu, Dec 04</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
+            Start Time
+          </label>
+          <select
+            value={selectedStartTime}
+            onChange={(e) => setSelectedStartTime(e.target.value)}
+            className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-2.5 py-2.5 text-xs font-semibold text-on-surface tabular-nums"
+          >
+            <option value="09:30 AM">09:30 AM</option>
+            <option value="01:30 PM">01:30 PM</option>
+            <option value="03:30 PM">03:30 PM</option>
+            <option value="04:30 PM">04:30 PM</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Duration Buttons */}
+      <div>
+        <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
+          Session Duration (Min {companion.minHours} hrs)
+        </label>
+        <div className="grid grid-cols-3 gap-2">
+          {[2, 3, 4].map((hrs) => (
+            <button
+              key={hrs}
+              type="button"
+              onClick={() => setDurationHours(hrs)}
+              className={`py-2 rounded-xl text-xs font-bold border transition-colors tabular-nums ${
+                durationHours === hrs
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-surface-container-low text-on-surface border-outline-variant/40 hover:bg-surface-container'
+              }`}
+            >
+              {hrs} Hours
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Pre-Approved Public Venue */}
+      <div>
+        <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
+          Pre-Approved Public Venue
+        </label>
+        <select
+          value={selectedVenue}
+          onChange={(e) => setSelectedVenue(e.target.value)}
+          className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2.5 text-xs font-semibold text-on-surface"
+        >
+          {companion.publicSpots.map((spot) => (
+            <option key={spot.id} value={spot.name}>
+              {spot.name} ({spot.area})
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Itemized Escrow Breakdown */}
+      <div className="bg-surface-container-low rounded-2xl p-4 space-y-2 border border-outline-variant/30">
+        <div className="flex justify-between text-xs text-on-surface-variant">
+          <span>
+            Companion Honorarium ({durationHours} hrs × ₹{companion.hourlyRate})
+          </span>
+          <span className="font-bold text-on-surface tabular-nums">
+            ₹{pricing.baseFee.toLocaleString('en-IN')}
+          </span>
+        </div>
+        <div className="flex justify-between text-xs text-on-surface-variant">
+          <span>Geofencing & Escrow Safety Fee</span>
+          <span className="font-bold text-on-surface tabular-nums">
+            ₹{pricing.platformFee}
+          </span>
+        </div>
+        <div className="flex justify-between text-xs text-on-surface-variant">
+          <span>GST (18% on platform fee)</span>
+          <span className="font-bold text-on-surface tabular-nums">
+            ₹{pricing.gstFee}
+          </span>
+        </div>
+        <div className="pt-2 border-t border-outline-variant/40 flex justify-between items-center">
+          <span className="text-xs font-extrabold text-on-surface">
+            Total Escrow Lock
+          </span>
+          <span className="text-lg font-extrabold text-primary tabular-nums">
+            ₹{pricing.totalEscrow.toLocaleString('en-IN')}
+          </span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={handleBookNow}
+        className="w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-md transition-colors flex items-center justify-center gap-2 min-h-[48px]"
+      >
+        <Icon name="lock" className="text-[18px]" />
+        Authorize & Lock Escrow
+      </button>
+
+      <p className="text-[11px] text-center text-on-surface-variant leading-relaxed">
+        No money leaves Sathi escrow until both parties verify departure at the public venue.
+      </p>
+    </div>
+  );
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-5 pb-28 md:pb-14 space-y-6">
+      {/* Breadcrumb Back Bar */}
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface hover:bg-surface-container-low transition-colors"
+        >
+          <Icon name="arrow_back" className="text-[16px]" />
+          Back to {companion.city} Discovery
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onToggleSave(companion.id)}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors ${
+              isSaved
+                ? 'bg-primary-fixed/50 border-primary text-primary'
+                : 'bg-surface-container-lowest border-outline-variant/40 text-on-surface-variant hover:text-primary'
+            }`}
+          >
+            <Icon name="favorite" filled={isSaved} className="text-[16px]" />
+            {isSaved ? 'Saved' : 'Save'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText(window.location.href).catch(() => {});
+              onToast(`${companion.name}'s profile link copied.`, 'teal');
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface-variant hover:text-primary"
+          >
+            <Icon name="share" className="text-[16px]" />
+            Share Profile
+          </button>
+        </div>
+      </div>
+
+      {/* Main 65/35 Desktop Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        {/* Left 8 Cols: Dossier */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* Profile Header Card */}
+          <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-7 shadow-xs">
+            <div className="flex flex-col sm:flex-row gap-5 items-start">
+              <SafeImage
+                src={companion.avatar}
+                alt={companion.avatarAlt}
+                fallbackText={companion.name}
+                className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover border-2 border-primary-fixed shrink-0 shadow-sm"
+              />
+              <div className="flex-1 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    title="Verification tiers describe identity checks performed and do not guarantee personal conduct or safety."
+                    className="px-2.5 py-1 rounded-lg bg-tertiary text-white text-[11px] font-bold flex items-center gap-1"
+                  >
+                    <Icon name="verified_user" filled className="text-[14px]" />
+                    Tier {companion.vettingTier} • {companion.verificationLabel}
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-primary-fixed/60 text-on-primary-fixed text-[11px] font-bold">
+                    Strictly Platonic Pledge
+                  </span>
+                  {companion.isDemo && (
+                    <span className="px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant text-[10px] font-bold">
+                      Sample Companion Profile
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <h1 className="text-2xl md:text-[28px] font-extrabold text-on-surface tracking-tight">
+                    {companion.name}, {companion.age}
+                  </h1>
+                  <p className="text-sm font-bold text-primary mt-0.5">
+                    {companion.tagline}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-on-surface-variant">
+                  <span className="flex items-center gap-1 font-semibold text-on-surface">
+                    <Icon name="location_on" className="text-primary text-[16px]" />
+                    {companion.neighborhood}
+                  </span>
+                  <span className="flex items-center gap-1 font-bold text-on-surface tabular-nums">
+                    <Icon name="star" filled className="text-amber-500 text-[16px]" />
+                    {companion.rating.toFixed(2)} ({companion.reviewCount} reviews)
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Icon name="translate" className="text-[16px]" />
+                    {companion.languages.join(' • ')}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 pt-2">
+                  <div className="bg-surface-container-low rounded-xl px-3 py-2">
+                    <div className="text-[10px] font-bold uppercase text-outline">
+                      Member Since
+                    </div>
+                    <div className="text-xs font-extrabold text-on-surface tabular-nums">
+                      {companion.memberSince}
+                    </div>
+                  </div>
+                  <div className="bg-surface-container-low rounded-xl px-3 py-2">
+                    <div className="text-[10px] font-bold uppercase text-outline">
+                      Completion
+                    </div>
+                    <div className="text-xs font-extrabold text-tertiary tabular-nums">
+                      {companion.completionRate}
+                    </div>
+                  </div>
+                  <div className="bg-surface-container-low rounded-xl px-3 py-2">
+                    <div className="text-[10px] font-bold uppercase text-outline">
+                      Avg Reply
+                    </div>
+                    <div className="text-xs font-extrabold text-on-surface tabular-nums">
+                      {companion.avgResponse}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Bio & Interests */}
+            <div className="mt-6 pt-5 border-t border-outline-variant/30 space-y-4">
+              <div>
+                <h2 className="text-sm font-extrabold text-on-surface mb-2">
+                  About {companion.name}
+                </h2>
+                <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed whitespace-pre-line">
+                  {companion.extendedBio}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {companion.interests.map((interest) => (
+                  <span
+                    key={interest}
+                    className="px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/35 text-xs font-semibold text-on-surface"
+                  >
+                    {interest}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Interactive Weekly Availability Matrix */}
+          <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-on-surface">
+                  Interactive Public Availability Matrix
+                </h2>
+                <p className="text-xs text-on-surface-variant">
+                  Click any available green slot to auto-populate your escrow booking panel.
+                </p>
+              </div>
+              <span className="text-[11px] font-bold text-tertiary bg-tertiary-fixed/50 px-2.5 py-1 rounded-lg self-start">
+                Daylight & Evening Public Windows
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[520px]">
+                <thead>
+                  <tr className="border-b border-outline-variant/35 text-[11px] font-extrabold uppercase text-on-surface-variant">
+                    <th className="py-2.5 pr-3">Window</th>
+                    {companion.availabilityMatrix[0]?.days.map((d) => (
+                      <th key={d.day} className="py-2.5 px-2 text-center">
+                        {d.day} ({d.dateLabel})
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline-variant/25 text-xs">
+                  {companion.availabilityMatrix.map((row) => (
+                    <tr key={row.slotLabel}>
+                      <td className="py-3 pr-3 font-bold text-on-surface whitespace-nowrap">
+                        {row.slotLabel}
+                      </td>
+                      {row.days.map((cell) => {
+                        const formattedDate = `${cell.day}, ${cell.dateLabel}, 2026`;
+                        const isSelected =
+                          selectedDate === formattedDate &&
+                          selectedStartTime === cell.startTime;
+                        return (
+                          <td key={cell.day} className="py-2.5 px-1.5 text-center">
+                            {cell.status === 'available' ? (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedDate(formattedDate);
+                                  setSelectedStartTime(cell.startTime);
+                                  onToast(
+                                    `Slot selected: ${formattedDate} at ${cell.startTime}`,
+                                    'teal'
+                                  );
+                                }}
+                                className={`w-full py-2 px-2 rounded-xl font-bold text-[11px] border transition-all ${
+                                  isSelected
+                                    ? 'bg-primary text-white border-primary shadow-sm'
+                                    : 'bg-tertiary-fixed/40 text-on-tertiary-fixed border-tertiary/30 hover:bg-tertiary-fixed'
+                                }`}
+                              >
+                                {isSelected ? 'Selected ✓' : 'Available'}
+                              </button>
+                            ) : cell.status === 'booked' ? (
+                              <span className="inline-block w-full py-2 px-2 rounded-xl bg-surface-container text-outline text-[11px] font-semibold">
+                                Booked
+                              </span>
+                            ) : (
+                              <span className="inline-block w-full py-2 px-2 rounded-xl bg-surface-container-low text-outline/70 text-[11px]">
+                                Off
+                              </span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          {/* Permitted Public Activities */}
+          <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-4">
+            <h2 className="text-base font-extrabold text-on-surface">
+              Permitted Public Hangout Formats
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {companion.permittedActivities.map((act) => {
+                const active = selectedActivityTitle === act.title;
+                return (
+                  <button
+                    key={act.id}
+                    type="button"
+                    onClick={() => setSelectedActivityTitle(act.title)}
+                    className={`text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-2.5 ${
+                      active
+                        ? 'bg-primary-fixed/25 border-primary shadow-xs'
+                        : 'bg-surface-container-low/60 border-outline-variant/35 hover:border-primary/40'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-xl bg-surface-container-lowest border border-outline-variant/35 flex items-center justify-center text-primary">
+                          <Icon name={act.icon} className="text-[18px]" />
+                        </div>
+                        <span className="text-xs font-extrabold text-on-surface">
+                          {act.title}
+                        </span>
+                      </div>
+                      {act.badge && (
+                        <span className="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed text-[10px] font-bold shrink-0">
+                          {act.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-on-surface-variant leading-relaxed">
+                      {act.description}
+                    </p>
+                    <div className="flex items-center justify-between text-[10px] font-bold text-outline pt-1">
+                      <span>{act.duration}</span>
+                      <span>{act.pace}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Pre-Approved Public Venues */}
+          <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-on-surface">
+                Pre-Approved Geofenced Venues
+              </h2>
+              <span className="text-[11px] font-bold text-on-surface-variant">
+                Click to select meetup point
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {companion.publicSpots.map((spot) => {
+                const chosen = selectedVenue === spot.name;
+                return (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    onClick={() => setSelectedVenue(spot.name)}
+                    className={`text-left rounded-2xl border overflow-hidden transition-all ${
+                      chosen
+                        ? 'border-primary ring-2 ring-primary/25 bg-primary-fixed/15'
+                        : 'border-outline-variant/40 bg-surface-container-low/50 hover:border-primary/40'
+                    }`}
+                  >
+                    <div className="h-28 overflow-hidden relative">
+                      <SafeImage
+                        src={spot.image}
+                        alt={spot.imageAlt}
+                        fallbackText={spot.name}
+                        className="w-full h-full object-cover"
+                      />
+                      {chosen && (
+                        <span className="absolute top-2 right-2 px-2 py-0.5 rounded bg-primary text-white text-[10px] font-bold">
+                          Selected
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-3 space-y-1">
+                      <div className="text-xs font-extrabold text-on-surface">
+                        {spot.name}
+                      </div>
+                      <div className="text-[11px] font-semibold text-primary">
+                        {spot.area}
+                      </div>
+                      <p className="text-[11px] text-on-surface-variant line-clamp-2">
+                        {spot.description}
+                      </p>
+                      <div className="text-[10px] font-bold text-tertiary pt-1 flex items-center gap-1">
+                        <Icon name="verified" className="text-[12px]" />
+                        {spot.safetyNote}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Verified Reviews */}
+          <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-extrabold text-on-surface">
+                Verified Post-Meetup Reviews
+              </h2>
+              <span className="text-xs font-extrabold text-tertiary tabular-nums">
+                ★ {companion.rating.toFixed(2)} ({companion.reviewCount} total)
+              </span>
+            </div>
+
+            {companion.reviews.length === 0 ? (
+              <p className="text-xs text-on-surface-variant bg-surface-container-low rounded-2xl p-4">
+                All recent meetups completed with 100% platonic safety rating. Detailed notes
+                appear after mutual client submissions.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {companion.reviews.map((rev) => (
+                  <div
+                    key={rev.id}
+                    className="bg-surface-container-low/70 rounded-2xl border border-outline-variant/30 p-4 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed font-bold text-xs flex items-center justify-center">
+                          {rev.initials}
+                        </div>
+                        <div>
+                          <div className="text-xs font-extrabold text-on-surface">
+                            {rev.author}
+                          </div>
+                          <div className="text-[10px] text-on-surface-variant">
+                            {rev.activity} • {rev.duration}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xs font-bold text-amber-600 tabular-nums">
+                          {'★'.repeat(rev.rating)}
+                        </div>
+                        <div className="text-[10px] text-outline">{rev.date}</div>
+                      </div>
+                    </div>
+                    <p className="text-xs text-on-surface-variant leading-relaxed">
+                      {rev.comment}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+
+        {/* Right 4 Cols: Sticky Desktop Escrow Calculator */}
+        <aside className="hidden lg:block lg:col-span-4 sticky top-24 bg-surface-container-lowest rounded-3xl border border-outline-variant/50 p-6 shadow-md">
+          {renderCalculatorBody()}
+        </aside>
+      </div>
+
+      {/* Mobile Sticky Booking Bar (compact <=68px) */}
+      <div className="lg:hidden fixed bottom-16 inset-x-0 z-30 bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant/40 px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg">
+        <div>
+          <div className="text-sm font-extrabold text-on-surface tabular-nums">
+            ₹{pricing.totalEscrow.toLocaleString('en-IN')}{' '}
+            <span className="text-[11px] font-medium text-on-surface-variant">
+              ({durationHours}h escrow)
+            </span>
+          </div>
+          <div className="text-[10px] text-tertiary font-bold truncate max-w-[180px]">
+            {selectedDate} • {selectedStartTime}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setMobileSheetOpen(true)}
+          className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-sm min-h-[42px]"
+        >
+          Configure & Book
+        </button>
+      </div>
+
+      {/* Mobile Booking Sheet */}
+      {mobileSheetOpen && (
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end justify-center">
+          <div className="bg-surface-container-lowest w-full max-h-[88vh] overflow-y-auto rounded-t-3xl p-5 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
+              <span className="text-sm font-extrabold text-on-surface">
+                Book {companion.name} via Escrow
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(false)}
+                className="p-1.5 rounded-xl bg-surface-container-low"
+              >
+                <Icon name="close" className="text-[18px]" />
+              </button>
+            </div>
+            {renderCalculatorBody()}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

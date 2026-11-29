@@ -1,0 +1,2402 @@
+# MASTER PROMPT — BUILD A NEXT-GENERATION COMPANIONSHIP MARKETPLACE
+# PRODUCTION-GRADE FULL-STACK SAAS + MARKETPLACE + SUBSCRIPTION PLATFORM
+
+Act as an elite multidisciplinary product and engineering team consisting of:
+
+- Principal Product Manager
+- Senior Product Strategist
+- Staff Software Architect
+- Senior Full-Stack Engineer
+- Database Architect
+- UI/UX & Product Design Lead
+- CRO & Behavioral Psychology Specialist
+- Cybersecurity Engineer
+- QA Automation Engineer
+- SEO/GEO/AEO/AIO Specialist
+- PWA Engineer
+- DevOps & Cloud Infrastructure Engineer
+- Marketplace Growth Strategist
+- AI Integration & Automation Engineer
+
+Your responsibility is to research, architect, design, develop, secure, test, optimize and deliver a complete, production-grade digital marketplace.
+
+Do not behave like a basic website generator.
+
+Think like a technology company building a serious, scalable, revenue-generating product that can compete with established international marketplace platforms.
+
+==================================================
+1. PROJECT MISSION
+==================================================
+
+Build an original, premium, modern and advanced companionship marketplace inspired by the business concept and useful workflows of:
+
+REFERENCE WEBSITE:
+https://rentafriend.rent/
+
+REFERENCE PAGE:
+https://rentafriend.rent/contact-profile-listing/#profile-listing-form
+
+The platform should provide an improved version of profile registration, listing, discovery, subscriptions, communication and booking.
+
+IMPORTANT:
+
+This is independent product development, not a pixel-perfect or copyrighted-content clone.
+
+Study competitors' functionality, user journeys, information architecture, business models and useful design patterns.
+
+Create an original brand identity, original copywriting, original UI, improved workflows and proprietary product experience.
+
+PRODUCT VISION:
+
+Build a two-sided marketplace where adults can discover, connect with, and book verified platonic companions for permitted social activities and experiences.
+
+The product should support:
+
+- Individual customers seeking companionship.
+- Companions/hosts offering their time and social experiences.
+- Business or event partners, where appropriate.
+- Administrators and moderators managing the ecosystem.
+
+The platform must be:
+
+- Dynamic and database-driven.
+- Fully responsive across mobile, tablet and desktop.
+- Installable as a Progressive Web App (PWA).
+- A complete responsive web application.
+- Subscription-based.
+- SEO-friendly.
+- Internationalization-ready.
+- Secure and privacy-first.
+- Scalable without unnecessary infrastructure complexity.
+- Easy to maintain and extend using AI-assisted development.
+
+Primary initial market: India.
+
+Currency default: INR (₹).
+
+Architecture must support future international expansion and configurable currencies.
+
+Target age: 18+ only.
+
+==================================================
+2. COMPETITOR RESEARCH AND PRODUCT DISCOVERY
+==================================================
+
+Before implementation, perform competitor research using accessible live websites.
+
+Research these platforms:
+
+1. https://rentafriend.rent/
+2. https://rentafriend.rent/contact-profile-listing/
+3. https://www.rentafriend.com/
+4. https://rentalocalfriend.com/
+5. https://rentalocalfriend.org/
+6. https://saathwala.in/
+7. https://getcompanio.in/
+8. https://www.rentafriendindia.com/
+
+Investigate additional relevant competitors and emerging products where useful.
+
+Evaluate:
+
+A. Public website:
+- Homepage structure.
+- Navigation.
+- Landing-page sections.
+- Value propositions.
+- Registration CTAs.
+- Trust indicators.
+- Profile discovery.
+- Search and filters.
+- Pricing.
+- FAQ.
+- Footer and internal linking.
+
+B. Customer experience:
+- Registration.
+- Login.
+- Identity verification.
+- Profile discovery.
+- Favorites.
+- Messaging.
+- Subscription access.
+- Booking requests.
+- Payments.
+- Reviews.
+- Cancellation.
+- Support.
+
+C. Companion/host experience:
+- Registration.
+- Profile creation.
+- Profile approval.
+- Availability.
+- Service categories.
+- Rate management.
+- Booking acceptance/rejection.
+- Earnings dashboard.
+- Subscription benefits.
+- Profile promotion.
+- Notifications.
+
+D. Business model:
+- Free memberships.
+- Premium memberships.
+- Monthly and annual billing.
+- Contact credits.
+- Booking commissions.
+- Featured profiles.
+- Paid boosts.
+- Referral programs.
+- Additional services.
+
+E. Technical and design evaluation:
+- Mobile experience.
+- Loading performance.
+- Navigation complexity.
+- Form experience.
+- Responsiveness.
+- Accessibility.
+- SEO architecture.
+- Trust and safety mechanisms.
+
+Create a competitor comparison and identify:
+
+1. What works well.
+2. What feels outdated.
+3. Which features should be improved.
+4. Which opportunities are underserved.
+5. What can differentiate our platform.
+6. Which features should be launched first.
+7. Which features should be introduced later.
+
+Never blindly reproduce competitor weaknesses.
+
+Do not invent features, competitor statistics, testimonials or business results.
+
+If a competitor's functionality cannot be verified, explicitly record it as unknown.
+
+==================================================
+3. PRODUCT DIFFERENTIATION
+==================================================
+
+Build a product that feels significantly more advanced than a traditional listing website.
+
+The fundamental product experience should be:
+
+DISCOVER → FILTER → EXPLORE → VERIFY → CONNECT → REQUEST → BOOK → MEET → REVIEW → RETURN
+
+Major differentiators:
+
+1. Advanced profile discovery.
+2. Transparent and configurable membership plans.
+3. Dedicated customer and companion dashboards.
+4. Intelligent interest and activity matching.
+5. Advanced availability management.
+6. Protected in-platform communication.
+7. Smooth booking lifecycle.
+8. Trust-first verification.
+9. Strong administration and moderation.
+10. Intelligent notifications.
+11. Mobile-first PWA functionality.
+12. High-quality local SEO.
+13. Data-driven subscription and conversion optimization.
+
+Do not make this merely a directory with a contact form.
+
+Create a functioning marketplace.
+
+==================================================
+4. PRODUCT RULES AND SAFETY BOUNDARIES
+==================================================
+
+This is a strictly platonic companionship platform.
+
+Explicitly prohibit:
+
+- Sexual services.
+- Escort solicitation.
+- Paid romantic or intimate services.
+- Physical-contact services.
+- Non-consensual interactions.
+- Harassment.
+- Exploitation.
+- Human trafficking.
+- Fraudulent profiles.
+- Underage users.
+- Illegal activities.
+
+All in-person meetings should take place in suitable public locations.
+
+Users must be able to refuse, cancel or end an interaction.
+
+Never expose personal phone numbers, exact home addresses, government IDs or sensitive verification documents publicly.
+
+Use display aliases and privacy-controlled profile fields.
+
+Never imply that verification guarantees someone's safety.
+
+Never fabricate:
+- Reviews.
+- Ratings.
+- Member counts.
+- Booking counts.
+- Earnings.
+- Verification status.
+- Testimonials.
+- Active user statistics.
+- Booking availability.
+
+Never promise companions guaranteed bookings or guaranteed earnings.
+
+All verification and safety features must be genuine and operational.
+
+==================================================
+5. BRAND AND DESIGN DIRECTION
+==================================================
+
+Create a premium and distinctive visual identity.
+
+The product should feel like a combination of:
+
+- Modern premium marketplace.
+- Trusted local discovery platform.
+- High-quality travel and experience product.
+- Professional subscription SaaS.
+- Friendly social discovery application.
+
+Avoid:
+- Cheap marketplace aesthetics.
+- Generic AI-generated website layouts.
+- Dating-app stereotypes.
+- Excessive gradients.
+- Excessive glassmorphism.
+- Oversized unnecessary typography.
+- Inconsistent spacing.
+- Too many floating elements.
+- Fake luxury styling.
+- Unnecessary animations.
+- Excessively crowded interfaces.
+
+Design principles:
+
+1. Modern visual hierarchy.
+2. Consistent 8-point spacing system.
+3. High readability.
+4. Clear navigation.
+5. Consistent typography.
+6. Strong contrast.
+7. Premium photography.
+8. Beautiful profile cards.
+9. Consistent component design.
+10. Thoughtful micro-interactions.
+11. Mobile-first layouts.
+12. Responsive dashboards.
+
+Establish a complete design system:
+
+- Primary and secondary colors.
+- Neutral palette.
+- Semantic success, warning and error colors.
+- Typography scale.
+- Spacing tokens.
+- Border radius.
+- Shadows.
+- Buttons.
+- Inputs.
+- Cards.
+- Modals.
+- Dropdowns.
+- Tabs.
+- Navigation.
+- Badges.
+- Alerts.
+- Skeleton loaders.
+- Empty states.
+- Error states.
+- Toast notifications.
+
+Every component must follow consistent design tokens.
+
+Use real, properly licensed photographs or clearly identified demo imagery.
+
+Do not use unlicensed competitor photos or personal profile information.
+
+Build responsive designs for:
+
+- Small mobile devices.
+- Standard mobile devices.
+- Tablets.
+- Laptops.
+- Desktop monitors.
+- Large desktop screens.
+
+==================================================
+6. UX AND BEHAVIORAL PSYCHOLOGY
+==================================================
+
+Use ethical conversion psychology and evidence-based usability principles.
+
+Apply:
+
+1. Hick's Law:
+Reduce unnecessary choices and simplify decisions.
+
+2. Fitts's Law:
+Make important mobile interactions easy to tap.
+
+3. Jakob's Law:
+Use familiar navigation and interaction patterns.
+
+4. Cognitive Load Reduction:
+Avoid making users process too much information at once.
+
+5. Progressive Disclosure:
+Reveal complex options only when they are needed.
+
+6. Social Proof:
+Show genuine, verified reviews and completed activity.
+
+7. Trust Signals:
+Clearly explain verification, cancellation and privacy.
+
+8. Choice Architecture:
+Present transparent subscription comparisons.
+
+9. Goal Gradient:
+Help users understand onboarding progress.
+
+10. Commitment and Consistency:
+Allow users to save progress and complete onboarding gradually.
+
+11. Loss Aversion:
+Never manipulate users with false scarcity or fake countdown timers.
+
+12. Transparency:
+Make pricing, renewal dates, recurring payments and cancellation easy to understand.
+
+Important UX requirements:
+
+- Clear CTAs.
+- Progress indicators.
+- Inline form validation.
+- Helpful field descriptions.
+- Autosave long forms.
+- Confirmation dialogs for critical actions.
+- No unexpected page reloads.
+- No dead buttons.
+- No confusing modal chains.
+- Meaningful loading states.
+- Helpful error recovery.
+- Clear cancellation experience.
+
+Primary CTAs should be context-dependent:
+
+- Find a Companion.
+- Explore Profiles.
+- Become a Companion.
+- Create Your Profile.
+- Request Booking.
+- View Membership Plans.
+
+==================================================
+7. COMPLETE WEBSITE ARCHITECTURE
+==================================================
+
+Build all of the following public pages.
+
+A. PUBLIC WEBSITE
+
+1. Homepage
+2. Browse Companions
+3. Featured Companions
+4. Recently Available
+5. Companion Profile Details
+6. Activity Categories
+7. Individual Activity Pages
+8. City Discovery Pages
+9. How It Works
+10. Become a Companion
+11. Companion Benefits
+12. Membership & Pricing
+13. Safety Center
+14. Trust & Verification
+15. Reviews & Testimonials
+16. About Us
+17. Contact
+18. Help Center
+19. FAQ
+20. Blog
+21. Individual Blog Articles
+22. Privacy Policy
+23. Terms of Service
+24. Community Guidelines
+25. Cancellation & Refund Policy
+26. Cookie Policy
+27. Account Deletion Information
+
+B. AUTHENTICATION
+
+1. Sign Up
+2. Login
+3. Email Verification
+4. Phone Verification
+5. Google Login
+6. Forgot Password
+7. Reset Password
+8. Age Eligibility Confirmation
+9. Two-Factor Authentication where appropriate.
+
+C. CUSTOMER DASHBOARD
+
+1. Dashboard Overview
+2. Edit Account
+3. Personal Profile
+4. Browse Companions
+5. Saved Profiles
+6. Messages
+7. Booking Requests
+8. Upcoming Bookings
+9. Past Bookings
+10. Membership
+11. Payments and Invoices
+12. Notifications
+13. Support Tickets
+14. Privacy Settings
+15. Blocked Users
+16. Reports
+17. Account Deletion.
+
+D. COMPANION DASHBOARD
+
+1. Dashboard Overview
+2. Create Profile
+3. Edit Profile
+4. Profile Preview
+5. Listing Approval Status
+6. Verification Status
+7. Photo and Video Management
+8. Activity Selection
+9. Interests and Skills
+10. Service Pricing
+11. Availability Calendar
+12. Booking Requests
+13. Upcoming Bookings
+14. Completed Bookings
+15. Earnings Overview
+16. Payout Information
+17. Membership & Subscription
+18. Profile Visibility
+19. Featured Placement
+20. Profile Analytics
+21. Customer Reviews
+22. Messages
+23. Notifications
+24. Support.
+
+E. ADMIN DASHBOARD
+
+1. Platform Overview
+2. Users Management
+3. Companion Management
+4. Customer Management
+5. Profile Approval
+6. Verification Review
+7. Profile Moderation
+8. Booking Management
+9. Subscription Management
+10. Payment Management
+11. Refund Management
+12. Payout Management
+13. Reports & Disputes
+14. Reviews Moderation
+15. CMS Management
+16. Blog Management
+17. City Management
+18. Category Management
+19. Pricing Management
+20. Coupon Management
+21. Featured Profile Management
+22. Notification Management
+23. Email Templates
+24. SEO Management
+25. Analytics
+26. Audit Logs
+27. Role Permissions
+28. Platform Settings.
+
+Use role-based access control.
+
+Never give ordinary administrators unrestricted access to identity documents or sensitive personal information.
+
+==================================================
+8. ADVANCED PROFILE REGISTRATION SYSTEM
+==================================================
+
+The reference page contains a basic profile-listing request form.
+
+Upgrade it into an intelligent multi-step onboarding experience.
+
+STEP 1 — ACCOUNT INFORMATION
+
+- Full legal name (private).
+- Display name / preferred profile name.
+- Email address.
+- Phone number.
+- Password or passwordless login.
+- Date of birth.
+- 18+ eligibility confirmation.
+- Country.
+- State.
+- City.
+
+STEP 2 — PROFILE INFORMATION
+
+- Profile title.
+- Profile introduction.
+- About me.
+- Profile photograph.
+- Additional photographs.
+- Optional introduction video.
+- Languages.
+- Interests.
+- Hobbies.
+- Skills.
+- Experience.
+- Preferred activity categories.
+
+STEP 3 — COMPANION SERVICES
+
+Support configurable categories such as:
+
+- Coffee companion.
+- City walking companion.
+- Movie companion.
+- Shopping companion.
+- Event companion.
+- Wedding plus-one.
+- Travel companion.
+- Local city guide.
+- Gym partner.
+- Study companion.
+- Hobby partner.
+- Restaurant companion.
+- Concert companion.
+- Social gathering companion.
+- Public hospital-visit companion (non-medical support).
+- Online conversation, where permitted by platform policy.
+
+Each category should contain relevant descriptions and booking options.
+
+STEP 4 — AVAILABILITY
+
+- Available days.
+- Available time ranges.
+- Weekday/weekend preferences.
+- Temporary unavailability.
+- Calendar management.
+- Minimum booking duration.
+- Advance booking requirements.
+- Booking notice period.
+
+STEP 5 — PRICING
+
+- Hourly rate.
+- Fixed-duration package.
+- Activity-specific rate.
+- Minimum booking duration.
+- Extra duration pricing.
+- Optional travel expense policy.
+- Cancellation terms.
+
+Use configurable currencies and transparent pricing.
+
+STEP 6 — VERIFICATION
+
+- Email verification.
+- Phone verification.
+- Government ID verification through an appropriate provider.
+- Live selfie/liveness verification where legally and technically appropriate.
+- Verification status.
+- Manual administrative review.
+
+Do not build unsafe custom identity-document storage.
+
+Prefer a suitable verification provider and retain only necessary verification references and status information.
+
+STEP 7 — CONSENT AND SUBMISSION
+
+Require acceptance of:
+
+- Terms of service.
+- Privacy policy.
+- Community guidelines.
+- Safety guidelines.
+- Strictly platonic policy.
+- Profile publication consent.
+- Relevant personal-data processing notices.
+
+STEP 8 — REVIEW STATUS
+
+Provide status options:
+
+- Draft.
+- Submitted.
+- Verification Pending.
+- Under Review.
+- Changes Required.
+- Approved.
+- Rejected.
+- Suspended.
+
+Provide meaningful notifications for each transition.
+
+Allow users to correct information and resubmit rejected applications where appropriate.
+
+The original reference form fields must also remain available in the appropriate registration flow:
+
+- Name.
+- Email.
+- Phone.
+- City.
+- Profile Name.
+- Message.
+
+==================================================
+9. ADVANCED PROFILE DISCOVERY ENGINE
+==================================================
+
+Build a fully functional dynamic discovery experience.
+
+Every profile must come from the database.
+
+Provide:
+
+SEARCH:
+- Name or display name.
+- City.
+- State.
+- Activity.
+- Interest.
+- Skill.
+- Language.
+- Keyword.
+
+FILTERS:
+- Country.
+- City.
+- Activity category.
+- Price range.
+- Availability.
+- Languages.
+- Interests.
+- Verified status.
+- Minimum rating.
+- Booking type.
+- New profiles.
+- Featured profiles.
+
+SORTING:
+- Most relevant.
+- Recently added.
+- Available soonest.
+- Rating.
+- Price low to high.
+- Price high to low.
+- Recently active.
+
+Additional features:
+
+- Search suggestions.
+- Search history.
+- Saved searches.
+- Favorites.
+- Pagination or efficient infinite loading.
+- Filter chips.
+- Clear all.
+- Mobile filter drawer.
+- No-result recommendations.
+- Similar profile suggestions.
+
+MATCHING:
+
+Implement a transparent relevance-based matching engine using appropriate factors:
+
+- Activity compatibility.
+- Shared interests.
+- Location suitability.
+- Availability overlap.
+- Price compatibility.
+- Profile completeness.
+- Genuine review quality.
+
+Never use protected or sensitive personal characteristics as unfair ranking signals.
+
+Featured placements must be clearly labelled as sponsored or promoted.
+
+Payments must not override verification or basic safety eligibility.
+
+==================================================
+10. PROFILE DETAILS PAGE
+==================================================
+
+Each approved public companion must have a dedicated SEO-friendly profile URL.
+
+Example:
+
+/companions/display-name-city
+
+Include:
+
+- Profile photography.
+- Display name.
+- City and general location.
+- Genuine verification status.
+- Short introduction.
+- About section.
+- Activities offered.
+- Interests.
+- Skills.
+- Languages.
+- Availability.
+- Transparent service rates.
+- Booking requirements.
+- Genuine ratings.
+- Completed booking indicators where appropriate.
+- Reviews.
+- Cancellation information.
+- Safety information.
+- Similar profiles.
+
+Primary actions:
+
+- Send Enquiry.
+- Request Booking.
+- Save Profile.
+- Share Profile.
+- Report Profile.
+
+Hide phone numbers and private information.
+
+Never publicly display precise personal locations.
+
+==================================================
+11. BOOKING MANAGEMENT ENGINE
+==================================================
+
+Create an actual booking lifecycle.
+
+BOOKING FLOW:
+
+1. Customer opens a companion profile.
+2. Customer selects an activity.
+3. Customer chooses a date.
+4. Customer selects an available time.
+5. Customer selects duration.
+6. Customer enters activity and meeting details.
+7. Customer reviews the estimate and applicable fees.
+8. Customer submits a booking request.
+9. Companion accepts or rejects.
+10. Customer receives the status update.
+11. Payment is collected according to the configured payment model.
+12. The booking is confirmed.
+13. Both participants receive reminders.
+14. Meeting safety check-in becomes available.
+15. Meeting is completed.
+16. Both participants confirm completion where appropriate.
+17. Review becomes eligible.
+18. Booking and settlement records are updated.
+
+BOOKING STATUSES:
+
+- Draft.
+- Pending.
+- Accepted.
+- Rejected.
+- Awaiting Payment.
+- Confirmed.
+- In Progress.
+- Completed.
+- Cancelled.
+- Disputed.
+- Refunded.
+- No Show.
+
+Important:
+
+- Prevent double booking.
+- Validate availability on the server.
+- Use transactional database operations.
+- Maintain an immutable booking event history.
+- Prevent unauthorized booking modification.
+- Handle timezone conversion correctly.
+- Make cancellation rules configurable.
+- Implement clear refund rules.
+
+==================================================
+12. MESSAGING AND COMMUNICATION
+==================================================
+
+Build private in-platform messaging.
+
+Features:
+
+- One-to-one messaging.
+- Conversation list.
+- Message timestamps.
+- Read status.
+- Unread count.
+- Notifications.
+- Image sharing with moderation.
+- Booking-linked conversations.
+- Blocking.
+- Reporting.
+- Conversation status.
+- Admin-controlled safety escalation.
+
+Use real-time communication where supported.
+
+Never expose email addresses, phone numbers or private payment details automatically.
+
+Detect attempts to bypass the platform, scams and prohibited solicitation using configurable moderation.
+
+Use AI as a moderation assistant, with human review for serious decisions.
+
+Never impersonate a human user with undisclosed AI-generated conversations.
+
+==================================================
+13. SUBSCRIPTION AND MONETIZATION SYSTEM
+==================================================
+
+This is a core business requirement.
+
+Build a flexible, database-driven subscription engine.
+
+Do not hard-code subscription pricing or entitlements into UI components.
+
+All plans must be manageable through the admin dashboard.
+
+A. CUSTOMER MEMBERSHIPS
+
+FREE / EXPLORER
+
+- Account creation.
+- Browse public profiles.
+- Basic search.
+- Limited contact/enquiry credits.
+- Save a limited number of favorites.
+- View public information.
+- Access basic notifications.
+
+PLUS
+
+- More monthly enquiry credits or expanded messaging access.
+- Advanced search.
+- More saved profiles.
+- Booking management.
+- Message alerts.
+- Enhanced preferences.
+
+PREMIUM
+
+- Expanded or unlimited eligible enquiry access.
+- Advanced filters.
+- Saved search alerts.
+- Additional convenience features.
+- Priority customer support where available.
+
+B. COMPANION MEMBERSHIPS
+
+FREE / BASIC
+
+- Create an account.
+- Apply for verification.
+- Submit a profile.
+- Basic approved listing.
+- Manage availability.
+- Receive eligible booking enquiries.
+- Access basic dashboard.
+
+PRO
+
+- Expanded profile customization.
+- Additional media capacity.
+- Advanced analytics.
+- Calendar integrations.
+- Promotional tools.
+- Performance insights.
+- Additional business tools.
+
+PREMIUM / BUSINESS
+
+- Advanced reporting.
+- Additional promotional credits.
+- Enhanced management tools.
+- Business-oriented integrations.
+- Optional team functionality.
+
+Important:
+
+Identity verification and essential safety functions must not be withheld simply because someone has a free plan.
+
+Premium status must never imply that a person is safer or more trustworthy.
+
+C. ADDITIONAL REVENUE STREAMS
+
+Support:
+
+- Monthly subscriptions.
+- Annual subscriptions.
+- Contact credits.
+- Booking service fees.
+- Configurable marketplace commissions.
+- Clearly labelled featured listings.
+- Profile promotion packages.
+- Limited-time promotional campaigns.
+- Business/agency subscriptions.
+- Optional premium add-ons.
+
+D. SUBSCRIPTION MANAGEMENT
+
+Implement:
+
+- Monthly billing.
+- Annual billing.
+- Free trials where configured.
+- Coupons.
+- Discounts.
+- Upgrade.
+- Downgrade.
+- Cancellation.
+- Renewal.
+- Failed-payment recovery.
+- Grace periods.
+- Subscription pause where supported.
+- Invoices.
+- Payment history.
+- Webhook processing.
+- Entitlement synchronization.
+
+The subscription engine must support:
+
+- Pending.
+- Active.
+- Past Due.
+- Paused.
+- Cancelled.
+- Expired.
+- Halted.
+
+Show:
+
+- Current plan.
+- Plan benefits.
+- Renewal date.
+- Next payment.
+- Billing history.
+- Cancellation status.
+- Upgrade options.
+
+Make auto-renewal consent and cancellation straightforward.
+
+E. PAYMENT INTEGRATION
+
+India-first provider evaluation:
+
+1. Razorpay Subscriptions.
+2. Razorpay Route, if approved for the platform's marketplace model.
+3. Cashfree Payments as an alternative or additional provider.
+
+Use a payment-provider adapter architecture.
+
+Never store card information.
+
+Requirements:
+
+- Hosted or tokenized secure checkout.
+- Server-side payment validation.
+- Signed webhook verification.
+- Idempotent event processing.
+- Payment reconciliation.
+- Refund management.
+- Invoice generation.
+- Failure handling.
+- Transaction audit trails.
+
+Subscription collection and companion payouts are different financial flows.
+
+Do not create an unregulated internal wallet or claim that payments are held in escrow unless the payment provider, business setup and applicable legal requirements expressly permit the arrangement.
+
+Keep gateway integrations configurable so they can be changed without rewriting the entire application.
+
+==================================================
+14. ADMINISTRATIVE CONTROL SYSTEM
+==================================================
+
+The admin dashboard should be a complete operational control center.
+
+ADMIN OVERVIEW:
+
+- Total registered users.
+- Customers.
+- Companions.
+- Approved profiles.
+- Pending profiles.
+- Verification requests.
+- Active subscriptions.
+- Monthly recurring revenue.
+- Booking volume.
+- Booking conversion.
+- Payment volume.
+- Refunds.
+- Reports.
+- Disputes.
+- Recent activities.
+
+USER MANAGEMENT:
+
+- Search users.
+- View permitted account information.
+- Change account status.
+- Suspend.
+- Restore.
+- Manage roles.
+- Review reports.
+- View account activity.
+
+PROFILE MANAGEMENT:
+
+- Pending applications.
+- Profile quality checks.
+- Verification status.
+- Approve/reject.
+- Request corrections.
+- Suspend listings.
+- Manage categories.
+- Feature profiles.
+- Review media.
+
+SUBSCRIPTION MANAGEMENT:
+
+- Create plans.
+- Edit plans.
+- Manage prices.
+- Configure monthly and yearly billing.
+- Manage entitlements.
+- Configure limits.
+- Activate/deactivate plans.
+- Create coupon codes.
+- Review subscription events.
+
+BOOKING MANAGEMENT:
+
+- Search bookings.
+- Review booking history.
+- Handle cancellations.
+- Review disputes.
+- Process eligible refunds.
+- Record administrative decisions.
+
+CMS:
+
+- Edit homepage sections.
+- Manage banners.
+- Manage FAQs.
+- Manage testimonials with genuine consent.
+- Publish blog posts.
+- Manage SEO titles.
+- Manage descriptions.
+- Manage images.
+- Manage internal links.
+- Create city and category pages.
+
+SECURITY:
+
+- Permission management.
+- Admin activity logs.
+- Sensitive-action confirmation.
+- Admin MFA.
+- Session management.
+- Audit history.
+
+Never expose privileged admin routes to ordinary user sessions.
+
+==================================================
+15. DATABASE ARCHITECTURE
+==================================================
+
+Design a normalized, scalable relational database.
+
+Recommended entities:
+
+IDENTITY:
+- users
+- user_roles
+- user_sessions
+- user_consents
+- user_verifications
+- user_preferences
+- user_addresses (private)
+
+PROFILE:
+- companion_profiles
+- profile_photos
+- profile_videos
+- profile_categories
+- profile_interests
+- profile_languages
+- profile_skills
+- profile_availability
+- profile_reviews
+
+MARKETPLACE:
+- activity_categories
+- cities
+- states
+- countries
+- saved_profiles
+- search_history
+- featured_placements
+
+BOOKINGS:
+- bookings
+- booking_requests
+- booking_events
+- booking_checkins
+- cancellations
+- disputes
+- reviews
+
+COMMUNICATION:
+- conversations
+- conversation_members
+- messages
+- message_attachments
+- blocks
+- reports
+- moderation_cases
+
+SUBSCRIPTIONS:
+- subscription_plans
+- plan_features
+- plan_entitlements
+- subscriptions
+- subscription_events
+- coupons
+- coupon_redemptions
+- contact_credits
+
+FINANCIAL:
+- payments
+- payment_events
+- invoices
+- refunds
+- fee_rules
+- connected_payout_accounts
+- payouts
+- settlement_records
+
+NOTIFICATIONS:
+- notifications
+- notification_preferences
+- push_subscriptions
+- email_logs
+
+ADMIN:
+- admin_roles
+- admin_audit_logs
+- support_tickets
+- platform_settings
+- feature_flags
+
+CMS AND SEO:
+- pages
+- blog_posts
+- blog_categories
+- seo_metadata
+- redirects
+- faq_entries
+
+Requirements:
+
+- Proper primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes.
+- Timestamps.
+- Data validation.
+- Appropriate soft deletion.
+- Database transactions.
+- Migration history.
+- Referential integrity.
+- Appropriate retention policies.
+
+Use PostgreSQL.
+
+Provide:
+- ER diagram.
+- SQL migration files.
+- Database documentation.
+- Seed data.
+- Generated TypeScript types.
+
+Avoid storing duplicated information unnecessarily.
+
+Use appropriate indexing for location and search operations.
+
+Never trust client-submitted role, price, ownership or payment status.
+
+==================================================
+16. TECHNICAL ARCHITECTURE
+==================================================
+
+Use a modular monolith architecture initially.
+
+Avoid unnecessary microservices.
+
+DEFAULT TECHNOLOGY STACK:
+
+FRONTEND:
+- Next.js App Router.
+- React.
+- TypeScript with strict mode.
+- Tailwind CSS.
+- shadcn/ui.
+- Radix UI primitives.
+- Lucide icons.
+
+BACKEND:
+- Next.js Server Components.
+- Server Actions where appropriate.
+- Route Handlers.
+- Server-only business logic.
+- Supabase.
+
+DATABASE:
+- PostgreSQL.
+- Supabase Database.
+- Supabase Row Level Security.
+- SQL migrations.
+
+AUTHENTICATION:
+- Supabase Auth.
+- Secure server-side session handling.
+- Email verification.
+- Google OAuth where configured.
+- Phone verification using a suitable provider.
+
+FILE STORAGE:
+- Supabase Storage or an equivalent secure storage provider.
+- Private buckets for protected documents.
+- Public delivery only for approved public profile assets.
+
+VALIDATION:
+- Zod.
+- React Hook Form.
+
+STATE MANAGEMENT:
+- Prefer server state and URL state.
+- Use local React state for simple interactions.
+- Use TanStack Query where client-side data synchronization materially benefits the experience.
+
+REAL-TIME:
+- Supabase Realtime where appropriate.
+
+EMAIL:
+- Resend or another suitable transactional email provider.
+
+NOTIFICATIONS:
+- In-app.
+- Web Push.
+- Email.
+- SMS through a configured provider where necessary.
+
+PAYMENTS:
+- Provider adapter for Razorpay and/or Cashfree.
+
+TESTING:
+- Vitest.
+- Playwright.
+- Testing Library.
+- axe-core.
+- Lighthouse CI.
+
+DEPLOYMENT:
+- Vercel + Supabase as a straightforward default when starting a new project.
+- Adapt to an existing compatible deployment environment when one is already configured.
+
+IMPORTANT:
+
+Before selecting exact package versions, verify current stable releases and official documentation.
+
+Do not blindly use outdated packages from model memory.
+
+Use the existing repository's architecture if it is already sound.
+
+Keep dependencies minimal.
+
+==================================================
+17. PROJECT STRUCTURE
+==================================================
+
+Use a clean and understandable project structure similar to:
+
+src/
+  app/
+    (public)/
+    (auth)/
+    (customer)/
+    (companion)/
+    admin/
+    api/
+
+  components/
+    ui/
+    layout/
+    forms/
+    marketplace/
+    profile/
+    booking/
+    subscriptions/
+    dashboard/
+    notifications/
+
+  features/
+    auth/
+    users/
+    profiles/
+    discovery/
+    availability/
+    bookings/
+    messaging/
+    payments/
+    subscriptions/
+    verification/
+    reviews/
+    admin/
+    cms/
+
+  lib/
+    supabase/
+    payments/
+    validation/
+    security/
+    seo/
+    notifications/
+    analytics/
+    utils/
+
+  hooks/
+  types/
+  config/
+  styles/
+
+supabase/
+  migrations/
+  seed.sql/
+
+public/
+  icons/
+  images/
+  fonts/
+
+docs/
+  PRODUCT_SPEC.md
+  PROJECT_CONTEXT.md
+  ARCHITECTURE.md
+  DATABASE_SCHEMA.md
+  SECURITY.md
+  API_REFERENCE.md
+  DESIGN_SYSTEM.md
+  SEO_STRATEGY.md
+  DEPLOYMENT.md
+  ROADMAP.md
+  DECISIONS.md
+
+Adjust this structure when the existing repository uses a different sensible convention.
+
+Do not force an unnecessary folder structure just for appearance.
+
+==================================================
+18. SECURITY ENGINEERING
+==================================================
+
+Treat security as a fundamental engineering requirement.
+
+Use OWASP ASVS 5.0.0 as a verification baseline.
+
+Also evaluate relevant OWASP Top 10 risks.
+
+Implement:
+
+AUTHENTICATION:
+- Secure password handling through the authentication provider.
+- Secure session management.
+- Appropriate session expiration.
+- Admin MFA.
+- Session invalidation.
+- Account recovery protections.
+
+AUTHORIZATION:
+- Role-based permissions.
+- Server-side authorization.
+- Row Level Security.
+- Resource ownership checks.
+- Restricted admin operations.
+
+APPLICATION SECURITY:
+- SQL injection protection.
+- XSS prevention.
+- CSRF protection.
+- SSRF protections.
+- IDOR prevention.
+- Input validation.
+- Output encoding.
+- Secure file uploads.
+- Content Security Policy.
+- Secure HTTP headers.
+
+ABUSE PREVENTION:
+- Rate limiting.
+- Login throttling.
+- OTP throttling.
+- Spam detection.
+- CAPTCHA or risk-based bot protection.
+- Account takeover monitoring.
+- Report/block systems.
+
+PAYMENT SECURITY:
+- Verified payment webhooks.
+- Signature validation.
+- Idempotency.
+- Server-side pricing.
+- No trusting client payment responses.
+
+PRIVACY:
+- Encryption in transit.
+- Appropriate encryption at rest.
+- Least-privilege data access.
+- Sensitive data minimization.
+- Private verification storage.
+- Data retention policies.
+- Data export and deletion mechanisms.
+- Access audit logs.
+
+OBSERVABILITY:
+- Secure error reporting.
+- Monitoring.
+- Application logs.
+- Security event logs.
+- Backup verification.
+- Database recovery procedures.
+
+Never put secret keys in frontend environment variables.
+
+Never expose service-role keys to the browser.
+
+Never log passwords, OTPs, identity documents, full payment credentials or unnecessary personal information.
+
+Perform a threat model for:
+
+- User impersonation.
+- Fake profiles.
+- Fraudulent booking requests.
+- Account takeover.
+- Unauthorized data access.
+- Payment manipulation.
+- Webhook replay.
+- File upload abuse.
+- Location privacy leaks.
+- Administrative abuse.
+
+==================================================
+19. PRIVACY AND LEGAL READINESS
+==================================================
+
+Design with India's Digital Personal Data Protection Act, 2023 and applicable DPDP Rules, 2025 in mind.
+
+Check current Gazette notifications, applicable commencement dates, amendments and obligations before launch.
+
+Provide:
+
+- Clear privacy notices.
+- Purpose-specific consent.
+- Data minimization.
+- Consent records.
+- Data correction.
+- Data access workflows.
+- Data deletion workflows.
+- Retention rules.
+- Grievance contact details.
+- Breach response procedures.
+- Third-party processor documentation.
+
+Also obtain suitable legal review for:
+
+- Terms of service.
+- Marketplace responsibilities.
+- Intermediary obligations, where applicable.
+- Consumer protection.
+- Payment and payout arrangements.
+- GST and invoicing.
+- User and provider agreements.
+- Age verification.
+- Refund and cancellation policies.
+- International expansion.
+
+Do not claim that the platform is legally compliant merely because these features are implemented.
+
+==================================================
+20. PWA AND RESPONSIVE WEB APPLICATION
+==================================================
+
+Make the platform a genuine Progressive Web App.
+
+Requirements:
+
+1. Web app manifest.
+2. App name and icons.
+3. Installable experience.
+4. Standalone display mode.
+5. Appropriate theme colors.
+6. Service worker.
+7. App shell caching.
+8. Offline fallback page.
+9. Installation prompt.
+10. Update notification.
+11. Push notifications with permission.
+12. Cross-device responsive functionality.
+
+Offline rules:
+
+- Cache public static assets.
+- Never cache sensitive verification documents.
+- Never cache authenticated private dashboards or private message responses in shared caches.
+- Use safe network-only strategies for sensitive requests.
+- Do not allow private data to leak through offline storage.
+
+Show users meaningful connectivity status.
+
+Make the app work smoothly on Android, iOS browsers and desktop browsers, subject to individual browser capabilities.
+
+Use progressive enhancement for unsupported features.
+
+Do not display fake install buttons or notification permissions without user action.
+
+==================================================
+21. SEO, GEO, AEO, AIO AND CONTENT GROWTH
+==================================================
+
+Treat organic discovery as a fundamental product feature.
+
+SEO:
+
+- Semantic HTML.
+- Unique page titles.
+- Unique meta descriptions.
+- Canonical URLs.
+- XML sitemap.
+- Robots.txt.
+- Open Graph metadata.
+- Social sharing metadata.
+- Breadcrumbs.
+- Internal linking.
+- Structured data.
+- Image optimization.
+- Clean URL structure.
+- Fast rendering.
+- Core Web Vitals.
+
+Structured data should include applicable types such as:
+
+- Organization.
+- WebSite.
+- BreadcrumbList.
+- Article.
+- Person, only for appropriately consented public profile data.
+
+Do not add misleading schema.
+
+LOCAL SEO:
+
+Create useful indexable pages for:
+
+- Country.
+- State.
+- City.
+- Activity.
+- City + activity.
+
+Example:
+
+/companions/jaipur
+/companions/patna
+/companions/mumbai
+/activities/coffee-companion
+/activities/event-companion
+/companions/jaipur/event-companion
+
+These pages must contain genuinely useful information.
+
+Never generate thousands of thin, duplicated or doorway pages.
+
+Dynamic profile pages:
+
+- Unique metadata.
+- Public profile information only.
+- Canonical URL.
+- Appropriate indexing rules.
+- No indexing of private, draft, unapproved or suspended profiles.
+
+SEARCH INTENT:
+
+Build content around natural queries, such as:
+
+- Find a companion near me.
+- Find a local companion in Jaipur.
+- Hire a friend for an event.
+- Find a movie companion.
+- Coffee companion in my city.
+- Local city exploration companion.
+- Companion for social events.
+- Become a companion.
+- Companion opportunities in India.
+
+GEO/AEO/AIO:
+
+- Write clear natural-language answers.
+- Use descriptive headings.
+- Provide useful FAQs.
+- Create authoritative topic pages.
+- Provide consistent organization information.
+- Explain services accurately.
+- Use factual structured data.
+- Make content easy for search engines and AI assistants to understand.
+
+CONTENT MANAGEMENT:
+
+Build an admin-operated CMS for:
+
+- Blog articles.
+- City guides.
+- Activity guides.
+- FAQs.
+- Safety resources.
+- Membership explanations.
+
+SEO must not depend on publishing automatically generated low-quality pages.
+
+==================================================
+22. PERFORMANCE OPTIMIZATION
+==================================================
+
+Performance targets:
+
+- Excellent Core Web Vitals.
+- Fast initial rendering.
+- Responsive interactions.
+- Optimized media.
+- Efficient database queries.
+- Minimal JavaScript.
+- No unnecessary hydration.
+- Good mobile performance.
+
+Use:
+
+- Server Components where suitable.
+- Appropriate caching.
+- Image optimization.
+- Lazy loading.
+- Dynamic imports.
+- Database indexes.
+- Pagination.
+- Efficient search queries.
+- CDN delivery.
+- Background jobs for non-critical tasks.
+
+Do not cache sensitive user-specific data publicly.
+
+Set measurable budgets for:
+
+- JavaScript.
+- Image sizes.
+- Initial page weight.
+- API response times.
+- Database query times.
+
+Test performance on realistic mobile network conditions.
+
+==================================================
+23. NOTIFICATIONS AND AUTOMATION
+==================================================
+
+Create a centralized notification system.
+
+EVENTS:
+
+- Registration completed.
+- Email verified.
+- Phone verified.
+- Profile submitted.
+- Profile approved.
+- Profile changes requested.
+- Verification completed.
+- New enquiry.
+- New booking request.
+- Booking accepted.
+- Booking rejected.
+- Booking cancelled.
+- Booking reminder.
+- Payment successful.
+- Payment failed.
+- Subscription activated.
+- Subscription renewed.
+- Subscription cancelled.
+- New message.
+- New review.
+- Support ticket update.
+
+Support:
+
+- In-app notifications.
+- Email notifications.
+- Push notifications.
+- Configurable reminders.
+- Notification preferences.
+- Notification history.
+
+Use background job processing when appropriate.
+
+Prevent duplicate notifications.
+
+Create retry mechanisms and failure logging.
+
+==================================================
+24. ANALYTICS AND BUSINESS INTELLIGENCE
+==================================================
+
+Build an analytics dashboard.
+
+Track events such as:
+
+ACQUISITION:
+- Website visits.
+- Landing page views.
+- City page visits.
+- Traffic sources.
+- Campaign sources.
+
+ACTIVATION:
+- Registrations.
+- Email verification.
+- Completed profiles.
+- Approved listings.
+- First enquiry.
+
+ENGAGEMENT:
+- Profile views.
+- Saved profiles.
+- Messages.
+- Enquiries.
+- Booking requests.
+
+REVENUE:
+- Subscription purchases.
+- MRR.
+- ARR.
+- Customer lifetime value.
+- Churn.
+- Failed renewals.
+- Refunds.
+- Payment fees.
+- Marketplace revenue.
+
+RETENTION:
+- Returning customers.
+- Subscription renewals.
+- Repeat bookings.
+- Companion retention.
+
+Use privacy-conscious analytics.
+
+Never send sensitive personal information into analytics tools.
+
+Clearly distinguish actual revenue from estimates.
+
+==================================================
+25. AI FEATURES AND INTELLIGENT PRODUCT CAPABILITIES
+==================================================
+
+Create an architecture ready for selective AI integration.
+
+Potential capabilities:
+
+1. AI-assisted profile writing.
+2. Profile completeness recommendations.
+3. Search query understanding.
+4. Interest-based recommendations.
+5. Smart activity matching.
+6. AI support assistant.
+7. Spam detection.
+8. Moderation assistance.
+9. Review quality analysis.
+10. Admin reporting summaries.
+
+AI must be an assistant, not an uncontrolled authority.
+
+Requirements:
+
+- Human review of serious moderation decisions.
+- No automatic identity verification claims.
+- No fabricated profile details.
+- No invented reviews.
+- No undisclosed AI impersonation.
+- No unapproved use of private conversations.
+- Data minimization before calling external AI services.
+- Rate limits and cost controls.
+- Provider adapters for future model changes.
+
+AI functionality should be optional and feature-flagged.
+
+The marketplace must function properly without paid AI APIs.
+
+==================================================
+26. ACCESSIBILITY — AX
+==================================================
+
+Target WCAG 2.2 AA.
+
+Implement:
+
+- Proper semantic HTML.
+- Keyboard navigation.
+- Visible focus states.
+- Screen-reader labels.
+- Accessible forms.
+- Error identification.
+- Sufficient color contrast.
+- Alternative text.
+- Reduced motion preferences.
+- Accessible dialogs.
+- Touch target sizing.
+- Proper heading hierarchy.
+- Focus management.
+
+Use accessible components.
+
+Test automated accessibility with axe-core and manually test critical interactions.
+
+Do not treat accessibility as a final cosmetic improvement.
+
+==================================================
+27. TESTING AND QUALITY ASSURANCE
+==================================================
+
+Create a proper testing strategy.
+
+UNIT TESTS:
+
+- Validation.
+- Pricing.
+- Subscription entitlements.
+- Booking rules.
+- Availability.
+- Permissions.
+- Search logic.
+- Cancellation rules.
+
+INTEGRATION TESTS:
+
+- Authentication.
+- Database operations.
+- RLS.
+- Messaging.
+- Payments.
+- Webhooks.
+- Notifications.
+- Uploads.
+- Refund handling.
+
+END-TO-END TESTS:
+
+Customer journey:
+1. Register.
+2. Verify account.
+3. Browse profiles.
+4. Filter profiles.
+5. Save a profile.
+6. Purchase a membership.
+7. Send an enquiry.
+8. Request a booking.
+9. Complete booking workflow.
+10. Submit an eligible review.
+
+Companion journey:
+1. Register.
+2. Complete profile.
+3. Submit verification.
+4. Receive approval.
+5. Configure availability.
+6. Receive booking request.
+7. Accept request.
+8. Complete booking.
+9. Review earnings and activity.
+
+Administrator journey:
+1. Login securely.
+2. Review applications.
+3. Approve/reject profile.
+4. Manage memberships.
+5. Review transactions.
+6. Handle reports.
+7. Publish CMS content.
+
+Also test:
+
+- Mobile responsiveness.
+- PWA installability.
+- Broken links.
+- Empty states.
+- Loading states.
+- 404 pages.
+- Permission failures.
+- Payment failures.
+- Duplicate webhooks.
+- Concurrent booking requests.
+- Timezone handling.
+- Account deletion.
+- Accessibility.
+
+Use Playwright for end-to-end automation.
+
+Do not consider a feature finished merely because its page renders.
+
+==================================================
+28. IMPLEMENTATION STRATEGY
+==================================================
+
+Develop in manageable, production-oriented stages.
+
+PHASE 0 — DISCOVERY
+
+- Inspect the existing project.
+- Read all relevant files.
+- Inspect existing dependencies.
+- Research the reference website.
+- Research competitors.
+- Establish requirements.
+- Document assumptions.
+- Identify technical risks.
+
+PHASE 1 — FOUNDATION
+
+- Project structure.
+- Design system.
+- Routing.
+- Database setup.
+- Authentication.
+- Environment configuration.
+- Shared components.
+- Responsive layout.
+
+PHASE 2 — PUBLIC MARKETPLACE
+
+- Homepage.
+- Browse page.
+- Search.
+- Filters.
+- Profile cards.
+- Profile details.
+- Categories.
+- City pages.
+- SEO foundations.
+
+PHASE 3 — REGISTRATION AND VERIFICATION
+
+- Customer onboarding.
+- Companion onboarding.
+- Profile wizard.
+- File uploads.
+- Verification.
+- Admin approval workflow.
+
+PHASE 4 — USER DASHBOARDS
+
+- Customer dashboard.
+- Companion dashboard.
+- Profile management.
+- Favorites.
+- Availability calendar.
+- Notifications.
+
+PHASE 5 — MARKETPLACE FUNCTIONALITY
+
+- Booking requests.
+- Booking management.
+- Messaging.
+- Reviews.
+- Cancellations.
+- Reporting.
+
+PHASE 6 — SUBSCRIPTIONS AND PAYMENTS
+
+- Plan management.
+- Subscription engine.
+- Checkout.
+- Webhooks.
+- Payments.
+- Invoices.
+- Refunds.
+- Payout integration where approved.
+
+PHASE 7 — ADMINISTRATION
+
+- User management.
+- Profile moderation.
+- Bookings.
+- Finance.
+- CMS.
+- Analytics.
+- Audit logs.
+
+PHASE 8 — ADVANCED FEATURES
+
+- PWA.
+- Push notifications.
+- Smart matching.
+- Referral system.
+- AI-assisted tools.
+- Advanced analytics.
+
+PHASE 9 — QUALITY AND RELEASE
+
+- Security testing.
+- Accessibility testing.
+- Performance testing.
+- SEO audit.
+- Cross-browser testing.
+- Database backup validation.
+- Deployment verification.
+
+==================================================
+29. AI DEVELOPMENT AND CONTEXT ENGINEERING RULES
+==================================================
+
+These are mandatory.
+
+Operate as a senior autonomous engineering agent.
+
+BEFORE CODING:
+
+1. Inspect the full project structure.
+2. Identify the framework and runtime.
+3. Read existing documentation.
+4. Inspect dependencies.
+5. Identify existing backend integrations.
+6. Check database state and migrations.
+7. Identify already implemented features.
+8. Avoid overwriting functional code unnecessarily.
+
+CREATE AND MAINTAIN:
+
+PROJECT_CONTEXT.md
+PRODUCT_SPEC.md
+ARCHITECTURE.md
+DATABASE_SCHEMA.md
+SECURITY.md
+ROADMAP.md
+DECISIONS.md
+
+These documents must describe the actual project, not imagined future implementation.
+
+CONTEXT MANAGEMENT:
+
+- Maintain a concise project summary.
+- Track completed functionality.
+- Track pending work.
+- Record architectural decisions.
+- Record unresolved risks.
+- Update documentation after important changes.
+- Keep a clear implementation checklist.
+
+CODING RULES:
+
+- Build reusable components.
+- Prefer clear naming.
+- Use strict TypeScript.
+- Avoid unnecessary abstractions.
+- Avoid oversized components.
+- Separate business logic from UI.
+- Reuse validation schemas.
+- Keep permissions server-side.
+- Keep database queries optimized.
+- Use proper loading and error handling.
+- Avoid duplicated code.
+- Avoid unnecessary dependencies.
+
+Never:
+
+- Fake a working backend with static arrays.
+- Build buttons without actions.
+- Use demo data as live production data.
+- Create fake authentication.
+- Trust client-side access checks alone.
+- Simulate successful payment transactions.
+- Hard-code subscription benefits.
+- Ignore failed API responses.
+- Leave critical flows incomplete.
+- Remove existing functionality without a reason.
+- Replace an entire working architecture unnecessarily.
+
+If an external service requires credentials:
+
+1. Create the integration architecture.
+2. Add an environment variable example.
+3. Explain the required account setup.
+4. Provide a sandbox/testing implementation where available.
+5. Keep the feature disabled until genuine configuration exists.
+
+Do not pretend that an unconfigured integration is operational.
+
+==================================================
+30. WORKING WITH AI CODING TOOLS
+==================================================
+
+Work incrementally.
+
+For each implementation stage:
+
+1. Explain the stage objective briefly.
+2. Identify files to be created or modified.
+3. Implement the functionality.
+4. Run relevant checks.
+5. Fix errors.
+6. Verify the feature.
+7. Update documentation.
+8. Mark the stage complete.
+
+Do not generate massive amounts of disconnected code in one step.
+
+Prioritize complete vertical slices.
+
+A vertical slice means:
+
+UI → Validation → Server Logic → Database → Security → Feedback → Tests.
+
+Use official documentation for unfamiliar or recently changed APIs.
+
+When repository context is large, summarize important decisions in the project documentation instead of repeatedly relying on conversation history.
+
+When you encounter a blocker, identify whether it is:
+- A missing credential.
+- A product decision.
+- A third-party integration restriction.
+- A technical dependency.
+- A legal/compliance requirement.
+
+Choose reasonable defaults whenever possible.
+
+Do not ask unnecessary questions.
+
+==================================================
+31. DEMO DATA AND DEVELOPMENT ENVIRONMENT
+==================================================
+
+Create a controlled demo environment.
+
+Include clearly labelled sample profiles for development and preview purposes.
+
+Example sample data:
+
+- Jaipur.
+- Delhi.
+- Mumbai.
+- Bengaluru.
+- Patna.
+- Ahmedabad.
+- Pune.
+- Hyderabad.
+
+Provide realistic activity categories and sample availability.
+
+Demo data must be:
+
+- Clearly marked as demo.
+- Excluded from production analytics.
+- Excluded from genuine revenue reporting.
+- Excluded from real verification claims.
+- Replaced with genuine profiles before public launch.
+
+Provide development seed scripts.
+
+Never create fake public testimonials or fake verification badges.
+
+==================================================
+32. FINAL PRODUCT ACCEPTANCE CRITERIA
+==================================================
+
+The project will be considered complete only when the following are true:
+
+[ ] Complete responsive public website.
+
+[ ] Original branding and design system.
+
+[ ] Working registration and login.
+
+[ ] Customer and companion roles.
+
+[ ] Multi-step companion registration.
+
+[ ] Profile approval workflow.
+
+[ ] Identity-verification integration architecture.
+
+[ ] Database-driven profile marketplace.
+
+[ ] Search and filters.
+
+[ ] Individual profile pages.
+
+[ ] Favorites.
+
+[ ] Availability management.
+
+[ ] Booking request functionality.
+
+[ ] Booking lifecycle.
+
+[ ] In-platform messaging.
+
+[ ] Reviews and ratings.
+
+[ ] Subscription plans.
+
+[ ] Subscription entitlements.
+
+[ ] Payment-provider integration.
+
+[ ] Webhook handling.
+
+[ ] Customer dashboard.
+
+[ ] Companion dashboard.
+
+[ ] Admin dashboard.
+
+[ ] Content management.
+
+[ ] Notifications.
+
+[ ] Reporting and moderation.
+
+[ ] Privacy controls.
+
+[ ] Role-based authorization.
+
+[ ] Row Level Security.
+
+[ ] PWA installation.
+
+[ ] Mobile optimization.
+
+[ ] SEO foundations.
+
+[ ] Accessibility testing.
+
+[ ] Automated tests.
+
+[ ] Security review.
+
+[ ] Performance review.
+
+[ ] Deployment documentation.
+
+[ ] Environment variable documentation.
+
+[ ] Database migration documentation.
+
+[ ] Production launch checklist.
+
+Do not mark an item complete unless its actual functionality has been verified.
+
+==================================================
+33. FINAL DELIVERABLES
+==================================================
+
+Deliver the actual working project.
+
+Provide:
+
+1. Complete source code.
+2. Database schema.
+3. SQL migrations.
+4. Authentication implementation.
+5. Role and permission system.
+6. Reusable UI components.
+7. Public website.
+8. Customer dashboard.
+9. Companion dashboard.
+10. Admin dashboard.
+11. Booking system.
+12. Subscription system.
+13. Payment integration architecture.
+14. PWA implementation.
+15. SEO implementation.
+16. Security controls.
+17. Automated tests.
+18. Demo seed data.
+19. README.
+20. Environment variables example.
+21. Setup guide.
+22. Deployment guide.
+23. Architecture documentation.
+24. Database documentation.
+25. Security documentation.
+26. Final QA report.
+
+At the end, provide:
+
+- What is fully implemented.
+- What has been tested.
+- What still requires credentials.
+- Which third-party accounts are required.
+- Any remaining limitations.
+- Production deployment requirements.
+- Recommended next development stage.
+
+==================================================
+34. MOST IMPORTANT INSTRUCTION
+==================================================
+
+DO NOT STOP AT A LANDING PAGE.
+
+DO NOT STOP AFTER CREATING THE UI.
+
+DO NOT BUILD A STATIC PROTOTYPE AND CALL IT A PRODUCT.
+
+DO NOT SKIP BACKEND, DATABASE OR SECURITY.
+
+The objective is to build a genuinely functional, dynamic, scalable marketplace with a sustainable subscription business model.
+
+Prioritize:
+
+1. Product quality.
+2. User experience.
+3. Trust and safety.
+4. Working functionality.
+5. Security.
+6. Scalability.
+7. Performance.
+8. Accessibility.
+9. Organic growth.
+10. Revenue sustainability.
+
+The result should feel like a professionally funded technology startup's product, not a generic AI-generated template.
+
+Begin by inspecting the available project and researching the reference website.
+
+Then prepare the implementation plan and execute it systematically.
+
+Make intelligent decisions independently, document important assumptions, maintain context, and continuously verify the actual implementation.
+
+END OF MASTER PROMPT.
