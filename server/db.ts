@@ -367,6 +367,41 @@ function initSqliteSchema(instance: DatabaseSyncType): void {
   } catch {
     // column already exists
   }
+  try {
+    instance.exec(`ALTER TABLE admin_popups ADD COLUMN promo_code TEXT NOT NULL DEFAULT ''`);
+  } catch {
+    // column already exists
+  }
+  try {
+    instance.exec(`ALTER TABLE admin_popups ADD COLUMN accent_color TEXT NOT NULL DEFAULT ''`);
+  } catch {
+    // column already exists
+  }
+  try {
+    instance.exec(`ALTER TABLE admin_popups ADD COLUMN max_width TEXT NOT NULL DEFAULT 'md'`);
+  } catch {
+    // column already exists
+  }
+  try {
+    instance.exec(`ALTER TABLE admin_popups ADD COLUMN show_backdrop INTEGER NOT NULL DEFAULT 1`);
+  } catch {
+    // column already exists
+  }
+  try {
+    instance.exec(`ALTER TABLE subscription_plans ADD COLUMN description TEXT NOT NULL DEFAULT ''`);
+  } catch {
+    // column already exists
+  }
+  try {
+    instance.exec(`ALTER TABLE subscription_plans ADD COLUMN commission_note TEXT NOT NULL DEFAULT ''`);
+  } catch {
+    // column already exists
+  }
+  try {
+    instance.exec(`ALTER TABLE subscription_plans ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 10`);
+  } catch {
+    // column already exists
+  }
 }
 
 export function normalizePhone(raw: string): string {
@@ -420,7 +455,7 @@ export function seedDatabaseIfEmpty(): void {
       'customer',
       'Aarav S.',
       'aarav.s@example.in',
-      '+91 98*** **412',
+      '+919800000412',
       demoPassHash,
       'Jaipur',
       'KYC Verified',
@@ -436,7 +471,7 @@ export function seedDatabaseIfEmpty(): void {
       'companion',
       'Aanya S.',
       'aanya.s@example.in',
-      '+91 98*** **811',
+      '+919800000811',
       demoPassHash,
       'Jaipur',
       'KYC Verified',

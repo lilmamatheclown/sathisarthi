@@ -605,6 +605,7 @@ export const adminControlStore = {
       activePopups,
       whatsappBusinessNumber: notifConfig.whatsappBusinessNumber,
       whatsappAlertsEnabled: notifConfig.whatsappEnabled,
+      version: '1.0.0',
     };
   },
 
@@ -1260,7 +1261,7 @@ export const adminControlStore = {
   async dispatchEventNotification(params: {
     type: NotificationTypeKey;
     targetUserIds?: string[];
-    targetAudience?: 'all' | 'customers' | 'companions' | 'city' | 'direct';
+    targetAudience?: 'all' | 'customers' | 'companions' | 'city' | 'direct' | 'selected';
     targetCity?: CityHub;
     directPhoneOrEmail?: string;
     titleOverride?: string;

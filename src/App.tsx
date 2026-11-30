@@ -156,6 +156,7 @@ export default function App() {
     activePopups: [],
     whatsappBusinessNumber: '+91 80412 27788',
     whatsappAlertsEnabled: true,
+    version: '1.0.0',
   });
   const [notifications, setNotifications] = useState<UserNotificationRecord[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);

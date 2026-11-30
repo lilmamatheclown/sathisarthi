@@ -72,6 +72,8 @@ export interface AuthedUser {
   planKey: string;
   enquiriesRemaining: number;
   enquiriesTotal: number;
+  whatsappOptIn: boolean;
+  whatsappNumber: string;
 }
 
 export function getSupabaseUrl(): string {
@@ -229,19 +231,22 @@ function parseJsonField<T>(val: unknown, fallback: T): T {
   return val as T;
 }
 
-function toAuthedUser(row: Record<string, unknown>): AuthedUser {
+export function toAuthedUser(row: Record<string, unknown>): AuthedUser {
+  const phone = row.phone ? String(row.phone) : '';
   return {
     id: String(row.id),
     role: row.role as UserRole,
     displayName: String(row.display_name || 'Sathi Member'),
     email: row.email ? String(row.email) : '',
-    phone: row.phone ? String(row.phone) : '',
+    phone,
     city: String(row.city || 'Jaipur'),
     kycStatus: String(row.kyc_status || 'KYC Verified'),
     livenessCompleted: Boolean(row.liveness_completed),
     planKey: String(row.active_plan_key || 'customer-free'),
     enquiriesRemaining: Number(row.enquiries_remaining ?? 2),
     enquiriesTotal: Number(row.enquiries_total ?? 2),
+    whatsappOptIn: row.whatsapp_opt_in !== 0 && row.whatsapp_opt_in !== false,
+    whatsappNumber: String(row.whatsapp_number || phone || ''),
   };
 }
 
@@ -544,6 +549,29 @@ export async function ensureStoreSeeded(): Promise<void> {
       );
     }
 
+    const { count: planCount } = await sb
+      .from('subscription_plans')
+      .select('key', { count: 'exact', head: true });
+    if ((planCount ?? 0) === 0) {
+      for (const p of INITIAL_SUBSCRIPTION_PLANS) {
+        await sb.from('subscription_plans').upsert(
+          {
+            key: p.key,
+            name: p.name,
+            audience: p.audience,
+            monthly_price_inr: p.monthlyPriceInr,
+            annual_price_inr: p.annualPriceInr,
+            badge: p.badge,
+            highlighted: p.highlighted,
+            enquiries_limit: p.enquiriesLimit,
+            features_json: p.features,
+            active: p.active,
+          },
+          { onConflict: 'key' }
+        );
+      }
+    }
+
     seededOnce = true;
   } catch (err) {
     console.warn('[Sathi Store] Supabase seed notice:', err);
@@ -653,6 +681,8 @@ export const store = {
               planKey: claims.role === 'companion' ? 'companion-pro' : 'customer-plus',
               enquiriesRemaining: claims.role === 'admin' ? 100 : 4,
               enquiriesTotal: claims.role === 'admin' ? 100 : 10,
+              whatsappOptIn: true,
+              whatsappNumber: '',
             };
           }
         }
@@ -681,6 +711,8 @@ export const store = {
             planKey: claims.role === 'companion' ? 'companion-pro' : 'customer-plus',
             enquiriesRemaining: claims.role === 'admin' ? 100 : 4,
             enquiriesTotal: claims.role === 'admin' ? 100 : 10,
+            whatsappOptIn: true,
+            whatsappNumber: '',
           };
         }
       }
@@ -691,7 +723,8 @@ export const store = {
       .prepare(
         `SELECT u.id, s.role, u.display_name, u.email, u.phone, u.city,
                 u.kyc_status, u.liveness_completed, u.active_plan_key,
-                u.enquiries_remaining, u.enquiries_total, s.expires_at
+                u.enquiries_remaining, u.enquiries_total,
+                u.whatsapp_opt_in, u.whatsapp_number, s.expires_at
          FROM sessions s
          JOIN users u ON u.id = s.user_id
          WHERE s.token_hash = ? AND u.is_deleted = 0`
@@ -887,6 +920,8 @@ export const store = {
         enquiriesTotal: user.enquiriesTotal,
         livenessCompleted: user.livenessCompleted,
         savedCompanionIds: (savedRows || []).map((s) => String(s.companion_id)),
+        whatsappOptIn: user.whatsappOptIn,
+        whatsappNumber: user.whatsappNumber,
         token,
       };
     }
@@ -906,6 +941,8 @@ export const store = {
         enquiriesTotal: user.enquiriesTotal,
         livenessCompleted: user.livenessCompleted,
         savedCompanionIds: [],
+        whatsappOptIn: user.whatsappOptIn,
+        whatsappNumber: user.whatsappNumber,
         token,
       };
     }
@@ -931,6 +968,8 @@ export const store = {
       enquiriesTotal: user.enquiriesTotal,
       livenessCompleted: user.livenessCompleted,
       savedCompanionIds: savedRows.map((s) => s.companion_id),
+      whatsappOptIn: user.whatsappOptIn,
+      whatsappNumber: user.whatsappNumber,
       token,
     };
   },
@@ -1232,6 +1271,8 @@ export const store = {
           planKey: 'customer-patron',
           enquiriesRemaining: 100,
           enquiriesTotal: 100,
+          whatsappOptIn: true,
+          whatsappNumber: '+918041227788',
         };
       }
       return toAuthedUser(insertedAdmin);
@@ -1418,6 +1459,8 @@ export const store = {
         planKey: 'customer-free',
         enquiriesRemaining: 2,
         enquiriesTotal: 2,
+        whatsappOptIn: true,
+        whatsappNumber: cleanPhone,
       },
     };
   },
@@ -1486,11 +1529,12 @@ export const store = {
   async listApprovedCompanions(): Promise<Companion[]> {
     const sb = getSupabaseAdmin();
     if (sb) {
-      const [{ data: compRows }, { data: revRows }] = await Promise.all([
+      const [{ data: compRows, error: compErr }, { data: revRows }] = await Promise.all([
         sb
           .from('companions')
           .select('*')
           .eq('status', 'approved')
+          .order('is_sponsored', { ascending: false })
           .order('vetting_tier', { ascending: false })
           .order('rating', { ascending: false }),
         sb
@@ -1505,8 +1549,8 @@ export const store = {
         if (!revMap.has(cid)) revMap.set(cid, []);
         revMap.get(cid)!.push(r);
       }
-      if (!compRows || compRows.length === 0) return INITIAL_COMPANIONS;
-      return compRows.map((row) =>
+      if (compErr) return INITIAL_COMPANIONS;
+      return (compRows || []).map((row) =>
         hydrateCompanion(row, revMap.get(String(row.id)) || [], true)
       );
     }
@@ -1514,7 +1558,7 @@ export const store = {
     if (!isSqliteAvailable()) return INITIAL_COMPANIONS;
 
     const rows = db
-      .prepare(`SELECT * FROM companions WHERE status = 'approved' ORDER BY vetting_tier DESC, rating DESC`)
+      .prepare(`SELECT * FROM companions WHERE status = 'approved' ORDER BY is_sponsored DESC, vetting_tier DESC, rating DESC`)
       .all() as Record<string, unknown>[];
     return rows.map((row) => {
       const revRows = db
@@ -1792,6 +1836,8 @@ export const store = {
 
   async getApprovedCompanionRow(companionId: string): Promise<{
     id: string;
+    ownerUserId?: string;
+    acceptingBookings: boolean;
     name: string;
     tagline: string;
     avatar: string;
@@ -1805,13 +1851,15 @@ export const store = {
     if (sb) {
       const { data } = await sb
         .from('companions')
-        .select('id, name, tagline, avatar, city, neighborhood, rating, review_count, hourly_rate_inr')
+        .select('id, owner_user_id, accepting_bookings, name, tagline, avatar, city, neighborhood, rating, review_count, hourly_rate_inr')
         .eq('id', companionId)
         .eq('status', 'approved')
         .maybeSingle();
       if (!data) return null;
       return {
         id: String(data.id),
+        ownerUserId: data.owner_user_id ? String(data.owner_user_id) : undefined,
+        acceptingBookings: data.accepting_bookings !== false,
         name: String(data.name),
         tagline: String(data.tagline),
         avatar: String(data.avatar),
@@ -1829,6 +1877,8 @@ export const store = {
     if (!row) return null;
     return {
       id: String(row.id),
+      ownerUserId: row.owner_user_id ? String(row.owner_user_id) : undefined,
+      acceptingBookings: row.accepting_bookings !== 0 && row.accepting_bookings !== false,
       name: String(row.name),
       tagline: String(row.tagline),
       avatar: String(row.avatar),
@@ -2371,30 +2421,35 @@ export const store = {
   async listActivePlans(): Promise<SubscriptionPlan[]> {
     const sb = getSupabaseAdmin();
     if (sb) {
-      const { data } = await sb
+      const { data, error } = await sb
         .from('subscription_plans')
         .select('*')
         .eq('active', true)
         .order('monthly_price_inr', { ascending: true });
-      if (!data || data.length === 0) return INITIAL_SUBSCRIPTION_PLANS;
-      return data.map((p) => ({
-        key: String(p.key),
-        name: String(p.name),
-        audience: p.audience as SubscriptionPlan['audience'],
-        monthlyPriceInr: Number(p.monthly_price_inr),
-        annualPriceInr: Number(p.annual_price_inr),
-        badge: String(p.badge),
-        highlighted: Boolean(p.highlighted),
-        enquiriesLimit: Number(p.enquiries_limit),
-        features: parseJsonField<string[]>(p.features_json, []),
-        active: Boolean(p.active),
-      }));
+      if (error) return INITIAL_SUBSCRIPTION_PLANS;
+      return (data || [])
+        .map((p) => ({
+          key: String(p.key),
+          name: String(p.name),
+          audience: p.audience as SubscriptionPlan['audience'],
+          monthlyPriceInr: Number(p.monthly_price_inr),
+          annualPriceInr: Number(p.annual_price_inr),
+          badge: String(p.badge),
+          highlighted: Boolean(p.highlighted),
+          enquiriesLimit: Number(p.enquiries_limit),
+          features: parseJsonField<string[]>(p.features_json, []),
+          active: Boolean(p.active),
+          description: p.description ? String(p.description) : undefined,
+          commissionNote: p.commission_note ? String(p.commission_note) : undefined,
+          sortOrder: p.sort_order !== undefined ? Number(p.sort_order) : 10,
+        }))
+        .sort((a, b) => (a.sortOrder ?? 10) - (b.sortOrder ?? 10) || a.monthlyPriceInr - b.monthlyPriceInr);
     }
 
     if (!isSqliteAvailable()) return INITIAL_SUBSCRIPTION_PLANS;
 
     const rows = db
-      .prepare('SELECT * FROM subscription_plans WHERE active = 1 ORDER BY monthly_price_inr ASC')
+      .prepare('SELECT * FROM subscription_plans WHERE active = 1 ORDER BY sort_order ASC, monthly_price_inr ASC')
       .all() as Record<string, unknown>[];
     return rows.map((p) => ({
       key: String(p.key),
@@ -2407,6 +2462,9 @@ export const store = {
       enquiriesLimit: Number(p.enquiries_limit),
       features: parseJsonField<string[]>(p.features_json, []),
       active: Boolean(p.active),
+      description: p.description ? String(p.description) : undefined,
+      commissionNote: p.commission_note ? String(p.commission_note) : undefined,
+      sortOrder: p.sort_order !== undefined ? Number(p.sort_order) : 10,
     }));
   },
 
@@ -2626,12 +2684,16 @@ export const store = {
     status: 'approved' | 'changes_requested' | 'suspended',
     reason: string,
     actorName: string
-  ): Promise<boolean> {
+  ): Promise<{ ok: boolean; ownerUserId?: string; name?: string }> {
     const now = new Date().toISOString();
     const sb = getSupabaseAdmin();
     if (sb) {
-      const { data: exists } = await sb.from('companions').select('id').eq('id', id).maybeSingle();
-      if (!exists) return false;
+      const { data: exists } = await sb
+        .from('companions')
+        .select('id, owner_user_id, name')
+        .eq('id', id)
+        .maybeSingle();
+      if (!exists) return { ok: false };
       await sb.from('companions').update({ status }).eq('id', id);
       await sb.from('admin_audit_logs').insert({
         id: `aud-${Date.now()}`,
@@ -2642,17 +2704,27 @@ export const store = {
         reason,
         created_at: now,
       });
-      return true;
+      return {
+        ok: true,
+        ownerUserId: exists.owner_user_id ? String(exists.owner_user_id) : undefined,
+        name: String(exists.name || ''),
+      };
     }
 
-    const exists = db.prepare('SELECT id FROM companions WHERE id = ?').get(id);
-    if (!exists) return false;
+    const exists = db
+      .prepare('SELECT id, owner_user_id, name FROM companions WHERE id = ?')
+      .get(id) as { id: string; owner_user_id?: string | null; name?: string } | undefined;
+    if (!exists) return { ok: false };
     db.prepare('UPDATE companions SET status = ? WHERE id = ?').run(status, id);
     db.prepare(
       `INSERT INTO admin_audit_logs (id, actor_name, action, target_type, target_id, reason, created_at)
        VALUES (?, ?, ?, 'companion', ?, ?, ?)`
     ).run(`aud-${Date.now()}`, actorName, `MODERATION_${status.toUpperCase()}`, id, reason, now);
-    return true;
+    return {
+      ok: true,
+      ownerUserId: exists.owner_user_id ? String(exists.owner_user_id) : undefined,
+      name: exists.name ? String(exists.name) : undefined,
+    };
   },
 
   async resolveTicket(id: string, actorName: string) {
