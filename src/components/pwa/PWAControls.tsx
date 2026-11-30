@@ -55,7 +55,7 @@ export const PWAInstallButton: React.FC = () => {
         }}
         className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-bold text-on-surface transition-colors min-h-[40px]"
       >
-        <Icon name="download" className="text-primary text-[16px]" />
+        <Icon name="download" className="text-primary-ink text-[16px]" />
         Install App
       </button>
     );
@@ -69,7 +69,7 @@ export const PWAInstallButton: React.FC = () => {
           onClick={() => setShowIOSGuide(true)}
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface min-h-[40px]"
         >
-          <Icon name="ios_share" className="text-primary text-[16px]" />
+          <Icon name="ios_share" className="text-primary-ink text-[16px]" />
           Install PWA
         </button>
         {showIOSGuide && (

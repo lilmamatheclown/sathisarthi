@@ -38,7 +38,7 @@ export const LocalCityPage: React.FC<LocalCityPageProps> = ({
       <button
         type="button"
         onClick={onBackHome}
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-on-surface hover:text-primary"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-on-surface hover:text-primary-ink"
       >
         <Icon name="arrow_back" className="text-[16px]" />
         Back to Marketplace Home
@@ -57,7 +57,7 @@ export const LocalCityPage: React.FC<LocalCityPageProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div className="bg-surface-container-low rounded-2xl p-4 space-y-2">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-primary">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-primary-ink">
               Recommended Public Meetup Venues
             </h2>
             <ul className="space-y-1 text-xs text-on-surface font-medium list-disc pl-4">
@@ -67,7 +67,7 @@ export const LocalCityPage: React.FC<LocalCityPageProps> = ({
             </ul>
           </div>
           <div className="bg-surface-container-low rounded-2xl p-4 space-y-2">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
               Local Safety Practices
             </h2>
             <ul className="space-y-1 text-xs text-on-surface-variant list-disc pl-4">
@@ -122,7 +122,7 @@ export const LocalCityPage: React.FC<LocalCityPageProps> = ({
                   <h3 className="text-sm font-extrabold text-on-surface">
                     {comp.name}, {comp.age}
                   </h3>
-                  <p className="text-xs font-semibold text-primary">{comp.tagline}</p>
+                  <p className="text-xs font-semibold text-primary-ink">{comp.tagline}</p>
                   <div className="flex items-center justify-between pt-2">
                     <span className="text-sm font-extrabold tabular-nums">
                       ₹{comp.hourlyRate}/hr
@@ -171,7 +171,7 @@ export const LocalActivityPage: React.FC<LocalActivityPageProps> = ({
       <button
         type="button"
         onClick={onBackHome}
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-on-surface hover:text-primary"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-on-surface hover:text-primary-ink"
       >
         <Icon name="arrow_back" className="text-[16px]" />
         Back to Marketplace Home
@@ -193,7 +193,7 @@ export const LocalActivityPage: React.FC<LocalActivityPageProps> = ({
               key={item}
               className="p-3.5 rounded-2xl bg-surface-container-low text-xs font-semibold text-on-surface flex items-start gap-2"
             >
-              <Icon name="check_circle" filled className="text-tertiary text-[16px] shrink-0" />
+              <Icon name="check_circle" filled className="text-tertiary-ink text-[16px] shrink-0" />
               <span>{item}</span>
             </li>
           ))}
@@ -217,7 +217,7 @@ export const LocalActivityPage: React.FC<LocalActivityPageProps> = ({
                 <div className="text-sm font-extrabold text-on-surface truncate">
                   {comp.name}
                 </div>
-                <div className="text-[11px] text-primary font-semibold truncate">
+                <div className="text-[11px] text-primary-ink font-semibold truncate">
                   {comp.city} • ₹{comp.hourlyRate}/hr
                 </div>
               </div>
@@ -276,7 +276,7 @@ export const BlogAndLegalView: React.FC<BlogAndLegalViewProps> = ({
 
         <article className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-8 space-y-5 shadow-xs">
           <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
               Updated {doc.updated}
             </span>
             <h1 className="text-2xl font-extrabold text-on-surface mt-1">{doc.title}</h1>
@@ -303,12 +303,12 @@ export const BlogAndLegalView: React.FC<BlogAndLegalViewProps> = ({
           <button
             type="button"
             onClick={() => onSelectArticle(undefined)}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-ink"
           >
             <Icon name="arrow_back" className="text-[16px]" />
             All Sathi Journal Articles
           </button>
-          <div className="text-xs font-bold uppercase text-tertiary">
+          <div className="text-xs font-bold uppercase text-tertiary-ink">
             {article.category} • {article.publishedAt} • {article.readTime}
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold text-on-surface">
@@ -349,7 +349,7 @@ export const BlogAndLegalView: React.FC<BlogAndLegalViewProps> = ({
                 onClick={() => onSelectArticle(art)}
                 className="w-full text-left bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 hover:border-primary/40 transition-colors space-y-2 shadow-xs"
               >
-                <div className="text-[11px] font-bold uppercase text-tertiary">
+                <div className="text-[11px] font-bold uppercase text-tertiary-ink">
                   {art.category} • {art.publishedAt} • {art.readTime}
                 </div>
                 <h2 className="text-lg font-extrabold text-on-surface">{art.title}</h2>

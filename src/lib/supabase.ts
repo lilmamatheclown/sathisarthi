@@ -2,29 +2,69 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 const env = import.meta.env as Record<string, string | undefined>;
 
-const supabaseUrl = env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey =
+const buildTimeUrl = env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL || '';
+const buildTimeKey =
   env.VITE_SUPABASE_ANON_KEY ||
+  env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
   env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
   '';
 
-export const isSupabaseClientConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+export const isSupabaseClientConfigured = Boolean(buildTimeUrl && buildTimeKey);
 
+let runtimeUrl = buildTimeUrl;
+let runtimeKey = buildTimeKey;
 let client: SupabaseClient | null = null;
+let initPromise: Promise<SupabaseClient | null> | null = null;
+
+function buildClient(url: string, key: string): SupabaseClient {
+  return createClient(url, key, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  });
+}
 
 export function getSupabaseClient(): SupabaseClient | null {
-  if (!isSupabaseClientConfigured) return null;
+  if (!runtimeUrl || !runtimeKey) return null;
   if (!client) {
-    client = createClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-      },
-    });
+    client = buildClient(runtimeUrl, runtimeKey);
   }
   return client;
+}
+
+export function hasSupabaseClient(): boolean {
+  return Boolean(runtimeUrl && runtimeKey);
+}
+
+export async function ensureSupabaseClient(): Promise<SupabaseClient | null> {
+  const existing = getSupabaseClient();
+  if (existing) return existing;
+
+  if (!initPromise) {
+    initPromise = (async () => {
+      try {
+        const res = await fetch('/api/config/public');
+        if (!res.ok) return null;
+        const data = (await res.json()) as {
+          supabaseUrl?: string;
+          supabasePublishableKey?: string;
+        };
+        if (data.supabaseUrl && data.supabasePublishableKey) {
+          runtimeUrl = data.supabaseUrl;
+          runtimeKey = data.supabasePublishableKey;
+          return getSupabaseClient();
+        }
+      } catch {
+        // fallback cleanly to backend local/demo auth
+      }
+      return null;
+    })();
+  }
+  return initPromise;
 }
 
 export function normalizeIndianPhone(raw: string): string {

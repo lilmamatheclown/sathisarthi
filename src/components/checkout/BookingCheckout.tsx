@@ -1,28 +1,86 @@
-import React, { useState } from 'react';
-import { BookingDraft } from '../../types/sathi';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BookingDraft, PaymentConfig } from '../../types/sathi';
+import { buildUpiPaymentUri, DEFAULT_PAYMENT_CONFIG } from '../../utils/marketplaceConfig';
 import { Icon } from '../common/Icon';
+import { QrCodeSvg } from '../common/QrCodeSvg';
 import { SafeImage } from '../common/SafeImage';
 
 interface BookingCheckoutProps {
   draft: BookingDraft;
+  paymentConfig?: PaymentConfig;
   onBackToProfile: () => void;
   onCompleteEscrow: (draft: BookingDraft, paymentMethodLabel: string) => Promise<void> | void;
 }
 
 export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
   draft,
+  paymentConfig = DEFAULT_PAYMENT_CONFIG,
   onBackToProfile,
   onCompleteEscrow,
 }) => {
-  const [paymentTab, setPaymentTab] = useState<'upi' | 'card' | 'netbanking'>('upi');
+  const showUpiOrQrTab = paymentConfig.upiEnabled || paymentConfig.qrEnabled;
+  const availableTabs = useMemo(() => {
+    const tabs: { id: 'upi' | 'card' | 'netbanking'; label: string; icon: string }[] = [];
+    if (showUpiOrQrTab) {
+      tabs.push({
+        id: 'upi',
+        label:
+          paymentConfig.qrEnabled && paymentConfig.upiEnabled
+            ? 'UPI & QR Scan'
+            : paymentConfig.qrEnabled
+              ? 'Scan Payment QR'
+              : 'UPI VPA',
+        icon: 'qr_code_2',
+      });
+    }
+    if (paymentConfig.cardEnabled) {
+      tabs.push({ id: 'card', label: 'Cards', icon: 'credit_card' });
+    }
+    if (paymentConfig.netbankingEnabled) {
+      tabs.push({ id: 'netbanking', label: 'NetBanking', icon: 'account_balance' });
+    }
+    if (tabs.length === 0) {
+      tabs.push({ id: 'upi', label: 'UPI / QR', icon: 'qr_code_2' });
+    }
+    return tabs;
+  }, [
+    showUpiOrQrTab,
+    paymentConfig.qrEnabled,
+    paymentConfig.upiEnabled,
+    paymentConfig.cardEnabled,
+    paymentConfig.netbankingEnabled,
+  ]);
+
+  const [paymentTab, setPaymentTab] = useState<'upi' | 'card' | 'netbanking'>(
+    availableTabs[0]?.id || 'upi'
+  );
   const [upiId, setUpiId] = useState('aarav.s@okicici');
   const [upiVerified, setUpiVerified] = useState(false);
+  const [utrReference, setUtrReference] = useState('');
+  const [vpaCopied, setVpaCopied] = useState(false);
   const [cardLast4, setCardLast4] = useState('4242');
   const [selectedBank, setSelectedBank] = useState('HDFC Bank');
   const [platonicConsent, setPlatonicConsent] = useState(true);
   const [publicVenueConsent, setPublicVenueConsent] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [isAuthorizing, setIsAuthorizing] = useState(false);
+
+  useEffect(() => {
+    if (!availableTabs.some((t) => t.id === paymentTab)) {
+      setPaymentTab(availableTabs[0]?.id || 'upi');
+    }
+  }, [availableTabs, paymentTab]);
+
+  const upiUri = useMemo(
+    () =>
+      buildUpiPaymentUri({
+        vpa: paymentConfig.upiMerchantId,
+        merchantName: paymentConfig.upiMerchantName,
+        amountInr: draft.totalEscrow,
+        note: `Sathi ${draft.companion.name} ${draft.durationHours}h`,
+      }),
+    [paymentConfig.upiMerchantId, paymentConfig.upiMerchantName, draft.totalEscrow, draft.companion.name, draft.durationHours]
+  );
 
   const handleVerifyUpi = () => {
     if (!upiId.includes('@') || upiId.length < 5) {
@@ -34,6 +92,12 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
     setUpiVerified(true);
   };
 
+  const handleCopyMerchantVpa = () => {
+    navigator.clipboard?.writeText(paymentConfig.upiMerchantId).catch(() => {});
+    setVpaCopied(true);
+    setTimeout(() => setVpaCopied(false), 2000);
+  };
+
   const handleConfirmBooking = async () => {
     if (!platonicConsent || !publicVenueConsent) {
       setErrorMsg(
@@ -41,20 +105,33 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
       );
       return;
     }
-    if (paymentTab === 'upi' && !upiId.includes('@')) {
+    if (paymentTab === 'upi' && paymentConfig.upiEnabled && !upiId.includes('@')) {
       setErrorMsg('Please enter a valid UPI ID before submitting your booking request.');
+      return;
+    }
+    if (
+      paymentTab === 'upi' &&
+      paymentConfig.requirePaymentProofRef &&
+      utrReference.trim().length < 6
+    ) {
+      setErrorMsg(
+        'Please enter the 6+ character UPI UTR / Transaction Reference ID after scanning the payment QR.'
+      );
       return;
     }
 
     setErrorMsg('');
     setIsAuthorizing(true);
 
+    const utrSuffix = utrReference.trim() ? ` • UTR:${utrReference.trim()}` : '';
     const methodLabel =
       paymentTab === 'upi'
-        ? `UPI (${upiId})`
+        ? `${paymentConfig.qrEnabled ? 'UPI/QR' : 'UPI'} (${
+            paymentConfig.upiEnabled ? upiId : paymentConfig.upiMerchantId
+          }${utrSuffix})`
         : paymentTab === 'card'
-          ? `Card •••• ${cardLast4}`
-          : `${selectedBank} NetBanking`;
+          ? `Card •••• ${cardLast4}${utrSuffix}`
+          : `${selectedBank} NetBanking${utrSuffix}`;
 
     try {
       await onCompleteEscrow(draft, methodLabel);
@@ -71,7 +148,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
         <button
           type="button"
           onClick={onBackToProfile}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-on-surface hover:text-primary self-start"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-on-surface hover:text-primary-ink self-start"
         >
           <Icon name="arrow_back" className="text-[16px]" />
           Modify Venue or Time
@@ -79,19 +156,18 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
 
         <div className="flex items-center gap-2 text-xs font-bold">
           <span className="px-2.5 py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed">
-            Step 2 of 2 • Sandbox Payment Adapter
+            Step 2 of 2 • Live Merchant Payment Config
           </span>
         </div>
       </div>
 
-      {/* Honest Payment Sandbox Disclosure */}
-      <div className="rounded-2xl bg-[#fff8eb] border border-amber-300 px-4 py-3 text-xs text-amber-950 flex items-start gap-2.5">
-        <Icon name="info" className="text-amber-700 text-[18px] shrink-0 mt-0.5" />
+      {/* Admin-Configured Escrow & Payment Disclosure */}
+      <div className="rounded-2xl bg-[#fff8eb] dark:bg-amber-950/45 border border-amber-300 dark:border-amber-700/50 px-4 py-3 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
+        <Icon name="info" className="text-amber-700 dark:text-amber-300 text-[18px] shrink-0 mt-0.5" />
         <div>
-          <strong>Sandbox / Test-Mode Disclosure:</strong> Booking totals are calculated
-          authoritatively on the server, and this checkout uses the sandbox payment adapter
-          (no real funds are debited until live Razorpay/Cashfree credentials & category
-          approval are active).
+          <strong>Escrow & Payment Policy:</strong>{' '}
+          {paymentConfig.escrowBannerText ||
+            'Booking totals are validated authoritatively on the server before confirmation.'}
         </div>
       </div>
 
@@ -100,83 +176,162 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
           <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-5">
             <div>
               <h1 className="text-xl font-extrabold text-on-surface">
-                Authorize Booking & Payment Adapter
+                Authorize Booking & Payment
               </h1>
               <p className="text-xs text-on-surface-variant mt-1">
-                Server validates slot concurrency and stores an immutable booking price
-                snapshot before confirmation.
+                {paymentConfig.paymentInstructions ||
+                  'Select a payment option enabled by Sathi Trust & Finance Desk.'}
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 bg-surface-container-low p-1.5 rounded-2xl">
-              {[
-                { id: 'upi' as const, label: 'UPI / QR', icon: 'qr_code_2' },
-                { id: 'card' as const, label: 'Cards', icon: 'credit_card' },
-                { id: 'netbanking' as const, label: 'NetBanking', icon: 'account_balance' },
-              ].map((tab) => (
+            <div
+              className="grid gap-2 bg-surface-container-low p-1.5 rounded-2xl"
+              style={{ gridTemplateColumns: `repeat(${availableTabs.length}, minmax(0, 1fr))` }}
+            >
+              {availableTabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setPaymentTab(tab.id)}
-                  className={`py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
                     paymentTab === tab.id
-                      ? 'bg-surface-container-lowest text-primary shadow-sm'
+                      ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
                   <Icon name={tab.icon} className="text-[17px]" />
-                  {tab.label}
+                  <span className="truncate">{tab.label}</span>
                 </button>
               ))}
             </div>
 
             {paymentTab === 'upi' && (
               <div className="space-y-4">
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { label: 'GPay (@okicici)', suffix: '@okicici' },
-                    { label: 'PhonePe (@ybl)', suffix: '@ybl' },
-                    { label: 'Paytm (@paytm)', suffix: '@paytm' },
-                  ].map((app) => (
-                    <button
-                      key={app.suffix}
-                      type="button"
-                      onClick={() => {
-                        setUpiId(`aarav.s${app.suffix}`);
-                        setUpiVerified(true);
-                        setErrorMsg('');
-                      }}
-                      className="px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-bold text-on-surface"
-                    >
-                      {app.label}
-                    </button>
-                  ))}
-                </div>
+                {paymentConfig.qrEnabled && (
+                  <div
+                    data-testid="checkout-payment-qr-card"
+                    className="rounded-2xl border border-primary/30 bg-primary-fixed/20 dark:bg-[#231816] p-4 flex flex-col sm:flex-row items-center gap-5"
+                  >
+                    <div className="shrink-0 flex flex-col items-center gap-1.5">
+                      <QrCodeSvg
+                        value={upiUri}
+                        customImageUrl={paymentConfig.qrImageUrl}
+                        size={168}
+                        alt={`Scan to pay ${paymentConfig.upiMerchantName}`}
+                      />
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+                        ₹{draft.totalEscrow.toLocaleString('en-IN')} Exact Amount
+                      </span>
+                    </div>
 
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
-                    Enter UPI Virtual Payment Address (VPA)
-                  </label>
-                  <div className="flex gap-2">
+                    <div className="flex-1 space-y-2.5 text-center sm:text-left">
+                      <div>
+                        <span className="px-2 py-0.5 rounded bg-tertiary text-white text-[10px] font-extrabold uppercase">
+                          Official Merchant QR
+                        </span>
+                        <h3 className="text-sm font-extrabold text-on-surface mt-1.5">
+                          {paymentConfig.upiMerchantName}
+                        </h3>
+                        <p className="text-xs text-on-surface-variant mt-0.5">
+                          {paymentConfig.qrCaption}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <code
+                          data-testid="checkout-merchant-vpa"
+                          className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-xs font-bold text-primary-ink select-all"
+                        >
+                          {paymentConfig.upiMerchantId}
+                        </code>
+                        <button
+                          type="button"
+                          onClick={handleCopyMerchantVpa}
+                          className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/50 text-[11px] font-bold text-on-surface inline-flex items-center gap-1"
+                        >
+                          <Icon name={vpaCopied ? 'check' : 'content_copy'} className="text-[14px]" />
+                          {vpaCopied ? 'Copied' : 'Copy UPI ID'}
+                        </button>
+                      </div>
+
+                      <div className="pt-1">
+                        <a
+                          href={upiUri}
+                          className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-tertiary-ink hover:underline"
+                        >
+                          <Icon name="open_in_new" className="text-[14px]" />
+                          Open directly in GPay / PhonePe / Paytm app
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {paymentConfig.upiEnabled && (
+                  <>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        { label: 'GPay (@okicici)', suffix: '@okicici' },
+                        { label: 'PhonePe (@ybl)', suffix: '@ybl' },
+                        { label: 'Paytm (@paytm)', suffix: '@paytm' },
+                      ].map((app) => (
+                        <button
+                          key={app.suffix}
+                          type="button"
+                          onClick={() => {
+                            setUpiId(`aarav.s${app.suffix}`);
+                            setUpiVerified(true);
+                            setErrorMsg('');
+                          }}
+                          className="px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-bold text-on-surface"
+                        >
+                          {app.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
+                        Your UPI Virtual Payment Address (VPA)
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={upiId}
+                          onChange={(e) => {
+                            setUpiId(e.target.value);
+                            setUpiVerified(false);
+                          }}
+                          placeholder="username@okaxis"
+                          className="flex-1 rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold text-on-surface"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleVerifyUpi}
+                          className="px-4 py-2.5 rounded-xl bg-tertiary text-white text-xs font-bold hover:opacity-95"
+                        >
+                          {upiVerified ? 'Verified ✓' : 'Verify Format'}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {(paymentConfig.qrEnabled || paymentConfig.requirePaymentProofRef) && (
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
+                      UPI UTR / Transaction Reference{' '}
+                      {paymentConfig.requirePaymentProofRef ? '(Required)' : '(Optional)'}
+                    </label>
                     <input
                       type="text"
-                      value={upiId}
-                      onChange={(e) => {
-                        setUpiId(e.target.value);
-                        setUpiVerified(false);
-                      }}
-                      placeholder="username@okaxis"
-                      className="flex-1 rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold text-on-surface"
+                      value={utrReference}
+                      onChange={(e) => setUtrReference(e.target.value)}
+                      placeholder="e.g., 432918273645"
+                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold text-on-surface tabular-nums"
                     />
-                    <button
-                      type="button"
-                      onClick={handleVerifyUpi}
-                      className="px-4 py-2.5 rounded-xl bg-tertiary text-white text-xs font-bold hover:opacity-95"
-                    >
-                      {upiVerified ? 'Verified ✓' : 'Verify Format'}
-                    </button>
                   </div>
-                </div>
+                )}
               </div>
             )}
 
@@ -214,7 +369,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
 
           <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-3.5">
             <h2 className="text-sm font-extrabold text-on-surface flex items-center gap-2">
-              <Icon name="gavel" className="text-primary text-[18px]" />
+              <Icon name="gavel" className="text-primary-ink text-[18px]" />
               Mandatory Platonic & Safety Consent
             </h2>
 
@@ -262,7 +417,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
               className="w-16 h-16 rounded-2xl object-cover border border-outline-variant/40"
             />
             <div>
-              <div className="text-xs font-bold text-tertiary uppercase tracking-wider">
+              <div className="text-xs font-bold text-tertiary-ink uppercase tracking-wider">
                 Tier {draft.companion.vettingTier} Verified Host
               </div>
               <h3 className="text-base font-extrabold text-on-surface">
@@ -287,7 +442,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
             </div>
             <div className="flex items-start justify-between gap-3">
               <span className="text-on-surface-variant shrink-0">Public Venue</span>
-              <span className="font-bold text-primary text-right">{draft.venueName}</span>
+              <span className="font-bold text-primary-ink text-right">{draft.venueName}</span>
             </div>
           </div>
 
@@ -303,12 +458,14 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
               <span className="font-bold tabular-nums">₹{draft.platformFee}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-on-surface-variant">GST (18% on platform fee)</span>
+              <span className="text-on-surface-variant">
+                GST ({paymentConfig.gstPercent}% on platform fee)
+              </span>
               <span className="font-bold tabular-nums">₹{draft.gstFee}</span>
             </div>
             <div className="pt-2 border-t border-outline-variant/40 flex justify-between items-center">
               <span className="font-extrabold text-on-surface">Total Booking Amount</span>
-              <span className="text-xl font-extrabold text-primary tabular-nums">
+              <span className="text-xl font-extrabold text-primary-ink tabular-nums">
                 ₹{draft.totalEscrow.toLocaleString('en-IN')}
               </span>
             </div>

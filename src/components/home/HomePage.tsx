@@ -43,8 +43,10 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-16 space-y-12">
       {/* Hero Section */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#fff5f2] via-surface-container-lowest to-[#edf9f7] border border-outline-variant/40 p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm">
-        <div className="lg:col-span-7 space-y-5">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#fff5f2] via-surface-container-lowest to-[#edf9f7] dark:from-[#261614] dark:via-[#1a1817] dark:to-[#102523] border border-outline-variant/40 dark:border-outline-variant/60 p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm dark:shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/10 dark:bg-primary/15 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 -bottom-24 h-72 w-72 rounded-full bg-tertiary/10 dark:bg-tertiary/15 blur-3xl" />
+        <div className="lg:col-span-7 space-y-5 relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-tertiary-fixed/70 text-on-tertiary-fixed text-xs font-extrabold">
             <Icon name="verified_user" filled className="text-[16px]" />
             <span>18+ Only • Strictly Platonic • Public Venues Mandatory</span>
@@ -52,7 +54,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
           <h1 className="text-3xl md:text-[42px] leading-[1.15] font-extrabold tracking-tight text-on-surface">
             Trusted Social Companionship for{' '}
-            <span className="text-primary">Walks, Coffee & Culture</span> Across India
+            <span className="text-primary-ink">Walks, Coffee & Culture</span> Across India
           </h1>
 
           <p className="text-sm md:text-base text-on-surface-variant leading-relaxed max-w-2xl">
@@ -75,7 +77,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => onNavigate('onboarding')}
               className="px-6 py-3.5 rounded-2xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/60 text-on-surface text-sm font-extrabold transition-colors flex items-center gap-2 min-h-[48px]"
             >
-              <Icon name="person_add" className="text-primary text-[18px]" />
+              <Icon name="person_add" className="text-primary-ink text-[18px]" />
               Become a Companion
             </button>
           </div>
@@ -86,8 +88,8 @@ export const HomePage: React.FC<HomePageProps> = ({
           </p>
         </div>
 
-        <div className="lg:col-span-5">
-          <div className="rounded-3xl overflow-hidden border border-outline-variant/40 shadow-md bg-surface-container-lowest">
+        <div className="lg:col-span-5 relative z-10">
+          <div className="rounded-3xl overflow-hidden border border-outline-variant/40 dark:border-outline-variant/60 shadow-md dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] bg-surface-container-lowest">
             <SafeImage
               src={TRUST_CAFE_URL}
               alt="Platonic cafe conversation between verified companions in a sunlit courtyard"
@@ -125,7 +127,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('explore')}
-            className="text-xs font-bold text-primary hover:underline shrink-0"
+            className="text-xs font-bold text-primary-ink hover:underline shrink-0"
           >
             Browse All Filters →
           </button>
@@ -141,7 +143,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-extrabold text-on-surface">{act.title}</h3>
-                <Icon name="arrow_forward" className="text-primary text-[18px]" />
+                <Icon name="arrow_forward" className="text-primary-ink text-[18px]" />
               </div>
               <p className="text-xs text-on-surface-variant leading-relaxed">
                 {act.description}
@@ -197,7 +199,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         Tier {comp.vettingTier}
                       </span>
                       {comp.isSponsored && (
-                        <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">
+                        <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-200 dark:border dark:border-amber-700/40 text-[10px] font-extrabold">
                           Sponsored
                         </span>
                       )}
@@ -206,7 +208,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       type="button"
                       aria-label={isSaved ? `Remove ${comp.name} from saved` : `Save ${comp.name}`}
                       onClick={() => onToggleSave(comp.id)}
-                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 text-primary flex items-center justify-center shadow-sm"
+                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-surface-container/90 text-primary-ink flex items-center justify-center shadow-sm"
                     >
                       <Icon
                         name="favorite"
@@ -221,11 +223,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <h3 className="text-sm font-extrabold text-on-surface">
                         {comp.name}, {comp.age}
                       </h3>
-                      <span className="text-xs font-bold text-amber-700 tabular-nums">
+                      <span className="text-xs font-bold text-amber-700 dark:text-amber-300 tabular-nums">
                         ★ {comp.rating.toFixed(2)}
                       </span>
                     </div>
-                    <p className="text-[11px] font-bold text-primary line-clamp-1">
+                    <p className="text-[11px] font-bold text-primary-ink line-clamp-1">
                       {comp.tagline}
                     </p>
                     <p className="text-[11px] text-on-surface-variant">
@@ -256,7 +258,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Local City Discovery Hubs (SEO/GEO Links) */}
       <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-8 space-y-5">
         <div>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
             Local Discovery Guides
           </span>
           <h2 className="text-xl font-extrabold text-on-surface mt-1">
@@ -273,7 +275,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             >
               <div className="flex items-center justify-between">
                 <span className="text-sm font-extrabold text-on-surface">{guide.city}</span>
-                <Icon name="location_on" className="text-primary text-[17px]" />
+                <Icon name="location_on" className="text-primary-ink text-[17px]" />
               </div>
               <p className="text-xs text-on-surface-variant line-clamp-2">
                 {guide.summary}
@@ -293,7 +295,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('pricing')}
-              className="text-xs font-bold text-primary hover:underline"
+              className="text-xs font-bold text-primary-ink hover:underline"
             >
               Compare All Plans →
             </button>
@@ -309,7 +311,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <div>
                     <div className="text-xs font-extrabold text-on-surface">
                       {plan.name}{' '}
-                      <span className="ml-1 text-[10px] font-bold text-tertiary">
+                      <span className="ml-1 text-[10px] font-bold text-tertiary-ink">
                         • {plan.badge}
                       </span>
                     </div>
@@ -317,7 +319,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       {plan.features[0]}
                     </div>
                   </div>
-                  <div className="text-sm font-extrabold text-primary tabular-nums">
+                  <div className="text-sm font-extrabold text-primary-ink tabular-nums">
                     ₹{plan.monthlyPriceInr}/mo
                   </div>
                 </div>
@@ -333,7 +335,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <button
               type="button"
               onClick={() => onOpenBlog()}
-              className="text-xs font-bold text-primary hover:underline"
+              className="text-xs font-bold text-primary-ink hover:underline"
             >
               Read All Articles →
             </button>
@@ -346,7 +348,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => onOpenBlog(art)}
                 className="w-full text-left p-3.5 rounded-2xl bg-surface-container-low/70 hover:bg-surface-container border border-outline-variant/30 transition-colors"
               >
-                <div className="text-[10px] font-bold uppercase text-tertiary">
+                <div className="text-[10px] font-bold uppercase text-tertiary-ink">
                   {art.category} • {art.readTime}
                 </div>
                 <div className="text-xs font-extrabold text-on-surface mt-0.5">

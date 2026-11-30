@@ -180,7 +180,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
             {liveBooking ? (
               <section className="bg-surface-container-lowest rounded-3xl border-2 border-tertiary/50 overflow-hidden shadow-md">
                 {/* Live Geofence Header */}
-                <div className="bg-gradient-to-r from-[#00504a] to-[#006860] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="bg-gradient-to-r from-[#00504a] to-[#006860] dark:from-[#0b403b] dark:to-[#0f645b] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <span className="relative flex h-3 w-3">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-200 opacity-75" />
@@ -225,11 +225,11 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                           <span className="text-sm font-extrabold text-on-surface">
                             {liveBooking.companionName}
                           </span>
-                          <span className="text-[11px] font-bold text-tertiary tabular-nums">
+                          <span className="text-[11px] font-bold text-tertiary-ink tabular-nums">
                             ★ {liveBooking.companionRating} • {liveBooking.companionWalks} walks
                           </span>
                         </div>
-                        <p className="text-xs font-semibold text-primary">
+                        <p className="text-xs font-semibold text-primary-ink">
                           {liveBooking.venueName}
                         </p>
                         <p className="text-[11px] text-on-surface-variant">
@@ -241,7 +241,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                             onClick={() => onSelectSubTab('safety-chat')}
                             className="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface flex items-center gap-1 border border-outline-variant/40"
                           >
-                            <Icon name="chat" className="text-[14px] text-primary" />
+                            <Icon name="chat" className="text-[14px] text-primary-ink" />
                             Safety Chat
                           </button>
                           <button
@@ -249,7 +249,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                             onClick={() => setAgreementModalOpen(true)}
                             className="px-3 py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface flex items-center gap-1 border border-outline-variant/40"
                           >
-                            <Icon name="description" className="text-[14px] text-tertiary" />
+                            <Icon name="description" className="text-[14px] text-tertiary-ink" />
                             Platonic Agreement
                           </button>
                         </div>
@@ -282,7 +282,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div className="bg-surface-container-lowest rounded-xl p-3 border border-tertiary/40">
-                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-tertiary">
+                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-tertiary-ink">
                           <Icon name="check_circle" filled className="text-[16px]" />
                           1. Mutual Geo Check-In
                         </div>
@@ -291,7 +291,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                         </p>
                       </div>
                       <div className="bg-surface-container-lowest rounded-xl p-3 border border-tertiary/40">
-                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-tertiary">
+                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-tertiary-ink">
                           <Icon name="check_circle" filled className="text-[16px]" />
                           2. Midpoint Safety Ping
                         </div>
@@ -300,7 +300,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                         </p>
                       </div>
                       <div className="bg-surface-container-lowest rounded-xl p-3 border border-primary/40">
-                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-primary">
+                        <div className="flex items-center gap-1.5 text-xs font-extrabold text-primary-ink">
                           <Icon name="pending" className="text-[16px]" />
                           3. Mutual Departure
                         </div>
@@ -368,7 +368,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                       onClick={() => setBookingFilter(status)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize transition-colors ${
                         bookingFilter === status
-                          ? 'bg-surface-container-lowest text-primary shadow-xs'
+                          ? 'bg-surface-container-lowest text-primary-ink shadow-xs'
                           : 'text-on-surface-variant'
                       }`}
                     >
@@ -406,7 +406,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                               {bk.id}
                             </span>
                           </div>
-                          <p className="text-xs font-semibold text-primary">
+                          <p className="text-xs font-semibold text-primary-ink">
                             {bk.activityTitle}
                           </p>
                           <p className="text-[11px] text-on-surface-variant">
@@ -470,7 +470,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
           <aside className="lg:col-span-4 space-y-5">
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 space-y-3 shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-primary">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-primary-ink">
                   Active Plan
                 </span>
                 <span className="px-2.5 py-0.5 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-bold">
@@ -495,7 +495,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
 
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 space-y-3 shadow-xs">
               <h3 className="text-sm font-extrabold text-on-surface flex items-center gap-2">
-                <Icon name="lock" className="text-tertiary text-[18px]" />
+                <Icon name="lock" className="text-tertiary-ink text-[18px]" />
                 RBI Nodal Escrow Guarantee
               </h3>
               <p className="text-xs text-on-surface-variant leading-relaxed">
@@ -504,8 +504,8 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               </p>
             </div>
 
-            <div className="bg-[#fff2f0] rounded-3xl border border-error/30 p-5 space-y-3">
-              <h3 className="text-sm font-extrabold text-error flex items-center gap-2">
+            <div className="bg-[#fff2f0] dark:bg-[#2a1514] rounded-3xl border border-error/30 dark:border-error-ink/40 p-5 space-y-3">
+              <h3 className="text-sm font-extrabold text-error-ink flex items-center gap-2">
                 <Icon name="support_agent" className="text-[18px]" />
                 24/7 Emergency & Safety Desk
               </h3>
@@ -538,7 +538,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                 Companions you bookmarked for upcoming public outings and walks.
               </p>
             </div>
-            <span className="px-3 py-1 rounded-xl bg-primary-fixed/50 text-primary text-xs font-extrabold tabular-nums">
+            <span className="px-3 py-1 rounded-xl bg-primary-fixed/60 text-on-primary-fixed text-xs font-extrabold tabular-nums">
               {savedCompanions.length} Saved
             </span>
           </div>
@@ -568,7 +568,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                       type="button"
                       onClick={() => onToggleSave(comp.id)}
                       aria-label={`Remove ${comp.name} from saved`}
-                      className="absolute top-3 right-3 w-8 h-8 rounded-xl bg-white/95 text-primary flex items-center justify-center shadow-sm"
+                      className="absolute top-3 right-3 w-8 h-8 rounded-xl bg-white/95 dark:bg-surface-container/90 text-primary-ink flex items-center justify-center shadow-sm"
                     >
                       <Icon name="favorite" filled className="text-[18px]" />
                     </button>
@@ -577,7 +577,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                     <h3 className="text-sm font-extrabold text-on-surface">
                       {comp.name}, {comp.age}
                     </h3>
-                    <p className="text-xs font-semibold text-primary">{comp.tagline}</p>
+                    <p className="text-xs font-semibold text-primary-ink">{comp.tagline}</p>
                     <p className="text-[11px] text-on-surface-variant">{comp.neighborhood}</p>
                     <div className="flex items-center justify-between pt-2">
                       <span className="text-sm font-extrabold tabular-nums">
@@ -660,7 +660,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               <div className="text-3xl font-extrabold text-on-surface tabular-nums mt-1">
                 ₹24,650
               </div>
-              <div className="text-[11px] font-bold text-tertiary mt-1">
+              <div className="text-[11px] font-bold text-tertiary-ink mt-1">
                 +18% vs last month • 0 disputes
               </div>
             </div>
@@ -668,7 +668,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               <div className="text-xs font-bold text-on-surface-variant">
                 Pending Escrow Release
               </div>
-              <div className="text-3xl font-extrabold text-primary tabular-nums mt-1">
+              <div className="text-3xl font-extrabold text-primary-ink tabular-nums mt-1">
                 ₹1,700
               </div>
               <div className="text-[11px] font-semibold text-on-surface-variant mt-1">
@@ -679,7 +679,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               <div className="text-xs font-bold text-on-surface-variant">
                 Completion & Boundary Score
               </div>
-              <div className="text-3xl font-extrabold text-tertiary tabular-nums mt-1">
+              <div className="text-3xl font-extrabold text-tertiary-ink tabular-nums mt-1">
                 100%
               </div>
               <div className="text-[11px] font-semibold text-on-surface-variant mt-1">
@@ -712,11 +712,11 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                     <span className="text-sm font-extrabold text-on-surface">
                       {incomingRequest.clientName}
                     </span>
-                    <span className="text-base font-extrabold text-primary tabular-nums">
+                    <span className="text-base font-extrabold text-primary-ink tabular-nums">
                       ₹{incomingRequest.escrowAmount.toLocaleString('en-IN')} Escrow
                     </span>
                   </div>
-                  <div className="text-[11px] font-bold text-tertiary">
+                  <div className="text-[11px] font-bold text-tertiary-ink">
                     {incomingRequest.verificationNote}
                   </div>
                   <div className="text-xs font-bold text-on-surface pt-1">
@@ -725,7 +725,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                   <div className="text-xs text-on-surface-variant">
                     {incomingRequest.dateTimeLabel} {incomingRequest.durationLabel}
                   </div>
-                  <div className="text-xs font-semibold text-primary">
+                  <div className="text-xs font-semibold text-primary-ink">
                     {incomingRequest.venueName}
                   </div>
                   <p className="text-xs italic text-on-surface-variant pt-1">
@@ -867,7 +867,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               <div className="mt-2 text-[11px] text-on-surface-variant flex flex-wrap gap-3">
                 <span>Booking ID: STH-JP-8842</span>
                 <span>•</span>
-                <span className="text-tertiary font-bold">GPS Boundary: Verified</span>
+                <span className="text-tertiary-ink font-bold">GPS Boundary: Verified</span>
                 <span>•</span>
                 <span className="tabular-nums font-bold">Escrow: ₹1,877 Locked</span>
               </div>
@@ -875,7 +875,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
           </div>
 
           {/* Messages Stream */}
-          <div className="p-5 space-y-3.5 max-h-[420px] overflow-y-auto bg-[#fcfbf8]">
+          <div className="p-5 space-y-3.5 max-h-[420px] overflow-y-auto bg-[#fcfbf8] dark:bg-[#151312]">
             {chatMessages.map((msg) => {
               if (msg.sender === 'system') {
                 return (
@@ -883,7 +883,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                     key={msg.id}
                     className="mx-auto max-w-lg bg-tertiary-fixed/40 border border-tertiary/25 rounded-2xl px-4 py-2.5 text-center"
                   >
-                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary">
+                    <div className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary-ink">
                       {msg.systemTitle} • {msg.time}
                     </div>
                     <p className="text-xs text-on-tertiary-fixed font-medium mt-0.5">
@@ -986,7 +986,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
           {/* Verification Milestones Banner */}
           <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
             <div className="space-y-1.5">
-              <div className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
                 Trust & KYC Progress
               </div>
               <h2 className="text-xl font-extrabold text-on-surface">
@@ -1057,7 +1057,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-primary">{item.tier}</span>
+                    <span className="text-xs font-extrabold text-primary-ink">{item.tier}</span>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         item.done
@@ -1088,7 +1088,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               />
             </div>
             <div className="md:col-span-8 space-y-3">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
                 Strict Dignity & DPDP Act 2023 Rights
               </span>
               <h3 className="text-lg font-extrabold text-on-surface">
@@ -1104,7 +1104,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                 onClick={handleExportMyData}
                 className="px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 text-xs font-bold text-on-surface inline-flex items-center gap-1.5"
               >
-                <Icon name="download" className="text-[16px] text-primary" />
+                <Icon name="download" className="text-[16px] text-primary-ink" />
                 Export My Personal Data (DPDP JSON)
               </button>
               {exportedDataJson && (
@@ -1158,7 +1158,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
       {sosModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border-2 border-error">
-            <div className="flex items-center gap-2 text-error">
+            <div className="flex items-center gap-2 text-error-ink">
               <Icon name="emergency" filled className="text-[24px]" />
               <h3 className="text-base font-extrabold">
                 Sathi Priority SOS Protocol
@@ -1206,7 +1206,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                     setSosDispatched(false);
                     setSosModalOpen(false);
                   }}
-                  className="w-full py-2.5 rounded-xl bg-on-surface text-white text-xs font-bold"
+                  className="w-full py-2.5 rounded-xl bg-on-surface text-surface text-xs font-bold"
                 >
                   Close
                 </button>
@@ -1219,9 +1219,9 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
       {/* Safety Shield Modal */}
       {safetyShieldOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl">
+          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border border-outline-variant/40">
             <h3 className="text-base font-extrabold text-on-surface flex items-center gap-2">
-              <Icon name="shield" className="text-tertiary" />
+              <Icon name="shield" className="text-tertiary-ink" />
               Active Chat Safety Shield
             </h3>
             <ul className="text-xs text-on-surface-variant space-y-2 list-disc pl-4">

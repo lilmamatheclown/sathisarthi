@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 import { INITIAL_SUBSCRIPTION_PLANS } from '../src/data/cmsContent';
 import {
   INITIAL_BOOKINGS,
@@ -10,18 +11,65 @@ import {
   INITIAL_COMPANIONS,
   INITIAL_INCOMING_REQUEST,
 } from '../src/data/sathiData';
+import {
+  DEFAULT_NOTIFICATION_CONFIG,
+  DEFAULT_PAYMENT_CONFIG,
+} from '../src/utils/marketplaceConfig';
 
-const DATA_DIR = process.env.VERCEL
-  ? path.join(os.tmpdir(), 'sathi-data')
-  : path.resolve(process.cwd(), 'data');
+const require = createRequire(import.meta.url);
 
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+let sqliteInstance: DatabaseSyncType | null = null;
+let sqliteUnavailableReason: string | null = null;
+
+export function getSqliteDb(): DatabaseSyncType | null {
+  if (sqliteInstance) return sqliteInstance;
+  if (sqliteUnavailableReason) return null;
+
+  try {
+    const sqliteMod = require('node:sqlite') as { DatabaseSync: typeof DatabaseSyncType };
+    const DATA_DIR = process.env.VERCEL
+      ? path.join(os.tmpdir(), 'sathi-data')
+      : path.resolve(process.cwd(), 'data');
+
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+
+    const instance = new sqliteMod.DatabaseSync(path.join(DATA_DIR, 'sathi.db'));
+    initSqliteSchema(instance);
+    sqliteInstance = instance;
+    return sqliteInstance;
+  } catch (err) {
+    sqliteUnavailableReason =
+      err instanceof Error ? err.message : 'node:sqlite unavailable on this runtime';
+    return null;
+  }
 }
 
-export const db = new DatabaseSync(path.join(DATA_DIR, 'sathi.db'));
+export function isSqliteAvailable(): boolean {
+  return Boolean(getSqliteDb());
+}
 
-db.exec(`
+function requireSqliteDb(): DatabaseSyncType {
+  const instance = getSqliteDb();
+  if (!instance) {
+    throw new Error(
+      'Database not configured for serverless runtime. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel Environment Variables.'
+    );
+  }
+  return instance;
+}
+
+export const db = new Proxy({} as DatabaseSyncType, {
+  get(_target, prop) {
+    const instance = requireSqliteDb();
+    const val = (instance as unknown as Record<PropertyKey, unknown>)[prop];
+    return typeof val === 'function' ? val.bind(instance) : val;
+  },
+});
+
+function initSqliteSchema(instance: DatabaseSyncType): void {
+  instance.exec(`
   PRAGMA journal_mode = WAL;
   PRAGMA foreign_keys = ON;
 
@@ -235,12 +283,90 @@ db.exec(`
     reason TEXT NOT NULL,
     created_at TEXT NOT NULL
   );
-`);
 
-try {
-  db.exec(`ALTER TABLE users ADD COLUMN auth_user_id TEXT UNIQUE`);
-} catch {
-  // column already exists
+  CREATE TABLE IF NOT EXISTS platform_settings (
+    key TEXT PRIMARY KEY,
+    value_json TEXT NOT NULL,
+    updated_by TEXT NOT NULL DEFAULT 'system',
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS admin_popups (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    subtitle TEXT NOT NULL DEFAULT '',
+    body TEXT NOT NULL,
+    badge_text TEXT NOT NULL DEFAULT 'Update',
+    popup_type TEXT NOT NULL DEFAULT 'announcement',
+    theme_tone TEXT NOT NULL DEFAULT 'terracotta',
+    layout TEXT NOT NULL DEFAULT 'center_modal',
+    image_url TEXT NOT NULL DEFAULT '',
+    cta_label TEXT NOT NULL DEFAULT 'Explore Now',
+    cta_action_type TEXT NOT NULL DEFAULT 'route',
+    cta_target TEXT NOT NULL DEFAULT '/companions',
+    secondary_cta_label TEXT NOT NULL DEFAULT 'Dismiss',
+    target_routes_json TEXT NOT NULL DEFAULT '["all"]',
+    target_city TEXT NOT NULL DEFAULT 'All',
+    target_audience TEXT NOT NULL DEFAULT 'all',
+    trigger_mode TEXT NOT NULL DEFAULT 'immediate',
+    delay_seconds INTEGER NOT NULL DEFAULT 0,
+    frequency TEXT NOT NULL DEFAULT 'once_per_session',
+    dismissible INTEGER NOT NULL DEFAULT 1,
+    priority INTEGER NOT NULL DEFAULT 10,
+    starts_at TEXT NOT NULL DEFAULT '',
+    ends_at TEXT NOT NULL DEFAULT '',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS user_notifications (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    priority TEXT NOT NULL DEFAULT 'normal',
+    cta_label TEXT NOT NULL DEFAULT '',
+    cta_route TEXT NOT NULL DEFAULT '',
+    read INTEGER NOT NULL DEFAULT 0,
+    whatsapp_status TEXT NOT NULL DEFAULT 'queued_wa_link',
+    whatsapp_link TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_user_notifications_user ON user_notifications(user_id, created_at);
+
+  CREATE TABLE IF NOT EXISTS whatsapp_dispatch_logs (
+    id TEXT PRIMARY KEY,
+    notification_id TEXT NOT NULL DEFAULT '',
+    recipient_phone TEXT NOT NULL,
+    recipient_name TEXT NOT NULL DEFAULT '',
+    type TEXT NOT NULL,
+    message_text TEXT NOT NULL,
+    status TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '',
+    whatsapp_link TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  );
+  `);
+
+  try {
+    instance.exec(`ALTER TABLE users ADD COLUMN auth_user_id TEXT UNIQUE`);
+  } catch {
+    // column already exists
+  }
+  try {
+    instance.exec(`ALTER TABLE users ADD COLUMN whatsapp_opt_in INTEGER NOT NULL DEFAULT 1`);
+  } catch {
+    // column already exists
+  }
+  try {
+    instance.exec(`ALTER TABLE users ADD COLUMN whatsapp_number TEXT NOT NULL DEFAULT ''`);
+  } catch {
+    // column already exists
+  }
 }
 
 export function normalizePhone(raw: string): string {
@@ -526,5 +652,36 @@ export function seedDatabaseIfEmpty(): void {
         p.active ? 1 : 0
       );
     }
+  }
+
+  const now = new Date().toISOString();
+  db.prepare(
+    `INSERT OR IGNORE INTO platform_settings (key, value_json, updated_by, updated_at) VALUES (?, ?, 'system', ?)`
+  ).run('payment_config', JSON.stringify(DEFAULT_PAYMENT_CONFIG), now);
+
+  db.prepare(
+    `INSERT OR IGNORE INTO platform_settings (key, value_json, updated_by, updated_at) VALUES (?, ?, 'system', ?)`
+  ).run('notification_config', JSON.stringify(DEFAULT_NOTIFICATION_CONFIG), now);
+
+  const notifCount = db.prepare('SELECT COUNT(*) AS count FROM user_notifications').get() as {
+    count: number;
+  };
+  if (notifCount.count === 0) {
+    db.prepare(`
+      INSERT INTO user_notifications (
+        id, user_id, type, title, body, priority, cta_label, cta_route, read, whatsapp_status, whatsapp_link, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, 'queued_wa_link', ?, ?)
+    `).run(
+      'ntf-welcome-1',
+      'usr-aarav-demo',
+      'meetup_live_checkin',
+      'Active Meetup Check-In: Aanya S.',
+      'The Stepwell Cafe public courtyard geofence is active for booking STH-JP-8842.',
+      'important',
+      'Open Live Hub',
+      '/dashboard',
+      'https://wa.me/918041227788?text=Sathi%20Active%20Meetup%20Check-In%20STH-JP-8842',
+      now
+    );
   }
 }

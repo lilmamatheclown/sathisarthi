@@ -24,7 +24,7 @@ export const Footer: React.FC<FooterProps> = ({
                 स
               </div>
               <div>
-                <span className="text-lg font-extrabold text-primary">Sathi</span>
+                <span className="text-lg font-extrabold text-primary-ink">Sathi</span>
                 <span className="text-xs text-outline font-semibold ml-1.5">
                   सार्थी
                 </span>
@@ -57,7 +57,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('explore')}
-                  className="hover:text-primary transition-colors"
+                  className="hover:text-primary-ink transition-colors"
                 >
                   Browse All Companions
                 </button>
@@ -67,7 +67,7 @@ export const Footer: React.FC<FooterProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectCityPage(c)}
-                    className="hover:text-primary transition-colors"
+                    className="hover:text-primary-ink transition-colors"
                   >
                     Companions in {c}
                   </button>
@@ -77,7 +77,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('blog')}
-                  className="hover:text-primary transition-colors"
+                  className="hover:text-primary-ink transition-colors"
                 >
                   Sathi Journal (Blog)
                 </button>
@@ -95,7 +95,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectLegal('privacy')}
-                  className="hover:text-primary transition-colors"
+                  className="hover:text-primary-ink transition-colors"
                 >
                   Privacy Policy (DPDP)
                 </button>
@@ -104,7 +104,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectLegal('terms')}
-                  className="hover:text-primary transition-colors"
+                  className="hover:text-primary-ink transition-colors"
                 >
                   Terms of Service
                 </button>
@@ -113,7 +113,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectLegal('community-guidelines')}
-                  className="hover:text-primary transition-colors"
+                  className="hover:text-primary-ink transition-colors"
                 >
                   Community Charter
                 </button>
@@ -122,7 +122,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectLegal('cancellation-refund-policy')}
-                  className="hover:text-primary transition-colors"
+                  className="hover:text-primary-ink transition-colors"
                 >
                   Cancellation & Refunds
                 </button>
@@ -131,7 +131,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('admin')}
-                  className="hover:text-primary transition-colors"
+                  className="hover:text-primary-ink transition-colors"
                 >
                   Admin & Moderation Desk
                 </button>
@@ -158,7 +158,7 @@ export const Footer: React.FC<FooterProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('safety-support')}
-                className="text-xs font-bold text-primary hover:underline"
+                className="text-xs font-bold text-primary-ink hover:underline"
               >
                 Open Grievance & FAQ Center →
               </button>

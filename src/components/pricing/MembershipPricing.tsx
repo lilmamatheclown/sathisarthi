@@ -85,7 +85,13 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
                 }`}
               >
                 Annual
-                <span className="px-1.5 py-0.5 rounded bg-white/20 text-[10px]">
+                <span
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                    billing === 'annual'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-tertiary-fixed text-on-tertiary-fixed'
+                  }`}
+                >
                   Save 20%
                 </span>
               </button>
@@ -160,7 +166,7 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
                       <Icon
                         name="check_circle"
                         filled
-                        className="text-tertiary text-[16px] shrink-0 mt-0.5"
+                        className="text-tertiary-ink text-[16px] shrink-0 mt-0.5"
                       />
                       <span>{feat}</span>
                     </li>
@@ -202,7 +208,7 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
             </p>
           </div>
         </div>
-        <span className="text-xs font-bold text-tertiary shrink-0">
+        <span className="text-xs font-bold text-tertiary-ink shrink-0">
           IT Rules 2021 & DPDP Compliant
         </span>
       </div>

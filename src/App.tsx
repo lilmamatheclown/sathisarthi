@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { sathiApi, setAuthToken } from './api/client';
+import {
+  getAuthToken,
+  markSignedOut,
+  sathiApi,
+  setAuthToken,
+  wasExplicitlySignedOut,
+} from './api/client';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { AuthEligibilityModal } from './components/auth/AuthEligibilityModal';
 import { BookingCheckout } from './components/checkout/BookingCheckout';
+import { AdminPopupHost } from './components/common/AdminPopupHost';
 import { Icon } from './components/common/Icon';
 import { MarketplaceDiscovery } from './components/discovery/MarketplaceDiscovery';
 import { HomePage } from './components/home/HomePage';
@@ -43,12 +50,15 @@ import {
   Companion,
   IncomingCompanionRequest,
   LegalDocKey,
+  MarketplacePublicConfig,
   OperationsSubTab,
   SubscriptionPlan,
+  UserNotificationRecord,
   UserSession,
 } from './types/sathi';
+import { DEFAULT_PAYMENT_CONFIG } from './utils/marketplaceConfig';
 import { applySeoMetadata, buildRoutePath } from './utils/seoManager';
-import { getSupabaseClient } from './lib/supabase';
+import { ensureSupabaseClient, getSupabaseClient } from './lib/supabase';
 
 function parseLocationToRoute(
   pathname: string,
@@ -141,6 +151,16 @@ export default function App() {
   const [reviewTarget, setReviewTarget] = useState<BookingRecord | null>(null);
   const [userSession, setUserSession] = useState<UserSession>(INITIAL_USER_SESSION);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [marketplaceConfig, setMarketplaceConfig] = useState<MarketplacePublicConfig>({
+    paymentConfig: DEFAULT_PAYMENT_CONFIG,
+    activePopups: [],
+    whatsappBusinessNumber: '+91 80412 27788',
+    whatsappAlertsEnabled: true,
+  });
+  const [notifications, setNotifications] = useState<UserNotificationRecord[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [whatsappOptIn, setWhatsappOptIn] = useState(true);
+  const [whatsappNumber, setWhatsappNumber] = useState('');
 
   const [toast, setToast] = useState<{
     message: string;
@@ -157,6 +177,36 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  const refreshMarketplaceConfig = async () => {
+    try {
+      const cfg = await sathiApi.getPublicMarketplaceConfig();
+      setMarketplaceConfig(cfg);
+    } catch {
+      // keep existing defaults
+    }
+  };
+
+  const refreshPlans = async () => {
+    try {
+      const plansRes = await sathiApi.getPlans();
+      if (plansRes.plans.length > 0) setPlans(plansRes.plans);
+    } catch {
+      // keep existing plans
+    }
+  };
+
+  const refreshNotifications = async () => {
+    try {
+      const nRes = await sathiApi.getNotifications();
+      setNotifications(nRes.notifications);
+      setUnreadCount(nRes.unreadCount);
+      setWhatsappOptIn(nRes.whatsappOptIn);
+      setWhatsappNumber(nRes.whatsappNumber);
+    } catch {
+      // signed out or unavailable
+    }
+  };
+
   const hydrateProtectedData = async () => {
     try {
       const [bkRes, msgRes, incRes] = await Promise.all([
@@ -167,6 +217,7 @@ export default function App() {
       setBookings(bkRes.bookings);
       if (msgRes.messages.length > 0) setChatMessages(msgRes.messages);
       if (incRes.incomingRequest) setIncomingRequest(incRes.incomingRequest);
+      await refreshNotifications();
     } catch {
       // keep preview defaults if user is signed out
     }
@@ -187,15 +238,28 @@ export default function App() {
     }
   };
 
-  // Boot initial public catalog & active Supabase Auth or sandbox customer session
+  // Boot initial public catalog & restore existing session (Bearer token, Supabase Auth, or sandbox preview)
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const sb = getSupabaseClient();
         let activeSession: UserSession | undefined;
 
-        if (sb) {
+        if (getAuthToken()) {
+          try {
+            const meRes = await sathiApi.getMe();
+            if (meRes.session) {
+              activeSession = meRes.session;
+            } else {
+              setAuthToken(undefined);
+            }
+          } catch {
+            setAuthToken(undefined);
+          }
+        }
+
+        const sb = await ensureSupabaseClient();
+        if (!activeSession && sb) {
           const { data } = await sb.auth.getSession();
           const token = data.session?.access_token;
           if (token) {
@@ -208,14 +272,19 @@ export default function App() {
           }
         }
 
-        const [compRes, plansRes] = await Promise.all([
+        const [compRes, plansRes, marketCfgRes] = await Promise.all([
           sathiApi.getCompanions(),
           sathiApi.getPlans(),
+          sathiApi.getPublicMarketplaceConfig().catch(() => null),
         ]);
 
-        if (!activeSession) {
-          const demoRes = await sathiApi.switchDemoSession('customer');
-          activeSession = demoRes.session;
+        if (!activeSession && !wasExplicitlySignedOut()) {
+          try {
+            const demoRes = await sathiApi.switchDemoSession('customer');
+            activeSession = demoRes.session;
+          } catch {
+            // remain guest explorer if sandbox preview disabled or offline
+          }
         }
 
         if (cancelled) return;
@@ -234,10 +303,23 @@ export default function App() {
           }
         }
         if (plansRes.plans.length > 0) setPlans(plansRes.plans);
+        if (marketCfgRes) setMarketplaceConfig(marketCfgRes);
         if (activeSession) {
           if (activeSession.token) setAuthToken(activeSession.token);
           setUserSession(activeSession);
           await hydrateProtectedData();
+        } else if (wasExplicitlySignedOut()) {
+          setUserSession({
+            ...INITIAL_USER_SESSION,
+            signedIn: false,
+            id: '',
+            name: 'Guest Explorer',
+            email: '',
+            phone: '',
+            role: 'customer',
+            savedCompanionIds: [],
+          });
+          setBookings([]);
         }
       } catch {
         // Offline / fallback mode retains local data
@@ -383,6 +465,7 @@ export default function App() {
       ...prev,
       enquiriesRemaining: Math.max(0, prev.enquiriesRemaining - 1),
     }));
+    void refreshNotifications();
     navigate('operations', 'live-meetups');
     showToast(
       `Booking ${res.booking.id} confirmed (${res.paymentDisclosure}).`,
@@ -520,15 +603,61 @@ export default function App() {
         searchQuery={searchQuery}
         userSession={userSession}
         liveBookingCount={liveCount}
+        notifications={notifications}
+        unreadCount={unreadCount}
+        whatsappOptIn={whatsappOptIn}
         onSelectCity={(city) => {
           setSelectedCity(city);
           if (activeRoute !== 'explore' && activeRoute !== 'city') {
             navigate('explore', undefined, { city });
           }
         }}
-        onNavigate={(route, opsTab) => navigate(route, opsTab)}
+        onNavigate={(route, opsTab) => {
+          navigate(route, opsTab);
+          void refreshMarketplaceConfig();
+          if (userSession.signedIn) void refreshNotifications();
+        }}
         onSearchChange={setSearchQuery}
         onOpenAuth={() => setAuthModalOpen(true)}
+        onMarkNotificationRead={async (id) => {
+          setNotifications((prev) =>
+            prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+          );
+          setUnreadCount((c) => Math.max(0, c - 1));
+          try {
+            await sathiApi.markNotificationRead(id);
+          } catch {
+            // ignore
+          }
+        }}
+        onMarkAllRead={async () => {
+          setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+          setUnreadCount(0);
+          try {
+            await sathiApi.markAllNotificationsRead();
+          } catch {
+            // ignore
+          }
+        }}
+        onToggleWhatsappOptIn={async (next) => {
+          setWhatsappOptIn(next);
+          try {
+            const res = await sathiApi.updateNotificationPreferences(
+              next,
+              whatsappNumber || userSession.phone || undefined
+            );
+            setWhatsappOptIn(res.whatsappOptIn);
+            setWhatsappNumber(res.whatsappNumber);
+            showToast(
+              next
+                ? 'WhatsApp booking & safety notifications enabled.'
+                : 'WhatsApp alerts paused (In-App notifications remain active).',
+              'teal'
+            );
+          } catch (err) {
+            showToast(err instanceof Error ? err.message : 'Unable to update WhatsApp preference.', 'terracotta');
+          }
+        }}
       />
 
       <OfflineIndicator />
@@ -585,6 +714,7 @@ export default function App() {
           <CompanionProfile
             companion={selectedCompanion}
             isSaved={userSession.savedCompanionIds.includes(selectedCompanion.id)}
+            paymentConfig={marketplaceConfig.paymentConfig}
             onBack={() => navigate('explore')}
             onToggleSave={handleToggleSave}
             onProceedToCheckout={handleProceedToCheckout}
@@ -596,6 +726,7 @@ export default function App() {
           bookingDraft ? (
             <BookingCheckout
               draft={bookingDraft}
+              paymentConfig={marketplaceConfig.paymentConfig}
               onBackToProfile={() => navigate('profile')}
               onCompleteEscrow={handleCompleteEscrow}
             />
@@ -710,11 +841,39 @@ export default function App() {
           <AdminDashboard
             userSession={userSession}
             onAdminAuthenticated={async (session) => {
+              if (session.token) setAuthToken(session.token);
               setUserSession(session);
               await hydrateProtectedData();
               showToast('Signed in to Sathi Admin & Moderation Center.', 'teal');
             }}
+            onSignOut={async () => {
+              try {
+                const sb = getSupabaseClient();
+                if (sb) await sb.auth.signOut();
+                await sathiApi.logout();
+              } catch {
+                // ignore
+              } finally {
+                markSignedOut();
+                setUserSession({
+                  ...INITIAL_USER_SESSION,
+                  signedIn: false,
+                  id: '',
+                  name: 'Guest Explorer',
+                  email: '',
+                  phone: '',
+                  role: 'customer',
+                  savedCompanionIds: [],
+                });
+                setBookings([]);
+                showToast('Signed out of Admin Center.', 'teal');
+              }
+            }}
             onModerationUpdated={refreshPublicCompanions}
+            onConfigUpdated={async () => {
+              await Promise.all([refreshMarketplaceConfig(), refreshNotifications()]);
+            }}
+            onPlansUpdated={refreshPlans}
             onToast={showToast}
           />
         )}
@@ -734,25 +893,48 @@ export default function App() {
         onSelectLegal={(legalKey) => navigate('legal', undefined, { legalKey })}
       />
 
+      <AdminPopupHost
+        popups={marketplaceConfig.activePopups}
+        activeRoute={activeRoute}
+        selectedCity={selectedCity}
+        userSession={userSession}
+        onNavigate={(route) => navigate(route)}
+        onOpenAuth={() => setAuthModalOpen(true)}
+      />
+
       <AuthEligibilityModal
         open={authModalOpen}
         userSession={userSession}
+        whatsappOptIn={whatsappOptIn}
+        whatsappNumber={whatsappNumber}
+        onSaveWhatsappPrefs={async (optIn, num) => {
+          const res = await sathiApi.updateNotificationPreferences(optIn, num);
+          setWhatsappOptIn(res.whatsappOptIn);
+          setWhatsappNumber(res.whatsappNumber);
+          showToast('WhatsApp alert preferences saved.', 'teal');
+        }}
         onClose={() => setAuthModalOpen(false)}
         onSessionChange={async (session, message) => {
+          if (session.token) setAuthToken(session.token);
           setUserSession(session);
           await hydrateProtectedData();
           showToast(message, 'teal');
         }}
         onSignedOut={() => {
+          markSignedOut();
           setUserSession({
             ...INITIAL_USER_SESSION,
             signedIn: false,
             id: '',
             name: 'Guest Explorer',
             email: '',
+            phone: '',
+            role: 'customer',
             savedCompanionIds: [],
           });
           setBookings([]);
+          setNotifications([]);
+          setUnreadCount(0);
           showToast('Signed out securely.', 'teal');
         }}
         onOpenAdmin={() => navigate('admin')}

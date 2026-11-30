@@ -58,7 +58,7 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
       <button
         type="button"
         onClick={onCancel}
-        className="inline-flex items-center gap-1.5 text-xs font-bold text-on-surface hover:text-primary"
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-on-surface hover:text-primary-ink"
       >
         <Icon name="arrow_back" className="text-[16px]" />
         Back to Meetup Hub
@@ -73,7 +73,7 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
             className="w-16 h-16 rounded-2xl object-cover border border-outline-variant/40"
           />
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary">
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
               Post-Meetup Review & Escrow Release
             </span>
             <h1 className="text-xl font-extrabold text-on-surface">
@@ -100,13 +100,13 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
                   name="star"
                   filled={star <= rating}
                   className={`text-[34px] ${
-                    star <= rating ? 'text-amber-500' : 'text-outline/40'
+                    star <= rating ? 'text-amber-500 dark:text-amber-400' : 'text-outline/40'
                   }`}
                 />
               </button>
             ))}
           </div>
-          <p className="text-sm font-extrabold text-primary">{STAR_CAPTIONS[rating]}</p>
+          <p className="text-sm font-extrabold text-primary-ink">{STAR_CAPTIONS[rating]}</p>
         </div>
 
         {/* Attribute Chips */}
@@ -153,10 +153,10 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
         </div>
 
         {/* Private Safety Escalation Toggle */}
-        <div className="p-4 rounded-2xl bg-[#fff5f3] border border-primary/25 space-y-2">
+        <div className="p-4 rounded-2xl bg-[#fff5f3] dark:bg-[#2a1715] border border-primary/25 dark:border-primary-ink/35 space-y-2">
           <label className="flex items-center justify-between cursor-pointer text-xs font-bold text-on-surface">
             <span className="flex items-center gap-2">
-              <Icon name="gavel" className="text-primary text-[17px]" />
+              <Icon name="gavel" className="text-primary-ink text-[17px]" />
               Report a private boundary or safety concern (confidential)
             </span>
             <input
@@ -167,7 +167,7 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
             />
           </label>
           {privateBoundaryReport && (
-            <p className="text-[11px] text-primary leading-relaxed">
+            <p className="text-[11px] text-primary-ink leading-relaxed">
               Your review will trigger an immediate confidential Trust Desk investigation
               and place escrow settlement on temporary hold pending review.
             </p>

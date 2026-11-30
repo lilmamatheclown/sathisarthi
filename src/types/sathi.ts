@@ -30,11 +30,13 @@ export type OperationsSubTab =
   | 'verification';
 
 export type AdminSubTab =
-  | 'overview'
   | 'moderation'
-  | 'bookings'
-  | 'reports'
+  | 'companions'
+  | 'payments'
+  | 'popups'
   | 'plans'
+  | 'notifications'
+  | 'reports'
   | 'audit';
 
 export type UserRole = 'customer' | 'companion' | 'moderator' | 'admin';
@@ -251,6 +253,130 @@ export interface BlogArticle {
   body: string[];
 }
 
+export interface PaymentConfig {
+  upiEnabled: boolean;
+  qrEnabled: boolean;
+  cardEnabled: boolean;
+  netbankingEnabled: boolean;
+  upiMerchantId: string;
+  upiMerchantName: string;
+  qrImageUrl: string;
+  qrCaption: string;
+  paymentInstructions: string;
+  escrowBannerText: string;
+  platformFeeInr: number;
+  gstPercent: number;
+  minBookingHours: number;
+  requirePaymentProofRef: boolean;
+  updatedAt?: string;
+}
+
+export type PopupType = 'announcement' | 'promo' | 'safety_alert' | 'event' | 'payment_notice';
+export type PopupThemeTone = 'terracotta' | 'teal' | 'obsidian' | 'amber' | 'glass';
+export type PopupLayout = 'center_modal' | 'bottom_sheet' | 'top_banner' | 'corner_toast';
+export type PopupAudience = 'all' | 'guests' | 'signed_in' | 'customers' | 'companions';
+export type PopupTriggerMode = 'immediate' | 'delay' | 'exit_intent';
+export type PopupFrequency = 'every_visit' | 'once_per_session' | 'once_per_day' | 'once_ever';
+export type PopupCtaAction = 'route' | 'external_url' | 'open_auth' | 'dismiss';
+
+export interface AdminPopup {
+  id: string;
+  title: string;
+  subtitle: string;
+  body: string;
+  badgeText: string;
+  popupType: PopupType;
+  themeTone: PopupThemeTone;
+  layout: PopupLayout;
+  imageUrl: string;
+  ctaLabel: string;
+  ctaActionType: PopupCtaAction;
+  ctaTarget: string;
+  secondaryCtaLabel: string;
+  targetRoutes: string[];
+  targetCity: CityHub | 'All';
+  targetAudience: PopupAudience;
+  triggerMode: PopupTriggerMode;
+  delaySeconds: number;
+  frequency: PopupFrequency;
+  dismissible: boolean;
+  priority: number;
+  startsAt: string;
+  endsAt: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type NotificationTypeKey =
+  | 'booking_confirmed'
+  | 'booking_cancelled'
+  | 'meetup_live_checkin'
+  | 'sos_safety_alert'
+  | 'admin_broadcast'
+  | 'payment_qr_update'
+  | 'plan_upgraded';
+
+export type NotificationPriority = 'normal' | 'important' | 'urgent';
+
+export interface NotificationRule {
+  type: NotificationTypeKey;
+  label: string;
+  description: string;
+  enabled: boolean;
+  inAppEnabled: boolean;
+  whatsappEnabled: boolean;
+  priority: NotificationPriority;
+  titleTemplate: string;
+  bodyTemplate: string;
+}
+
+export interface NotificationConfig {
+  whatsappEnabled: boolean;
+  whatsappProvider: 'click_to_whatsapp' | 'webhook' | 'cloud_api';
+  whatsappBusinessNumber: string;
+  whatsappWebhookUrl: string;
+  whatsappDefaultCountryCode: string;
+  rules: NotificationRule[];
+  updatedAt?: string;
+}
+
+export interface UserNotificationRecord {
+  id: string;
+  userId: string;
+  type: NotificationTypeKey;
+  title: string;
+  body: string;
+  priority: NotificationPriority;
+  ctaLabel?: string;
+  ctaRoute?: string;
+  read: boolean;
+  whatsappStatus: 'sent_cloud_api' | 'sent_webhook' | 'queued_wa_link' | 'disabled' | 'skipped_opt_out';
+  whatsappLink?: string;
+  createdAt: string;
+}
+
+export interface WhatsAppDispatchLog {
+  id: string;
+  notificationId?: string;
+  recipientPhone: string;
+  recipientName: string;
+  type: NotificationTypeKey;
+  messageText: string;
+  status: string;
+  provider: string;
+  detail: string;
+  whatsappLink?: string;
+  createdAt: string;
+}
+
+export interface MarketplacePublicConfig {
+  paymentConfig: PaymentConfig;
+  activePopups: AdminPopup[];
+  whatsappBusinessNumber: string;
+  whatsappAlertsEnabled: boolean;
+}
+
 export interface UserSession {
   id: string;
   signedIn: boolean;
@@ -265,5 +391,7 @@ export interface UserSession {
   enquiriesTotal: number;
   livenessCompleted: boolean;
   savedCompanionIds: string[];
+  whatsappOptIn?: boolean;
+  whatsappNumber?: string;
   token?: string;
 }

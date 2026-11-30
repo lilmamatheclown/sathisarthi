@@ -1,20 +1,30 @@
+import './server/envBoot';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import express, { NextFunction, Request, Response } from 'express';
 import {
+  AdminBatchCompanionsSchema,
+  AdminBroadcastNotificationSchema,
+  AdminCompanionProfileInputSchema,
   AdminModerationDecisionSchema,
+  AdminPopupSchema,
   CreateBookingSchema,
   CreateCompanionSchema,
   CreateReviewSchema,
   CreateTicketSchema,
   LoginSchema,
+  NotificationConfigSchema,
+  PaymentConfigSchema,
   RegisterSchema,
   SendMessageSchema,
   SubscribePlanSchema,
+  SubscriptionPlanAdminSchema,
   SupabaseSessionSchema,
+  UserNotificationPrefSchema,
 } from './shared/schemas';
+import { adminControlStore } from './server/adminControlStore';
 import {
   calculateBookingQuote,
   canTransitionBookingStatus,
@@ -29,26 +39,35 @@ import {
 import { BookingStatus } from './src/types/sathi';
 import { hashPassword, hashToken, verifyPassword } from './server/db';
 import { paymentGateway } from './server/payments';
+import { createSignedSessionToken } from './server/sessionToken';
 import {
   AuthedUser,
   ensureStoreSeeded,
+  getPublicSupabaseConfig,
+  getRuntimeDiagnostics,
+  getSessionSecret,
   getSupabaseAdmin,
-  isSupabaseBackendConfigured,
   store,
 } from './server/store';
 
-const SESSION_SECRET =
-  process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
-
-function signBearerToken(): { rawToken: string; tokenHash: string } {
-  const raw = crypto.randomBytes(32).toString('hex');
-  const sig = crypto
-    .createHmac('sha256', SESSION_SECRET)
-    .update(raw)
-    .digest('hex')
-    .slice(0, 16);
-  const rawToken = `${raw}.${sig}`;
-  return { rawToken, tokenHash: hashToken(rawToken) };
+function signBearerToken(user: AuthedUser): { rawToken: string; tokenHash: string; expiresAt: string } {
+  const expMs = Date.now() + 7 * 86_400_000;
+  const rawToken = createSignedSessionToken(
+    {
+      uid: user.id,
+      role: user.role,
+      name: user.displayName,
+      email: user.email,
+      city: user.city,
+      exp: expMs,
+    },
+    getSessionSecret()
+  );
+  return {
+    rawToken,
+    tokenHash: hashToken(rawToken),
+    expiresAt: new Date(expMs).toISOString(),
+  };
 }
 
 interface AuthedRequest extends Request {
@@ -130,7 +149,11 @@ export function createApp() {
   // Ensure initial marketplace inventory exists on cold start (Supabase or SQLite)
   app.use(
     asyncHandler(async (_req, _res, next) => {
-      await ensureStoreSeeded();
+      try {
+        await ensureStoreSeeded();
+      } catch (err) {
+        console.warn('[Sathi Server] Seed check skipped:', err);
+      }
       next();
     })
   );
@@ -142,7 +165,11 @@ export function createApp() {
       if (authHeader && authHeader.startsWith('Bearer ')) {
         const token = authHeader.slice(7).trim();
         if (token) {
-          req.user = await store.getAuthenticatedUser(token);
+          try {
+            req.user = await store.getAuthenticatedUser(token);
+          } catch (err) {
+            console.warn('[Sathi Server] Token verification skipped:', err);
+          }
         }
       }
       next();
@@ -150,15 +177,82 @@ export function createApp() {
   );
 
   // Health Check
-  app.get('/api/health', (_req, res) => {
-    res.json({
-      ok: true,
-      service: 'sathi-marketplace',
-      database: isSupabaseBackendConfigured ? 'supabase-postgres' : 'sqlite-local',
-      paymentMode: paymentGateway.isLiveConfigured() ? 'live' : 'sandbox',
-      timestamp: new Date().toISOString(),
-    });
+  app.get(
+    '/api/health',
+    asyncHandler(async (_req, res) => {
+      const diagnostics = await getRuntimeDiagnostics();
+      res.json({
+        ok: true,
+        service: 'sathi-marketplace',
+        ...diagnostics,
+        paymentMode: paymentGateway.isLiveConfigured() ? 'live' : 'sandbox',
+        timestamp: new Date().toISOString(),
+      });
+    })
+  );
+
+  // Public non-secret client configuration (safe Supabase URL & publishable key only)
+  app.get('/api/config/public', (_req, res) => {
+    res.json(getPublicSupabaseConfig());
   });
+
+  // Public live marketplace configuration (Admin Payment QR/methods, active popups, WhatsApp meta)
+  app.get(
+    '/api/public/marketplace-config',
+    asyncHandler(async (_req, res) => {
+      res.json(await adminControlStore.getPublicMarketplaceConfig());
+    })
+  );
+
+  // User Notifications & WhatsApp Preferences
+  app.get(
+    '/api/notifications',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      res.json(await adminControlStore.listNotificationsForUser(req.user!.id));
+    })
+  );
+
+  app.post(
+    '/api/notifications/:id/read',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      await adminControlStore.markNotificationRead(req.user!.id, req.params.id);
+      res.json({ ok: true });
+    })
+  );
+
+  app.post(
+    '/api/notifications/read-all',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      await adminControlStore.markAllNotificationsRead(req.user!.id);
+      res.json({ ok: true });
+    })
+  );
+
+  app.patch(
+    '/api/account/notification-preferences',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = UserNotificationPrefSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid notification preferences.',
+          },
+        });
+        return;
+      }
+      const updated = await adminControlStore.updateUserNotificationPrefs(
+        req.user!.id,
+        parsed.data.whatsappOptIn,
+        parsed.data.whatsappNumber
+      );
+      res.json({ ok: true, ...updated });
+    })
+  );
 
   // Dynamic SEO endpoints
   app.get('/robots.txt', (req, res) => {
@@ -261,27 +355,24 @@ export function createApp() {
         res.status(503).json({
           error: {
             code: 'SUPABASE_NOT_CONFIGURED',
-            message: 'Server SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not configured.',
+            message: 'Server SUPABASE_URL / SUPABASE_SECRET_KEY not configured.',
           },
         });
         return;
       }
 
-      const { data: authData, error } = await sb.auth.getUser(parsed.data.accessToken);
-      if (error || !authData?.user) {
+      const user = await store.verifyAndSyncSupabaseJwt(parsed.data.accessToken, {
+        displayName: parsed.data.displayName,
+        city: parsed.data.city,
+      });
+      if (!user) {
         res.status(401).json({
           error: { code: 'INVALID_TOKEN', message: 'Supabase session could not be verified.' },
         });
         return;
       }
 
-      const user = await store.syncSupabaseAuthUser(authData.user, {
-        displayName: parsed.data.displayName,
-        city: parsed.data.city,
-      });
-
-      const { rawToken, tokenHash } = signBearerToken();
-      const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+      const { rawToken, tokenHash, expiresAt } = signBearerToken(user);
       await store.createSession(tokenHash, user.id, user.role, expiresAt);
 
       res.json({ session: await store.buildSessionPayload(user, rawToken) });
@@ -324,8 +415,7 @@ export function createApp() {
       try {
         const passHash = hashPassword(password);
         const user = await store.claimAdmin(email, passHash);
-        const { rawToken, tokenHash } = signBearerToken();
-        const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+        const { rawToken, tokenHash, expiresAt } = signBearerToken(user);
         await store.createSession(tokenHash, user.id, 'admin', expiresAt);
         res.status(201).json({ session: await store.buildSessionPayload(user, rawToken) });
       } catch (err) {
@@ -359,8 +449,7 @@ export function createApp() {
         return;
       }
 
-      const { rawToken, tokenHash } = signBearerToken();
-      const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+      const { rawToken, tokenHash, expiresAt } = signBearerToken(user);
       await store.createSession(tokenHash, user.id, user.role, expiresAt);
       res.json({ session: await store.buildSessionPayload(user, rawToken) });
     })
@@ -377,8 +466,7 @@ export function createApp() {
         return;
       }
 
-      const { rawToken, tokenHash } = signBearerToken();
-      const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+      const { rawToken, tokenHash, expiresAt } = signBearerToken(user);
       await store.createSession(tokenHash, user.id, user.role, expiresAt);
       res.json({ session: await store.buildSessionPayload(user, rawToken) });
     })
@@ -414,8 +502,7 @@ export function createApp() {
         return;
       }
 
-      const { rawToken, tokenHash } = signBearerToken();
-      const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+      const { rawToken, tokenHash, expiresAt } = signBearerToken(result.user);
       await store.createSession(tokenHash, result.user.id, 'customer', expiresAt);
       res.status(201).json({ session: await store.buildSessionPayload(result.user, rawToken) });
     })
@@ -458,8 +545,7 @@ export function createApp() {
         enquiriesTotal: Number(row.enquiries_total ?? 2),
       };
 
-      const { rawToken, tokenHash } = signBearerToken();
-      const expiresAt = new Date(Date.now() + 7 * 86_400_000).toISOString();
+      const { rawToken, tokenHash, expiresAt } = signBearerToken(user);
       await store.createSession(tokenHash, user.id, user.role, expiresAt);
       res.json({ session: await store.buildSessionPayload(user, rawToken) });
     })
@@ -602,7 +688,13 @@ export function createApp() {
         return;
       }
 
-      const quote = calculateBookingQuote(compRow.hourlyRate, d.durationHours);
+      const paymentConfig = await adminControlStore.getPaymentConfig();
+      const quote = calculateBookingQuote(
+        compRow.hourlyRate,
+        d.durationHours,
+        paymentConfig.platformFeeInr,
+        paymentConfig.gstPercent
+      );
       const bookingId = `STH-${compRow.city.slice(0, 2).toUpperCase()}-${Math.floor(
         1000 + Math.random() * 8999
       )}`;
@@ -638,6 +730,25 @@ export function createApp() {
         });
         return;
       }
+
+      // Dispatch Booking Confirmation notification (In-App + WhatsApp per Admin rules)
+      void adminControlStore
+        .dispatchEventNotification({
+          type: 'booking_confirmed',
+          targetUserIds: [req.user!.id],
+          vars: {
+            userName: req.user!.displayName,
+            companionName: compRow.name,
+            bookingId,
+            venueName: d.venueName,
+            dateLabel: d.dateLabel,
+            startTime: d.startTime,
+            amount: quote.totalEscrow,
+          },
+          ctaLabel: 'Open Live Dashboard',
+          ctaRoute: '/dashboard',
+        })
+        .catch((err) => console.warn('[Notify] booking_confirmed skipped:', err));
 
       res.status(201).json({
         booking: created.booking,
@@ -695,6 +806,24 @@ export function createApp() {
         nextStatus === 'past' ? 0 : ((row.remaining_minutes as number | null) ?? null),
         req.user!.id
       );
+
+      if (nextStatus === 'cancelled' || nextStatus === 'live') {
+        void adminControlStore
+          .dispatchEventNotification({
+            type: nextStatus === 'cancelled' ? 'booking_cancelled' : 'meetup_live_checkin',
+            targetUserIds: [String(row.customer_id)],
+            vars: {
+              userName: req.user!.displayName,
+              companionName: String(row.companion_name || 'Companion'),
+              bookingId: req.params.id,
+              venueName: String(row.venue_name || 'Public Venue'),
+              amount: Number(row.escrow_amount_inr || 0),
+            },
+            ctaLabel: 'View Booking Status',
+            ctaRoute: '/dashboard',
+          })
+          .catch((err) => console.warn('[Notify] booking transition skipped:', err));
+      }
 
       res.json({ ok: true, id: req.params.id, status: nextStatus, paymentStatus: paymentNext });
     })
@@ -840,6 +969,19 @@ export function createApp() {
         res.status(404).json({ error: { code: 'PLAN_NOT_FOUND', message: 'Subscription plan unavailable.' } });
         return;
       }
+      void adminControlStore
+        .dispatchEventNotification({
+          type: 'plan_upgraded',
+          targetUserIds: [req.user!.id],
+          vars: {
+            userName: req.user!.displayName,
+            planName: updated.planName,
+            enquiriesTotal: updated.enquiriesTotal,
+          },
+          ctaLabel: 'Explore Companions',
+          ctaRoute: '/companions',
+        })
+        .catch((err) => console.warn('[Notify] plan_upgraded skipped:', err));
       res.json({ ok: true, ...updated });
     })
   );
@@ -881,6 +1023,23 @@ export function createApp() {
         bookingRef: parsed.data.bookingRef,
         description: parsed.data.description,
       });
+
+      if (req.user?.id) {
+        void adminControlStore
+          .dispatchEventNotification({
+            type: 'sos_safety_alert',
+            targetUserIds: [req.user.id],
+            vars: {
+              userName: req.user.displayName,
+              refId: ticket.id,
+              detail: parsed.data.category,
+            },
+            ctaLabel: 'View Support Hub',
+            ctaRoute: '/safety',
+          })
+          .catch((err) => console.warn('[Notify] ticket alert skipped:', err));
+      }
+
       res.status(201).json({ ticket });
     })
   );
@@ -930,8 +1089,356 @@ export function createApp() {
     })
   );
 
+  // ---------------- ADMIN MULTI-COMPANION CRUD ----------------
+  app.post(
+    '/api/admin/companions',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const isBatch = Array.isArray((req.body as { profiles?: unknown[] })?.profiles);
+      if (isBatch) {
+        const parsed = AdminBatchCompanionsSchema.safeParse(req.body);
+        if (!parsed.success) {
+          res.status(400).json({
+            error: {
+              code: 'VALIDATION_ERROR',
+              message: parsed.error.issues[0]?.message || 'Invalid companion batch payload.',
+            },
+          });
+          return;
+        }
+        const created = [];
+        for (const item of parsed.data.profiles) {
+          created.push(await adminControlStore.createAdminCompanion(item, req.user!.displayName));
+        }
+        res.status(201).json({ companions: created });
+        return;
+      }
+
+      const parsed = AdminCompanionProfileInputSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid companion profile fields.',
+          },
+        });
+        return;
+      }
+      const companion = await adminControlStore.createAdminCompanion(
+        parsed.data,
+        req.user!.displayName
+      );
+      res.status(201).json({ companion, companions: [companion] });
+    })
+  );
+
+  app.patch(
+    '/api/admin/companions/:id',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = AdminCompanionProfileInputSchema.partial().safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid companion update payload.',
+          },
+        });
+        return;
+      }
+      const ok = await adminControlStore.updateAdminCompanion(
+        req.params.id,
+        parsed.data,
+        req.user!.displayName
+      );
+      if (!ok) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Companion not found.' } });
+        return;
+      }
+      res.json({ ok: true });
+    })
+  );
+
+  app.delete(
+    '/api/admin/companions/:id',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const ok = await adminControlStore.deleteAdminCompanion(req.params.id, req.user!.displayName);
+      if (!ok) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Companion not found.' } });
+        return;
+      }
+      res.json({ ok: true });
+    })
+  );
+
+  // ---------------- ADMIN PAYMENT QR & CHECKOUT CONFIG ----------------
+  app.get(
+    '/api/admin/payment-config',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (_req, res) => {
+      res.json({ paymentConfig: await adminControlStore.getPaymentConfig() });
+    })
+  );
+
+  app.put(
+    '/api/admin/payment-config',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = PaymentConfigSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid payment configuration.',
+          },
+        });
+        return;
+      }
+      const { notifyUsers, ...configData } = parsed.data;
+      const saved = await adminControlStore.savePaymentConfig(configData, req.user!.displayName);
+
+      if (notifyUsers) {
+        void adminControlStore
+          .dispatchEventNotification({
+            type: 'payment_qr_update',
+            targetAudience: 'all',
+            vars: {
+              merchantId: saved.upiMerchantId,
+              city: 'All Metro Hubs',
+              platformFeeInr: saved.platformFeeInr,
+            },
+            ctaLabel: 'Explore Companions',
+            ctaRoute: '/companions',
+          })
+          .catch((err) => console.warn('[Notify] payment_qr_update skipped:', err));
+      }
+
+      res.json({ paymentConfig: saved });
+    })
+  );
+
+  // ---------------- ADMIN CUSTOM POPUPS CRUD ----------------
+  app.get(
+    '/api/admin/popups',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (_req, res) => {
+      res.json({ popups: await adminControlStore.listPopups(false) });
+    })
+  );
+
+  app.post(
+    '/api/admin/popups',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = AdminPopupSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid popup configuration.',
+          },
+        });
+        return;
+      }
+      const popup = await adminControlStore.createPopup(parsed.data, req.user!.displayName);
+      res.status(201).json({ popup });
+    })
+  );
+
+  app.patch(
+    '/api/admin/popups/:id',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = AdminPopupSchema.partial().safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid popup update.',
+          },
+        });
+        return;
+      }
+      const popup = await adminControlStore.updatePopup(
+        req.params.id,
+        parsed.data,
+        req.user!.displayName
+      );
+      if (!popup) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Popup not found.' } });
+        return;
+      }
+      res.json({ popup });
+    })
+  );
+
+  app.delete(
+    '/api/admin/popups/:id',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      await adminControlStore.deletePopup(req.params.id, req.user!.displayName);
+      res.json({ ok: true });
+    })
+  );
+
+  // ---------------- ADMIN PRICING PLANS CRUD ----------------
+  app.get(
+    '/api/admin/plans',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (_req, res) => {
+      res.json({ plans: await adminControlStore.listAllPlansAdmin() });
+    })
+  );
+
+  app.post(
+    '/api/admin/plans',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = SubscriptionPlanAdminSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid pricing plan payload.',
+          },
+        });
+        return;
+      }
+      const plan = await adminControlStore.upsertPlanAdmin(parsed.data, req.user!.displayName);
+      res.status(201).json({ plan });
+    })
+  );
+
+  app.patch(
+    '/api/admin/plans/:key',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = SubscriptionPlanAdminSchema.safeParse({
+        ...req.body,
+        key: req.params.key,
+      });
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid pricing plan update.',
+          },
+        });
+        return;
+      }
+      const plan = await adminControlStore.upsertPlanAdmin(
+        { ...parsed.data, key: req.params.key },
+        req.user!.displayName
+      );
+      res.json({ plan });
+    })
+  );
+
+  app.delete(
+    '/api/admin/plans/:key',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      await adminControlStore.deletePlanAdmin(req.params.key, req.user!.displayName);
+      res.json({ ok: true });
+    })
+  );
+
+  // ---------------- ADMIN NOTIFICATION & WHATSAPP CENTER ----------------
+  app.get(
+    '/api/admin/notifications-center',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (_req, res) => {
+      res.json(await adminControlStore.getNotificationsCenterAdmin());
+    })
+  );
+
+  app.put(
+    '/api/admin/notification-config',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = NotificationConfigSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid notification rules configuration.',
+          },
+        });
+        return;
+      }
+      const saved = await adminControlStore.saveNotificationConfig(
+        parsed.data,
+        req.user!.displayName
+      );
+      res.json({ config: saved });
+    })
+  );
+
+  app.post(
+    '/api/admin/notifications/broadcast',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = AdminBroadcastNotificationSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid broadcast payload.',
+          },
+        });
+        return;
+      }
+      const d = parsed.data;
+      const result = await adminControlStore.dispatchEventNotification({
+        type: d.type,
+        targetAudience: d.targetAudience,
+        targetCity: d.targetCity,
+        directPhoneOrEmail: d.directPhoneOrEmail,
+        titleOverride: d.title,
+        bodyOverride: d.body,
+        priorityOverride: d.priority,
+        ctaLabel: d.ctaLabel,
+        ctaRoute: d.ctaRoute,
+        forceInApp: d.sendInApp,
+        forceWhatsapp: d.sendWhatsapp,
+      });
+      await adminControlStore.recordBroadcastAudit(
+        req.user!.displayName,
+        `Sent "${d.title}" to ${d.targetAudience} (inApp=${result.deliveredInApp}, wa=${result.whatsappDispatched})`
+      );
+      res.status(201).json(result);
+    })
+  );
+
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     console.error('[Sathi Server Error]', err);
+    if (err instanceof Error && err.message === 'STORAGE_UNAVAILABLE') {
+      res.status(503).json({
+        error: {
+          code: 'STORAGE_NOT_CONFIGURED',
+          message:
+            'Database credentials are missing in Vercel. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_SECRET_KEY) in Vercel Environment Variables and redeploy.',
+        },
+      });
+      return;
+    }
     res.status(500).json({
       error: {
         code: 'INTERNAL_ERROR',

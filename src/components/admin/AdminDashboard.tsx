@@ -8,25 +8,37 @@ import {
   UserSession,
 } from '../../types/sathi';
 import { Icon } from '../common/Icon';
+import { AdminCompanionsPanel } from './AdminCompanionsPanel';
+import { AdminNotificationsPanel } from './AdminNotificationsPanel';
+import { AdminPaymentsPanel } from './AdminPaymentsPanel';
+import { AdminPlansPanel } from './AdminPlansPanel';
+import { AdminPopupsPanel } from './AdminPopupsPanel';
 
 interface AdminDashboardProps {
   userSession: UserSession;
   onAdminAuthenticated: (session: UserSession) => void;
+  onSignOut: () => Promise<void> | void;
   onModerationUpdated: () => void;
+  onConfigUpdated?: () => Promise<void> | void;
+  onPlansUpdated?: () => Promise<void> | void;
   onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   userSession,
   onAdminAuthenticated,
+  onSignOut,
   onModerationUpdated,
+  onConfigUpdated,
+  onPlansUpdated,
   onToast,
 }) => {
   const [subTab, setSubTab] = useState<AdminSubTab>('moderation');
   const [adminStatus, setAdminStatus] = useState<'loading' | 'unclaimed' | 'claimed'>('loading');
-  const [claimEmail, setClaimEmail] = useState('admin@sathi.in');
+  const [useExistingLogin, setUseExistingLogin] = useState(false);
+  const [claimEmail, setClaimEmail] = useState('admin@sathisarthi.com');
   const [claimPassword, setClaimPassword] = useState('');
-  const [loginEmail, setLoginEmail] = useState('');
+  const [loginEmail, setLoginEmail] = useState('admin@sathisarthi.com');
   const [loginPasscode, setLoginPasscode] = useState('');
   const [authError, setAuthError] = useState('');
 
@@ -111,7 +123,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return (
       <div className="max-w-md mx-auto px-4 pt-10 pb-24">
         <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-7 shadow-md space-y-5">
-          <div className="flex items-center gap-2.5 text-primary">
+          <div className="flex items-center gap-2.5 text-primary-ink">
             <Icon name="admin_panel_settings" className="text-[26px]" />
             <div>
               <h1 className="text-lg font-extrabold text-on-surface">
@@ -125,7 +137,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {adminStatus === 'loading' ? (
             <p className="text-xs text-on-surface-variant">Checking server admin configuration...</p>
-          ) : adminStatus === 'unclaimed' ? (
+          ) : adminStatus === 'unclaimed' && !useExistingLogin ? (
             <form onSubmit={handleClaim} className="space-y-3.5">
               <div className="p-3 rounded-2xl bg-tertiary-fixed/40 text-on-tertiary-fixed text-xs leading-relaxed">
                 <strong>First-Run Admin Setup:</strong> No `ADMIN_PASSCODE` secret is
@@ -169,6 +181,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               >
                 Claim Admin Workspace Access
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthError('');
+                  setUseExistingLogin(true);
+                }}
+                className="w-full text-center text-[11px] font-bold text-primary-ink hover:underline pt-1"
+              >
+                Already promoted an account via SQL (`role = &apos;admin&apos;`)? Sign in instead
+              </button>
             </form>
           ) : (
             <form onSubmit={handleAdminLogin} className="space-y-3.5">
@@ -180,7 +202,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="email"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="admin@sathi.in"
+                  placeholder="admin@sathisarthi.com"
                   className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
                 />
               </div>
@@ -193,6 +215,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   required
                   value={loginPasscode}
                   onChange={(e) => setLoginPasscode(e.target.value)}
+                  placeholder="Enter admin passcode or account password"
                   className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
                 />
               </div>
@@ -207,6 +230,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               >
                 Unlock Admin Control Center
               </button>
+              {adminStatus === 'unclaimed' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthError('');
+                    setUseExistingLogin(false);
+                  }}
+                  className="w-full text-center text-[11px] font-bold text-on-surface-variant hover:text-primary-ink pt-1"
+                >
+                  ← Back to First-Run Admin Setup
+                </button>
+              )}
             </form>
           )}
         </div>
@@ -218,30 +253,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-16 space-y-6">
       <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
             Admin RBAC Active • {userSession.email}
           </span>
           <h1 className="text-xl font-extrabold text-on-surface">
             Sathi Platform Operations & Moderation Center
           </h1>
         </div>
-        <div className="flex flex-wrap gap-1.5 bg-surface-container-low p-1.5 rounded-2xl">
-          {[
-            { id: 'moderation' as AdminSubTab, label: 'Profile Approvals' },
-            { id: 'reports' as AdminSubTab, label: 'Support & Reports' },
-            { id: 'audit' as AdminSubTab, label: 'Audit Logs' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setSubTab(tab.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold ${
-                subTab === tab.id ? 'bg-primary text-white' : 'text-on-surface-variant'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+          <div className="flex items-center gap-1 bg-surface-container-low p-1.5 rounded-2xl overflow-x-auto max-w-full">
+            {[
+              { id: 'moderation' as AdminSubTab, label: 'Approvals' },
+              { id: 'companions' as AdminSubTab, label: 'Profiles Studio' },
+              { id: 'payments' as AdminSubTab, label: 'Payment QR' },
+              { id: 'popups' as AdminSubTab, label: 'Custom Popups' },
+              { id: 'plans' as AdminSubTab, label: 'Pricing Plans' },
+              { id: 'notifications' as AdminSubTab, label: 'Notifications & WA' },
+              { id: 'reports' as AdminSubTab, label: 'Reports' },
+              { id: 'audit' as AdminSubTab, label: 'Audit Logs' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                data-testid={`admin-tab-${tab.id}`}
+                onClick={() => setSubTab(tab.id)}
+                className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
+                  subTab === tab.id
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => onSignOut()}
+            className="px-3.5 py-2 rounded-xl bg-error-container/70 text-on-error-container text-xs font-extrabold hover:bg-error-container transition-colors flex items-center gap-1.5 shrink-0"
+          >
+            <Icon name="logout" className="text-[16px]" />
+            Sign Out
+          </button>
         </div>
       </div>
 
@@ -297,7 +350,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         comp.status === 'approved'
                           ? 'bg-tertiary-fixed text-on-tertiary-fixed'
                           : comp.status === 'pending_review'
-                            ? 'bg-amber-100 text-amber-900'
+                            ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/75 dark:text-amber-200 dark:border dark:border-amber-700/40'
                             : 'bg-error-container text-on-error-container'
                       }`}
                     >
@@ -380,6 +433,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           )}
         </section>
+      )}
+
+      {subTab === 'companions' && (
+        <AdminCompanionsPanel
+          companions={companions}
+          onRefresh={async () => {
+            await loadAdminOverview();
+            onModerationUpdated();
+          }}
+          onToast={onToast}
+        />
+      )}
+
+      {subTab === 'payments' && (
+        <AdminPaymentsPanel
+          onConfigSaved={async () => {
+            await loadAdminOverview();
+            await onConfigUpdated?.();
+          }}
+          onToast={onToast}
+        />
+      )}
+
+      {subTab === 'popups' && (
+        <AdminPopupsPanel
+          onPopupsUpdated={async () => {
+            await loadAdminOverview();
+            await onConfigUpdated?.();
+          }}
+          onToast={onToast}
+        />
+      )}
+
+      {subTab === 'plans' && (
+        <AdminPlansPanel
+          onPlansUpdated={async () => {
+            await loadAdminOverview();
+            await onPlansUpdated?.();
+          }}
+          onToast={onToast}
+        />
+      )}
+
+      {subTab === 'notifications' && (
+        <AdminNotificationsPanel
+          onConfigUpdated={async () => {
+            await loadAdminOverview();
+            await onConfigUpdated?.();
+          }}
+          onToast={onToast}
+        />
       )}
 
       {subTab === 'audit' && (

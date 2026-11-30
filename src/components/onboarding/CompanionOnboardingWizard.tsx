@@ -155,7 +155,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
       <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 md:p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
               Companion Registration & Onboarding
             </span>
             <h1 className="text-xl md:text-2xl font-extrabold text-on-surface mt-0.5">
@@ -338,7 +338,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1.5">
                   <span>Hourly Platonic Honorarium</span>
-                  <span className="text-primary tabular-nums text-sm">
+                  <span className="text-primary-ink tabular-nums text-sm">
                     ₹{hourlyRate}/hr
                   </span>
                 </div>
@@ -459,7 +459,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
         {/* Right 5 Cols: Live Public Card Preview */}
         <aside className="lg:col-span-5 space-y-3 sticky top-24">
           <div className="flex items-center justify-between px-1">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
               Live Marketplace Card Preview
             </span>
             <span className="text-[11px] font-semibold text-on-surface-variant">
@@ -480,7 +480,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
                 Tier 3 • 3D Liveness
               </span>
               {availableToday && (
-                <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-white/95 text-on-tertiary-fixed text-[10px] font-extrabold">
+                <span className="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-white/95 dark:bg-surface-container/95 text-on-tertiary-fixed text-[10px] font-extrabold shadow-xs">
                   Today Open
                 </span>
               )}
@@ -500,7 +500,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
             </div>
 
             <div className="p-4 space-y-3">
-              <p className="text-xs font-bold text-primary">{tagline}</p>
+              <p className="text-xs font-bold text-primary-ink">{tagline}</p>
               <p className="text-xs text-on-surface-variant leading-relaxed">{bio}</p>
               <div className="flex flex-wrap gap-1.5">
                 {selectedInterests.map((item) => (
@@ -517,7 +517,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
                   ₹{hourlyRate}
                   <span className="text-xs font-medium text-on-surface-variant">/hr</span>
                 </span>
-                <span className="px-3 py-1.5 rounded-xl bg-primary-fixed/50 text-primary text-xs font-bold">
+                <span className="px-3 py-1.5 rounded-xl bg-primary-fixed/60 text-on-primary-fixed text-xs font-bold">
                   Escrow Ready
                 </span>
               </div>

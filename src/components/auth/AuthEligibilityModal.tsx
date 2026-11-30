@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { sathiApi, setAuthToken } from '../../api/client';
 import { AUTH_HERO_URL, CITY_HUBS } from '../../data/sathiData';
 import {
+  ensureSupabaseClient,
   getSupabaseClient,
-  isSupabaseClientConfigured,
+  hasSupabaseClient,
   normalizeIndianPhone,
 } from '../../lib/supabase';
 import { CityHub, UserSession } from '../../types/sathi';
@@ -13,6 +14,9 @@ import { SafeImage } from '../common/SafeImage';
 interface AuthEligibilityModalProps {
   open: boolean;
   userSession: UserSession;
+  whatsappOptIn?: boolean;
+  whatsappNumber?: string;
+  onSaveWhatsappPrefs?: (optIn: boolean, number: string) => Promise<void>;
   onClose: () => void;
   onSessionChange: (session: UserSession, message: string) => void;
   onSignedOut: () => void;
@@ -22,6 +26,9 @@ interface AuthEligibilityModalProps {
 export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
   open,
   userSession,
+  whatsappOptIn = true,
+  whatsappNumber = '',
+  onSaveWhatsappPrefs,
   onClose,
   onSessionChange,
   onSignedOut,
@@ -30,7 +37,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
   const [authTab, setAuthTab] = useState<'signup' | 'login'>('signup');
   const [authMethod, setAuthMethod] = useState<'email' | 'phone'>('email');
   const [phoneFlow, setPhoneFlow] = useState<'otp' | 'password'>(
-    isSupabaseClientConfigured ? 'otp' : 'password'
+    hasSupabaseClient() ? 'otp' : 'password'
   );
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
@@ -42,6 +49,10 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
   const [city, setCity] = useState<CityHub>(userSession.city || 'Jaipur');
   const [ageConfirmed, setAgeConfirmed] = useState(true);
   const [platonicConfirmed, setPlatonicConfirmed] = useState(true);
+  const [waOptInDraft, setWaOptInDraft] = useState(whatsappOptIn);
+  const [waNumDraft, setWaNumDraft] = useState(
+    whatsappNumber || userSession.phone || '+91 98290 44120'
+  );
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
   const [loading, setLoading] = useState(false);
@@ -66,7 +77,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
 
   const handleSendPhoneOtp = async () => {
     if (!validateEligibility()) return;
-    const sb = getSupabaseClient();
+    const sb = await ensureSupabaseClient();
     if (!sb) {
       setErrorMsg('Supabase SMS OTP is not configured yet. Use Phone + Password below.');
       return;
@@ -152,7 +163,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
 
     setLoading(true);
     resetMessages();
-    const sb = getSupabaseClient();
+    const sb = await ensureSupabaseClient();
 
     try {
       if (authTab === 'signup') {
@@ -294,13 +305,13 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
     <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
       <div className="bg-surface-container-lowest w-full max-w-3xl rounded-3xl border border-outline-variant/40 overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12 my-auto">
         {/* Left Editorial Column */}
-        <div className="hidden md:flex md:col-span-5 flex-col justify-between bg-[#fff5f2] p-6 border-r border-outline-variant/30">
+        <div className="hidden md:flex md:col-span-5 flex-col justify-between bg-[#fff5f2] dark:bg-[#221614] p-6 border-r border-outline-variant/30">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm">
                 स
               </div>
-              <span className="font-extrabold text-primary text-lg">Sathi</span>
+              <span className="font-extrabold text-primary-ink text-lg">Sathi</span>
             </div>
             <h2 className="text-lg font-extrabold text-on-surface leading-snug">
               18+ Verified Platonic Community
@@ -321,7 +332,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
           </div>
 
           <div className="space-y-2">
-            <div className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary">
+            <div className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary-ink">
               Quick Sandbox Accounts
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -329,7 +340,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                 type="button"
                 disabled={loading}
                 onClick={() => handleDemoPreset('customer')}
-                className="px-2.5 py-2 rounded-xl bg-white border border-outline-variant/40 text-[11px] font-bold text-on-surface hover:border-primary"
+                className="px-2.5 py-2 rounded-xl bg-white dark:bg-surface-container border border-outline-variant/40 text-[11px] font-bold text-on-surface hover:border-primary"
               >
                 Demo Customer
               </button>
@@ -337,7 +348,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                 type="button"
                 disabled={loading}
                 onClick={() => handleDemoPreset('companion')}
-                className="px-2.5 py-2 rounded-xl bg-white border border-outline-variant/40 text-[11px] font-bold text-on-surface hover:border-primary"
+                className="px-2.5 py-2 rounded-xl bg-white dark:bg-surface-container border border-outline-variant/40 text-[11px] font-bold text-on-surface hover:border-primary"
               >
                 Demo Companion
               </button>
@@ -348,7 +359,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                 onClose();
                 onOpenAdmin();
               }}
-              className="w-full px-3 py-2 rounded-xl bg-tertiary-fixed/50 text-on-tertiary-fixed text-[11px] font-bold hover:bg-tertiary-fixed"
+              className="w-full px-3 py-2 rounded-xl bg-tertiary-fixed/55 text-on-tertiary-fixed text-[11px] font-bold hover:bg-tertiary-fixed"
             >
               Open Admin & Moderation Login →
             </button>
@@ -407,7 +418,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
               }}
               className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                 authMethod === 'email'
-                  ? 'border-primary bg-primary/8 text-primary'
+                  ? 'border-primary bg-primary/10 text-primary-ink'
                   : 'border-outline-variant/50 bg-surface-container-low text-on-surface-variant'
               }`}
             >
@@ -423,7 +434,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
               }}
               className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                 authMethod === 'phone'
-                  ? 'border-primary bg-primary/8 text-primary'
+                  ? 'border-primary bg-primary/10 text-primary-ink'
                   : 'border-outline-variant/50 bg-surface-container-low text-on-surface-variant'
               }`}
             >
@@ -433,22 +444,68 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
           </div>
 
           {userSession.signedIn && (
-            <div className="p-3 rounded-2xl bg-surface-container-low border border-outline-variant/40 flex items-center justify-between gap-2 text-xs">
-              <div>
-                <div className="font-extrabold text-on-surface">
-                  Active: {userSession.name} ({userSession.role})
+            <div className="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/40 space-y-2.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <div className="font-extrabold text-on-surface">
+                    Active: {userSession.name} ({userSession.role})
+                  </div>
+                  <div className="text-[11px] text-on-surface-variant">
+                    {userSession.email || userSession.phone}
+                  </div>
                 </div>
-                <div className="text-[11px] text-on-surface-variant">
-                  {userSession.email || userSession.phone}
-                </div>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="px-3 py-1.5 rounded-xl bg-white dark:bg-surface-container border border-outline-variant/50 font-bold text-on-surface hover:text-error-ink"
+                >
+                  Sign Out
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="px-3 py-1.5 rounded-xl bg-white border border-outline-variant/50 font-bold text-on-surface hover:text-error"
-              >
-                Sign Out
-              </button>
+
+              {onSaveWhatsappPrefs && (
+                <div className="pt-2.5 border-t border-outline-variant/30 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="flex items-center gap-2 text-[11px] font-bold text-on-surface cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={waOptInDraft}
+                        onChange={(e) => setWaOptInDraft(e.target.checked)}
+                        className="rounded text-tertiary focus:ring-tertiary"
+                      />
+                      Receive Booking & Safety Notifications on WhatsApp
+                    </label>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="tel"
+                      value={waNumDraft}
+                      onChange={(e) => setWaNumDraft(e.target.value)}
+                      placeholder="+91 98290 44120"
+                      className="flex-1 rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-1.5 text-[11px] font-semibold tabular-nums"
+                    />
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={async () => {
+                        setLoading(true);
+                        resetMessages();
+                        try {
+                          await onSaveWhatsappPrefs(waOptInDraft, waNumDraft);
+                          setInfoMsg('WhatsApp notification preference saved.');
+                        } catch (err) {
+                          setErrorMsg(err instanceof Error ? err.message : 'Save failed.');
+                        } finally {
+                          setLoading(false);
+                        }
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-tertiary text-white text-[11px] font-bold"
+                    >
+                      Save WA Prefs
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -541,7 +598,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                     <label className="block text-[11px] font-bold uppercase text-on-surface-variant">
                       Mobile Number (+91)
                     </label>
-                    {isSupabaseClientConfigured && (
+                    {hasSupabaseClient() && (
                       <button
                         type="button"
                         onClick={() => {
@@ -549,7 +606,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                           setOtpSent(false);
                           resetMessages();
                         }}
-                        className="text-[11px] font-bold text-primary hover:underline"
+                        className="text-[11px] font-bold text-primary-ink hover:underline"
                       >
                         {phoneFlow === 'otp' ? 'Use Phone + Password instead' : 'Use SMS OTP instead'}
                       </button>

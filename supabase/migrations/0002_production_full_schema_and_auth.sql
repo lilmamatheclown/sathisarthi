@@ -155,6 +155,16 @@ BEGIN
   v_city := COALESCE(NULLIF(NEW.raw_user_meta_data->>'city', ''), 'Jaipur');
   v_user_id := 'usr-' || replace(NEW.id::text, '-', '');
 
+  IF NEW.email IS NOT NULL THEN
+    UPDATE public.users
+    SET auth_user_id = NEW.id,
+        email_verified = public.users.email_verified OR (NEW.email_confirmed_at IS NOT NULL)
+    WHERE LOWER(email) = LOWER(NEW.email) AND auth_user_id IS NULL;
+    IF FOUND THEN
+      RETURN NEW;
+    END IF;
+  END IF;
+
   INSERT INTO public.users (
     id, auth_user_id, role, display_name, email, phone, password_hash, city,
     kyc_status, liveness_completed, phone_verified, email_verified,
@@ -239,3 +249,10 @@ VALUES
   ('usr-aarav-demo', 'customer', 'Aarav S.', 'aarav.s@example.in', '+919800000412', '', 'Jaipur', 'KYC Verified', FALSE, 'customer-plus', 4, 10),
   ('usr-aanya-demo', 'companion', 'Aanya S.', 'aanya.s@example.in', '+919800000811', '', 'Jaipur', 'KYC Verified', TRUE, 'companion-pro', 200, 200)
 ON CONFLICT (id) DO NOTHING;
+
+-- 9. Ensure service_role and postgres always retain full backend privileges
+GRANT USAGE ON SCHEMA public TO postgres, anon, authenticated, service_role;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO postgres, service_role;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO postgres, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO postgres, service_role;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO postgres, service_role;

@@ -1,22 +1,44 @@
 import {
+  AdminPopup,
   BookingRecord,
   BookingStatus,
   ChatMessage,
+  CityHub,
   Companion,
   IncomingCompanionRequest,
+  MarketplacePublicConfig,
+  NotificationConfig,
+  NotificationPriority,
+  NotificationTypeKey,
+  PaymentConfig,
   SubscriptionPlan,
   SupportTicketRecord,
+  UserNotificationRecord,
   UserSession,
+  WhatsAppDispatchLog,
 } from '../types/sathi';
 
 let memoryBearerToken: string | undefined;
+let explicitlySignedOut = false;
 
 export function setAuthToken(token?: string) {
   memoryBearerToken = token;
+  if (token) {
+    explicitlySignedOut = false;
+  }
 }
 
 export function getAuthToken(): string | undefined {
   return memoryBearerToken;
+}
+
+export function markSignedOut() {
+  memoryBearerToken = undefined;
+  explicitlySignedOut = true;
+}
+
+export function wasExplicitlySignedOut(): boolean {
+  return explicitlySignedOut;
 }
 
 async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
@@ -40,6 +62,34 @@ async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
 export const sathiApi = {
   getCompanions: () => apiFetch<{ companions: Companion[] }>('/api/companions'),
   getPlans: () => apiFetch<{ plans: SubscriptionPlan[] }>('/api/plans'),
+  getPublicMarketplaceConfig: () =>
+    apiFetch<MarketplacePublicConfig>('/api/public/marketplace-config'),
+  getMe: () => apiFetch<{ session: UserSession | null }>('/api/auth/me'),
+
+  getNotifications: () =>
+    apiFetch<{
+      notifications: UserNotificationRecord[];
+      unreadCount: number;
+      whatsappOptIn: boolean;
+      whatsappNumber: string;
+    }>('/api/notifications'),
+
+  markNotificationRead: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/notifications/${encodeURIComponent(id)}/read`, {
+      method: 'POST',
+    }),
+
+  markAllNotificationsRead: () =>
+    apiFetch<{ ok: boolean }>('/api/notifications/read-all', { method: 'POST' }),
+
+  updateNotificationPreferences: (whatsappOptIn: boolean, whatsappNumber?: string) =>
+    apiFetch<{ ok: boolean; whatsappOptIn: boolean; whatsappNumber: string }>(
+      '/api/account/notification-preferences',
+      {
+        method: 'PATCH',
+        body: JSON.stringify({ whatsappOptIn, whatsappNumber }),
+      }
+    ),
 
   switchDemoSession: (preset: 'customer' | 'companion') =>
     apiFetch<{ session: UserSession }>('/api/auth/demo-session', {
@@ -80,7 +130,7 @@ export const sathiApi = {
   logout: () => apiFetch<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
 
   getAdminStatus: () =>
-    apiFetch<{ adminConfigured: boolean; source: 'env' | 'claimed' | 'unclaimed' }>(
+    apiFetch<{ adminConfigured: boolean; source: 'env' | 'claimed' | 'unclaimed'; storageReady?: boolean }>(
       '/api/auth/admin-status'
     ),
 
@@ -238,5 +288,156 @@ export const sathiApi = {
   resolveTicket: (id: string) =>
     apiFetch<{ ok: boolean }>(`/api/admin/tickets/${encodeURIComponent(id)}/resolve`, {
       method: 'POST',
+    }),
+
+  // Admin Multi-Companion Profiles CRUD
+  createAdminCompanions: (
+    profiles: {
+      name: string;
+      age: number;
+      tagline: string;
+      city: CityHub;
+      neighborhood: string;
+      hourlyRate: number;
+      minHours: number;
+      vettingTier: number;
+      verificationLabel?: string;
+      bio: string;
+      activities: string[];
+      languages: string[];
+      avatar?: string;
+      status: Companion['status'];
+      isSponsored: boolean;
+      acceptingBookings: boolean;
+      availableToday: boolean;
+      weekendOnly: boolean;
+    }[]
+  ) =>
+    apiFetch<{ companions: Companion[] }>('/api/admin/companions', {
+      method: 'POST',
+      body: JSON.stringify({ profiles }),
+    }),
+
+  updateAdminCompanion: (
+    id: string,
+    patch: Partial<{
+      name: string;
+      age: number;
+      tagline: string;
+      city: CityHub;
+      neighborhood: string;
+      hourlyRate: number;
+      minHours: number;
+      vettingTier: number;
+      verificationLabel: string;
+      bio: string;
+      activities: string[];
+      languages: string[];
+      avatar: string;
+      status: Companion['status'];
+      isSponsored: boolean;
+      acceptingBookings: boolean;
+      availableToday: boolean;
+      weekendOnly: boolean;
+    }>
+  ) =>
+    apiFetch<{ ok: boolean }>(`/api/admin/companions/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+
+  deleteAdminCompanion: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/admin/companions/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Admin Payment QR & Checkout Options
+  getAdminPaymentConfig: () =>
+    apiFetch<{ paymentConfig: PaymentConfig }>('/api/admin/payment-config'),
+
+  saveAdminPaymentConfig: (
+    config: Omit<PaymentConfig, 'updatedAt'> & { notifyUsers?: boolean }
+  ) =>
+    apiFetch<{ paymentConfig: PaymentConfig }>('/api/admin/payment-config', {
+      method: 'PUT',
+      body: JSON.stringify(config),
+    }),
+
+  // Admin Custom Popups Studio
+  getAdminPopups: () => apiFetch<{ popups: AdminPopup[] }>('/api/admin/popups'),
+
+  createAdminPopup: (
+    popup: Omit<AdminPopup, 'id' | 'createdAt' | 'updatedAt'>
+  ) =>
+    apiFetch<{ popup: AdminPopup }>('/api/admin/popups', {
+      method: 'POST',
+      body: JSON.stringify(popup),
+    }),
+
+  updateAdminPopup: (
+    id: string,
+    patch: Partial<Omit<AdminPopup, 'id' | 'createdAt' | 'updatedAt'>>
+  ) =>
+    apiFetch<{ popup: AdminPopup }>(`/api/admin/popups/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+
+  deleteAdminPopup: (id: string) =>
+    apiFetch<{ ok: boolean }>(`/api/admin/popups/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+
+  // Admin Package Pricing Plans CRUD
+  getAdminPlans: () => apiFetch<{ plans: SubscriptionPlan[] }>('/api/admin/plans'),
+
+  upsertAdminPlan: (plan: Omit<SubscriptionPlan, 'key'> & { key?: string }) =>
+    apiFetch<{ plan: SubscriptionPlan }>(
+      plan.key ? `/api/admin/plans/${encodeURIComponent(plan.key)}` : '/api/admin/plans',
+      {
+        method: plan.key ? 'PATCH' : 'POST',
+        body: JSON.stringify(plan),
+      }
+    ),
+
+  deleteAdminPlan: (key: string) =>
+    apiFetch<{ ok: boolean }>(`/api/admin/plans/${encodeURIComponent(key)}`, {
+      method: 'DELETE',
+    }),
+
+  // Admin Notification & WhatsApp Control Center
+  getAdminNotificationsCenter: () =>
+    apiFetch<{
+      config: NotificationConfig;
+      dispatchLogs: WhatsAppDispatchLog[];
+      whatsappCloudConfigured: boolean;
+    }>('/api/admin/notifications-center'),
+
+  saveAdminNotificationConfig: (config: Omit<NotificationConfig, 'updatedAt'>) =>
+    apiFetch<{ config: NotificationConfig }>('/api/admin/notification-config', {
+      method: 'PUT',
+      body: JSON.stringify(config),
+    }),
+
+  broadcastAdminNotification: (payload: {
+    type: NotificationTypeKey;
+    title: string;
+    body: string;
+    priority: NotificationPriority;
+    targetAudience: 'all' | 'customers' | 'companions' | 'city' | 'direct';
+    targetCity?: CityHub;
+    directPhoneOrEmail?: string;
+    ctaLabel?: string;
+    ctaRoute?: string;
+    sendInApp: boolean;
+    sendWhatsapp: boolean;
+  }) =>
+    apiFetch<{
+      deliveredInApp: number;
+      whatsappDispatched: number;
+      logs: WhatsAppDispatchLog[];
+    }>('/api/admin/notifications/broadcast', {
+      method: 'POST',
+      body: JSON.stringify(payload),
     }),
 };

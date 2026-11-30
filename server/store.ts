@@ -19,7 +19,46 @@ import {
   SupportTicketRecord,
   UserRole,
 } from '../src/types/sathi';
-import { db, hashPassword, hashToken, normalizePhone, seedDatabaseIfEmpty, verifyPassword } from './db';
+import {
+  db,
+  hashPassword,
+  hashToken,
+  isSqliteAvailable,
+  normalizePhone,
+  seedDatabaseIfEmpty,
+  verifyPassword,
+} from './db';
+
+import {
+  resolveJwksUrl,
+  verifySupabaseJwtViaJwks,
+} from './supabaseAuth';
+import { verifySignedSessionToken } from './sessionToken';
+
+const FALLBACK_SESSION_SECRET = crypto.randomBytes(32).toString('hex');
+const revokedFallbackTokenHashes = new Set<string>();
+
+export function getSessionSecret(): string {
+  return process.env.SESSION_SECRET || FALLBACK_SESSION_SECRET;
+}
+
+function isMissingTableOrColumnError(err: { code?: string; message?: string } | null | undefined): boolean {
+  if (!err) return false;
+  const code = String(err.code || '');
+  const msg = String(err.message || '').toLowerCase();
+  return (
+    code === '42P01' ||
+    code === '42703' ||
+    code === '42501' ||
+    code === 'PGRST204' ||
+    code === 'PGRST205' ||
+    msg.includes('permission denied') ||
+    msg.includes('schema cache') ||
+    msg.includes('does not exist') ||
+    msg.includes('could not find the table') ||
+    msg.includes('could not find the')
+  );
+}
 
 export interface AuthedUser {
   id: string;
@@ -35,24 +74,147 @@ export interface AuthedUser {
   enquiriesTotal: number;
 }
 
-const SUPABASE_URL =
-  process.env.SUPABASE_URL ||
-  process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  process.env.VITE_SUPABASE_URL ||
-  '';
-const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+export function getSupabaseUrl(): string {
+  return (
+    process.env.SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    ''
+  ).trim();
+}
 
-export const isSupabaseBackendConfigured = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
+export function getSupabaseSecretKey(): string {
+  return (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    ''
+  ).trim();
+}
+
+export function getSupabaseAnonKey(): string {
+  return (
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    ''
+  ).trim();
+}
+
+export function getSupabaseJwksUrl(): string {
+  return resolveJwksUrl(getSupabaseUrl(), process.env.SUPABASE_JWKS_URL);
+}
+
+export function isSupabaseBackendConfigured(): boolean {
+  const secret = getSupabaseSecretKey();
+  return Boolean(getSupabaseUrl() && secret && !secret.startsWith('sb_publishable_'));
+}
+
+export function getPublicSupabaseConfig() {
+  return {
+    supabaseUrl: getSupabaseUrl(),
+    supabasePublishableKey: getSupabaseAnonKey(),
+  };
+}
+
+export function getStorageMode(): 'supabase-postgres' | 'sqlite-local' | 'readonly-fallback' {
+  if (isSupabaseBackendConfigured()) return 'supabase-postgres';
+  if (isSqliteAvailable()) return 'sqlite-local';
+  return 'readonly-fallback';
+}
+
+export function getEnvStatus() {
+  return {
+    database: getStorageMode(),
+    supabaseUrlConfigured: Boolean(getSupabaseUrl()),
+    secretKeyConfigured: Boolean(getSupabaseSecretKey()),
+    publishableKeyConfigured: Boolean(getSupabaseAnonKey()),
+    jwksUrlConfigured: Boolean(getSupabaseJwksUrl()),
+    databaseUrlConfigured: Boolean(process.env.DATABASE_URL?.trim()),
+    adminPasscodeConfigured: Boolean(process.env.ADMIN_PASSCODE),
+    sessionSecretConfigured: Boolean(process.env.SESSION_SECRET),
+  };
+}
+
+export async function getRuntimeDiagnostics() {
+  const base = getEnvStatus();
+  const secretKeyLooksPublishable = getSupabaseSecretKey().startsWith('sb_publishable_');
+  const sb = getSupabaseAdmin();
+  if (!sb) {
+    return {
+      ...base,
+      secretKeyLooksPublishable,
+      supabaseReachable: false,
+      schema0002Ready: isSqliteAvailable(),
+      supabaseDiagnostic: secretKeyLooksPublishable
+        ? 'SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEY starts with sb_publishable_ — replace it with your secret key (sb_secret_... or service_role JWT).'
+        : isSqliteAvailable()
+          ? 'Using local SQLite storage'
+          : 'Supabase server key not configured',
+    };
+  }
+
+  try {
+    const [usersCheck, adminCheck, sessionsCheck] = await Promise.all([
+      sb.from('users').select('id').limit(1),
+      sb.from('admin_credentials').select('id').limit(1),
+      sb.from('sessions').select('token_hash').limit(1),
+    ]);
+
+    const supabaseReachable = !usersCheck.error;
+    const schema0002Ready = supabaseReachable && !adminCheck.error && !sessionsCheck.error;
+    let supabaseDiagnostic = 'ok';
+    if (usersCheck.error) {
+      supabaseDiagnostic = `${usersCheck.error.code || 'SUPABASE_ERROR'}: ${usersCheck.error.message}`;
+    } else if (adminCheck.error || sessionsCheck.error) {
+      const errObj = adminCheck.error || sessionsCheck.error;
+      supabaseDiagnostic = `Migration 0002 / grant pending (${errObj?.code || 'CHECK'}: ${errObj?.message || 'run 0002 SQL migration'})`;
+    }
+
+    return {
+      ...base,
+      secretKeyLooksPublishable,
+      supabaseReachable,
+      schema0002Ready,
+      supabaseDiagnostic,
+    };
+  } catch (err) {
+    return {
+      ...base,
+      secretKeyLooksPublishable,
+      supabaseReachable: false,
+      schema0002Ready: false,
+      supabaseDiagnostic: err instanceof Error ? err.message : 'Supabase check failed',
+    };
+  }
+}
 
 let supabaseAdminClient: SupabaseClient | null = null;
+let supabaseAdminCacheKey = '';
 export function getSupabaseAdmin(): SupabaseClient | null {
-  if (!isSupabaseBackendConfigured) return null;
-  if (!supabaseAdminClient) {
-    supabaseAdminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+  const url = getSupabaseUrl();
+  const key = getSupabaseSecretKey();
+  if (!url || !key || key.startsWith('sb_publishable_')) return null;
+  const cacheKey = `${url}::${key}`;
+  if (!supabaseAdminClient || supabaseAdminCacheKey !== cacheKey) {
+    supabaseAdminClient = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    supabaseAdminCacheKey = cacheKey;
   }
   return supabaseAdminClient;
+}
+
+export function getSupabaseAnon(): SupabaseClient | null {
+  const url = getSupabaseUrl();
+  const key = getSupabaseAnonKey();
+  if (!url || !key) return null;
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }
 
 function parseJsonField<T>(val: unknown, fallback: T): T {
@@ -168,106 +330,136 @@ function hydrateBooking(row: Record<string, unknown>, usePostgresColumns: boolea
 
 let seededOnce = false;
 
+function getDemoUsersSeedRows(now: string) {
+  return [
+    {
+      id: 'usr-aarav-demo',
+      role: 'customer',
+      display_name: 'Aarav S.',
+      email: 'aarav.s@example.in',
+      phone: '+919800000412',
+      password_hash: '',
+      city: 'Jaipur',
+      kyc_status: 'KYC Verified',
+      liveness_completed: false,
+      active_plan_key: 'customer-plus',
+      enquiries_remaining: 4,
+      enquiries_total: 10,
+      created_at: now,
+    },
+    {
+      id: 'usr-aanya-demo',
+      role: 'companion',
+      display_name: 'Aanya S.',
+      email: 'aanya.s@example.in',
+      phone: '+919800000811',
+      password_hash: '',
+      city: 'Jaipur',
+      kyc_status: 'KYC Verified',
+      liveness_completed: true,
+      active_plan_key: 'companion-pro',
+      enquiries_remaining: 200,
+      enquiries_total: 200,
+      created_at: now,
+    },
+  ];
+}
+
 export async function ensureStoreSeeded(): Promise<void> {
   if (seededOnce) return;
   const sb = getSupabaseAdmin();
   if (!sb) {
+    if (!isSqliteAvailable()) {
+      seededOnce = true;
+      return;
+    }
     seedDatabaseIfEmpty();
     seededOnce = true;
     return;
   }
 
   try {
+    const now = new Date().toISOString();
+
+    // Always ensure demo users exist regardless of companions table state
+    const { data: demoExists, error: userErr } = await sb
+      .from('users')
+      .select('id')
+      .eq('id', 'usr-aarav-demo')
+      .maybeSingle();
+
+    if (userErr) {
+      console.warn('[Sathi Store] Supabase users check notice:', userErr.message);
+      return;
+    }
+
+    if (!demoExists) {
+      const { error: userSeedErr } = await sb
+        .from('users')
+        .upsert(getDemoUsersSeedRows(now), { onConflict: 'id' });
+      if (userSeedErr) {
+        console.warn('[Sathi Store] Demo user seed notice:', userSeedErr.message);
+      }
+    }
+
     const { count, error } = await sb
       .from('companions')
       .select('id', { count: 'exact', head: true });
     if (error) {
-      console.warn('[Sathi Store] Supabase seed check skipped:', error.message);
+      console.warn('[Sathi Store] Supabase companions seed check skipped:', error.message);
       return;
     }
 
     if ((count ?? 0) === 0) {
-      const now = new Date().toISOString();
-
-      await sb.from('users').upsert(
-        [
-          {
-            id: 'usr-aarav-demo',
-            role: 'customer',
-            display_name: 'Aarav S.',
-            email: 'aarav.s@example.in',
-            phone: '+919800000412',
-            password_hash: '',
-            city: 'Jaipur',
-            kyc_status: 'KYC Verified',
-            liveness_completed: false,
-            active_plan_key: 'customer-plus',
-            enquiries_remaining: 4,
-            enquiries_total: 10,
-            created_at: now,
-          },
-          {
-            id: 'usr-aanya-demo',
-            role: 'companion',
-            display_name: 'Aanya S.',
-            email: 'aanya.s@example.in',
-            phone: '+919800000811',
-            password_hash: '',
-            city: 'Jaipur',
-            kyc_status: 'KYC Verified',
-            liveness_completed: true,
-            active_plan_key: 'companion-pro',
-            enquiries_remaining: 200,
-            enquiries_total: 200,
-            created_at: now,
-          },
-        ],
-        { onConflict: 'id' }
-      );
-
       for (const c of INITIAL_COMPANIONS) {
-        await sb.from('companions').upsert(
-          {
-            id: c.id,
-            slug: c.slug,
-            owner_user_id: c.id === 'aanya-s' ? 'usr-aanya-demo' : null,
-            status: 'approved',
-            is_demo: true,
-            is_sponsored: c.id === 'pooja-r',
-            accepting_bookings: true,
-            name: c.name,
-            age: c.age,
-            tagline: c.tagline,
-            city: c.city,
-            neighborhood: c.neighborhood,
-            neighborhood_key: c.neighborhoodKey,
-            rating: c.rating,
-            review_count: c.reviewCount,
-            hourly_rate_inr: c.hourlyRate,
-            min_hours: c.minHours,
-            vetting_tier: c.vettingTier,
-            verification_label: c.verificationLabel,
-            languages: c.languages,
-            bio: c.bio,
-            extended_bio: c.extendedBio,
-            interests_json: c.interests,
-            activities_json: c.activities,
-            activity_categories_json: c.activityCategories,
-            preferred_venues_json: c.preferredVenues,
-            avatar: c.avatar,
-            avatar_alt: c.avatarAlt,
-            available_today: c.availableToday,
-            weekend_only: c.weekendOnly,
-            member_since: c.memberSince,
-            completion_rate: c.completionRate,
-            avg_response: c.avgResponse,
-            public_spots_json: c.publicSpots,
-            permitted_activities_json: c.permittedActivities,
-            availability_matrix_json: c.availabilityMatrix,
-            created_at: now,
-          },
-          { onConflict: 'id' }
-        );
+        const coreRow = {
+          id: c.id,
+          slug: c.slug,
+          owner_user_id: c.id === 'aanya-s' ? 'usr-aanya-demo' : null,
+          status: 'approved',
+          is_demo: true,
+          is_sponsored: c.id === 'pooja-r',
+          accepting_bookings: true,
+          name: c.name,
+          age: c.age,
+          tagline: c.tagline,
+          city: c.city,
+          neighborhood: c.neighborhood,
+          neighborhood_key: c.neighborhoodKey,
+          rating: c.rating,
+          review_count: c.reviewCount,
+          hourly_rate_inr: c.hourlyRate,
+          min_hours: c.minHours,
+          vetting_tier: c.vettingTier,
+          verification_label: c.verificationLabel,
+          languages: c.languages,
+          bio: c.bio,
+          extended_bio: c.extendedBio,
+          created_at: now,
+        };
+
+        const fullRow = {
+          ...coreRow,
+          interests_json: c.interests,
+          activities_json: c.activities,
+          activity_categories_json: c.activityCategories,
+          preferred_venues_json: c.preferredVenues,
+          avatar: c.avatar,
+          avatar_alt: c.avatarAlt,
+          available_today: c.availableToday,
+          weekend_only: c.weekendOnly,
+          member_since: c.memberSince,
+          completion_rate: c.completionRate,
+          avg_response: c.avgResponse,
+          public_spots_json: c.publicSpots,
+          permitted_activities_json: c.permittedActivities,
+          availability_matrix_json: c.availabilityMatrix,
+        };
+
+        const { error: compErr } = await sb.from('companions').upsert(fullRow, { onConflict: 'id' });
+        if (compErr && isMissingTableOrColumnError(compErr)) {
+          await sb.from('companions').upsert(coreRow, { onConflict: 'id' });
+        }
       }
 
       await sb.from('saved_profiles').upsert(
@@ -277,37 +469,41 @@ export async function ensureStoreSeeded(): Promise<void> {
 
       for (const b of INITIAL_BOOKINGS) {
         const baseFee = Math.max(0, b.escrowAmount - 177);
-        await sb.from('bookings').upsert(
-          {
-            id: b.id,
-            customer_id: 'usr-aarav-demo',
-            companion_id: b.companionId,
-            companion_name: b.companionName,
-            companion_role: b.companionRole,
-            companion_avatar: b.companionAvatar,
-            companion_rating: b.companionRating,
-            companion_walks: b.companionWalks,
-            activity_title: b.activityTitle,
-            venue_name: b.venueName,
-            venue_area: b.venueArea,
-            date_label: b.dateLabel,
-            time_range: b.timeRange,
-            duration_hours: Math.round(b.durationHours),
-            base_fee_inr: baseFee,
-            platform_fee_inr: 150,
-            gst_fee_inr: 27,
-            escrow_amount_inr: b.escrowAmount,
-            payment_method: 'UPI (Sandbox)',
-            payment_status: b.status === 'past' ? 'settled' : 'authorized_test',
-            status: b.status,
-            remaining_minutes: b.remainingMinutes ?? null,
-            coordinates: b.coordinates ?? null,
-            reviewed: b.reviewed ?? false,
-            idempotency_key: `seed-${b.id}`,
-            created_at: now,
-          },
-          { onConflict: 'id' }
-        );
+        const coreBooking = {
+          id: b.id,
+          customer_id: 'usr-aarav-demo',
+          companion_id: b.companionId,
+          activity_title: b.activityTitle,
+          venue_name: b.venueName,
+          date_label: b.dateLabel,
+          time_range: b.timeRange,
+          duration_hours: Math.round(b.durationHours),
+          base_fee_inr: baseFee,
+          platform_fee_inr: 150,
+          gst_fee_inr: 27,
+          escrow_amount_inr: b.escrowAmount,
+          payment_method: 'UPI (Sandbox)',
+          payment_status: b.status === 'past' ? 'settled' : 'authorized_test',
+          status: b.status,
+          reviewed: b.reviewed ?? false,
+          idempotency_key: `seed-${b.id}`,
+          created_at: now,
+        };
+        const fullBooking = {
+          ...coreBooking,
+          companion_name: b.companionName,
+          companion_role: b.companionRole,
+          companion_avatar: b.companionAvatar,
+          companion_rating: b.companionRating,
+          companion_walks: b.companionWalks,
+          venue_area: b.venueArea,
+          remaining_minutes: b.remainingMinutes ?? null,
+          coordinates: b.coordinates ?? null,
+        };
+        const { error: bkErr } = await sb.from('bookings').upsert(fullBooking, { onConflict: 'id' });
+        if (bkErr && isMissingTableOrColumnError(bkErr)) {
+          await sb.from('bookings').upsert(coreBooking, { onConflict: 'id' });
+        }
       }
 
       for (const m of INITIAL_CHAT_MESSAGES) {
@@ -355,13 +551,55 @@ export async function ensureStoreSeeded(): Promise<void> {
 }
 
 export const store = {
+  async verifyAndSyncSupabaseJwt(
+    token: string,
+    overrides?: { displayName?: string; city?: string }
+  ): Promise<AuthedUser | undefined> {
+    const sb = getSupabaseAdmin();
+    if (!sb) return undefined;
+
+    // 1. Prefer fast local JWKS verification (ES256/RS256) when SUPABASE_JWKS_URL is available
+    const jwksUrl = getSupabaseJwksUrl();
+    const url = getSupabaseUrl();
+    if (jwksUrl && token.includes('.') && token.split('.').length === 3) {
+      const expectedIssuer = url ? `${url.replace(/\/+$/, '')}/auth/v1` : undefined;
+      const verified = await verifySupabaseJwtViaJwks(token, jwksUrl, expectedIssuer);
+      if (verified) {
+        const syntheticAuthUser = {
+          id: verified.sub,
+          email: verified.email,
+          phone: verified.phone,
+          email_confirmed_at: verified.email ? new Date().toISOString() : undefined,
+          phone_confirmed_at: verified.phone ? new Date().toISOString() : undefined,
+          user_metadata: verified.userMetadata || {},
+        } as unknown as SupabaseAuthUser;
+        return this.syncSupabaseAuthUser(syntheticAuthUser, overrides);
+      }
+    }
+
+    // 2. Fallback to Supabase Auth API (handles HS256 or revoked-token introspection)
+    try {
+      const { data: authData } = await sb.auth.getUser(token);
+      if (authData?.user) {
+        return this.syncSupabaseAuthUser(authData.user, overrides);
+      }
+    } catch {
+      return undefined;
+    }
+    return undefined;
+  },
+
   async getAuthenticatedUser(token: string): Promise<AuthedUser | undefined> {
     const sb = getSupabaseAdmin();
     const tokenHash = hashToken(token);
 
+    if (revokedFallbackTokenHashes.has(tokenHash)) {
+      return undefined;
+    }
+
     if (sb) {
-      // 1. Check custom Sathi session token
-      const { data: sess } = await sb
+      // 1. Check custom Sathi session token in DB
+      const { data: sess, error: sessErr } = await sb
         .from('sessions')
         .select('user_id, role, expires_at')
         .eq('token_hash', tokenHash)
@@ -381,11 +619,69 @@ export const store = {
         return u ? toAuthedUser({ ...u, role: sess.role || u.role }) : undefined;
       }
 
-      // 2. Fallback: verify direct Supabase Auth JWT if passed as Bearer token
-      if (token.includes('.') && token.split('.').length === 3) {
-        const { data: authData } = await sb.auth.getUser(token);
-        if (authData?.user) {
-          return this.syncSupabaseAuthUser(authData.user);
+      // 2. Fallback: HMAC-signed stateless token (used safely when migration 0002 sessions table is pending)
+      if (token.startsWith('s1.')) {
+        const claims = verifySignedSessionToken(token, getSessionSecret());
+        if (claims) {
+          if (!sessErr) {
+            // sessions table exists, so a missing row means logged out / expired unless table just didn't have it
+            const { data: u } = await sb
+              .from('users')
+              .select('*')
+              .eq('id', claims.uid)
+              .eq('is_deleted', false)
+              .maybeSingle();
+            if (!u) return undefined;
+          } else {
+            // sessions table does not exist yet (pre-0002)
+            const { data: u } = await sb
+              .from('users')
+              .select('*')
+              .eq('id', claims.uid)
+              .eq('is_deleted', false)
+              .maybeSingle();
+            if (u) return toAuthedUser({ ...u, role: claims.role });
+            return {
+              id: claims.uid,
+              role: claims.role,
+              displayName: claims.name,
+              email: claims.email,
+              phone: '',
+              city: claims.city || 'Jaipur',
+              kycStatus: 'KYC Verified',
+              livenessCompleted: claims.role === 'admin' || claims.role === 'companion',
+              planKey: claims.role === 'companion' ? 'companion-pro' : 'customer-plus',
+              enquiriesRemaining: claims.role === 'admin' ? 100 : 4,
+              enquiriesTotal: claims.role === 'admin' ? 100 : 10,
+            };
+          }
+        }
+      }
+
+      // 3. Fallback: verify direct Supabase Auth JWT (via JWKS or Auth API)
+      if (!token.startsWith('s1.') && token.includes('.') && token.split('.').length === 3) {
+        return this.verifyAndSyncSupabaseJwt(token);
+      }
+      return undefined;
+    }
+
+    if (!isSqliteAvailable()) {
+      if (token.startsWith('s1.')) {
+        const claims = verifySignedSessionToken(token, getSessionSecret());
+        if (claims) {
+          return {
+            id: claims.uid,
+            role: claims.role,
+            displayName: claims.name,
+            email: claims.email,
+            phone: '',
+            city: claims.city || 'Jaipur',
+            kycStatus: 'KYC Verified',
+            livenessCompleted: claims.role === 'admin' || claims.role === 'companion',
+            planKey: claims.role === 'companion' ? 'companion-pro' : 'customer-plus',
+            enquiriesRemaining: claims.role === 'admin' ? 100 : 4,
+            enquiriesTotal: claims.role === 'admin' ? 100 : 10,
+          };
         }
       }
       return undefined;
@@ -419,7 +715,7 @@ export const store = {
       throw new Error('Supabase server credentials are not configured.');
     }
 
-    const { data: existingByAuth } = await sb
+    const { data: existingByAuth, error: authLookupErr } = await sb
       .from('users')
       .select('*')
       .eq('auth_user_id', authUser.id)
@@ -429,6 +725,7 @@ export const store = {
       return toAuthedUser(existingByAuth);
     }
 
+    const supports0002UserCols = !isMissingTableOrColumnError(authLookupErr);
     const email = authUser.email ? authUser.email.toLowerCase() : null;
     const phone = authUser.phone ? normalizePhone(authUser.phone) : null;
 
@@ -439,13 +736,16 @@ export const store = {
         .eq('email', email)
         .maybeSingle();
       if (byEmail) {
-        const { data: updated } = await sb
-          .from('users')
-          .update({ auth_user_id: authUser.id, email_verified: Boolean(authUser.email_confirmed_at) })
-          .eq('id', byEmail.id)
-          .select('*')
-          .single();
-        return toAuthedUser(updated || byEmail);
+        if (supports0002UserCols) {
+          const { data: updated } = await sb
+            .from('users')
+            .update({ auth_user_id: authUser.id, email_verified: Boolean(authUser.email_confirmed_at) })
+            .eq('id', byEmail.id)
+            .select('*')
+            .single();
+          return toAuthedUser(updated || byEmail);
+        }
+        return toAuthedUser(byEmail);
       }
     }
 
@@ -456,13 +756,16 @@ export const store = {
         .eq('phone', phone)
         .maybeSingle();
       if (byPhone) {
-        const { data: updated } = await sb
-          .from('users')
-          .update({ auth_user_id: authUser.id, phone_verified: Boolean(authUser.phone_confirmed_at) })
-          .eq('id', byPhone.id)
-          .select('*')
-          .single();
-        return toAuthedUser(updated || byPhone);
+        if (supports0002UserCols) {
+          const { data: updated } = await sb
+            .from('users')
+            .update({ auth_user_id: authUser.id, phone_verified: Boolean(authUser.phone_confirmed_at) })
+            .eq('id', byPhone.id)
+            .select('*')
+            .single();
+          return toAuthedUser(updated || byPhone);
+        }
+        return toAuthedUser(byPhone);
       }
     }
 
@@ -472,31 +775,50 @@ export const store = {
       String(meta.display_name || meta.full_name || (email ? email.split('@')[0] : '') || 'Sathi Member');
     const city = overrides?.city || String(meta.city || 'Jaipur');
     const id = `usr-${authUser.id.replace(/-/g, '')}`;
+    const coreInsert = {
+      id,
+      role: 'customer',
+      display_name: displayName,
+      email: email || `${id}@phone.sathi.local`,
+      phone: phone || '',
+      password_hash: '',
+      city,
+      kyc_status: 'KYC Verified',
+      liveness_completed: false,
+      active_plan_key: 'customer-free',
+      enquiries_remaining: 2,
+      enquiries_total: 2,
+      created_at: new Date().toISOString(),
+    };
+
+    const payload: Record<string, unknown> = supports0002UserCols
+      ? {
+          ...coreInsert,
+          auth_user_id: authUser.id,
+          email,
+          phone,
+          phone_verified: Boolean(authUser.phone_confirmed_at),
+          email_verified: Boolean(authUser.email_confirmed_at),
+        }
+      : coreInsert;
 
     const { data: created, error } = await sb
       .from('users')
-      .insert({
-        id,
-        auth_user_id: authUser.id,
-        role: 'customer',
-        display_name: displayName,
-        email,
-        phone,
-        password_hash: '',
-        city,
-        kyc_status: 'KYC Verified',
-        liveness_completed: false,
-        phone_verified: Boolean(authUser.phone_confirmed_at),
-        email_verified: Boolean(authUser.email_confirmed_at),
-        active_plan_key: 'customer-free',
-        enquiries_remaining: 2,
-        enquiries_total: 2,
-        created_at: new Date().toISOString(),
-      })
+      .insert(payload)
       .select('*')
       .single();
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (isMissingTableOrColumnError(error)) {
+        const { data: fallbackCreated, error: fbErr } = await sb
+          .from('users')
+          .upsert(coreInsert, { onConflict: 'id' })
+          .select('*')
+          .single();
+        if (!fbErr && fallbackCreated) return toAuthedUser(fallbackCreated);
+      }
+      throw new Error(error.message);
+    }
     return toAuthedUser(created);
   },
 
@@ -504,13 +826,27 @@ export const store = {
     const now = new Date().toISOString();
     const sb = getSupabaseAdmin();
     if (sb) {
-      await sb.from('sessions').insert({
+      const { error } = await sb.from('sessions').insert({
         token_hash: tokenHash,
         user_id: userId,
         role,
         expires_at: expiresAt,
         created_at: now,
       });
+      if (error) {
+        if (isMissingTableOrColumnError(error) || error.code === '23503') {
+          // Graceful pre-0002 or preview fallback: stateless HMAC signature remains enforced on s1.* token
+          console.warn('[Sathi Store] Using signed stateless session fallback:', error.message);
+          return;
+        }
+        throw new Error(
+          `Supabase sessions error (${error.message}). Run supabase/migrations/0002_production_full_schema_and_auth.sql in Supabase SQL Editor.`
+        );
+      }
+      return;
+    }
+    if (!isSqliteAvailable()) {
+      // Signed stateless token fallback when readonly-fallback is active
       return;
     }
     db.prepare(
@@ -520,11 +856,13 @@ export const store = {
 
   async deleteSession(token: string) {
     const tokenHash = hashToken(token);
+    revokedFallbackTokenHashes.add(tokenHash);
     const sb = getSupabaseAdmin();
     if (sb) {
       await sb.from('sessions').delete().eq('token_hash', tokenHash);
       return;
     }
+    if (!isSqliteAvailable()) return;
     db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
   },
 
@@ -549,6 +887,25 @@ export const store = {
         enquiriesTotal: user.enquiriesTotal,
         livenessCompleted: user.livenessCompleted,
         savedCompanionIds: (savedRows || []).map((s) => String(s.companion_id)),
+        token,
+      };
+    }
+
+    if (!isSqliteAvailable()) {
+      return {
+        id: user.id,
+        signedIn: true,
+        role: user.role,
+        name: user.displayName,
+        phone: user.phone,
+        email: user.email,
+        city: user.city,
+        kycStatus: user.kycStatus,
+        planName: 'Sathi Plus',
+        enquiriesRemaining: user.enquiriesRemaining,
+        enquiriesTotal: user.enquiriesTotal,
+        livenessCompleted: user.livenessCompleted,
+        savedCompanionIds: [],
         token,
       };
     }
@@ -582,54 +939,107 @@ export const store = {
     const envConfigured = Boolean(process.env.ADMIN_PASSCODE);
     const sb = getSupabaseAdmin();
     if (sb) {
-      const { data } = await sb.from('admin_credentials').select('id').eq('id', 1).maybeSingle();
-      const dbClaimed = Boolean(data);
+      const { data, error } = await sb
+        .from('admin_credentials')
+        .select('id')
+        .eq('id', 1)
+        .maybeSingle();
+      const dbClaimed = !error && Boolean(data);
       return {
         adminConfigured: envConfigured || dbClaimed,
         source: envConfigured ? ('env' as const) : dbClaimed ? ('claimed' as const) : ('unclaimed' as const),
+        storageReady: !error,
+      };
+    }
+    if (!isSqliteAvailable()) {
+      return {
+        adminConfigured: envConfigured,
+        source: envConfigured ? ('env' as const) : ('unclaimed' as const),
+        storageReady: false,
       };
     }
     const dbClaimed = Boolean(db.prepare('SELECT id FROM admin_credentials WHERE id = 1').get());
     return {
       adminConfigured: envConfigured || dbClaimed,
       source: envConfigured ? ('env' as const) : dbClaimed ? ('claimed' as const) : ('unclaimed' as const),
+      storageReady: true,
     };
   },
 
-  async claimAdmin(email: string, passHash: string) {
+  async claimAdmin(email: string, passHash: string): Promise<AuthedUser> {
     const cleanEmail = email.trim().toLowerCase();
     const now = new Date().toISOString();
     const sb = getSupabaseAdmin();
 
     if (sb) {
-      const { data: existing } = await sb.from('admin_credentials').select('id').eq('id', 1).maybeSingle();
+      const { data: existing, error: lookupError } = await sb
+        .from('admin_credentials')
+        .select('id')
+        .eq('id', 1)
+        .maybeSingle();
+      if (lookupError) {
+        throw new Error(
+          `Supabase table error (${lookupError.message}). Run supabase/migrations/0002_production_full_schema_and_auth.sql in Supabase SQL Editor.`
+        );
+      }
       if (existing) throw new Error('ADMIN_ALREADY_CLAIMED');
 
-      await sb.from('admin_credentials').insert({
+      const { error: credErr } = await sb.from('admin_credentials').insert({
         id: 1,
         email: cleanEmail,
         password_hash: passHash,
         claimed_at: now,
       });
+      if (credErr) throw new Error(credErr.message);
 
-      await sb.from('users').upsert(
-        {
-          id: 'usr-admin-primary',
-          role: 'admin',
-          display_name: 'Trust Administrator',
-          email: cleanEmail,
-          phone: '+918041227788',
-          password_hash: passHash,
-          city: 'Bengaluru',
-          kyc_status: 'KYC Verified',
-          liveness_completed: true,
-          active_plan_key: 'customer-patron',
-          enquiries_remaining: 100,
-          enquiries_total: 100,
-          created_at: now,
-        },
-        { onConflict: 'id' }
-      );
+      const { data: existingUser } = await sb
+        .from('users')
+        .select('*')
+        .eq('email', cleanEmail)
+        .maybeSingle();
+
+      let adminUserRow: Record<string, unknown> | null = null;
+      if (existingUser) {
+        const { data: updated, error: updateErr } = await sb
+          .from('users')
+          .update({
+            role: 'admin',
+            password_hash: passHash,
+            liveness_completed: true,
+            enquiries_remaining: 100,
+            enquiries_total: 100,
+          })
+          .eq('id', existingUser.id)
+          .select('*')
+          .single();
+        if (updateErr) throw new Error(updateErr.message);
+        adminUserRow = updated;
+      } else {
+        const { data: upserted, error: upsertErr } = await sb
+          .from('users')
+          .upsert(
+            {
+              id: 'usr-admin-primary',
+              role: 'admin',
+              display_name: 'Trust Administrator',
+              email: cleanEmail,
+              phone: '+918041227788',
+              password_hash: passHash,
+              city: 'Bengaluru',
+              kyc_status: 'KYC Verified',
+              liveness_completed: true,
+              active_plan_key: 'customer-patron',
+              enquiries_remaining: 100,
+              enquiries_total: 100,
+              created_at: now,
+            },
+            { onConflict: 'id' }
+          )
+          .select('*')
+          .single();
+        if (upsertErr) throw new Error(upsertErr.message);
+        adminUserRow = upserted;
+      }
 
       await sb.from('admin_audit_logs').insert({
         id: `aud-${Date.now()}`,
@@ -641,19 +1051,11 @@ export const store = {
         created_at: now,
       });
 
-      return {
-        id: 'usr-admin-primary',
-        role: 'admin' as UserRole,
-        displayName: 'Trust Administrator',
-        email: cleanEmail,
-        phone: '+918041227788',
-        city: 'Bengaluru',
-        kycStatus: 'KYC Verified',
-        livenessCompleted: true,
-        planKey: 'customer-patron',
-        enquiriesRemaining: 100,
-        enquiriesTotal: 100,
-      };
+      return toAuthedUser(adminUserRow!);
+    }
+
+    if (!isSqliteAvailable()) {
+      throw new Error('STORAGE_UNAVAILABLE');
     }
 
     const existing = db.prepare('SELECT id FROM admin_credentials WHERE id = 1').get();
@@ -665,12 +1067,24 @@ export const store = {
         'INSERT INTO admin_credentials (id, email, password_hash, claimed_at) VALUES (1, ?, ?, ?)'
       ).run(cleanEmail, passHash, now);
 
-      db.prepare(
-        `INSERT OR REPLACE INTO users (
-          id, role, display_name, email, phone, password_hash, city,
-          kyc_status, liveness_completed, active_plan_key, enquiries_remaining, enquiries_total, created_at
-        ) VALUES ('usr-admin-primary', 'admin', 'Trust Administrator', ?, '+91 080 4122-7788', ?, 'Bengaluru', 'KYC Verified', 1, 'customer-patron', 100, 100, ?)`
-      ).run(cleanEmail, passHash, now);
+      const existingByEmail = db
+        .prepare('SELECT * FROM users WHERE LOWER(email) = ?')
+        .get(cleanEmail) as Record<string, unknown> | undefined;
+
+      let adminId = 'usr-admin-primary';
+      if (existingByEmail) {
+        adminId = String(existingByEmail.id);
+        db.prepare(
+          `UPDATE users SET role = 'admin', password_hash = ?, liveness_completed = 1, enquiries_remaining = 100, enquiries_total = 100 WHERE id = ?`
+        ).run(passHash, adminId);
+      } else {
+        db.prepare(
+          `INSERT OR REPLACE INTO users (
+            id, role, display_name, email, phone, password_hash, city,
+            kyc_status, liveness_completed, active_plan_key, enquiries_remaining, enquiries_total, created_at
+          ) VALUES ('usr-admin-primary', 'admin', 'Trust Administrator', ?, '+91 080 4122-7788', ?, 'Bengaluru', 'KYC Verified', 1, 'customer-patron', 100, 100, ?)`
+        ).run(cleanEmail, passHash, now);
+      }
 
       db.prepare(
         `INSERT INTO admin_audit_logs (id, actor_name, action, target_type, target_id, reason, created_at)
@@ -678,29 +1092,23 @@ export const store = {
       ).run(`aud-${Date.now()}`, cleanEmail, now);
 
       db.exec('COMMIT');
+      const finalRow = db.prepare('SELECT * FROM users WHERE id = ?').get(adminId) as Record<string, unknown>;
+      return toAuthedUser(finalRow);
     } catch (err) {
       db.exec('ROLLBACK');
       throw err;
     }
-
-    return {
-      id: 'usr-admin-primary',
-      role: 'admin' as UserRole,
-      displayName: 'Trust Administrator',
-      email: cleanEmail,
-      phone: '+91 080 4122-7788',
-      city: 'Bengaluru',
-      kycStatus: 'KYC Verified',
-      livenessCompleted: true,
-      planKey: 'customer-patron',
-      enquiriesRemaining: 100,
-      enquiriesTotal: 100,
-    };
   },
 
   async verifyAndLoadAdmin(passcode: string, email?: string): Promise<AuthedUser | null> {
     const envPass = process.env.ADMIN_PASSCODE;
     const sb = getSupabaseAdmin();
+    const cleanEmail = email?.trim().toLowerCase() || '';
+
+    if (!sb && !isSqliteAvailable()) {
+      throw new Error('STORAGE_UNAVAILABLE');
+    }
+
     let claimed: { email: string; password_hash: string } | undefined;
 
     if (sb) {
@@ -717,20 +1125,20 @@ export const store = {
     }
 
     let valid = false;
-    let adminEmail = claimed?.email || 'admin@sathi.in';
+    const adminEmail = cleanEmail || claimed?.email || 'admin@sathisarthi.com';
 
     if (envPass) {
       const a = Buffer.from(passcode);
       const b = Buffer.from(envPass);
       valid = a.length === b.length && crypto.timingSafeEqual(a, b);
     } else if (claimed) {
-      const emailOk = !email || email.trim().toLowerCase() === claimed.email.toLowerCase();
+      const emailOk = !cleanEmail || cleanEmail === claimed.email.toLowerCase();
       valid = emailOk && verifyPassword(passcode, claimed.password_hash);
     }
 
-    // Also allow any Supabase/SQLite user explicitly promoted to role='admin' or 'moderator' with password_hash
-    if (!valid && email) {
-      const userRow = await this.findUserRowByIdentifier(email);
+    // Check promoted admin/moderator with local password hash OR Supabase Auth password
+    if (!valid && cleanEmail) {
+      const userRow = await this.findUserRowByIdentifier(cleanEmail);
       if (
         userRow &&
         (userRow.role === 'admin' || userRow.role === 'moderator') &&
@@ -739,60 +1147,126 @@ export const store = {
       ) {
         return toAuthedUser(userRow);
       }
+
+      const sbAnon = getSupabaseAnon();
+      if (sb && sbAnon) {
+        const { data: authData } = await sbAnon.auth.signInWithPassword({
+          email: cleanEmail,
+          password: passcode,
+        });
+        if (authData?.user) {
+          const synced = await this.syncSupabaseAuthUser(authData.user);
+          if (synced.role === 'admin' || synced.role === 'moderator') {
+            return synced;
+          }
+        }
+      }
     }
 
     if (!valid) return null;
 
     const now = new Date().toISOString();
     if (sb) {
-      const { data: existingAdmin } = await sb
+      const existingByEmail = await this.findUserRowByIdentifier(adminEmail);
+      if (existingByEmail) {
+        if (existingByEmail.role !== 'admin') {
+          const { data: promoted } = await sb
+            .from('users')
+            .update({ role: 'admin' })
+            .eq('id', existingByEmail.id)
+            .select('*')
+            .single();
+          if (promoted) return toAuthedUser(promoted);
+        }
+        return toAuthedUser(existingByEmail);
+      }
+
+      const { data: existingPrimary } = await sb
         .from('users')
         .select('*')
         .eq('id', 'usr-admin-primary')
         .maybeSingle();
-      if (existingAdmin) return toAuthedUser(existingAdmin);
+      if (existingPrimary) {
+        if (cleanEmail && String(existingPrimary.email || '').toLowerCase() !== cleanEmail) {
+          const { data: updatedPrimary } = await sb
+            .from('users')
+            .update({ email: cleanEmail, role: 'admin' })
+            .eq('id', 'usr-admin-primary')
+            .select('*')
+            .single();
+          if (updatedPrimary) return toAuthedUser(updatedPrimary);
+        }
+        return toAuthedUser(existingPrimary);
+      }
 
-      await sb.from('users').insert({
-        id: 'usr-admin-primary',
-        role: 'admin',
-        display_name: 'Trust Administrator',
-        email: adminEmail,
-        phone: '+918041227788',
-        password_hash: claimed?.password_hash || hashPassword(passcode),
-        city: 'Bengaluru',
-        kyc_status: 'KYC Verified',
-        liveness_completed: true,
-        active_plan_key: 'customer-patron',
-        enquiries_remaining: 100,
-        enquiries_total: 100,
-        created_at: now,
-      });
-    } else {
-      db.prepare(
-        `INSERT OR IGNORE INTO users (
-          id, role, display_name, email, phone, password_hash, city,
-          kyc_status, liveness_completed, active_plan_key, enquiries_remaining, enquiries_total, created_at
-        ) VALUES ('usr-admin-primary', 'admin', 'Trust Administrator', ?, '+91 080 4122-7788', ?, 'Bengaluru', 'KYC Verified', 1, 'customer-patron', 100, 100, ?)`
-      ).run(adminEmail, claimed?.password_hash || hashPassword(passcode), now);
+      const { data: insertedAdmin, error: insErr } = await sb
+        .from('users')
+        .insert({
+          id: 'usr-admin-primary',
+          role: 'admin',
+          display_name: 'Trust Administrator',
+          email: adminEmail,
+          phone: '+918041227788',
+          password_hash: claimed?.password_hash || hashPassword(passcode),
+          city: 'Bengaluru',
+          kyc_status: 'KYC Verified',
+          liveness_completed: true,
+          active_plan_key: 'customer-patron',
+          enquiries_remaining: 100,
+          enquiries_total: 100,
+          created_at: now,
+        })
+        .select('*')
+        .single();
+      if (insErr) {
+        // Fallback safely if users insert was blocked in pre-migration or partial Supabase state (only after passcode matched)
+        return {
+          id: 'usr-admin-primary',
+          role: 'admin',
+          displayName: 'Trust Administrator',
+          email: adminEmail,
+          phone: '+918041227788',
+          city: 'Bengaluru',
+          kycStatus: 'KYC Verified',
+          livenessCompleted: true,
+          planKey: 'customer-patron',
+          enquiriesRemaining: 100,
+          enquiriesTotal: 100,
+        };
+      }
+      return toAuthedUser(insertedAdmin);
     }
 
-    return {
-      id: 'usr-admin-primary',
-      role: 'admin',
-      displayName: 'Trust Administrator',
-      email: adminEmail,
-      phone: '+91 080 4122-7788',
-      city: 'Bengaluru',
-      kycStatus: 'KYC Verified',
-      livenessCompleted: true,
-      planKey: 'customer-patron',
-      enquiriesRemaining: 100,
-      enquiriesTotal: 100,
-    };
+    const existingByEmail = db
+      .prepare('SELECT * FROM users WHERE LOWER(email) = ?')
+      .get(adminEmail) as Record<string, unknown> | undefined;
+    if (existingByEmail) {
+      if (existingByEmail.role !== 'admin') {
+        db.prepare(`UPDATE users SET role = 'admin' WHERE id = ?`).run(String(existingByEmail.id));
+        existingByEmail.role = 'admin';
+      }
+      return toAuthedUser(existingByEmail);
+    }
+
+    db.prepare(
+      `INSERT OR IGNORE INTO users (
+        id, role, display_name, email, phone, password_hash, city,
+        kyc_status, liveness_completed, active_plan_key, enquiries_remaining, enquiries_total, created_at
+      ) VALUES ('usr-admin-primary', 'admin', 'Trust Administrator', ?, '+91 080 4122-7788', ?, 'Bengaluru', 'KYC Verified', 1, 'customer-patron', 100, 100, ?)`
+    ).run(adminEmail, claimed?.password_hash || hashPassword(passcode), now);
+
+    const row = db
+      .prepare(`SELECT * FROM users WHERE id = 'usr-admin-primary'`)
+      .get() as Record<string, unknown>;
+    return toAuthedUser(row);
   },
 
   async getDemoUser(preset: 'customer' | 'companion'): Promise<AuthedUser | null> {
     const targetId = preset === 'companion' ? 'usr-aanya-demo' : 'usr-aarav-demo';
+    const fallbackDemo = toAuthedUser(
+      getDemoUsersSeedRows(new Date().toISOString()).find((r) => r.id === targetId)!
+    );
+
     const sb = getSupabaseAdmin();
     if (sb) {
       const { data } = await sb
@@ -801,12 +1275,23 @@ export const store = {
         .eq('id', targetId)
         .eq('is_deleted', false)
         .maybeSingle();
-      return data ? toAuthedUser(data) : null;
+      if (data) return toAuthedUser(data);
+
+      // Auto-seed demo user on demand if missing
+      const seedRow = getDemoUsersSeedRows(new Date().toISOString()).find((r) => r.id === targetId)!;
+      const { data: inserted } = await sb
+        .from('users')
+        .upsert(seedRow, { onConflict: 'id' })
+        .select('*')
+        .maybeSingle();
+      return inserted ? toAuthedUser(inserted) : fallbackDemo;
     }
+
+    if (!isSqliteAvailable()) return fallbackDemo;
     const row = db
       .prepare('SELECT * FROM users WHERE id = ? AND is_deleted = 0')
       .get(targetId) as Record<string, unknown> | undefined;
-    return row ? toAuthedUser(row) : null;
+    return row ? toAuthedUser(row) : fallbackDemo;
   },
 
   async findUserRowByIdentifier(identifier: string): Promise<Record<string, unknown> | undefined> {
@@ -833,6 +1318,8 @@ export const store = {
         .maybeSingle();
       return data || undefined;
     }
+
+    if (!isSqliteAvailable()) return undefined;
 
     const rows = db
       .prepare('SELECT * FROM users WHERE is_deleted = 0')
@@ -861,6 +1348,10 @@ export const store = {
     const now = new Date().toISOString();
     const userId = `usr-${crypto.randomBytes(6).toString('hex')}`;
     const sb = getSupabaseAdmin();
+
+    if (!sb && !isSqliteAvailable()) {
+      throw new Error('STORAGE_UNAVAILABLE');
+    }
 
     if (sb) {
       if (cleanEmail) {
@@ -964,8 +1455,9 @@ export const store = {
         .from('companions')
         .select('id', { count: 'exact', head: true })
         .eq('status', 'approved');
-      return count ?? 0;
+      return count ?? INITIAL_COMPANIONS.length;
     }
+    if (!isSqliteAvailable()) return INITIAL_COMPANIONS.length;
     return (
       db.prepare(`SELECT COUNT(*) AS count FROM companions WHERE status = 'approved'`).get() as {
         count: number;
@@ -981,6 +1473,10 @@ export const store = {
         .select('slug, created_at')
         .eq('status', 'approved');
       return (data || []) as { slug: string; created_at: string }[];
+    }
+    if (!isSqliteAvailable()) {
+      const now = new Date().toISOString();
+      return INITIAL_COMPANIONS.map((c) => ({ slug: c.slug, created_at: now }));
     }
     return db
       .prepare(`SELECT slug, created_at FROM companions WHERE status = 'approved'`)
@@ -1009,10 +1505,13 @@ export const store = {
         if (!revMap.has(cid)) revMap.set(cid, []);
         revMap.get(cid)!.push(r);
       }
-      return (compRows || []).map((row) =>
+      if (!compRows || compRows.length === 0) return INITIAL_COMPANIONS;
+      return compRows.map((row) =>
         hydrateCompanion(row, revMap.get(String(row.id)) || [], true)
       );
     }
+
+    if (!isSqliteAvailable()) return INITIAL_COMPANIONS;
 
     const rows = db
       .prepare(`SELECT * FROM companions WHERE status = 'approved' ORDER BY vetting_tier DESC, rating DESC`)
@@ -1037,7 +1536,9 @@ export const store = {
         .eq('status', 'approved')
         .or(`slug.eq.${slugOrId},id.eq.${slugOrId}`)
         .maybeSingle();
-      if (!row) return null;
+      if (!row) {
+        return INITIAL_COMPANIONS.find((c) => c.slug === slugOrId || c.id === slugOrId) || null;
+      }
       const { data: revRows } = await sb
         .from('reviews')
         .select('*')
@@ -1045,6 +1546,10 @@ export const store = {
         .eq('boundary_flagged', false)
         .order('created_at', { ascending: false });
       return hydrateCompanion(row, revRows || [], true);
+    }
+
+    if (!isSqliteAvailable()) {
+      return INITIAL_COMPANIONS.find((c) => c.slug === slugOrId || c.id === slugOrId) || null;
     }
 
     const row = db
@@ -1885,6 +2390,8 @@ export const store = {
         active: Boolean(p.active),
       }));
     }
+
+    if (!isSqliteAvailable()) return INITIAL_SUBSCRIPTION_PLANS;
 
     const rows = db
       .prepare('SELECT * FROM subscription_plans WHERE active = 1 ORDER BY monthly_price_inr ASC')

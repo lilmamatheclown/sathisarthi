@@ -1,11 +1,13 @@
-import React, { useMemo, useState } from 'react';
-import { BookingDraft, Companion } from '../../types/sathi';
+import React, { useEffect, useMemo, useState } from 'react';
+import { calculateBookingQuote } from '../../domain/marketplaceRules';
+import { BookingDraft, Companion, PaymentConfig } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 
 interface CompanionProfileProps {
   companion: Companion;
   isSaved: boolean;
+  paymentConfig?: PaymentConfig;
   onBack: () => void;
   onToggleSave: (companionId: string) => void;
   onProceedToCheckout: (draft: BookingDraft) => void;
@@ -15,29 +17,39 @@ interface CompanionProfileProps {
 export const CompanionProfile: React.FC<CompanionProfileProps> = ({
   companion,
   isSaved,
+  paymentConfig,
   onBack,
   onToggleSave,
   onProceedToCheckout,
   onToast,
 }) => {
+  const effectiveMinHours = Math.max(companion.minHours, paymentConfig?.minBookingHours ?? 2);
   const [selectedActivityTitle, setSelectedActivityTitle] = useState(
     companion.permittedActivities[0]?.title || companion.activities[0] || 'Heritage & Architectural Walk'
   );
   const [selectedDate, setSelectedDate] = useState('Sat, Dec 06, 2026');
   const [selectedStartTime, setSelectedStartTime] = useState('03:30 PM');
-  const [durationHours, setDurationHours] = useState<number>(Math.max(2, companion.minHours));
+  const [durationHours, setDurationHours] = useState<number>(effectiveMinHours);
   const [selectedVenue, setSelectedVenue] = useState(
     companion.publicSpots[0]?.name || companion.preferredVenues[0] || 'Caffé Palladio'
   );
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
+  useEffect(() => {
+    setDurationHours((prev) => Math.max(prev, effectiveMinHours));
+  }, [effectiveMinHours]);
+
+  const platformFeeInr = paymentConfig?.platformFeeInr ?? 150;
+  const gstPercent = paymentConfig?.gstPercent ?? 18;
+
   const pricing = useMemo(() => {
-    const baseFee = companion.hourlyRate * durationHours;
-    const platformFee = 150;
-    const gstFee = Math.round(platformFee * 0.18);
-    const totalEscrow = baseFee + platformFee + gstFee;
-    return { baseFee, platformFee, gstFee, totalEscrow };
-  }, [companion.hourlyRate, durationHours]);
+    return calculateBookingQuote(
+      companion.hourlyRate,
+      durationHours,
+      platformFeeInr,
+      gstPercent
+    );
+  }, [companion.hourlyRate, durationHours, platformFeeInr, gstPercent]);
 
   const handleBookNow = () => {
     onProceedToCheckout({
@@ -47,7 +59,10 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
       durationHours,
       startTime: selectedStartTime,
       venueName: selectedVenue,
-      ...pricing,
+      baseFee: pricing.baseFee,
+      platformFee: pricing.platformFee,
+      gstFee: pricing.gstFee,
+      totalEscrow: pricing.totalEscrow,
     });
   };
 
@@ -126,10 +141,10 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
       {/* Duration Buttons */}
       <div>
         <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
-          Session Duration (Min {companion.minHours} hrs)
+          Session Duration (Min {effectiveMinHours} hrs)
         </label>
         <div className="grid grid-cols-3 gap-2">
-          {[2, 3, 4].map((hrs) => (
+          {[effectiveMinHours, effectiveMinHours + 1, effectiveMinHours + 2].map((hrs) => (
             <button
               key={hrs}
               type="button"
@@ -181,7 +196,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
           </span>
         </div>
         <div className="flex justify-between text-xs text-on-surface-variant">
-          <span>GST (18% on platform fee)</span>
+          <span>GST ({gstPercent}% on platform fee)</span>
           <span className="font-bold text-on-surface tabular-nums">
             ₹{pricing.gstFee}
           </span>
@@ -190,7 +205,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
           <span className="text-xs font-extrabold text-on-surface">
             Total Escrow Lock
           </span>
-          <span className="text-lg font-extrabold text-primary tabular-nums">
+          <span className="text-lg font-extrabold text-primary-ink tabular-nums">
             ₹{pricing.totalEscrow.toLocaleString('en-IN')}
           </span>
         </div>
@@ -230,8 +245,8 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
             onClick={() => onToggleSave(companion.id)}
             className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors ${
               isSaved
-                ? 'bg-primary-fixed/50 border-primary text-primary'
-                : 'bg-surface-container-lowest border-outline-variant/40 text-on-surface-variant hover:text-primary'
+                ? 'bg-primary-fixed/50 border-primary text-primary-ink'
+                : 'bg-surface-container-lowest border-outline-variant/40 text-on-surface-variant hover:text-primary-ink'
             }`}
           >
             <Icon name="favorite" filled={isSaved} className="text-[16px]" />
@@ -243,7 +258,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
               navigator.clipboard?.writeText(window.location.href).catch(() => {});
               onToast(`${companion.name}'s profile link copied.`, 'teal');
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface-variant hover:text-primary"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface-variant hover:text-primary-ink"
           >
             <Icon name="share" className="text-[16px]" />
             Share Profile
@@ -287,18 +302,18 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                   <h1 className="text-2xl md:text-[28px] font-extrabold text-on-surface tracking-tight">
                     {companion.name}, {companion.age}
                   </h1>
-                  <p className="text-sm font-bold text-primary mt-0.5">
+                  <p className="text-sm font-bold text-primary-ink mt-0.5">
                     {companion.tagline}
                   </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-on-surface-variant">
                   <span className="flex items-center gap-1 font-semibold text-on-surface">
-                    <Icon name="location_on" className="text-primary text-[16px]" />
+                    <Icon name="location_on" className="text-primary-ink text-[16px]" />
                     {companion.neighborhood}
                   </span>
                   <span className="flex items-center gap-1 font-bold text-on-surface tabular-nums">
-                    <Icon name="star" filled className="text-amber-500 text-[16px]" />
+                    <Icon name="star" filled className="text-amber-500 dark:text-amber-400 text-[16px]" />
                     {companion.rating.toFixed(2)} ({companion.reviewCount} reviews)
                   </span>
                   <span className="flex items-center gap-1">
@@ -320,7 +335,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                     <div className="text-[10px] font-bold uppercase text-outline">
                       Completion
                     </div>
-                    <div className="text-xs font-extrabold text-tertiary tabular-nums">
+                    <div className="text-xs font-extrabold text-tertiary-ink tabular-nums">
                       {companion.completionRate}
                     </div>
                   </div>
@@ -370,7 +385,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                   Click any available green slot to auto-populate your escrow booking panel.
                 </p>
               </div>
-              <span className="text-[11px] font-bold text-tertiary bg-tertiary-fixed/50 px-2.5 py-1 rounded-lg self-start">
+              <span className="text-[11px] font-bold text-on-tertiary-fixed bg-tertiary-fixed/60 px-2.5 py-1 rounded-lg self-start">
                 Daylight & Evening Public Windows
               </span>
             </div>
@@ -459,7 +474,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-xl bg-surface-container-lowest border border-outline-variant/35 flex items-center justify-center text-primary">
+                        <div className="w-8 h-8 rounded-xl bg-surface-container-lowest border border-outline-variant/35 flex items-center justify-center text-primary-ink">
                           <Icon name={act.icon} className="text-[18px]" />
                         </div>
                         <span className="text-xs font-extrabold text-on-surface">
@@ -526,13 +541,13 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                       <div className="text-xs font-extrabold text-on-surface">
                         {spot.name}
                       </div>
-                      <div className="text-[11px] font-semibold text-primary">
+                      <div className="text-[11px] font-semibold text-primary-ink">
                         {spot.area}
                       </div>
                       <p className="text-[11px] text-on-surface-variant line-clamp-2">
                         {spot.description}
                       </p>
-                      <div className="text-[10px] font-bold text-tertiary pt-1 flex items-center gap-1">
+                      <div className="text-[10px] font-bold text-tertiary-ink pt-1 flex items-center gap-1">
                         <Icon name="verified" className="text-[12px]" />
                         {spot.safetyNote}
                       </div>
@@ -549,7 +564,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
               <h2 className="text-base font-extrabold text-on-surface">
                 Verified Post-Meetup Reviews
               </h2>
-              <span className="text-xs font-extrabold text-tertiary tabular-nums">
+              <span className="text-xs font-extrabold text-tertiary-ink tabular-nums">
                 ★ {companion.rating.toFixed(2)} ({companion.reviewCount} total)
               </span>
             </div>
@@ -581,7 +596,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-xs font-bold text-amber-600 tabular-nums">
+                        <div className="text-xs font-bold text-amber-600 dark:text-amber-300 tabular-nums">
                           {'★'.repeat(rev.rating)}
                         </div>
                         <div className="text-[10px] text-outline">{rev.date}</div>
@@ -604,7 +619,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
       </div>
 
       {/* Mobile Sticky Booking Bar (compact <=68px) */}
-      <div className="lg:hidden fixed bottom-16 inset-x-0 z-30 bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant/40 px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg">
+      <div className="lg:hidden fixed bottom-16 inset-x-0 z-30 bg-surface-container-lowest/95 dark:bg-[#1a1817]/95 backdrop-blur-md border-t border-outline-variant/40 px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg">
         <div>
           <div className="text-sm font-extrabold text-on-surface tabular-nums">
             ₹{pricing.totalEscrow.toLocaleString('en-IN')}{' '}
@@ -612,7 +627,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
               ({durationHours}h escrow)
             </span>
           </div>
-          <div className="text-[10px] text-tertiary font-bold truncate max-w-[180px]">
+          <div className="text-[10px] text-tertiary-ink font-bold truncate max-w-[180px]">
             {selectedDate} • {selectedStartTime}
           </div>
         </div>

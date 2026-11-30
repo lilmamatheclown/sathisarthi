@@ -18,7 +18,9 @@ export interface BookingQuote {
 
 export function calculateBookingQuote(
   hourlyRate: number,
-  durationHours: number
+  durationHours: number,
+  platformFeeInr = 150,
+  gstPercent = 18
 ): BookingQuote {
   const safeRate = Math.round(Number(hourlyRate));
   const safeHours = Number(durationHours);
@@ -31,8 +33,9 @@ export function calculateBookingQuote(
   }
 
   const baseFee = Math.round(safeRate * safeHours);
-  const platformFee = 150;
-  const gstFee = Math.round(platformFee * 0.18);
+  const platformFee = Math.max(0, Math.round(Number(platformFeeInr) || 0));
+  const safeGstPct = Math.max(0, Math.min(28, Number(gstPercent) || 0));
+  const gstFee = Math.round(platformFee * (safeGstPct / 100));
   const totalEscrow = baseFee + platformFee + gstFee;
 
   return {

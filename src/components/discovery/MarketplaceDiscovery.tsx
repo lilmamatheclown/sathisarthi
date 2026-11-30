@@ -35,8 +35,8 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [selectedNeighborhoods, setSelectedNeighborhoods] = useState<string[]>([]);
   const [selectedActivity, setSelectedActivity] = useState<string>('All');
-  const [minVettingTier, setMinVettingTier] = useState<number>(2);
-  const [maxHourlyRate, setMaxHourlyRate] = useState<number>(1500);
+  const [minVettingTier, setMinVettingTier] = useState<number>(1);
+  const [maxHourlyRate, setMaxHourlyRate] = useState<number>(5000);
   const [availableTodayOnly, setAvailableTodayOnly] = useState(false);
   const [weekendOnly, setWeekendOnly] = useState(false);
   const [selectedLanguage, setSelectedLanguage] = useState<string>('All');
@@ -87,8 +87,8 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   const resetFilters = () => {
     setSelectedNeighborhoods([]);
     setSelectedActivity('All');
-    setMinVettingTier(2);
-    setMaxHourlyRate(1500);
+    setMinVettingTier(1);
+    setMaxHourlyRate(5000);
     setAvailableTodayOnly(false);
     setWeekendOnly(false);
     setSelectedLanguage('All');
@@ -104,13 +104,13 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold text-on-surface flex items-center gap-2">
-          <Icon name="tune" className="text-primary text-[18px]" />
+          <Icon name="tune" className="text-primary-ink text-[18px]" />
           Discovery Filters
         </h3>
         <button
           type="button"
           onClick={resetFilters}
-          className="text-xs font-bold text-primary hover:underline"
+          className="text-xs font-bold text-primary-ink hover:underline"
         >
           Reset All
         </button>
@@ -193,8 +193,9 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
         <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2.5">
           Minimum Verification Tier
         </p>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-4 gap-1.5">
           {[
+            { tier: 1, label: 'All' },
             { tier: 2, label: 'Tier 2+' },
             { tier: 3, label: 'Tier 3+' },
             { tier: 4, label: 'Tier 4' },
@@ -223,7 +224,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
             Max Hourly Honorarium
           </p>
-          <span className="tabular-nums text-xs font-extrabold text-primary">
+          <span className="tabular-nums text-xs font-extrabold text-primary-ink">
             ₹{maxHourlyRate.toLocaleString('en-IN')}/hr
           </span>
         </div>
@@ -231,7 +232,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
           type="range"
           aria-label="Maximum hourly honorarium"
           min={500}
-          max={2500}
+          max={5000}
           step={50}
           value={maxHourlyRate}
           onChange={(e) => setMaxHourlyRate(Number(e.target.value))}
@@ -239,8 +240,8 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
         />
         <div className="flex justify-between text-[10px] text-outline font-semibold tabular-nums mt-1">
           <span>₹500</span>
-          <span>₹1,500</span>
           <span>₹2,500</span>
+          <span>₹5,000</span>
         </div>
       </div>
 
@@ -280,7 +281,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               onClick={() => setSelectedLanguage(lang)}
               className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
                 selectedLanguage === lang
-                  ? 'bg-on-surface text-white border-on-surface'
+                  ? 'bg-on-surface text-surface border-on-surface'
                   : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:bg-surface-container'
               }`}
             >
@@ -295,8 +296,10 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   return (
     <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-12 space-y-6">
       {/* Discovery Hero Strip */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#fff5f2] via-surface-container-lowest to-[#eefaf8] border border-outline-variant/40 p-6 md:p-8 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#fff5f2] via-surface-container-lowest to-[#eefaf8] dark:from-[#261614] dark:via-[#1a1817] dark:to-[#102523] border border-outline-variant/40 dark:border-outline-variant/60 p-6 md:p-8 shadow-sm dark:shadow-[0_14px_36px_rgba(0,0,0,0.45)]">
+        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/10 dark:bg-primary/15 blur-3xl" />
+        <div className="pointer-events-none absolute left-1/3 -bottom-24 h-72 w-72 rounded-full bg-tertiary/10 dark:bg-tertiary/15 blur-3xl" />
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="max-w-2xl space-y-2.5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-tertiary-fixed/70 text-on-tertiary-fixed text-xs font-bold">
               <Icon name="verified_user" filled className="text-[15px]" />
@@ -304,7 +307,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
             </div>
             <h1 className="text-[26px] md:text-[32px] leading-[1.18] font-extrabold tracking-tight text-on-surface">
               Discover Approved Platonic Companions in{' '}
-              <span className="text-primary">{selectedCity}</span>
+              <span className="text-primary-ink">{selectedCity}</span>
             </h1>
             <p className="text-sm text-on-surface-variant leading-relaxed">
               Filter verified hosts for heritage walks, cafe chats, and public cultural
@@ -314,9 +317,9 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
         </div>
 
         {/* Search & City Bar */}
-        <div className="mt-6 bg-surface-container-lowest rounded-2xl border border-outline-variant/50 p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2 shadow-sm">
+        <div className="relative z-10 mt-6 bg-surface-container-lowest rounded-2xl border border-outline-variant/50 p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2 shadow-sm">
           <div className="flex items-center gap-2 px-3 py-2 bg-surface-container-low rounded-xl md:w-56">
-            <Icon name="location_city" className="text-primary text-[18px]" />
+            <Icon name="location_city" className="text-primary-ink text-[18px]" />
             <select
               aria-label="Select City Hub"
               value={selectedCity}
@@ -348,7 +351,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                className="text-xs font-semibold text-outline hover:text-primary"
+                className="text-xs font-semibold text-outline hover:text-primary-ink"
               >
                 Clear
               </button>
@@ -365,13 +368,13 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               Filters
             </button>
 
-            <div className="flex items-center bg-surface-container-low p-1 rounded-xl border border-outline-variant/30">
+            <div className="flex items-center bg-surface-container-low p-1 rounded-xl border border-outline-variant/30 shrink-0">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 whitespace-nowrap transition-colors ${
                   viewMode === 'grid'
-                    ? 'bg-surface-container-lowest text-primary shadow-xs'
+                    ? 'bg-surface-container-lowest text-primary-ink shadow-xs'
                     : 'text-on-surface-variant'
                 }`}
               >
@@ -381,9 +384,9 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               <button
                 type="button"
                 onClick={() => setViewMode('map')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 whitespace-nowrap transition-colors ${
                   viewMode === 'map'
-                    ? 'bg-surface-container-lowest text-primary shadow-xs'
+                    ? 'bg-surface-container-lowest text-primary-ink shadow-xs'
                     : 'text-on-surface-variant'
                 }`}
               >
@@ -395,13 +398,13 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
         </div>
 
         {/* Activity Strip */}
-        <div className="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <div className="relative z-10 mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           <button
             type="button"
             onClick={() => setSelectedActivity('All')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors min-h-[36px] ${
               selectedActivity === 'All'
-                ? 'bg-on-surface text-white'
+                ? 'bg-on-surface text-surface'
                 : 'bg-surface-container-lowest/90 border border-outline-variant/40 text-on-surface-variant hover:border-primary/40'
             }`}
           >
@@ -442,7 +445,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 {filteredCompanions.length}
               </span>{' '}
               approved companions in{' '}
-              <span className="font-bold text-primary">{selectedCity}</span>
+              <span className="font-bold text-primary-ink">{selectedCity}</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -465,7 +468,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
 
           {filteredCompanions.length === 0 ? (
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-10 text-center space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-primary-fixed/40 text-primary flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-primary-fixed/40 text-primary-ink flex items-center justify-center mx-auto">
                 <Icon name="search_off" className="text-[24px]" />
               </div>
               <h3 className="text-base font-bold text-on-surface">
@@ -485,21 +488,21 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
             </div>
           ) : viewMode === 'map' ? (
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 relative rounded-2xl overflow-hidden border border-outline-variant/40 bg-[#f2efe8] min-h-[380px] flex flex-col justify-between p-4">
+              <div className="lg:col-span-7 relative rounded-2xl overflow-hidden border border-outline-variant/40 bg-[#f2efe8] dark:bg-[#191715] min-h-[380px] flex flex-col justify-between p-4">
                 <svg
                   viewBox="0 0 600 380"
-                  className="absolute inset-0 w-full h-full opacity-80"
+                  className="absolute inset-0 w-full h-full opacity-85"
                   aria-label={`${selectedCity} Public Companion Zones Map`}
                 >
-                  <rect width="600" height="380" fill="#f3efe7" />
-                  <path d="M 40 90 Q 220 40 360 140 T 560 110" stroke="#d8d1c5" strokeWidth="12" fill="none" />
-                  <path d="M 80 310 Q 260 220 420 260 T 570 220" stroke="#d8d1c5" strokeWidth="10" fill="none" />
-                  <circle cx="290" cy="185" r="78" fill="#9cf2e8" fillOpacity="0.28" stroke="#006860" strokeDasharray="5 5" />
+                  <rect width="600" height="380" className="fill-[#f3efe7] dark:fill-[#1d1a18]" />
+                  <path d="M 40 90 Q 220 40 360 140 T 560 110" className="stroke-[#d8d1c5] dark:stroke-[#38322e]" strokeWidth="12" fill="none" />
+                  <path d="M 80 310 Q 260 220 420 260 T 570 220" className="stroke-[#d8d1c5] dark:stroke-[#38322e]" strokeWidth="10" fill="none" />
+                  <circle cx="290" cy="185" r="78" className="fill-[#9cf2e8]/30 dark:fill-[#10443e]/45 stroke-[#006860] dark:stroke-[#62e2d4]" strokeDasharray="5 5" />
                 </svg>
 
                 <div className="relative z-10 flex items-center justify-between">
                   <span className="px-3 py-1.5 rounded-xl bg-surface-container-lowest/95 border border-outline-variant/40 text-xs font-bold text-on-surface shadow-xs flex items-center gap-1.5">
-                    <Icon name="radar" className="text-tertiary text-[16px]" />
+                    <Icon name="radar" className="text-tertiary-ink text-[16px]" />
                     {selectedCity} Public Meetup Districts
                   </span>
                 </div>
@@ -554,7 +557,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                         <h3 className="text-lg font-extrabold text-on-surface">
                           {activeMapCompanion.name}
                         </h3>
-                        <p className="text-xs font-semibold text-primary">
+                        <p className="text-xs font-semibold text-primary-ink">
                           {activeMapCompanion.tagline}
                         </p>
                         <p className="text-xs text-on-surface-variant mt-1">
@@ -614,7 +617,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                           type="button"
                           aria-label={isSaved ? `Unsave ${comp.name}` : `Save ${comp.name}`}
                           onClick={() => onToggleSave(comp.id)}
-                          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-primary flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+                          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 dark:bg-surface-container/90 text-primary-ink flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
                         >
                           <Icon name="favorite" filled={isSaved} className="text-[18px]" />
                         </button>
@@ -638,10 +641,10 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
 
                       <div className="p-4 space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-bold text-primary truncate">{comp.tagline}</p>
+                          <p className="text-xs font-bold text-primary-ink truncate">{comp.tagline}</p>
                           <div className="flex items-center gap-1 shrink-0">
                             {comp.isSponsored && (
-                              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 text-[10px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 dark:bg-amber-950/80 dark:text-amber-200 dark:border dark:border-amber-700/40 text-[10px] font-bold">
                                 Sponsored
                               </span>
                             )}

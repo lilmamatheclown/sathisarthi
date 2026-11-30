@@ -60,13 +60,13 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
   return (
     <div className="max-w-6xl mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-14 space-y-8">
       {/* Emergency Banner */}
-      <div className="bg-[#fff1ef] border border-error/30 rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[#fff1ef] dark:bg-[#2a1514] border border-error/30 dark:border-error-ink/40 rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-2xl bg-error text-white flex items-center justify-center shrink-0">
             <Icon name="emergency" filled className="text-[20px]" />
           </div>
           <div>
-            <h2 className="text-sm font-extrabold text-error">
+            <h2 className="text-sm font-extrabold text-error-ink">
               Immediate Danger? Dial National Police (112) or Women’s Helpline (1091)
             </h2>
             <p className="text-xs text-on-surface-variant mt-0.5">
@@ -88,7 +88,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
       {mode === 'how-it-works' && (
         <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-8 shadow-xs space-y-6">
           <div className="max-w-2xl space-y-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
               How Sathi Works • 4 Safety-Engineered Steps
             </span>
             <h1 className="text-2xl md:text-3xl font-extrabold text-on-surface">
@@ -132,10 +132,10 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
                 className="bg-surface-container-low rounded-2xl border border-outline-variant/35 p-4 space-y-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-primary tabular-nums">
+                  <span className="text-xs font-extrabold text-primary-ink tabular-nums">
                     STEP {card.step}
                   </span>
-                  <Icon name={card.icon} className="text-tertiary text-[20px]" />
+                  <Icon name={card.icon} className="text-tertiary-ink text-[20px]" />
                 </div>
                 <h3 className="text-sm font-extrabold text-on-surface">{card.title}</h3>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
@@ -226,7 +226,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
 
           {/* Statutory Grievance Officer Card */}
           <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-3">
-            <div className="flex items-center gap-2 text-tertiary text-xs font-extrabold uppercase tracking-wider">
+            <div className="flex items-center gap-2 text-tertiary-ink text-xs font-extrabold uppercase tracking-wider">
               <Icon name="policy" className="text-[18px]" />
               Statutory Redressal (IT Rules 2021 & DPDP Act 2023)
             </div>
@@ -235,7 +235,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
                 <div className="font-extrabold text-on-surface">
                   Ms. Radhika Menon
                 </div>
-                <div className="text-primary font-semibold">
+                <div className="text-primary-ink font-semibold">
                   Resident Grievance Officer
                 </div>
                 <p className="text-on-surface-variant">
@@ -247,7 +247,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
                 <div className="font-extrabold text-on-surface">
                   Mr. Rajeshwar Meena
                 </div>
-                <div className="text-tertiary font-semibold">
+                <div className="text-tertiary-ink font-semibold">
                   Nodal Law Enforcement & Data Officer
                 </div>
                 <p className="text-on-surface-variant">
