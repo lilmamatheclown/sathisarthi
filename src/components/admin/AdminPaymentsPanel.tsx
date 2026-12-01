@@ -3,6 +3,7 @@ import { sathiApi } from '../../api/client';
 import { PaymentConfig } from '../../types/sathi';
 import { buildUpiPaymentUri, DEFAULT_PAYMENT_CONFIG } from '../../utils/marketplaceConfig';
 import { Icon } from '../common/Icon';
+import { SathiInlineLoader } from '../common/BrandLogo';
 import { QrCodeSvg } from '../common/QrCodeSvg';
 
 interface AdminPaymentsPanelProps {
@@ -52,8 +53,8 @@ export const AdminPaymentsPanel: React.FC<AdminPaymentsPanelProps> = ({
 
   if (loading) {
     return (
-      <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 text-xs text-on-surface-variant">
-        Loading payment & QR configuration...
+      <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 flex items-center justify-center">
+        <SathiInlineLoader label="Loading payment & QR configuration..." compact />
       </div>
     );
   }

@@ -3,6 +3,8 @@ export type AppRoute =
   | 'explore'
   | 'city'
   | 'activity'
+  | 'about'
+  | 'venues'
   | 'profile'
   | 'checkout'
   | 'operations'
@@ -27,8 +29,7 @@ export type OperationsSubTab =
   | 'saved-profiles'
   | 'companion-dashboard'
   | 'safety-chat'
-  | 'verification'
-  | 'notifications';
+  | 'verification';
 
 export type AdminSubTab =
   | 'moderation'
@@ -223,9 +224,6 @@ export interface SubscriptionPlan {
   enquiriesLimit: number;
   features: string[];
   active: boolean;
-  description?: string;
-  commissionNote?: string;
-  sortOrder?: number;
 }
 
 export interface SupportTicketRecord {
@@ -262,14 +260,10 @@ export interface PaymentConfig {
   qrEnabled: boolean;
   cardEnabled: boolean;
   netbankingEnabled: boolean;
-  bankTransferEnabled: boolean;
-  payAtVenueEnabled: boolean;
-  planPaymentsEnabled: boolean;
   upiMerchantId: string;
   upiMerchantName: string;
   qrImageUrl: string;
   qrCaption: string;
-  bankAccountDetails: string;
   paymentInstructions: string;
   escrowBannerText: string;
   platformFeeInr: number;
@@ -283,9 +277,9 @@ export type PopupType = 'announcement' | 'promo' | 'safety_alert' | 'event' | 'p
 export type PopupThemeTone = 'terracotta' | 'teal' | 'obsidian' | 'amber' | 'glass';
 export type PopupLayout = 'center_modal' | 'bottom_sheet' | 'top_banner' | 'corner_toast';
 export type PopupAudience = 'all' | 'guests' | 'signed_in' | 'customers' | 'companions';
-export type PopupTriggerMode = 'immediate' | 'delay' | 'exit_intent' | 'scroll_50';
+export type PopupTriggerMode = 'immediate' | 'delay' | 'exit_intent';
 export type PopupFrequency = 'every_visit' | 'once_per_session' | 'once_per_day' | 'once_ever';
-export type PopupCtaAction = 'route' | 'external_url' | 'open_auth' | 'whatsapp' | 'dismiss';
+export type PopupCtaAction = 'route' | 'external_url' | 'open_auth' | 'dismiss';
 
 export interface AdminPopup {
   id: string;
@@ -297,10 +291,6 @@ export interface AdminPopup {
   themeTone: PopupThemeTone;
   layout: PopupLayout;
   imageUrl: string;
-  promoCode?: string;
-  accentColor?: string;
-  maxWidth?: 'sm' | 'md' | 'lg';
-  showBackdrop?: boolean;
   ctaLabel: string;
   ctaActionType: PopupCtaAction;
   ctaTarget: string;
@@ -320,17 +310,14 @@ export interface AdminPopup {
   updatedAt: string;
 }
 
-export type BuiltinNotificationTypeKey =
+export type NotificationTypeKey =
   | 'booking_confirmed'
   | 'booking_cancelled'
   | 'meetup_live_checkin'
   | 'sos_safety_alert'
-  | 'companion_moderation'
   | 'admin_broadcast'
   | 'payment_qr_update'
   | 'plan_upgraded';
-
-export type NotificationTypeKey = BuiltinNotificationTypeKey | (string & {});
 
 export type NotificationPriority = 'normal' | 'important' | 'urgent';
 
@@ -344,9 +331,6 @@ export interface NotificationRule {
   priority: NotificationPriority;
   titleTemplate: string;
   bodyTemplate: string;
-  ctaLabel?: string;
-  ctaRoute?: string;
-  isCustom?: boolean;
 }
 
 export interface NotificationConfig {
@@ -354,7 +338,6 @@ export interface NotificationConfig {
   whatsappProvider: 'click_to_whatsapp' | 'webhook' | 'cloud_api';
   whatsappBusinessNumber: string;
   whatsappWebhookUrl: string;
-  whatsappWebhookAuth?: string;
   whatsappDefaultCountryCode: string;
   rules: NotificationRule[];
   updatedAt?: string;
@@ -390,7 +373,6 @@ export interface WhatsAppDispatchLog {
 }
 
 export interface MarketplacePublicConfig {
-  version: string;
   paymentConfig: PaymentConfig;
   activePopups: AdminPopup[];
   whatsappBusinessNumber: string;

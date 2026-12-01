@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PRICING_BANNER_URL } from '../../data/sathiData';
+import { SATHI_VECTORS } from '../../data/vectorIllustrations';
 import { SubscriptionPlan } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
@@ -25,15 +25,15 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
       {/* Hero Banner */}
       <section className="relative rounded-3xl overflow-hidden border border-outline-variant/40 bg-surface-container-lowest shadow-xs grid grid-cols-1 md:grid-cols-12">
         <div className="md:col-span-7 p-6 md:p-8 space-y-4">
-          <span className="px-3 py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-xs font-extrabold">
-            Transparent Platonic Membership
-          </span>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">
-            Safety-First Companionship Plans with Zero Hidden Charges
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+            Simple &amp; Transparent Membership Plans
+          </p>
+          <h1 className="font-display text-2xl md:text-3xl font-extrabold text-on-surface tracking-tight">
+            Clear Plans for Friendly Hangouts &amp; Companion Hosts — Zero Hidden Fees
           </h1>
           <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
-            Subscriptions fund verification tooling, 24/7 SOS response, and safe
-            in-app coordination. Cancel anytime in 1 click.
+            Every plan includes 100% public-venue bookings, masked phone numbers, and
+            1-click cancellation anytime — bilkul simple pricing.
           </p>
 
           {/* Audience & Billing Toggles */}
@@ -99,9 +99,9 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
           </div>
         </div>
 
-        <div className="md:col-span-5 h-52 md:h-auto overflow-hidden">
+        <div className="md:col-span-5 h-52 md:h-auto overflow-hidden bg-surface-container-low">
           <SafeImage
-            src={PRICING_BANNER_URL}
+            src={SATHI_VECTORS.heroHangout}
             alt="Friends sharing conversation over coffee at a public sunlit cafe"
             fallbackText="Sathi Membership"
             className="w-full h-full object-cover"

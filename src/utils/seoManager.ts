@@ -33,6 +33,10 @@ export function buildRoutePath(state: RouteSeoState): string {
     }
     case 'activity':
       return `/activities/${state.activitySlug || 'heritage-walks'}`;
+    case 'about':
+      return '/about';
+    case 'venues':
+      return '/venues';
     case 'profile':
       return state.companion ? `/companions/${state.companion.slug}` : '/companions';
     case 'checkout':
@@ -73,9 +77,9 @@ function setMetaTag(selector: string, attrName: 'name' | 'property', key: string
 }
 
 export function applySeoMetadata(state: RouteSeoState): void {
-  let title = 'Sathi (सार्थी) — Strictly Platonic Companionship Marketplace India';
+  let title = 'Sathi (सार्थी) — Rent a Verified Boyfriend or Girlfriend | Platonic Hangouts India';
   let description =
-    'Discover 18+ KYC-verified platonic companions across Jaipur, Delhi NCR, Bengaluru & Mumbai for heritage walks, cafe chats, and cultural events.';
+    'Book a friendly, 18+ ID-verified Boyfriend or Girlfriend companion for coffee, movies, shopping & weddings in 100% public places across India. Zero dating drama.';
   let noindex = false;
   let extraSchema: Record<string, unknown> | null = null;
 
@@ -122,6 +126,14 @@ export function applySeoMetadata(state: RouteSeoState): void {
     title = 'How Sathi Works — Public Venues & Safety Protocol | Sathi';
     description =
       'Learn how Sathi enforces 18+ verification, public-only meetups, moderated chat, and transparent bookings.';
+  } else if (state.route === 'about') {
+    title = 'About Sathi (सार्थी) — India’s Verified Platonic Companionship Platform';
+    description =
+      'Why Sathi built a strictly platonic, 18+ KYC-verified Boyfriend & Girlfriend social hangout platform for public cafés, movies, malls & events across India.';
+  } else if (state.route === 'venues') {
+    title = 'Safe Public Venues Directory Across India | Sathi';
+    description =
+      'Browse vetted cafés, bookstores, cinemas, bazaars, and reception hubs across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune & Ahmedabad.';
   } else if (state.route === 'safety-support' || state.route === 'faq') {
     title = 'Safety Center, FAQs & Grievance Redressal | Sathi';
     description =
@@ -193,6 +205,7 @@ export function applySeoMetadata(state: RouteSeoState): void {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'Sathi (सार्थी)',
+    logo: `${window.location.origin}/pwa-512x512.png`,
     description:
       'Strictly platonic, public-venue-only social companionship marketplace in India.',
     url: window.location.origin,

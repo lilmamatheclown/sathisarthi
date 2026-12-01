@@ -1,25 +1,47 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import QRCode from 'qrcode';
 import {
-  ACTIVITY_SEO_GUIDES,
   BLOG_ARTICLES,
   CITY_SEO_GUIDES,
 } from '../../data/cmsContent';
-import { TRUST_CAFE_URL } from '../../data/sathiData';
+import { CITY_HUBS, SUPPORT_FAQS } from '../../data/sathiData';
+import { SATHI_VECTORS } from '../../data/vectorIllustrations';
+import { VERIFIED_MEMBER_STORIES } from '../../data/venuesData';
+import {
+  calculateBookingQuote,
+  CompanionStylePreference,
+  filterAndSortCompanions,
+  inferCompanionStyle,
+} from '../../domain/marketplaceRules';
+import {
+  HANGOUT_SERVICES_CATALOG,
+  HOST_SUCCESS_STORIES,
+  resolveIndianPincode,
+} from '../../domain/pincodeLookup';
 import {
   AppRoute,
   BlogArticle,
   CityHub,
   Companion,
+  PaymentConfig,
   SubscriptionPlan,
 } from '../../types/sathi';
+import { DEFAULT_PAYMENT_CONFIG } from '../../utils/marketplaceConfig';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
+import { PWAInstallButton } from '../pwa/PWAControls';
 
 interface HomePageProps {
   companions: Companion[];
   plans: SubscriptionPlan[];
   savedIds: string[];
+  paymentConfig?: PaymentConfig;
   onNavigate: (route: AppRoute) => void;
+  onExploreWithFilters?: (opts: {
+    city?: CityHub;
+    companionStyle?: CompanionStylePreference;
+    activity?: string;
+  }) => void;
   onSelectCityPage: (city: CityHub) => void;
   onSelectActivityPage: (slug: string) => void;
   onOpenProfile: (companion: Companion) => void;
@@ -27,226 +49,876 @@ interface HomePageProps {
   onOpenBlog: (article?: BlogArticle) => void;
 }
 
+const SCENARIO_CARDS = [
+  {
+    id: 'Cafe Chats',
+    slug: 'cafe-chats',
+    title: 'Coffee, Chai & Real Talks',
+    hinglish: 'Akele cafe jaane ka mood nahi? Ek interesting saathi ke saath baatein karo.',
+    description:
+      'Unwind at open cafes or book corners with someone who actually listens — great for city newcomers, remote workers, and weekend chill.',
+    image: SATHI_VECTORS.heroHangout,
+    alt: 'Illustration of two friends talking warmly over coffee at an Indian outdoor cafe',
+    meta: 'Cafes & Book Corners · 2–3 hrs',
+  },
+  {
+    id: 'Movie & Theatre',
+    slug: 'movie-and-theatre',
+    title: 'Movies, Standup & Theatre',
+    hinglish: 'Dost busy hain par Friday show miss nahi karna? Movie buddy book karo.',
+    description:
+      'Go to multiplexes, live comedy clubs, or cultural auditoriums together — each person pays their own ticket directly, zero awkwardness.',
+    image: SATHI_VECTORS.movieCinema,
+    alt: 'Illustration of friends heading into a retro art cinema lobby with tickets',
+    meta: 'Cinemas & Plays · 2.5–3.5 hrs',
+  },
+  {
+    id: 'Bazaar Sourcing',
+    slug: 'bazaar-sourcing',
+    title: 'Shopping & City Exploring',
+    hinglish: 'Local markets, malls ya new neighbourhood ghoomo ek trusted local friend ke saath.',
+    description:
+      'Explore Johari Bazaar, Colaba Causeway, or Indiranagar streets with honest local help — no tourist traps, no pushy sales pressure.',
+    image: SATHI_VECTORS.shoppingBuddy,
+    alt: 'Illustration of two young adults walking cheerfully through a Jaipur shopping arcade',
+    meta: 'Malls & Bazaars · Daylight Hours',
+  },
+  {
+    id: 'Wedding Plus-One',
+    slug: 'wedding-plus-one',
+    title: 'Wedding & Event Plus-One',
+    hinglish: 'Shaadi, reception ya office party mein dignified plus-one chahiye? Sorted.',
+    description:
+      'Attend family receptions, college reunions, or formal dinners with a well-spoken, courteous platonic companion who fits right in.',
+    image: SATHI_VECTORS.weddingPlusOne,
+    alt: 'Illustration of two well-dressed guests smiling in a festive Indian wedding courtyard',
+    meta: 'Public Events & Banquets · 3–4 hrs',
+  },
+] as const;
+
+const COMPARISON_ROWS = [
+  {
+    topic: 'Core Purpose',
+    sathi: 'Friendly platonic companion (Boyfriend / Girlfriend style hangout for coffee, movies & events)',
+    dating: 'Endless swiping for romance or hookups',
+    matrimony: 'Family biodata & marriage proposals',
+  },
+  {
+    topic: 'Where You Meet',
+    sathi: '100% Public Places Only — Cafes, Malls, Cinemas & Wedding Halls',
+    dating: 'Unchecked private spots & risky blind meets',
+    matrimony: 'Formal living room interviews with relatives',
+  },
+  {
+    topic: 'Time & Certainty',
+    sathi: 'Instant verified slot booking — zero ghosting or wasted weeks',
+    dating: 'Weeks of small talk & last-minute flakes',
+    matrimony: 'Months of awkward back-and-forth calls',
+  },
+  {
+    topic: 'Safety & Privacy',
+    sathi: 'Govt ID + 3D Liveness check, masked phone numbers & Live SOS hub',
+    dating: 'Unverified selfies & spam bots',
+    matrimony: 'Personal numbers & family addresses exposed',
+  },
+];
+
+const MOOD_PRESETS = [
+  {
+    id: 'All',
+    label: 'Any Hangout',
+    icon: 'explore',
+    prompt: 'Akele bore ho rahe ho? Pick coffee, movies, city walks, or events — 100% public spots.',
+  },
+  {
+    id: 'Cafe Chats',
+    label: 'Chai & Deep Talks',
+    icon: 'coffee',
+    prompt: 'Quiet open café table, warm chai/coffee, aur real non-judgmental conversation.',
+  },
+  {
+    id: 'Movie & Theatre',
+    label: 'Friday Movie Buddy',
+    icon: 'theaters',
+    prompt: 'Multiplex film ya comedy show saath dekho — zero awkwardness, each buys own ticket.',
+  },
+  {
+    id: 'Bazaar Sourcing',
+    label: 'Shopping Partner',
+    icon: 'shopping_bag',
+    prompt: 'Local malls ya heritage bazaars ghoomo ek honest local friend ke saath.',
+  },
+  {
+    id: 'Wedding Plus-One',
+    label: 'Shaadi Plus-One',
+    icon: 'celebration',
+    prompt: 'Family shaadi, reception ya office party mein dignified, well-spoken platonic guest.',
+  },
+] as const;
+
 export const HomePage: React.FC<HomePageProps> = ({
   companions,
   plans,
   savedIds,
+  paymentConfig = DEFAULT_PAYMENT_CONFIG,
   onNavigate,
+  onExploreWithFilters,
   onSelectCityPage,
-  onSelectActivityPage,
   onOpenProfile,
   onToggleSave,
   onOpenBlog,
 }) => {
-  const featured = companions.slice(0, 4);
+  const [heroStyle, setHeroStyle] = useState<CompanionStylePreference>('all');
+  const [estStyle, setEstStyle] = useState<CompanionStylePreference>('girlfriend');
+  const [estCity, setEstCity] = useState<CityHub>('Jaipur');
+  const [estHours, setEstHours] = useState<number>(2);
+  const [estMood, setEstMood] = useState<string>('All');
+  const [openFaqIndex, setOpenFaqIndex] = useState<number>(0);
+  const [pinInput, setPinInput] = useState<string>('');
+  const [checkedPin, setCheckedPin] = useState<string>('302001');
+  const [mobileQrDataUrl, setMobileQrDataUrl] = useState<string>('');
+
+  useEffect(() => {
+    let active = true;
+    const targetUrl =
+      typeof window !== 'undefined' && window.location?.origin
+        ? window.location.origin
+        : 'https://sathisarthi.vercel.app';
+    QRCode.toDataURL(targetUrl, {
+      width: 200,
+      margin: 1,
+      color: { dark: '#1c1816', light: '#ffffff' },
+    })
+      .then((url) => {
+        if (active) setMobileQrDataUrl(url);
+      })
+      .catch(() => {
+        // Ignore non-browser QR fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const pinResolution = useMemo(() => {
+    if (!checkedPin) return null;
+    return resolveIndianPincode(checkedPin);
+  }, [checkedPin]);
+
+  const handlePinLookup = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCheckedPin(pinInput);
+  };
+
+  const featuredCompanions = useMemo(() => {
+    const filtered = filterAndSortCompanions(companions, {
+      companionStyle: heroStyle,
+      sortBy: 'recommended',
+    });
+    return filtered.slice(0, 4);
+  }, [companions, heroStyle]);
+
+  const estimatorMatches = useMemo(() => {
+    const cityAndMood = filterAndSortCompanions(companions, {
+      city: estCity,
+      companionStyle: estStyle,
+      activity: estMood === 'All' ? undefined : estMood,
+      sortBy: 'recommended',
+    });
+    if (cityAndMood.length > 0) return cityAndMood.slice(0, 3);
+    const cityFiltered = filterAndSortCompanions(companions, {
+      city: estCity,
+      companionStyle: estStyle,
+      sortBy: 'recommended',
+    });
+    if (cityFiltered.length > 0) return cityFiltered.slice(0, 3);
+    return filterAndSortCompanions(companions, {
+      companionStyle: estStyle,
+      sortBy: 'recommended',
+    }).slice(0, 3);
+  }, [companions, estCity, estStyle, estMood]);
+
+  const primaryEstimateCompanion = estimatorMatches[0] || companions[0];
+  const estimateQuote = useMemo(() => {
+    if (!primaryEstimateCompanion) return null;
+    try {
+      return calculateBookingQuote(
+        primaryEstimateCompanion.hourlyRate,
+        estHours,
+        paymentConfig.platformFeeInr,
+        paymentConfig.gstPercent
+      );
+    } catch {
+      return calculateBookingQuote(850, estHours, paymentConfig.platformFeeInr, paymentConfig.gstPercent);
+    }
+  }, [primaryEstimateCompanion, estHours, paymentConfig.platformFeeInr, paymentConfig.gstPercent]);
+
+  const goExplore = (opts: {
+    city?: CityHub;
+    companionStyle?: CompanionStylePreference;
+    activity?: string;
+  }) => {
+    if (onExploreWithFilters) {
+      onExploreWithFilters(opts);
+    } else {
+      onNavigate('explore');
+    }
+  };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-16 space-y-12">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#fff5f2] via-surface-container-lowest to-[#edf9f7] dark:from-[#261614] dark:via-[#1a1817] dark:to-[#102523] border border-outline-variant/40 dark:border-outline-variant/60 p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-sm dark:shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/10 dark:bg-primary/15 blur-3xl" />
-        <div className="pointer-events-none absolute -left-20 -bottom-24 h-72 w-72 rounded-full bg-tertiary/10 dark:bg-tertiary/15 blur-3xl" />
-        <div className="lg:col-span-7 space-y-5 relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-tertiary-fixed/70 text-on-tertiary-fixed text-xs font-extrabold">
-            <Icon name="verified_user" filled className="text-[16px]" />
-            <span>18+ Only • Strictly Platonic • Public Venues Mandatory</span>
+    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-4 md:pt-6 pb-24 md:pb-16 space-y-12 md:space-y-14">
+      {/* Mobile Native Quick-Action Snap Rail */}
+      <div className="md:hidden -mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar sathi-snap-rail">
+        {[
+          { label: 'Girlfriend Buddies', icon: 'favorite', action: () => goExplore({ companionStyle: 'girlfriend' }) },
+          { label: 'Boyfriend Buddies', icon: 'shield_lock', action: () => goExplore({ companionStyle: 'boyfriend' }) },
+          { label: 'Safe Venues', icon: 'storefront', action: () => onNavigate('venues') },
+          { label: 'About Sathi', icon: 'verified_user', action: () => onNavigate('about') },
+          { label: 'Pricing Plans', icon: 'payments', action: () => onNavigate('pricing') },
+        ].map((chip) => (
+          <button
+            key={chip.label}
+            type="button"
+            onClick={chip.action}
+            className="sathi-snap-item sathi-press shrink-0 px-3.5 py-2.5 rounded-2xl bg-surface-container-lowest border border-outline-variant/45 text-xs font-bold text-on-surface flex items-center gap-1.5 shadow-xs min-h-[42px]"
+          >
+            <Icon name={chip.icon} className="text-primary-ink text-[15px]" />
+            <span className="whitespace-nowrap">{chip.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* 1. Asymmetric Editorial Hero Split */}
+      <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch shadow-xs">
+        <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
+          <div className="space-y-4">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-tertiary-ink flex items-center gap-2">
+              <Icon name="verified_user" filled className="text-[15px]" />
+              <span>18+ KYC Verified · 100% Platonic · Public Venues Only</span>
+            </p>
+
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[46px] font-extrabold leading-[1.1] tracking-tight text-on-surface">
+              Rent a Verified{' '}
+              <span className="text-primary-ink">Boyfriend or Girlfriend</span> for
+              Coffee, Movies &amp; Events
+            </h1>
+
+            <p className="text-sm md:text-base text-on-surface-variant leading-relaxed max-w-2xl">
+              Akele café, movie, shopping ya shaadi jaane ka mood nahi? Book a friendly,
+              ID-verified social companion across India in minutes —{' '}
+              <strong className="font-bold text-on-surface">
+                sirf respectful company aur achhi conversations, bilkul zero dating drama ya
+                matrimony pressure.
+              </strong>
+            </p>
           </div>
 
-          <h1 className="text-3xl md:text-[42px] leading-[1.15] font-extrabold tracking-tight text-on-surface">
-            Trusted Social Companionship for{' '}
-            <span className="text-primary-ink">Walks, Coffee & Culture</span> Across India
-          </h1>
+          {/* Interactive Style Switcher + Primary Actions */}
+          <div className="space-y-4 pt-1">
+            <div className="space-y-2">
+              <span className="block text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
+                Who would you like to hang out with today?
+              </span>
+              <div
+                role="group"
+                aria-label="Choose companion preference"
+                className="inline-flex flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/40"
+              >
+                {[
+                  { id: 'all' as const, label: 'All Verified Companions', icon: 'users' },
+                  { id: 'girlfriend' as const, label: 'Girlfriend / Female Friend', icon: 'favorite' },
+                  { id: 'boyfriend' as const, label: 'Boyfriend / Male Friend', icon: 'shield_lock' },
+                ].map((opt) => {
+                  const active = heroStyle === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setHeroStyle(opt.id)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors duration-75 min-h-[38px] ${
+                        active
+                          ? 'bg-primary text-white shadow-xs'
+                          : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                      }`}
+                    >
+                      <Icon name={opt.icon} className="text-[15px]" />
+                      <span>{opt.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-          <p className="text-sm md:text-base text-on-surface-variant leading-relaxed max-w-2xl">
-            Discover vetted architects, book lovers, theatre buffs, and local city guides
-            for strictly platonic social meetups in pre-approved public cafes, galleries,
-            and heritage districts—with transparent rates and privacy-first protection.
-          </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => goExplore({ companionStyle: heroStyle })}
+                className="sathi-press px-6 py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-sm transition-colors flex items-center gap-2 min-h-[48px] whitespace-nowrap"
+              >
+                <Icon name="explore" className="text-[18px]" />
+                <span>
+                  {heroStyle === 'girlfriend'
+                    ? 'Browse Girlfriend Companions'
+                    : heroStyle === 'boyfriend'
+                      ? 'Browse Boyfriend Companions'
+                      : 'Explore Verified Companions'}
+                </span>
+                <Icon name="arrow_forward" className="text-[17px]" />
+              </button>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={() => onNavigate('explore')}
-              className="px-6 py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-md transition-colors flex items-center gap-2 min-h-[48px]"
-            >
-              <Icon name="explore" className="text-[18px]" />
-              Explore Companions
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('onboarding')}
-              className="px-6 py-3.5 rounded-2xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/60 text-on-surface text-sm font-extrabold transition-colors flex items-center gap-2 min-h-[48px]"
-            >
-              <Icon name="person_add" className="text-primary-ink text-[18px]" />
-              Become a Companion
-            </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('onboarding')}
+                className="sathi-press px-5 py-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-on-surface text-sm font-bold transition-colors flex items-center gap-2 min-h-[48px] whitespace-nowrap"
+              >
+                <Icon name="person_add" className="text-primary-ink text-[18px]" />
+                <span>Earn as a Companion Host</span>
+              </button>
+            </div>
+
+            <p className="text-[11px] text-on-surface-variant flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>DigiLocker Govt ID &amp; 3D Liveness checks</span>
+              <span>·</span>
+              <span>Phone numbers never shared publicly</span>
+              <span>·</span>
+              <span>Starts at ₹500/hr in 6 metro cities</span>
+            </p>
           </div>
-
-          <p className="text-[11px] text-on-surface-variant">
-            Verification badges describe completed point-in-time checks and do not
-            guarantee personal safety. Always meet in open public venues.
-          </p>
         </div>
 
-        <div className="lg:col-span-5 relative z-10">
-          <div className="rounded-3xl overflow-hidden border border-outline-variant/40 dark:border-outline-variant/60 shadow-md dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] bg-surface-container-lowest">
-            <SafeImage
-              src={TRUST_CAFE_URL}
-              alt="Platonic cafe conversation between verified companions in a sunlit courtyard"
-              fallbackText="Sathi Public Meetup"
-              className="w-full h-64 md:h-72 object-cover"
-            />
-            <div className="p-4 flex items-center justify-between gap-3 bg-surface-container-lowest">
+        <div className="lg:col-span-5 flex flex-col">
+          <div className="flex-1 rounded-3xl overflow-hidden border border-outline-variant/45 bg-surface-container-low flex flex-col justify-between">
+            <div className="relative aspect-[16/9] lg:aspect-auto lg:flex-1 bg-surface-container overflow-hidden">
+              <SafeImage
+                src={SATHI_VECTORS.heroHangout}
+                alt="Editorial vector illustration of two friendly companions talking happily over coffee at a public outdoor Indian cafe"
+                fallbackText="Sathi Public Cafe Hangout"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="p-4 md:p-5 bg-surface-container-lowest border-t border-outline-variant/35 flex items-center justify-between gap-3">
               <div>
                 <div className="text-xs font-extrabold text-on-surface">
-                  Daylight & Public Spaces Only
+                  Real Conversations, Zero Awkwardness
                 </div>
-                <div className="text-[11px] text-on-surface-variant">
-                  Phone numbers & home coordinates never shared publicly
+                <div className="text-[11px] text-on-surface-variant mt-0.5">
+                  Public cafés, cinemas, malls &amp; events · Checked-in GPS safety
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-bold shrink-0">
-                Sample Preview
-              </span>
+              <button
+                type="button"
+                onClick={() => onNavigate('how-it-works')}
+                className="text-xs font-extrabold text-tertiary-ink hover:underline whitespace-nowrap shrink-0"
+              >
+                How Safety Works →
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Activity Categories */}
-      <section className="space-y-4">
-        <div className="flex items-end justify-between gap-4">
+      {/* 2. Everyday Scenarios Grid with Bespoke Responsive Vector Art */}
+      <section className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl md:text-2xl font-extrabold text-on-surface">
-              Permitted Platonic Activity Categories
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+              Zero Confusion · Clear Purpose
+            </p>
+            <h2 className="font-display text-2xl md:text-[28px] font-extrabold text-on-surface mt-1">
+              When Can You Book a Sathi Companion?
             </h2>
-            <p className="text-xs md:text-sm text-on-surface-variant">
-              Every meetup is scoped to transparent public social activities
+            <p className="text-xs md:text-sm text-on-surface-variant mt-1">
+              Real-life everyday moments where genuine, respectful company makes your day better.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => onNavigate('explore')}
-            className="text-xs font-bold text-primary-ink hover:underline shrink-0"
+            onClick={() => goExplore({})}
+            className="text-xs font-extrabold text-primary-ink hover:underline whitespace-nowrap self-start sm:self-auto"
           >
-            Browse All Filters →
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {ACTIVITY_SEO_GUIDES.map((act) => (
-            <button
-              key={act.slug}
-              type="button"
-              onClick={() => onSelectActivityPage(act.slug)}
-              className="text-left bg-surface-container-lowest hover:border-primary/50 rounded-2xl border border-outline-variant/40 p-5 transition-all shadow-xs space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-on-surface">{act.title}</h3>
-                <Icon name="arrow_forward" className="text-primary-ink text-[18px]" />
-              </div>
-              <p className="text-xs text-on-surface-variant leading-relaxed">
-                {act.description}
-              </p>
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {/* Featured Approved Companions */}
-      <section className="space-y-4">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl md:text-2xl font-extrabold text-on-surface">
-                Approved Companion Profiles
-              </h2>
-              <span className="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-[10px] font-bold">
-                Controlled Demo Profiles
-              </span>
-            </div>
-            <p className="text-xs md:text-sm text-on-surface-variant">
-              Only moderated, publish-consented listings appear in discovery
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('explore')}
-            className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold"
-          >
-            View All ({companions.length})
+            See All Categories →
           </button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {featured.map((comp) => {
+          {SCENARIO_CARDS.map((card) => (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => goExplore({ activity: card.id })}
+              className="sathi-card-interactive group text-left rounded-3xl bg-surface-container-lowest border border-outline-variant/45 hover:border-primary/60 overflow-hidden shadow-xs hover:shadow-md flex flex-col justify-between"
+            >
+              <div>
+                <div className="aspect-[4/3] w-full overflow-hidden bg-surface-container-low border-b border-outline-variant/30">
+                  <SafeImage
+                    src={card.image}
+                    alt={card.alt}
+                    fallbackText={card.title}
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                  />
+                </div>
+                <div className="p-4 space-y-1.5">
+                  <div className="text-[11px] font-semibold text-tertiary-ink">
+                    {card.meta}
+                  </div>
+                  <h3 className="text-sm font-extrabold text-on-surface group-hover:text-primary-ink transition-colors">
+                    {card.title}
+                  </h3>
+                  <p className="text-xs font-semibold text-on-surface leading-snug">
+                    “{card.hinglish}”
+                  </p>
+                  <p className="text-xs text-on-surface-variant leading-relaxed">
+                    {card.description}
+                  </p>
+                </div>
+              </div>
+              <div className="px-4 py-3 border-t border-outline-variant/30 flex items-center justify-between text-xs font-bold text-primary-ink">
+                <span>Find Companion</span>
+                <Icon name="arrow_forward" className="text-[16px] group-hover:translate-x-0.5 transition-transform" />
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* All 10 Social Hangout & Lifestyle Services Matrix */}
+        <div className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-5 md:p-7 space-y-4 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-primary-ink">
+                10 Everyday Social Services · Honest Hourly INR Rates
+              </p>
+              <h3 className="font-display text-xl md:text-2xl font-extrabold text-on-surface mt-0.5">
+                Har Vibe Ke Liye Verified Companion — Pick Your Exact Hangout
+              </h3>
+            </div>
+            <span className="text-xs text-on-surface-variant">
+              Tap any service to open pre-filtered verified hosts
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {HANGOUT_SERVICES_CATALOG.map((svc) => (
+              <button
+                key={svc.id}
+                type="button"
+                data-testid={`service-card-${svc.id}`}
+                onClick={() => goExplore({ activity: svc.activityCategory })}
+                className="sathi-card-interactive group text-left rounded-2xl bg-surface-container-low/75 hover:bg-surface-container border border-outline-variant/35 hover:border-primary/50 p-4 flex flex-col justify-between gap-3 transition-colors"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="w-9 h-9 rounded-xl bg-primary/12 text-primary-ink flex items-center justify-center">
+                      <Icon name={svc.icon} className="text-[18px]" />
+                    </div>
+                    <span className="font-mono text-[11px] font-bold text-tertiary-ink tabular-nums">
+                      {svc.durationLabel}
+                    </span>
+                  </div>
+                  <h4 className="text-xs font-extrabold text-on-surface group-hover:text-primary-ink transition-colors leading-snug">
+                    {svc.title}
+                  </h4>
+                  <p className="text-[11px] text-on-surface-variant leading-relaxed line-clamp-2">
+                    {svc.hinglish}
+                  </p>
+                </div>
+
+                <div className="pt-2.5 border-t border-outline-variant/30 flex items-center justify-between gap-1 text-[11px]">
+                  <span className="font-mono font-extrabold text-on-surface tabular-nums">
+                    {svc.rateRangeInr}
+                  </span>
+                  <span className="font-bold text-primary-ink group-hover:translate-x-0.5 transition-transform">
+                    Book →
+                  </span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Interactive Live Hangout Budget Estimator + Instant Companion Preview */}
+      <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-8 shadow-xs space-y-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+              Interactive Hangout Planner
+            </p>
+            <h2 className="font-display text-2xl md:text-[28px] font-extrabold text-on-surface mt-1">
+              Check Exact Cost &amp; Available Companions Before Signing Up
+            </h2>
+            <p className="text-xs md:text-sm text-on-surface-variant mt-1">
+              Transparent INR pricing — no surprise table bills or hidden booking fees.
+            </p>
+          </div>
+          <span className="font-mono text-xs font-bold text-on-surface-variant tabular-nums">
+            Platform Fee ₹{paymentConfig.platformFeeInr} + {paymentConfig.gstPercent}% GST on fee
+          </span>
+        </div>
+
+        {/* Quick Vibe Selector Bar */}
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {MOOD_PRESETS.map((mood) => {
+              const active = estMood === mood.id;
+              return (
+                <button
+                  key={mood.id}
+                  type="button"
+                  onClick={() => setEstMood(mood.id)}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors duration-75 inline-flex items-center gap-1.5 whitespace-nowrap ${
+                    active
+                      ? 'bg-on-surface text-surface border-on-surface'
+                      : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:border-primary/40 hover:text-on-surface'
+                  }`}
+                >
+                  <Icon name={mood.icon} className="text-[14px]" />
+                  <span>{mood.label}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-tertiary-ink font-semibold">
+            {(MOOD_PRESETS.find((m) => m.id === estMood) || MOOD_PRESETS[0]).prompt}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Controls (5 cols) */}
+          <div className="lg:col-span-5 rounded-2xl bg-surface-container-low/80 border border-outline-variant/40 p-5 space-y-4">
+            <div className="space-y-2">
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
+                1. Choose Companion Preference
+              </label>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[
+                  { id: 'girlfriend' as const, label: 'Girlfriend' },
+                  { id: 'boyfriend' as const, label: 'Boyfriend' },
+                  { id: 'all' as const, label: 'Anyone' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setEstStyle(opt.id)}
+                    className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition-colors whitespace-nowrap ${
+                      estStyle === opt.id
+                        ? 'bg-primary text-white border-primary'
+                        : 'bg-surface-container-lowest text-on-surface border-outline-variant/45 hover:border-primary/40'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="estimator-city"
+                  className="block text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-1.5"
+                >
+                  2. City Hub
+                </label>
+                <select
+                  id="estimator-city"
+                  value={estCity}
+                  onChange={(e) => setEstCity(e.target.value as CityHub)}
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-2.5 text-xs font-bold text-on-surface"
+                >
+                  {CITY_HUBS.map((hub) => (
+                    <option key={hub.id} value={hub.id}>
+                      {hub.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-1.5">
+                  3. Hangout Time
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {[2, 3, 4].map((hrs) => (
+                    <button
+                      key={hrs}
+                      type="button"
+                      onClick={() => setEstHours(hrs)}
+                      className={`py-2.5 rounded-xl text-xs font-bold border font-mono tabular-nums transition-colors ${
+                        estHours === hrs
+                          ? 'bg-tertiary text-white border-tertiary'
+                          : 'bg-surface-container-lowest text-on-surface border-outline-variant/45'
+                      }`}
+                    >
+                      {hrs}h
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {estimateQuote && primaryEstimateCompanion && (
+              <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/45 p-4 space-y-2">
+                <div className="flex items-center justify-between text-xs text-on-surface-variant">
+                  <span>
+                    Companion Time ({estHours} hrs × ₹{primaryEstimateCompanion.hourlyRate})
+                  </span>
+                  <span className="font-mono font-bold text-on-surface tabular-nums">
+                    ₹{estimateQuote.baseFee.toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-on-surface-variant">
+                  <span>Safety, Escrow &amp; GST ({paymentConfig.gstPercent}%)</span>
+                  <span className="font-mono font-bold text-on-surface tabular-nums">
+                    ₹{(estimateQuote.platformFee + estimateQuote.gstFee).toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <div className="pt-2 border-t border-outline-variant/35 flex items-center justify-between">
+                  <span className="text-xs font-extrabold text-on-surface">
+                    Estimated Total Protected Escrow
+                  </span>
+                  <span className="font-mono text-lg font-extrabold text-primary-ink tabular-nums">
+                    ₹{estimateQuote.totalEscrow.toLocaleString('en-IN')}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() =>
+                goExplore({
+                  city: estCity,
+                  companionStyle: estStyle,
+                  activity: estMood === 'All' ? undefined : estMood,
+                })
+              }
+              className="w-full py-3 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-2"
+            >
+              <span>
+                Open {estCity} Matches (
+                {estStyle === 'all' ? 'All' : estStyle === 'girlfriend' ? 'Girlfriend' : 'Boyfriend'})
+              </span>
+              <Icon name="arrow_forward" className="text-[15px]" />
+            </button>
+          </div>
+
+          {/* Top Matching Companions Right Now (7 cols) */}
+          <div className="lg:col-span-7 space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-bold text-on-surface">
+                Top Verified Matches in {estCity}
+              </span>
+              <span className="text-on-surface-variant">
+                Click any profile to check calendar slots
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {estimatorMatches.map((comp) => {
+                const styleLabel =
+                  inferCompanionStyle(comp) === 'girlfriend'
+                    ? 'Female Companion'
+                    : 'Male Companion';
+                return (
+                  <article
+                    key={comp.id}
+                    className="rounded-2xl bg-surface-container-low/75 border border-outline-variant/40 overflow-hidden flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="h-36 bg-surface-container-high overflow-hidden">
+                        <SafeImage
+                          src={comp.avatar}
+                          alt={comp.avatarAlt}
+                          fallbackText={comp.name}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                      <div className="p-3.5 space-y-1">
+                        <div className="text-[11px] font-bold text-tertiary-ink">
+                          Tier {comp.vettingTier} · {styleLabel}
+                        </div>
+                        <div className="flex items-center justify-between gap-1">
+                          <h3 className="text-sm font-extrabold text-on-surface truncate">
+                            {comp.name}, {comp.age}
+                          </h3>
+                          <span className="font-mono text-[11px] font-bold text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
+                            ★ {comp.rating.toFixed(1)}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-on-surface-variant line-clamp-1">
+                          {comp.neighborhood}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="px-3.5 py-2.5 border-t border-outline-variant/30 flex items-center justify-between gap-2 bg-surface-container-lowest">
+                      <span className="font-mono text-xs font-extrabold text-on-surface tabular-nums">
+                        ₹{comp.hourlyRate}/hr
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onOpenProfile(comp)}
+                        className="px-2.5 py-1.5 rounded-lg bg-primary text-white text-[11px] font-bold whitespace-nowrap"
+                      >
+                        View &amp; Book
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Zero-Confusion Comparison Matrix (Sathi vs Dating vs Matrimony) */}
+      <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-8 shadow-xs space-y-5">
+        <div className="max-w-2xl">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-primary-ink">
+            Crystal-Clear Positioning
+          </p>
+          <h2 className="font-display text-2xl md:text-[28px] font-extrabold text-on-surface mt-1">
+            Not a Dating App. Not a Matrimony Site.
+          </h2>
+          <p className="text-xs md:text-sm text-on-surface-variant mt-1">
+            Know exactly what Sathi is built for — respectful social hangouts with clear
+            boundaries, public venues, and zero hidden expectations.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr className="border-b border-outline-variant/45 text-xs uppercase tracking-wider text-on-surface-variant">
+                <th className="py-3 pr-4 font-extrabold">What Matters</th>
+                <th className="py-3 px-4 font-extrabold text-tertiary-ink">
+                  Sathi (Rent a Boyfriend / Girlfriend Hangout)
+                </th>
+                <th className="py-3 px-4 font-extrabold">Dating Apps</th>
+                <th className="py-3 pl-4 font-extrabold">Matrimony Sites</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant/30 text-xs">
+              {COMPARISON_ROWS.map((row) => (
+                <tr key={row.topic}>
+                  <td className="py-3.5 pr-4 font-extrabold text-on-surface align-top">
+                    {row.topic}
+                  </td>
+                  <td className="py-3.5 px-4 font-semibold text-on-surface align-top bg-tertiary-fixed/20">
+                    <span className="inline-flex items-start gap-2">
+                      <Icon
+                        name="check_circle"
+                        filled
+                        className="text-tertiary-ink text-[15px] mt-0.5 shrink-0"
+                      />
+                      <span>{row.sathi}</span>
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-4 text-on-surface-variant align-top">
+                    {row.dating}
+                  </td>
+                  <td className="py-3.5 pl-4 text-on-surface-variant align-top">
+                    {row.matrimony}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* 5. Featured Approved Companions Grid (Respects Hero Style Selection) */}
+      <section className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+              Moderated Profiles · Publish-Consented
+            </p>
+            <h2 className="font-display text-2xl md:text-[28px] font-extrabold text-on-surface mt-1">
+              {heroStyle === 'girlfriend'
+                ? 'Featured Verified Girlfriend / Female Companions'
+                : heroStyle === 'boyfriend'
+                  ? 'Featured Verified Boyfriend / Male Companions'
+                  : 'Featured Approved Boyfriend & Girlfriend Companions'}
+            </h2>
+            <p className="text-xs md:text-sm text-on-surface-variant mt-1">
+              ID-checked local hosts across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune &amp; Ahmedabad.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => goExplore({ companionStyle: heroStyle })}
+            className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold whitespace-nowrap self-start sm:self-auto"
+          >
+            View All Companions ({companions.length})
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {featuredCompanions.map((comp) => {
             const isSaved = savedIds.includes(comp.id);
+            const roleTag =
+              inferCompanionStyle(comp) === 'girlfriend'
+                ? 'Girlfriend / Female Companion'
+                : 'Boyfriend / Male Companion';
             return (
               <article
                 key={comp.id}
-                className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+                className="sathi-card-interactive bg-surface-container-lowest rounded-3xl border border-outline-variant/45 overflow-hidden shadow-xs hover:shadow-md flex flex-col justify-between"
               >
                 <div>
-                  <div className="relative h-52 bg-surface-container-high overflow-hidden">
+                  <div className="relative h-56 bg-surface-container-high overflow-hidden">
                     <SafeImage
                       src={comp.avatar}
                       alt={comp.avatarAlt}
                       fallbackText={comp.name}
                       className="w-full h-full object-cover object-top"
                     />
-                    <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
-                      <span className="px-2 py-0.5 rounded bg-tertiary text-white text-[10px] font-bold">
-                        Tier {comp.vettingTier}
-                      </span>
-                      {comp.isSponsored && (
-                        <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-200 dark:border dark:border-amber-700/40 text-[10px] font-extrabold">
-                          Sponsored
-                        </span>
-                      )}
-                    </div>
                     <button
                       type="button"
                       aria-label={isSaved ? `Remove ${comp.name} from saved` : `Save ${comp.name}`}
                       onClick={() => onToggleSave(comp.id)}
-                      className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 dark:bg-surface-container/90 text-primary-ink flex items-center justify-center shadow-sm"
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 dark:bg-surface-container/90 text-primary-ink flex items-center justify-center shadow-sm"
                     >
-                      <Icon
-                        name="favorite"
-                        filled={isSaved}
-                        className="text-[17px]"
-                      />
+                      <Icon name="favorite" filled={isSaved} className="text-[17px]" />
                     </button>
                   </div>
 
                   <div className="p-4 space-y-1.5">
+                    <div className="text-[11px] font-bold text-tertiary-ink">
+                      Tier {comp.vettingTier} · {roleTag}
+                      {comp.isSponsored ? ' · Sponsored' : ''}
+                    </div>
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-extrabold text-on-surface">
+                      <h3 className="text-base font-extrabold text-on-surface">
                         {comp.name}, {comp.age}
                       </h3>
-                      <span className="text-xs font-bold text-amber-700 dark:text-amber-300 tabular-nums">
+                      <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-300 tabular-nums">
                         ★ {comp.rating.toFixed(2)}
                       </span>
                     </div>
-                    <p className="text-[11px] font-bold text-primary-ink line-clamp-1">
+                    <p className="text-xs font-bold text-primary-ink line-clamp-1">
                       {comp.tagline}
                     </p>
-                    <p className="text-[11px] text-on-surface-variant">
-                      {comp.neighborhood}
+                    <p className="text-xs text-on-surface-variant line-clamp-2">
+                      {comp.bio}
+                    </p>
+                    <p className="text-[11px] text-outline pt-0.5">
+                      {comp.neighborhood} · {comp.languages.slice(0, 2).join(', ')}
                     </p>
                   </div>
                 </div>
 
-                <div className="px-4 py-3 bg-surface-container-low/70 border-t border-outline-variant/30 flex items-center justify-between">
-                  <span className="text-sm font-extrabold text-on-surface tabular-nums">
+                <div className="px-4 py-3 bg-surface-container-low/70 border-t border-outline-variant/30 flex items-center justify-between gap-2">
+                  <span className="font-mono text-sm font-extrabold text-on-surface tabular-nums">
                     ₹{comp.hourlyRate}
-                    <span className="text-[11px] font-medium text-on-surface-variant">/hr</span>
+                    <span className="font-sans text-[11px] font-medium text-on-surface-variant">/hr</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => onOpenProfile(comp)}
-                    className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-bold"
+                    className="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold whitespace-nowrap"
                   >
-                    View Profile
+                    View &amp; Book
                   </button>
                 </div>
               </article>
@@ -255,16 +927,250 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* Local City Discovery Hubs (SEO/GEO Links) */}
-      <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-8 space-y-5">
-        <div>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
-            Local Discovery Guides
-          </span>
-          <h2 className="text-xl font-extrabold text-on-surface mt-1">
-            Explore Verified Companions by Indian Metro Hub
-          </h2>
+      {/* 6. Visual Trust Strip + 4 Simple Steps */}
+      <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-xs">
+        <div className="lg:col-span-5">
+          <div className="rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3]">
+            <SafeImage
+              src={SATHI_VECTORS.safetyShield}
+              alt="Flat vector illustration of verified safety shield, public cafe location pin, and secure booking lock"
+              fallbackText="Sathi Safety Protocol"
+              className="w-full h-full object-cover"
+            />
+          </div>
         </div>
+
+        <div className="lg:col-span-7 space-y-5">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+              Simple &amp; Transparent · Sirf 4 Steps
+            </p>
+            <h2 className="font-display text-2xl md:text-[28px] font-extrabold text-on-surface mt-1">
+              How Your Sathi Hangout Works
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              {
+                step: '01',
+                title: 'Pick Companion Style & City',
+                desc: 'Choose Girlfriend/Female or Boyfriend/Male companion by language, vibe, and hourly rate.',
+                icon: 'users',
+              },
+              {
+                step: '02',
+                title: 'Select a Verified Public Spot',
+                desc: 'Confirm a public café, mall, cinema, or wedding hall — private rooms never allowed.',
+                icon: 'storefront',
+              },
+              {
+                step: '03',
+                title: 'Lock Escrow / UPI Payment',
+                desc: 'Pay transparently inside Sathi with GST receipt & 4-hour free cancellation window.',
+                icon: 'lock',
+              },
+              {
+                step: '04',
+                title: 'Meet Safe & Check-In',
+                desc: 'Masked chat, GPS arrival ping, and 1-tap SOS support keep both people comfortable.',
+                icon: 'verified_user',
+              },
+            ].map((item) => (
+              <div
+                key={item.step}
+                className="rounded-2xl bg-surface-container-low/75 border border-outline-variant/35 p-4 space-y-1.5"
+              >
+                <div className="flex items-center justify-between text-xs font-extrabold">
+                  <span className="font-mono text-primary-ink">STEP {item.step}</span>
+                  <Icon name={item.icon} className="text-tertiary-ink text-[18px]" />
+                </div>
+                <h3 className="text-sm font-extrabold text-on-surface">{item.title}</h3>
+                <p className="text-xs text-on-surface-variant leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6.5 Real Member Hangout Stories & Safe Venues CTA */}
+      <section className="space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+              Real Hangouts · Verified Experiences
+            </p>
+            <h2 className="font-display text-2xl md:text-[28px] font-extrabold text-on-surface mt-1">
+              How Real Members Use Sathi Across Indian Cities
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onNavigate('venues')}
+              className="sathi-press px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/45 text-xs font-bold text-on-surface hover:border-primary/50"
+            >
+              Safe Public Venues Directory →
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('about')}
+              className="sathi-press px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/45 text-xs font-bold text-primary-ink hover:border-primary/50"
+            >
+              Read About Sathi →
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {VERIFIED_MEMBER_STORIES.map((story) => (
+            <article
+              key={story.id}
+              className="sathi-card-interactive rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-5 flex flex-col justify-between gap-4 shadow-xs"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                  <span className="text-tertiary-ink">{story.city}</span>
+                  <span className="text-primary-ink">{story.hangoutType}</span>
+                </div>
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  {story.beforeContext}
+                </p>
+                <p className="text-xs font-semibold text-on-surface leading-relaxed">
+                  “{story.outcomeQuote}”
+                </p>
+              </div>
+              <div className="pt-3 border-t border-outline-variant/30 flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <div className="font-extrabold text-on-surface">{story.name}</div>
+                  <div className="text-[11px] text-on-surface-variant">{story.roleAndCompany}</div>
+                </div>
+                <span className="text-[11px] font-bold text-tertiary-ink shrink-0">
+                  {story.companionBooked}
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* 7. All-India PIN Code Finder + 6 Metro Hubs */}
+      <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-8 space-y-6 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+              All-India PIN Code Lookup · 6 Live Metro Hubs
+            </p>
+            <h2 className="font-display text-2xl font-extrabold text-on-surface mt-1">
+              Check Verified Companion Availability by Your PIN Code
+            </h2>
+          </div>
+          <span className="text-xs text-on-surface-variant">
+            Exact home coordinates are never collected or shared
+          </span>
+        </div>
+
+        <div className="rounded-2xl bg-surface-container-low/80 border border-outline-variant/45 p-4 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-6 space-y-3">
+            <form onSubmit={handlePinLookup} className="flex flex-col sm:flex-row gap-2">
+              <div className="flex-1 flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 focus-within:border-primary">
+                <Icon name="location_on" className="text-primary-ink text-[18px]" />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  aria-label="Enter 6-digit Indian PIN code"
+                  value={pinInput}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+                    setPinInput(digits);
+                    if (digits.length === 6) {
+                      setCheckedPin(digits);
+                    }
+                  }}
+                  placeholder="Enter 6-digit Indian PIN (e.g. 302001 or 500001)"
+                  className="w-full bg-transparent text-xs md:text-sm font-mono font-bold text-on-surface placeholder:font-sans placeholder:font-medium placeholder:text-outline focus:outline-none tabular-nums"
+                />
+              </div>
+              <button
+                type="submit"
+                className="sathi-press px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-extrabold whitespace-nowrap min-h-[42px]"
+              >
+                Check Coverage
+              </button>
+            </form>
+
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="font-bold text-on-surface-variant mr-1">Quick PINs:</span>
+              {[
+                { pin: '302001', label: 'Jaipur' },
+                { pin: '110001', label: 'Delhi' },
+                { pin: '560001', label: 'Bengaluru' },
+                { pin: '500001', label: 'Hyderabad' },
+                { pin: '403001', label: 'Goa' },
+              ].map((sample) => (
+                <button
+                  key={sample.pin}
+                  type="button"
+                  onClick={() => {
+                    setPinInput(sample.pin);
+                    setCheckedPin(sample.pin);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg border font-semibold transition-colors ${
+                    checkedPin === sample.pin
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant/40 hover:border-primary/40'
+                  }`}
+                >
+                  <span className="font-mono tabular-nums">{sample.pin}</span> · {sample.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            {pinResolution && pinResolution.valid ? (
+              <div
+                data-testid="pincode-result-card"
+                className="rounded-2xl bg-surface-container-lowest border border-outline-variant/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+              >
+                <div className="space-y-1">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink flex items-center gap-1.5">
+                    <Icon name="check_circle" filled className="text-[14px]" />
+                    <span>
+                      {pinResolution.status === 'live-hub'
+                        ? `Live Metro Hub · ${pinResolution.estimatedHosts} Verified Hosts`
+                        : `Tier-2 Regional Desk via ${pinResolution.nearestHub}`}
+                    </span>
+                  </div>
+                  <div className="text-sm font-extrabold text-on-surface">
+                    PIN <span className="font-mono tabular-nums">{pinResolution.normalizedPin}</span> —{' '}
+                    {pinResolution.districtLabel}
+                  </div>
+                  <p className="text-[11px] text-on-surface-variant leading-relaxed">
+                    {pinResolution.coverageNote}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => goExplore({ city: pinResolution.nearestHub })}
+                  className="sathi-press shrink-0 px-4 py-2.5 rounded-xl bg-tertiary text-white text-xs font-extrabold whitespace-nowrap"
+                >
+                  Open {pinResolution.nearestHub} Hosts →
+                </button>
+              </div>
+            ) : (
+              <div
+                data-testid="pincode-error-card"
+                className="rounded-2xl bg-surface-container-lowest border border-outline-variant/50 p-4 text-xs text-primary-ink font-semibold flex items-center gap-2.5"
+              >
+                <Icon name="info" className="text-[18px] shrink-0" />
+                <span>{pinResolution?.error}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
           {CITY_SEO_GUIDES.map((guide) => (
             <button
@@ -277,85 +1183,268 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <span className="text-sm font-extrabold text-on-surface">{guide.city}</span>
                 <Icon name="location_on" className="text-primary-ink text-[17px]" />
               </div>
-              <p className="text-xs text-on-surface-variant line-clamp-2">
-                {guide.summary}
-              </p>
+              <p className="text-xs text-on-surface-variant line-clamp-2">{guide.summary}</p>
             </button>
           ))}
         </div>
       </section>
 
-      {/* Transparent Plans & Journal Strip */}
+      {/* 7.5 Dual-Sided Host Earning Spotlight & Live Scannable QR Mobile Access */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="lg:col-span-7 rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-7 shadow-xs flex flex-col justify-between gap-5">
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+                  For Verified Companion Hosts · Apni Marzi Ka Schedule
+                </p>
+                <h2 className="font-display text-2xl font-extrabold text-on-surface mt-1">
+                  Earn ₹18,000 – ₹42,000/mo Part-Time Hosting Public Hangouts
+                </h2>
+              </div>
+              <span className="font-mono text-xs font-extrabold text-primary-ink tabular-nums shrink-0">
+                Host Keeps 88%–94%
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              {[
+                { label: 'Hourly Honorarium', value: '₹500 – ₹2,500' },
+                { label: 'Host Share Kept', value: '88% – 94%' },
+                { label: 'Settlement Speed', value: 'T+1 UPI' },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl bg-surface-container-low/80 border border-outline-variant/35 p-3"
+                >
+                  <div className="text-[10px] font-bold uppercase text-on-surface-variant">
+                    {stat.label}
+                  </div>
+                  <div className="font-mono text-sm md:text-base font-extrabold text-on-surface tabular-nums mt-0.5">
+                    {stat.value}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {HOST_SUCCESS_STORIES.map((story) => (
+                <article
+                  key={story.id}
+                  className="rounded-2xl bg-surface-container-low/60 border border-outline-variant/35 p-3.5 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="font-extrabold text-on-surface">
+                      {story.name} · {story.city}
+                    </span>
+                    <span className="font-mono font-bold text-tertiary-ink tabular-nums">
+                      {story.monthlyNetInr}
+                    </span>
+                  </div>
+                  <p className="text-[11px] font-semibold text-primary-ink">
+                    {story.specialty} · {story.weeklyHours}
+                  </p>
+                  <p className="text-[11px] text-on-surface-variant leading-relaxed">
+                    “{story.quote}”
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-outline-variant/30">
+            <p className="text-xs text-on-surface-variant">
+              DigiLocker Aadhaar &amp; Zero-Romance pledge verified before going live.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('onboarding')}
+              className="sathi-press px-5 py-2.5 rounded-xl bg-tertiary hover:opacity-95 text-white text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5"
+            >
+              <Icon name="person_add" className="text-[16px]" />
+              <span>Apply &amp; Calculate Monthly Payout →</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-7 shadow-xs flex flex-col justify-between gap-5">
+          <div className="space-y-3">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-primary-ink flex items-center gap-1.5">
+              <Icon name="smartphone" className="text-[15px]" />
+              <span>Mobile Web App · Instant Home-Screen Install</span>
+            </p>
+            <h2 className="font-display text-xl md:text-2xl font-extrabold text-on-surface">
+              Take Sathi Live Check-In &amp; SOS Safety On Your Phone
+            </h2>
+            <p className="text-xs text-on-surface-variant leading-relaxed">
+              Scan this live QR code with your phone camera to open Sathi directly on mobile
+              and add it to your Home Screen — works on iOS Safari &amp; Android Chrome.
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center gap-4 rounded-2xl bg-surface-container-low/80 border border-outline-variant/40 p-4">
+            <div className="w-32 h-32 rounded-2xl bg-white p-2 border border-outline-variant/30 shadow-xs flex items-center justify-center shrink-0">
+              {mobileQrDataUrl ? (
+                <img
+                  src={mobileQrDataUrl}
+                  alt="Scannable QR code to open Sathi mobile web app on your phone"
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <Icon name="qr_code_2" className="text-on-surface text-[40px]" />
+              )}
+            </div>
+            <div className="space-y-2 text-center sm:text-left">
+              <div className="text-xs font-extrabold text-on-surface">
+                Scan to Launch on Phone
+              </div>
+              <ul className="text-[11px] text-on-surface-variant space-y-1">
+                <li>· GPS venue check-in at cafés &amp; malls</li>
+                <li>· 1-tap SOS safety ping during meetups</li>
+                <li>· Offline booking pass stored locally</li>
+              </ul>
+              <div className="pt-1 flex flex-wrap justify-center sm:justify-start gap-2">
+                <PWAInstallButton />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-outline-variant/30">
+            <span className="text-on-surface-variant font-semibold">
+              Looking for public meetup spots?
+            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('venues')}
+              className="font-extrabold text-primary-ink hover:underline"
+            >
+              Browse Verified Public Venues →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Plans Preview + Interactive FAQs */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-on-surface">
-              Transparent INR Membership Plans
+        <div className="lg:col-span-5 bg-surface-container-lowest rounded-3xl border border-outline-variant/45 p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-lg font-extrabold text-on-surface">
+              Membership Plans (INR)
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('pricing')}
-              className="text-xs font-bold text-primary-ink hover:underline"
+              className="text-xs font-bold text-primary-ink hover:underline whitespace-nowrap"
             >
               Compare All Plans →
             </button>
           </div>
           <div className="space-y-2.5">
             {plans
-              .filter((p) => p.audience === 'customer')
+              .filter((p) => p.audience === 'customer' && p.active)
               .map((plan) => (
                 <div
                   key={plan.key}
-                  className="p-3.5 rounded-2xl bg-surface-container-low/70 border border-outline-variant/30 flex items-center justify-between"
+                  className="p-3.5 rounded-2xl bg-surface-container-low/70 border border-outline-variant/30 flex items-center justify-between gap-3"
                 >
                   <div>
                     <div className="text-xs font-extrabold text-on-surface">
                       {plan.name}{' '}
-                      <span className="ml-1 text-[10px] font-bold text-tertiary-ink">
-                        • {plan.badge}
+                      <span className="text-[11px] font-semibold text-tertiary-ink">
+                        · {plan.badge}
                       </span>
                     </div>
                     <div className="text-[11px] text-on-surface-variant mt-0.5">
                       {plan.features[0]}
                     </div>
                   </div>
-                  <div className="text-sm font-extrabold text-primary-ink tabular-nums">
+                  <div className="font-mono text-sm font-extrabold text-primary-ink tabular-nums shrink-0">
                     ₹{plan.monthlyPriceInr}/mo
                   </div>
                 </div>
               ))}
           </div>
-        </div>
 
-        <div className="lg:col-span-6 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-on-surface">
-              Sathi Trust & Culture Journal
-            </h2>
-            <button
-              type="button"
-              onClick={() => onOpenBlog()}
-              className="text-xs font-bold text-primary-ink hover:underline"
-            >
-              Read All Articles →
-            </button>
-          </div>
-          <div className="space-y-2.5">
-            {BLOG_ARTICLES.map((art) => (
+          <div className="pt-2 border-t border-outline-variant/30 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-extrabold text-on-surface">
+                Sathi Culture Journal
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenBlog()}
+                className="text-xs font-bold text-primary-ink hover:underline"
+              >
+                All Guides →
+              </button>
+            </div>
+            {BLOG_ARTICLES.slice(0, 2).map((art) => (
               <button
                 key={art.slug}
                 type="button"
                 onClick={() => onOpenBlog(art)}
-                className="w-full text-left p-3.5 rounded-2xl bg-surface-container-low/70 hover:bg-surface-container border border-outline-variant/30 transition-colors"
+                className="w-full text-left p-3 rounded-xl bg-surface-container-low/60 hover:bg-surface-container transition-colors"
               >
                 <div className="text-[10px] font-bold uppercase text-tertiary-ink">
-                  {art.category} • {art.readTime}
+                  {art.category} · {art.readTime}
                 </div>
-                <div className="text-xs font-extrabold text-on-surface mt-0.5">
+                <div className="text-xs font-extrabold text-on-surface mt-0.5 line-clamp-1">
                   {art.title}
                 </div>
               </button>
             ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 bg-surface-container-lowest rounded-3xl border border-outline-variant/45 p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-lg font-extrabold text-on-surface">
+                Quick Answers — Koi Confusion Nahi
+              </h2>
+              <p className="text-xs text-on-surface-variant">
+                Straight answers in plain English &amp; Hinglish before you book
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate('faq')}
+              className="text-xs font-bold text-primary-ink hover:underline whitespace-nowrap"
+            >
+              Safety &amp; FAQ Hub →
+            </button>
+          </div>
+
+          <div className="space-y-2.5">
+            {SUPPORT_FAQS.slice(0, 5).map((faq, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div
+                  key={faq.q}
+                  className="rounded-2xl bg-surface-container-low/75 border border-outline-variant/35 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
+                    className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 text-xs font-extrabold text-on-surface hover:bg-surface-container transition-colors"
+                  >
+                    <span>{faq.q}</span>
+                    <Icon
+                      name="expand_more"
+                      className={`text-[18px] text-primary-ink transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-4 pb-3.5 text-xs text-on-surface-variant leading-relaxed">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

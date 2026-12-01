@@ -8,6 +8,7 @@ import {
   UserSession,
 } from '../../types/sathi';
 import { Icon } from '../common/Icon';
+import { BrandLogo } from '../common/BrandLogo';
 import { SafeImage } from '../common/SafeImage';
 import { PWAInstallButton } from '../pwa/PWAControls';
 import { useTheme } from '../../utils/themeManager';
@@ -51,10 +52,31 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [cityMenuOpen, setCityMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const cityRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
   const { isDark, toggleTheme } = useTheme();
+
+  const mobilePageTitles: Partial<Record<AppRoute, string>> = {
+    explore: 'Explore Companions',
+    city: `${selectedCity} Guide`,
+    activity: 'Hangout Guide',
+    about: 'About Sathi',
+    venues: 'Safe Public Venues',
+    profile: 'Companion Profile',
+    checkout: 'Escrow Checkout',
+    operations: 'My Bookings & Safety',
+    onboarding: 'Earn as a Host',
+    pricing: 'Membership Plans',
+    'how-it-works': 'How It Works',
+    'safety-support': 'Safety & Support',
+    faq: 'Quick Answers & FAQ',
+    blog: 'Sathi Journal',
+    legal: 'Policies & Legal',
+    admin: 'Admin Control Center',
+    review: 'Meetup Review',
+  };
 
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
@@ -82,22 +104,37 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 md:h-20 bg-surface-container-lowest/92 dark:bg-[#1a1817]/90 backdrop-blur-xl border-b border-outline-variant/40 dark:border-outline-variant/55 shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)] transition-colors">
+      <header className="sticky top-0 z-40 h-14 md:h-20 bg-surface-container-lowest/92 dark:bg-[#1a1817]/90 backdrop-blur-xl border-b border-outline-variant/40 dark:border-outline-variant/55 shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)] transition-colors">
         <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 md:px-6 h-full flex items-center justify-between gap-1.5 sm:gap-2">
-          {/* Left: Brand + City Hub */}
-          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 shrink-0 min-w-0">
+          {/* Left: Brand + Mobile Back + City Hub */}
+          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 flex-1 md:flex-initial min-w-0">
+            {activeRoute !== 'home' && (
+              <button
+                type="button"
+                aria-label="Back to Home"
+                onClick={() => onNavigate(activeRoute === 'profile' ? 'explore' : 'home')}
+                className="md:hidden w-8 h-8 rounded-xl bg-surface-container-low border border-outline-variant/40 flex items-center justify-center text-on-surface sathi-press shrink-0"
+              >
+                <Icon name="arrow_back" className="text-[17px]" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onNavigate('home')}
-              className="flex items-center gap-1.5 sm:gap-2 text-left group shrink-0"
+              className="flex items-center gap-1.5 sm:gap-2 text-left group min-w-0 sathi-press"
             >
-              <div className="w-8 h-8 md:w-10 md:h-10 rounded-xl bg-primary flex items-center justify-center text-white font-bold text-base md:text-lg shadow-sm group-hover:bg-primary-container transition-colors">
-                स
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1">
-                  <span className="text-[16px] sm:text-[17px] md:text-[20px] font-extrabold tracking-tight text-primary-ink leading-none">
-                    Sathi
+              <BrandLogo size="md" animated />
+              <div className="flex flex-col min-w-0">
+                <div className="flex items-center gap-1 min-w-0">
+                  <span className="font-display text-[15px] sm:text-[17px] md:text-[20px] font-extrabold tracking-tight text-primary-ink leading-none truncate">
+                    {activeRoute !== 'home' && mobilePageTitles[activeRoute] ? (
+                      <>
+                        <span className="md:hidden">{mobilePageTitles[activeRoute]}</span>
+                        <span className="hidden md:inline">Sathi</span>
+                      </>
+                    ) : (
+                      'Sathi'
+                    )}
                   </span>
                   <span className="text-xs text-outline font-semibold hidden lg:inline">
                     सार्थी
@@ -109,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </button>
 
-            <div ref={cityRef} className="relative">
+            <div ref={cityRef} className={`relative shrink-0 ${activeRoute !== 'home' ? 'hidden md:block' : ''}`}>
               <button
                 type="button"
                 aria-label={`Active city hub: ${selectedCity}`}
@@ -491,63 +528,211 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </header>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Bottom App Dock (58px compact thumb navigation) */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest/95 dark:bg-[#1a1817]/95 backdrop-blur-xl border-t border-outline-variant/40 dark:border-outline-variant/60 px-2 pt-1.5 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.06)] dark:shadow-[0_-6px_24px_rgba(0,0,0,0.5)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-container-lowest/95 dark:bg-[#1a1817]/95 backdrop-blur-xl border-t border-outline-variant/40 dark:border-outline-variant/60 px-1.5 pt-1 pb-safe shadow-[0_-6px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_-8px_28px_rgba(0,0,0,0.55)]"
       >
-        <div className="grid grid-cols-4 gap-1 max-w-md mx-auto">
+        <div className="grid grid-cols-5 gap-0.5 max-w-md mx-auto">
           {[
             {
-              id: 'explore' as AppRoute,
-              label: 'Discover',
-              icon: 'explore',
-              active:
-                activeRoute === 'home' ||
-                activeRoute === 'explore' ||
-                activeRoute === 'profile' ||
-                activeRoute === 'checkout',
+              key: 'home',
+              label: 'Home',
+              icon: 'storefront',
+              active: activeRoute === 'home',
+              onClick: () => {
+                setMobileMenuOpen(false);
+                onNavigate('home');
+              },
             },
             {
-              id: 'onboarding' as AppRoute,
+              key: 'explore',
+              label: 'Explore',
+              icon: 'explore',
+              active:
+                activeRoute === 'explore' ||
+                activeRoute === 'profile' ||
+                activeRoute === 'checkout' ||
+                activeRoute === 'city' ||
+                activeRoute === 'activity',
+              onClick: () => {
+                setMobileMenuOpen(false);
+                onNavigate('explore');
+              },
+            },
+            {
+              key: 'operations',
+              label: 'Bookings',
+              icon: 'event_available',
+              badge: liveBookingCount,
+              active: activeRoute === 'operations',
+              onClick: () => {
+                setMobileMenuOpen(false);
+                onNavigate('operations', 'live-meetups');
+              },
+            },
+            {
+              key: 'onboarding',
               label: 'Host',
               icon: 'person_add',
               active: activeRoute === 'onboarding',
+              onClick: () => {
+                setMobileMenuOpen(false);
+                onNavigate('onboarding');
+              },
             },
             {
-              id: 'operations' as AppRoute,
-              label: 'Bookings',
-              icon: 'event_available',
-              sub: 'live-meetups' as OperationsSubTab,
-              active: activeRoute === 'operations' && activeOpsTab !== 'verification',
-            },
-            {
-              id: 'safety-support' as AppRoute,
-              label: 'Safety',
-              icon: 'verified_user',
+              key: 'menu',
+              label: 'More',
+              icon: 'apps',
               active:
-                activeRoute === 'safety-support' ||
-                activeRoute === 'how-it-works' ||
+                mobileMenuOpen ||
+                activeRoute === 'venues' ||
+                activeRoute === 'about' ||
                 activeRoute === 'pricing' ||
+                activeRoute === 'how-it-works' ||
+                activeRoute === 'safety-support' ||
+                activeRoute === 'faq' ||
+                activeRoute === 'blog' ||
+                activeRoute === 'legal' ||
                 activeRoute === 'admin',
+              onClick: () => setMobileMenuOpen((prev) => !prev),
             },
           ].map((tab) => (
             <button
-              key={tab.id}
+              key={tab.key}
               type="button"
-              onClick={() => onNavigate(tab.id, tab.sub)}
-              className={`flex flex-col items-center justify-center py-1.5 rounded-xl min-h-[44px] transition-colors ${
+              data-testid={`mobile-tab-${tab.key}`}
+              onClick={tab.onClick}
+              className={`sathi-press relative flex flex-col items-center justify-center py-1 rounded-xl min-h-[48px] transition-colors ${
                 tab.active
                   ? 'text-primary-ink bg-primary-fixed/40 font-bold'
                   : 'text-on-surface-variant font-medium'
               }`}
             >
-              <Icon name={tab.icon} filled={tab.active} className="text-[20px]" />
-              <span className="text-[11px] leading-tight mt-0.5">{tab.label}</span>
+              {tab.active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0.5 w-5 h-0.5 rounded-full bg-primary-ink"
+                />
+              )}
+              <div className="relative">
+                <Icon name={tab.icon} filled={tab.active} className="text-[19px]" />
+                {typeof tab.badge === 'number' && tab.badge > 0 && (
+                  <span className="absolute -top-1 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-tertiary text-white text-[9px] font-extrabold flex items-center justify-center tabular-nums">
+                    {tab.badge}
+                  </span>
+                )}
+              </div>
+              <span className="text-[10px] leading-tight mt-0.5 whitespace-nowrap">
+                {tab.label}
+              </span>
             </button>
           ))}
         </div>
       </nav>
+
+      {/* Slide-Up Mobile App Menu Sheet */}
+      {mobileMenuOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end justify-center sathi-backdrop-in"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Sathi Mobile App Menu"
+            data-testid="mobile-app-sheet"
+            onClick={(e) => e.stopPropagation()}
+            className="sathi-sheet-up w-full max-w-md bg-surface-container-lowest rounded-t-3xl border-t border-outline-variant/50 shadow-2xl px-4 pt-2 pb-6 space-y-4 max-h-[84vh] overflow-y-auto"
+          >
+            <div className="w-10 h-1.5 rounded-full bg-outline-variant/60 mx-auto my-1" />
+
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/30">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenAuth();
+                }}
+                className="flex items-center gap-2.5 text-left flex-1 min-w-0"
+              >
+                <SafeImage
+                  src={USER_AVATAR_URL}
+                  alt={userSession.name}
+                  fallbackText={userSession.name}
+                  className="w-10 h-10 rounded-xl object-cover shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="text-sm font-extrabold text-on-surface truncate">
+                    {userSession.signedIn ? userSession.name : 'Sign In / Verify 18+'}
+                  </div>
+                  <div className="text-[11px] font-semibold text-tertiary-ink">
+                    {userSession.signedIn ? `${userSession.planName} · ${userSession.role}` : 'DigiLocker & 3D KYC'}
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="sathi-press px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/45 text-xs font-bold flex items-center gap-1.5 shrink-0 min-h-[40px]"
+              >
+                <Icon
+                  name={isDark ? 'light_mode' : 'dark_mode'}
+                  filled={isDark}
+                  className={isDark ? 'text-amber-300 text-[16px]' : 'text-on-surface text-[16px]'}
+                />
+                <span>{isDark ? 'Light' : 'Dark'}</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {[
+                { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: '17+ verified spots', icon: 'storefront' },
+                { route: 'how-it-works' as AppRoute, label: 'How Sathi Works', desc: '4 simple steps', icon: 'compass' },
+                { route: 'about' as AppRoute, label: 'About Sathi', desc: 'Our story & vetting', icon: 'verified_user' },
+                { route: 'pricing' as AppRoute, label: 'Membership Plans', desc: 'INR plans & zero fees', icon: 'payments' },
+                { route: 'safety-support' as AppRoute, label: 'Safety & Support', desc: '24/7 SOS & grievance', icon: 'support_agent' },
+                { route: 'blog' as AppRoute, label: 'Sathi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
+                { route: 'legal' as AppRoute, label: 'Policies & Legal', desc: 'DPDP & refund rules', icon: 'policy' },
+                { route: 'admin' as AppRoute, label: 'Admin Center', desc: 'Moderation & setup', icon: 'admin_panel_settings' },
+              ].map((item) => (
+                <button
+                  key={item.route}
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onNavigate(item.route);
+                  }}
+                  className={`sathi-press p-3 rounded-2xl border text-left flex items-start gap-2.5 min-h-[60px] ${
+                    activeRoute === item.route
+                      ? 'bg-primary-fixed/40 border-primary/50 text-primary-ink'
+                      : 'bg-surface-container-low border-outline-variant/35 text-on-surface hover:bg-surface-container'
+                  }`}
+                >
+                  <Icon
+                    name={item.icon === 'compass' ? 'explore' : item.icon}
+                    className="text-[18px] text-primary-ink mt-0.5 shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xs font-extrabold truncate">{item.label}</div>
+                    <div className="text-[10px] text-on-surface-variant truncate">{item.desc}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full py-2.5 rounded-xl bg-surface-container text-xs font-bold text-on-surface min-h-[44px]"
+            >
+              Close App Menu
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 };

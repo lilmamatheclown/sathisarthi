@@ -11,7 +11,6 @@ export interface WhatsAppDeliveryInput {
   body: string;
   provider: 'click_to_whatsapp' | 'webhook' | 'cloud_api';
   webhookUrl?: string;
-  webhookAuth?: string;
   defaultCountryCode?: string;
 }
 
@@ -24,23 +23,11 @@ export interface WhatsAppDeliveryResult {
 
 function isBlockedPrivateIp(ip: string): boolean {
   if (!net.isIP(ip)) return false;
-  const lower = ip.toLowerCase();
-  if (
-    lower === '0.0.0.0' ||
-    lower === '127.0.0.1' ||
-    lower === '::1' ||
-    lower === '::' ||
-    lower.startsWith('169.254.') ||
-    lower.startsWith('10.') ||
-    lower.startsWith('192.168.') ||
-    lower.startsWith('fc') ||
-    lower.startsWith('fd') ||
-    lower.startsWith('fe80:')
-  ) {
+  if (ip === '127.0.0.1' || ip === '::1' || ip.startsWith('169.254.') || ip.startsWith('10.') || ip.startsWith('192.168.')) {
     return true;
   }
-  if (lower.startsWith('172.')) {
-    const second = Number(lower.split('.')[1]);
+  if (ip.startsWith('172.')) {
+    const second = Number(ip.split('.')[1]);
     if (second >= 16 && second <= 31) return true;
   }
   return false;
@@ -141,13 +128,9 @@ export async function dispatchWhatsAppMessage(
   // 2. External SSRF-validated webhook provider (e.g., Twilio/Interakt/n8n/Gupshup bridge)
   if (input.provider === 'webhook' && input.webhookUrl && isSafePublicWebhookUrl(input.webhookUrl)) {
     try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (input.webhookAuth?.trim()) {
-        headers.Authorization = input.webhookAuth.trim();
-      }
       const resp = await fetch(input.webhookUrl, {
         method: 'POST',
-        headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           channel: 'whatsapp',
           to: `+${digits}`,

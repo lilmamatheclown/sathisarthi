@@ -8,6 +8,7 @@ import {
   UserSession,
 } from '../../types/sathi';
 import { Icon } from '../common/Icon';
+import { BrandLogo, SathiInlineLoader } from '../common/BrandLogo';
 import { AdminCompanionsPanel } from './AdminCompanionsPanel';
 import { AdminNotificationsPanel } from './AdminNotificationsPanel';
 import { AdminPaymentsPanel } from './AdminPaymentsPanel';
@@ -123,8 +124,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return (
       <div className="max-w-md mx-auto px-4 pt-10 pb-24">
         <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-7 shadow-md space-y-5">
-          <div className="flex items-center gap-2.5 text-primary-ink">
-            <Icon name="admin_panel_settings" className="text-[26px]" />
+          <div className="flex items-center gap-3 text-primary-ink">
+            <BrandLogo size="sm" />
             <div>
               <h1 className="text-lg font-extrabold text-on-surface">
                 Trust & Moderation Control Center
@@ -136,7 +137,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
 
           {adminStatus === 'loading' ? (
-            <p className="text-xs text-on-surface-variant">Checking server admin configuration...</p>
+            <SathiInlineLoader label="Checking server admin configuration..." compact />
           ) : adminStatus === 'unclaimed' && !useExistingLogin ? (
             <form onSubmit={handleClaim} className="space-y-3.5">
               <div className="p-3 rounded-2xl bg-tertiary-fixed/40 text-on-tertiary-fixed text-xs leading-relaxed">
@@ -252,13 +253,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   return (
     <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-16 space-y-6">
       <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 flex flex-wrap items-center justify-between gap-4 shadow-xs">
-        <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
-            Admin RBAC Active • {userSession.email}
-          </span>
-          <h1 className="text-xl font-extrabold text-on-surface">
-            Sathi Platform Operations & Moderation Center
-          </h1>
+        <div className="flex items-center gap-3">
+          <BrandLogo size="md" />
+          <div>
+            <span className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+              Admin RBAC Active • {userSession.email}
+            </span>
+            <h1 className="text-xl font-extrabold text-on-surface">
+              Sathi Platform Operations & Moderation Center
+            </h1>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
           <div className="flex items-center gap-1 bg-surface-container-low p-1.5 rounded-2xl overflow-x-auto max-w-full">

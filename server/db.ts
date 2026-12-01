@@ -367,41 +367,6 @@ function initSqliteSchema(instance: DatabaseSyncType): void {
   } catch {
     // column already exists
   }
-  try {
-    instance.exec(`ALTER TABLE admin_popups ADD COLUMN promo_code TEXT NOT NULL DEFAULT ''`);
-  } catch {
-    // column already exists
-  }
-  try {
-    instance.exec(`ALTER TABLE admin_popups ADD COLUMN accent_color TEXT NOT NULL DEFAULT ''`);
-  } catch {
-    // column already exists
-  }
-  try {
-    instance.exec(`ALTER TABLE admin_popups ADD COLUMN max_width TEXT NOT NULL DEFAULT 'md'`);
-  } catch {
-    // column already exists
-  }
-  try {
-    instance.exec(`ALTER TABLE admin_popups ADD COLUMN show_backdrop INTEGER NOT NULL DEFAULT 1`);
-  } catch {
-    // column already exists
-  }
-  try {
-    instance.exec(`ALTER TABLE subscription_plans ADD COLUMN description TEXT NOT NULL DEFAULT ''`);
-  } catch {
-    // column already exists
-  }
-  try {
-    instance.exec(`ALTER TABLE subscription_plans ADD COLUMN commission_note TEXT NOT NULL DEFAULT ''`);
-  } catch {
-    // column already exists
-  }
-  try {
-    instance.exec(`ALTER TABLE subscription_plans ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 10`);
-  } catch {
-    // column already exists
-  }
 }
 
 export function normalizePhone(raw: string): string {
@@ -455,7 +420,7 @@ export function seedDatabaseIfEmpty(): void {
       'customer',
       'Aarav S.',
       'aarav.s@example.in',
-      '+919800000412',
+      '+91 98*** **412',
       demoPassHash,
       'Jaipur',
       'KYC Verified',
@@ -471,7 +436,7 @@ export function seedDatabaseIfEmpty(): void {
       'companion',
       'Aanya S.',
       'aanya.s@example.in',
-      '+919800000811',
+      '+91 98*** **811',
       demoPassHash,
       'Jaipur',
       'KYC Verified',
@@ -489,11 +454,14 @@ export function seedDatabaseIfEmpty(): void {
     );
   }
 
-  const companionCount = db.prepare('SELECT COUNT(*) AS count FROM companions').get() as { count: number };
-  if (companionCount.count === 0) {
+  const existingCompanionIds = new Set(
+    (db.prepare('SELECT id FROM companions').all() as { id: string }[]).map((r) => r.id)
+  );
+  const missingSeeds = INITIAL_COMPANIONS.filter((c) => !existingCompanionIds.has(c.id));
+  if (missingSeeds.length > 0) {
     const now = new Date().toISOString();
     const insertComp = db.prepare(`
-      INSERT INTO companions (
+      INSERT OR IGNORE INTO companions (
         id, slug, owner_user_id, status, is_demo, is_sponsored, accepting_bookings,
         name, age, tagline, city, neighborhood, neighborhood_key, rating, review_count,
         hourly_rate, min_hours, vetting_tier, verification_label, languages_json,
@@ -504,7 +472,7 @@ export function seedDatabaseIfEmpty(): void {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
-    for (const c of INITIAL_COMPANIONS) {
+    for (const c of missingSeeds) {
       insertComp.run(
         c.id,
         c.slug,

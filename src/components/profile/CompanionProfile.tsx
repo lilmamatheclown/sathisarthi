@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { calculateBookingQuote } from '../../domain/marketplaceRules';
+import { calculateBookingQuote, inferCompanionStyle } from '../../domain/marketplaceRules';
 import { BookingDraft, Companion, PaymentConfig } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
@@ -221,7 +221,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
       </button>
 
       <p className="text-[11px] text-center text-on-surface-variant leading-relaxed">
-        No money leaves Sathi escrow until both parties verify departure at the public venue.
+        100% Public Cafés, Malls &amp; Events · Free refund if cancelled 4 hrs prior.
       </p>
     </div>
   );
@@ -280,26 +280,34 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                 className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover border-2 border-primary-fixed shrink-0 shadow-sm"
               />
               <div className="flex-1 space-y-2.5">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold">
                   <span
                     title="Verification tiers describe identity checks performed and do not guarantee personal conduct or safety."
-                    className="px-2.5 py-1 rounded-lg bg-tertiary text-white text-[11px] font-bold flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-tertiary text-white inline-flex items-center gap-1"
                   >
                     <Icon name="verified_user" filled className="text-[14px]" />
-                    Tier {companion.vettingTier} • {companion.verificationLabel}
+                    Tier {companion.vettingTier} ·{' '}
+                    {companion.verificationLabel
+                      .replace(/^tier\s*\d+\s*[•·\-:]?\s*/i, '')
+                      .trim() || 'Verified'}
                   </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-primary-fixed/60 text-on-primary-fixed text-[11px] font-bold">
-                    Strictly Platonic Pledge
+                  <span className="text-tertiary-ink">
+                    {inferCompanionStyle(companion) === 'girlfriend'
+                      ? 'Girlfriend / Female Companion'
+                      : 'Boyfriend / Male Companion'}
                   </span>
+                  <span className="text-outline">·</span>
+                  <span className="text-on-surface-variant">Strictly Platonic · Public Venues</span>
                   {companion.isDemo && (
-                    <span className="px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant text-[10px] font-bold">
-                      Sample Companion Profile
-                    </span>
+                    <>
+                      <span className="text-outline">·</span>
+                      <span className="text-on-surface-variant font-medium">Sample Profile</span>
+                    </>
                   )}
                 </div>
 
                 <div>
-                  <h1 className="text-2xl md:text-[28px] font-extrabold text-on-surface tracking-tight">
+                  <h1 className="font-display text-2xl md:text-[30px] font-extrabold text-on-surface tracking-tight">
                     {companion.name}, {companion.age}
                   </h1>
                   <p className="text-sm font-bold text-primary-ink mt-0.5">
@@ -361,15 +369,44 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                   {companion.extendedBio}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {companion.interests.map((interest) => (
-                  <span
-                    key={interest}
-                    className="px-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/35 text-xs font-semibold text-on-surface"
-                  >
-                    {interest}
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-on-surface-variant">
+                {companion.interests.map((interest, idx) => (
+                  <span key={interest} className="inline-flex items-center gap-2">
+                    {idx > 0 && <span className="text-outline">·</span>}
+                    <span className="text-on-surface">{interest}</span>
                   </span>
                 ))}
+              </div>
+
+              {/* First-Meet Icebreakers — Zero Awkwardness */}
+              <div className="rounded-2xl bg-surface-container-low border border-outline-variant/35 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink flex items-center gap-1.5">
+                    <Icon name="chat" className="text-[14px]" />
+                    <span>First 10 Minutes Icebreakers · Bilkul No Awkward Silence</span>
+                  </span>
+                  <span className="text-[11px] text-on-surface-variant">Tap to copy opener</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    `Hi ${companion.name.split(' ')[0]}! Excited for a chill coffee hangout at ${selectedVenue}.`,
+                    `Aapke hometown ya favorite ${companion.city} café stories sunne hain!`,
+                    `Let us talk movies, local hidden food spots & weekend plans — strictly chill hangout.`,
+                  ].map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(prompt).catch(() => {});
+                        onToast('Conversation starter copied! Paste in chat after booking.', 'teal');
+                      }}
+                      className="text-left px-3 py-2 rounded-xl bg-surface-container-lowest hover:border-primary/50 border border-outline-variant/40 text-xs text-on-surface transition-colors flex items-center gap-1.5"
+                    >
+                      <Icon name="content_copy" className="text-primary-ink text-[13px] shrink-0" />
+                      <span>“{prompt}”</span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           </section>
@@ -618,8 +655,8 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
         </aside>
       </div>
 
-      {/* Mobile Sticky Booking Bar (compact <=68px) */}
-      <div className="lg:hidden fixed bottom-16 inset-x-0 z-30 bg-surface-container-lowest/95 dark:bg-[#1a1817]/95 backdrop-blur-md border-t border-outline-variant/40 px-4 py-2.5 flex items-center justify-between gap-3 shadow-lg">
+      {/* Mobile Sticky Booking Bar (compact dock above mobile nav) */}
+      <div className="lg:hidden fixed bottom-[58px] inset-x-0 z-30 bg-surface-container-lowest/95 dark:bg-[#1a1817]/95 backdrop-blur-md border-t border-outline-variant/40 px-4 py-2 flex items-center justify-between gap-3 shadow-lg">
         <div>
           <div className="text-sm font-extrabold text-on-surface tabular-nums">
             ₹{pricing.totalEscrow.toLocaleString('en-IN')}{' '}
@@ -634,24 +671,32 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
         <button
           type="button"
           onClick={() => setMobileSheetOpen(true)}
-          className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold shadow-sm min-h-[42px]"
+          className="sathi-press px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-sm min-h-[42px]"
         >
-          Configure & Book
+          Configure &amp; Book
         </button>
       </div>
 
       {/* Mobile Booking Sheet */}
       {mobileSheetOpen && (
-        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end justify-center">
-          <div className="bg-surface-container-lowest w-full max-h-[88vh] overflow-y-auto rounded-t-3xl p-5 shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end justify-center sathi-backdrop-in"
+          onClick={() => setMobileSheetOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sathi-sheet-up bg-surface-container-lowest w-full max-h-[88vh] overflow-y-auto rounded-t-3xl px-5 pt-2.5 pb-6 shadow-2xl space-y-4"
+          >
+            <div className="w-10 h-1.5 rounded-full bg-outline-variant/60 mx-auto" />
             <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
               <span className="text-sm font-extrabold text-on-surface">
                 Book {companion.name} via Escrow
               </span>
               <button
                 type="button"
+                aria-label="Close booking sheet"
                 onClick={() => setMobileSheetOpen(false)}
-                className="p-1.5 rounded-xl bg-surface-container-low"
+                className="p-1.5 rounded-xl bg-surface-container-low min-h-[36px] min-w-[36px] flex items-center justify-center"
               >
                 <Icon name="close" className="text-[18px]" />
               </button>

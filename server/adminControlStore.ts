@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { INITIAL_SUBSCRIPTION_PLANS } from '../src/data/cmsContent';
 import { JAIPUR_VENUES } from '../src/data/sathiData';
+import { getPublicVenuesForCity } from '../src/data/venuesData';
 import { slugifyCompanion } from '../src/domain/marketplaceRules';
 import {
   AdminPopup,
@@ -62,6 +63,10 @@ function hydratePopup(row: Record<string, unknown>, isPg: boolean): AdminPopup {
     themeTone: (row.theme_tone as AdminPopup['themeTone']) || 'terracotta',
     layout: (row.layout as AdminPopup['layout']) || 'center_modal',
     imageUrl: String(row.image_url || ''),
+    promoCode: row.promo_code ? String(row.promo_code) : '',
+    accentColor: row.accent_color ? String(row.accent_color) : '',
+    maxWidth: (row.max_width as AdminPopup['maxWidth']) || 'md',
+    showBackdrop: row.show_backdrop === undefined || row.show_backdrop === null ? true : Boolean(row.show_backdrop),
     ctaLabel: String(row.cta_label || 'Explore Now'),
     ctaActionType: (row.cta_action_type as AdminPopup['ctaActionType']) || 'route',
     ctaTarget: String(row.cta_target || '/companions'),
@@ -157,9 +162,15 @@ export interface AdminCompanionInput {
   vettingTier: number;
   verificationLabel?: string;
   bio: string;
+  extendedBio?: string;
   activities: string[];
+  interests?: string[];
   languages: string[];
+  preferredVenues?: string[];
   avatar?: string;
+  memberSince?: string;
+  completionRate?: string;
+  avgResponse?: string;
   status: Companion['status'];
   isSponsored: boolean;
   acceptingBookings: boolean;
@@ -402,6 +413,10 @@ export const adminControlStore = {
         theme_tone: popup.themeTone,
         layout: popup.layout,
         image_url: popup.imageUrl,
+        promo_code: popup.promoCode || '',
+        accent_color: popup.accentColor || '',
+        max_width: popup.maxWidth || 'md',
+        show_backdrop: popup.showBackdrop !== false,
         cta_label: popup.ctaLabel,
         cta_action_type: popup.ctaActionType,
         cta_target: popup.ctaTarget,
@@ -429,10 +444,11 @@ export const adminControlStore = {
       db.prepare(`
         INSERT INTO admin_popups (
           id, title, subtitle, body, badge_text, popup_type, theme_tone, layout,
-          image_url, cta_label, cta_action_type, cta_target, secondary_cta_label,
+          image_url, promo_code, accent_color, max_width, show_backdrop,
+          cta_label, cta_action_type, cta_target, secondary_cta_label,
           target_routes_json, target_city, target_audience, trigger_mode, delay_seconds,
           frequency, dismissible, priority, starts_at, ends_at, is_active, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `).run(
         popup.id,
         popup.title,
@@ -443,6 +459,10 @@ export const adminControlStore = {
         popup.themeTone,
         popup.layout,
         popup.imageUrl,
+        popup.promoCode || '',
+        popup.accentColor || '',
+        popup.maxWidth || 'md',
+        popup.showBackdrop !== false ? 1 : 0,
         popup.ctaLabel,
         popup.ctaActionType,
         popup.ctaTarget,
@@ -506,6 +526,10 @@ export const adminControlStore = {
           theme_tone: merged.themeTone,
           layout: merged.layout,
           image_url: merged.imageUrl,
+          promo_code: merged.promoCode || '',
+          accent_color: merged.accentColor || '',
+          max_width: merged.maxWidth || 'md',
+          show_backdrop: merged.showBackdrop !== false,
           cta_label: merged.ctaLabel,
           cta_action_type: merged.ctaActionType,
           cta_target: merged.ctaTarget,
@@ -538,7 +562,8 @@ export const adminControlStore = {
       db.prepare(`
         UPDATE admin_popups SET
           title = ?, subtitle = ?, body = ?, badge_text = ?, popup_type = ?, theme_tone = ?, layout = ?,
-          image_url = ?, cta_label = ?, cta_action_type = ?, cta_target = ?, secondary_cta_label = ?,
+          image_url = ?, promo_code = ?, accent_color = ?, max_width = ?, show_backdrop = ?,
+          cta_label = ?, cta_action_type = ?, cta_target = ?, secondary_cta_label = ?,
           target_routes_json = ?, target_city = ?, target_audience = ?, trigger_mode = ?, delay_seconds = ?,
           frequency = ?, dismissible = ?, priority = ?, starts_at = ?, ends_at = ?, is_active = ?, updated_at = ?
         WHERE id = ?
@@ -551,6 +576,10 @@ export const adminControlStore = {
         merged.themeTone,
         merged.layout,
         merged.imageUrl,
+        merged.promoCode || '',
+        merged.accentColor || '',
+        merged.maxWidth || 'md',
+        merged.showBackdrop !== false ? 1 : 0,
         merged.ctaLabel,
         merged.ctaActionType,
         merged.ctaTarget,
@@ -605,7 +634,6 @@ export const adminControlStore = {
       activePopups,
       whatsappBusinessNumber: notifConfig.whatsappBusinessNumber,
       whatsappAlertsEnabled: notifConfig.whatsappEnabled,
-      version: '1.0.0',
     };
   },
 
@@ -673,8 +701,15 @@ export const adminControlStore = {
       },
     ];
 
-    const interests = d.activities.map((a) => `✨ ${a}`);
-    const preferredVenues = citySpots.map((s: PublicVenue) => s.name);
+    const extendedBio = d.extendedBio?.trim() || d.bio;
+    const interests = d.interests && d.interests.length > 0 ? d.interests : d.activities.map((a) => `✨ ${a}`);
+    const preferredVenues =
+      d.preferredVenues && d.preferredVenues.length > 0
+        ? d.preferredVenues
+        : citySpots.map((s: PublicVenue) => s.name);
+    const memberSince = d.memberSince?.trim() || 'Nov 2026';
+    const completionRate = d.completionRate?.trim() || '100%';
+    const avgResponse = d.avgResponse?.trim() || '~12 Minutes';
 
     const sb = getSupabaseAdmin();
     if (sb) {
@@ -707,7 +742,7 @@ export const adminControlStore = {
         verification_label: verificationLabel,
         languages: d.languages,
         bio: d.bio,
-        extended_bio: d.bio,
+        extended_bio: extendedBio,
         interests_json: interests,
         activities_json: d.activities,
         activity_categories_json: d.activities,
@@ -716,9 +751,9 @@ export const adminControlStore = {
         avatar_alt: `Verified Sathi companion portrait for ${d.name}`,
         available_today: d.availableToday,
         weekend_only: d.weekendOnly,
-        member_since: 'Nov 2026',
-        completion_rate: '100%',
-        avg_response: '~12 Minutes',
+        member_since: memberSince,
+        completion_rate: completionRate,
+        avg_response: avgResponse,
         public_spots_json: citySpots,
         permitted_activities_json: permittedActivities,
         availability_matrix_json: availabilityMatrix,
@@ -1261,7 +1296,7 @@ export const adminControlStore = {
   async dispatchEventNotification(params: {
     type: NotificationTypeKey;
     targetUserIds?: string[];
-    targetAudience?: 'all' | 'customers' | 'companions' | 'city' | 'direct' | 'selected';
+    targetAudience?: 'all' | 'customers' | 'companions' | 'city' | 'direct';
     targetCity?: CityHub;
     directPhoneOrEmail?: string;
     titleOverride?: string;

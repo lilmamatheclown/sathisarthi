@@ -13,14 +13,10 @@ export const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
   qrEnabled: true,
   cardEnabled: true,
   netbankingEnabled: true,
-  bankTransferEnabled: false,
-  payAtVenueEnabled: false,
-  planPaymentsEnabled: true,
   upiMerchantId: 'sathi.escrow@icici',
   upiMerchantName: 'Sathi Technologies Pvt Ltd',
   qrImageUrl: '',
   qrCaption: 'Scan with Google Pay, PhonePe, Paytm, or BHIM UPI',
-  bankAccountDetails: 'A/C Name: Sathi Technologies Pvt Ltd • IFSC: ICIC0000104 • A/C: 010405009912',
   paymentInstructions:
     'Verify the payee name before authorizing. Funds stay protected in Sathi nodal escrow until both parties verify meetup departure.',
   escrowBannerText:
@@ -103,18 +99,6 @@ export const DEFAULT_NOTIFICATION_RULES: NotificationRule[] = [
     titleTemplate: 'Membership Active: {{planName}}',
     bodyTemplate:
       'Welcome to {{planName}}! Your monthly verified enquiry quota is now {{enquiriesTotal}}.',
-  },
-  {
-    type: 'companion_moderation',
-    label: 'Companion Profile Review Decision',
-    description: 'Sent to companion applicant when admin approves, requests changes, or pauses listing.',
-    enabled: true,
-    inAppEnabled: true,
-    whatsappEnabled: true,
-    priority: 'important',
-    titleTemplate: 'Profile Status Updated: {{statusLabel}}',
-    bodyTemplate:
-      'Namaste {{userName}}, your companion profile "{{companionName}}" status is now {{statusLabel}}. Note: {{reason}}',
   },
   {
     type: 'admin_broadcast',

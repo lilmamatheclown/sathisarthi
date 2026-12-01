@@ -543,8 +543,6 @@ export function createApp() {
         planKey: String(row.active_plan_key || 'customer-free'),
         enquiriesRemaining: Number(row.enquiries_remaining ?? 2),
         enquiriesTotal: Number(row.enquiries_total ?? 2),
-        whatsappOptIn: Boolean(row.whatsapp_opt_in ?? false),
-        whatsappNumber: row.whatsapp_number ? String(row.whatsapp_number) : '',
       };
 
       const { rawToken, tokenHash, expiresAt } = signBearerToken(user);

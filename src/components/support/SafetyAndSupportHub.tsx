@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { sathiApi } from '../../api/client';
 import { SUPPORT_FAQS } from '../../data/sathiData';
+import { SATHI_VECTORS } from '../../data/vectorIllustrations';
 import { AppRoute, OperationsSubTab } from '../../types/sathi';
 import { Icon } from '../common/Icon';
+import { SafeImage } from '../common/SafeImage';
 
 interface SafetyAndSupportHubProps {
   mode: 'how-it-works' | 'safety-support' | 'faq';
@@ -87,43 +89,75 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
       {/* How It Works Walkthrough (shown prominently in how-it-works or top section) */}
       {mode === 'how-it-works' && (
         <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-8 shadow-xs space-y-6">
-          <div className="max-w-2xl space-y-2">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
-              How Sathi Works • 4 Safety-Engineered Steps
-            </span>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-on-surface">
-              Dignified, Public-Only Social Companionship
-            </h1>
-            <p className="text-xs md:text-sm text-on-surface-variant">
-              Designed from the ground up for solo women travelers, senior citizens,
-              visiting researchers, and anyone seeking vetted platonic company in India.
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
+                How Sathi Works · Sirf 4 Simple Steps
+              </p>
+              <h1 className="font-display text-2xl md:text-4xl leading-tight font-extrabold text-on-surface">
+                Rent a Verified Boyfriend or Girlfriend — 100% Public Places Only
+              </h1>
+              <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed max-w-2xl">
+                Akele café, movie, mall shopping ya family wedding jaane ka mood nahi? Book an
+                ID-verified Boyfriend or Girlfriend style social companion —{' '}
+                <strong className="text-on-surface">
+                  sirf genuine dosti, respectful talks aur public hangouts. Zero dating drama,
+                  zero matrimony pressure.
+                </strong>
+              </p>
+              <div className="flex flex-wrap gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('explore')}
+                  className="px-5 py-3 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-extrabold flex items-center gap-1.5 transition-colors"
+                >
+                  <Icon name="explore" className="text-[16px]" />
+                  Explore Verified Companions
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('operations', 'verification')}
+                  className="px-5 py-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-bold border border-outline-variant/40 transition-colors"
+                >
+                  Inspect 4-Step KYC &amp; Safety Rules
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3]">
+              <SafeImage
+                src={SATHI_VECTORS.platonicPromise}
+                alt="Editorial vector illustration of two friendly companions walking side by side past a bookstore and outdoor cafe"
+                fallbackText="How Sathi Works"
+                className="w-full h-full object-cover"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             {[
               {
                 step: '01',
-                title: 'Browse KYC Tiers',
-                desc: 'Filter hosts by DigiLocker KYC, 3D Liveness, spoken languages, and neighborhood.',
-                icon: 'verified_user',
+                title: 'Pick Girlfriend or Boyfriend Buddy',
+                desc: 'Filter verified companions by language, vibe, city hub, and transparent hourly INR rate.',
+                icon: 'users',
               },
               {
                 step: '02',
-                title: 'Pick a Public Venue',
-                desc: 'Choose from pre-vetted cafes, museums, bookstores, or cultural centers only.',
+                title: 'Choose a Public Café or Mall',
+                desc: 'Book cafes, cinemas, bazaars, or wedding halls only — private rooms are never allowed.',
                 icon: 'storefront',
               },
               {
                 step: '03',
-                title: 'Lock Nodal Escrow',
-                desc: 'Honorarium sits in RBI-compliant escrow. Zero cash exchanges ever.',
+                title: 'Pay Safely via UPI / QR Escrow',
+                desc: 'Pay inside Sathi with GST invoice — free refund if cancelled at least 4 hours prior.',
                 icon: 'lock',
               },
               {
                 step: '04',
-                title: 'Check-In & Depart',
-                desc: 'Geofenced arrival, midpoint ping, and mutual departure release escrow.',
+                title: 'Check-In & Enjoy Company',
+                desc: 'Phone numbers stay masked. Live GPS arrival check-in & 1-tap SOS protect both of you.',
                 icon: 'radar',
               },
             ].map((card) => (
@@ -132,7 +166,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
                 className="bg-surface-container-low rounded-2xl border border-outline-variant/35 p-4 space-y-2"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-primary-ink tabular-nums">
+                  <span className="font-mono text-xs font-extrabold text-primary-ink tabular-nums">
                     STEP {card.step}
                   </span>
                   <Icon name={card.icon} className="text-tertiary-ink text-[20px]" />
@@ -143,23 +177,6 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
                 </p>
               </div>
             ))}
-          </div>
-
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('explore')}
-              className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold"
-            >
-              Explore Verified Companions
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('operations', 'verification')}
-              className="px-5 py-2.5 rounded-xl bg-surface-container-low text-on-surface text-xs font-bold border border-outline-variant/40"
-            >
-              Inspect 4-Tier KYC Framework
-            </button>
           </div>
         </section>
       )}

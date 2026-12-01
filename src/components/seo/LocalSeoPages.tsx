@@ -5,6 +5,7 @@ import {
   CITY_SEO_GUIDES,
   LEGAL_DOCUMENTS,
 } from '../../data/cmsContent';
+import { SATHI_VECTORS } from '../../data/vectorIllustrations';
 import {
   AppRoute,
   BlogArticle,
@@ -44,16 +45,29 @@ export const LocalCityPage: React.FC<LocalCityPageProps> = ({
         Back to Marketplace Home
       </button>
 
-      <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-8 space-y-4 shadow-xs">
-        <span className="px-3 py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-xs font-extrabold">
-          Local City Discovery Guide • {guide.city}
-        </span>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-on-surface">
-          {guide.headline}
-        </h1>
-        <p className="text-sm text-on-surface-variant leading-relaxed max-w-3xl">
-          {guide.summary}
-        </p>
+      <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-8 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-7 space-y-3">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
+            Rent a Verified Boyfriend or Girlfriend · {guide.city}
+          </p>
+          <h1 className="font-display text-2xl md:text-3xl font-extrabold text-on-surface">
+            {guide.headline}
+          </h1>
+          <p className="text-sm text-on-surface-variant leading-relaxed max-w-3xl">
+            {guide.summary} Strictly platonic public hangouts — zero dating or matrimony pressure.
+          </p>
+        </div>
+        <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3]">
+          <SafeImage
+            src={SATHI_VECTORS.platonicPromise}
+            alt={`Editorial illustration of friendly verified social companions in ${guide.city}`}
+            fallbackText={guide.city}
+            className="w-full h-full object-cover"
+          />
+        </div>
+      </section>
+
+      <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4 shadow-xs">
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
           <div className="bg-surface-container-low rounded-2xl p-4 space-y-2">
@@ -178,10 +192,10 @@ export const LocalActivityPage: React.FC<LocalActivityPageProps> = ({
       </button>
 
       <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-8 space-y-4">
-        <span className="px-3 py-1 rounded-lg bg-primary-fixed text-on-primary-fixed text-xs font-extrabold">
-          Permitted Public Activity Guide
-        </span>
-        <h1 className="text-2xl md:text-3xl font-extrabold text-on-surface">
+        <p className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
+          Public Hangout Format · 100% Platonic &amp; ID-Verified
+        </p>
+        <h1 className="font-display text-2xl md:text-3xl font-extrabold text-on-surface">
           {act.headline}
         </h1>
         <p className="text-sm text-on-surface-variant leading-relaxed max-w-3xl">

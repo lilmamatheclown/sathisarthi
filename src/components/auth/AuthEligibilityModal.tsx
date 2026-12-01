@@ -9,6 +9,7 @@ import {
 } from '../../lib/supabase';
 import { CityHub, UserSession } from '../../types/sathi';
 import { Icon } from '../common/Icon';
+import { BrandLogo } from '../common/BrandLogo';
 import { SafeImage } from '../common/SafeImage';
 
 interface AuthEligibilityModalProps {
@@ -308,9 +309,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
         <div className="hidden md:flex md:col-span-5 flex-col justify-between bg-[#fff5f2] dark:bg-[#221614] p-6 border-r border-outline-variant/30">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm">
-                स
-              </div>
+              <BrandLogo size="sm" />
               <span className="font-extrabold text-primary-ink text-lg">Sathi</span>
             </div>
             <h2 className="text-lg font-extrabold text-on-surface leading-snug">

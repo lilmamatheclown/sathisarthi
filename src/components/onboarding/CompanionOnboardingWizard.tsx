@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ACTIVITY_FORMATS, CITY_HUBS, JAIPUR_VENUES } from '../../data/sathiData';
+import { SERVICE_RATE_BENCHMARKS } from '../../domain/pincodeLookup';
+import { SATHI_VECTORS } from '../../data/vectorIllustrations';
 import { CityHub, Companion } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
@@ -57,6 +59,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
 
   // Step 3: Rates, Escrow Bank & Availability
   const [hourlyRate, setHourlyRate] = useState(850);
+  const [hoursPerWeek, setHoursPerWeek] = useState(8);
   const [upiSettlement, setUpiSettlement] = useState('kavya.host@okhdfcbank');
   const [availableToday, setAvailableToday] = useState(true);
 
@@ -152,23 +155,42 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
   return (
     <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-14 space-y-6">
       {/* Header & Stepper */}
-      <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 md:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
-              Companion Registration & Onboarding
-            </span>
-            <h1 className="text-xl md:text-2xl font-extrabold text-on-surface mt-0.5">
-              Host Verified Platonic Experiences on Sathi
+      <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 md:p-7 shadow-xs space-y-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-8 space-y-2">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink flex items-center gap-1.5">
+              <Icon name="verified_user" filled className="text-[14px]" />
+              <span>Companion Host Onboarding · Zero Romance · Public Places Only</span>
+            </p>
+            <h1 className="font-display text-2xl md:text-3xl font-extrabold text-on-surface">
+              Earn Respectfully as a Verified Boyfriend or Girlfriend Hangout Buddy
             </h1>
+            <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed max-w-2xl">
+              Coffee talks, cinema shows, city tours ya shaadi plus-one events mein achhi
+              company dekar earn ₹500–₹2,500/hr —{' '}
+              <strong className="text-on-surface">
+                apna schedule khud choose karo, phone numbers private rahenge, aur instant T+1
+                UPI payout milega.
+              </strong>
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onToast('Onboarding draft saved safely.', 'teal')}
-            className="px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface border border-outline-variant/40 self-start"
-          >
-            Save Draft
-          </button>
+          <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3">
+            <div className="rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low w-full max-w-[260px] aspect-[4/3]">
+              <SafeImage
+                src={SATHI_VECTORS.companionHost}
+                alt="Editorial vector illustration of a friendly verified Sathi companion host at a sunlit cafe table"
+                fallbackText="Earn on Sathi"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => onToast('Onboarding draft saved safely.', 'teal')}
+              className="px-4 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs font-bold text-on-surface border border-outline-variant/40 self-start lg:self-end"
+            >
+              Save Draft
+            </button>
+          </div>
         </div>
 
         {/* 4-Step Indicator */}
@@ -303,13 +325,14 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
                         key={act.id}
                         type="button"
                         onClick={() => toggleInterest(act.id)}
-                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                        className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors inline-flex items-center gap-1.5 ${
                           active
                             ? 'bg-primary text-white border-primary'
-                            : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40'
+                            : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:border-primary/40'
                         }`}
                       >
-                        {act.emoji} {act.label}
+                        <Icon name={act.icon} className="text-[14px]" />
+                        <span>{act.label}</span>
                       </button>
                     );
                   })}
@@ -318,7 +341,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
 
               <div>
                 <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                  Conversational Bio (AI-Moderated)
+                  Short Friendly Bio (Shown on Your Public Card)
                 </label>
                 <textarea
                   rows={4}
@@ -333,12 +356,12 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
           {step === 3 && (
             <div className="space-y-4">
               <h2 className="text-lg font-extrabold text-on-surface">
-                Step 3: Hourly Honorarium & Nodal Settlement
+                Step 3: Hourly Rate (₹/hr) &amp; UPI Payouts
               </h2>
               <div>
                 <div className="flex justify-between text-xs font-bold mb-1.5">
-                  <span>Hourly Platonic Honorarium</span>
-                  <span className="text-primary-ink tabular-nums text-sm">
+                  <span>Your Hourly Companion Rate</span>
+                  <span className="font-mono text-primary-ink tabular-nums text-sm">
                     ₹{hourlyRate}/hr
                   </span>
                 </div>
@@ -353,9 +376,43 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
                 />
               </div>
 
+              {/* Service Rate Benchmarks */}
+              <div className="rounded-2xl bg-surface-container-low/80 border border-outline-variant/40 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-extrabold text-on-surface">
+                    Recommended Rate Benchmarks (Host Keeps 88%–94%)
+                  </span>
+                  <span className="text-[11px] text-tertiary-ink font-bold">
+                    Tap to apply rate
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {SERVICE_RATE_BENCHMARKS.map((bench) => (
+                    <button
+                      key={bench.category}
+                      type="button"
+                      onClick={() => setHourlyRate(bench.presetRate)}
+                      className={`text-left p-2.5 rounded-xl border transition-colors ${
+                        hourlyRate === bench.presetRate
+                          ? 'bg-primary/10 border-primary/50 text-on-surface'
+                          : 'bg-surface-container-lowest border-outline-variant/35 hover:border-primary/40 text-on-surface'
+                      }`}
+                    >
+                      <div className="text-[11px] font-bold truncate">{bench.category}</div>
+                      <div className="font-mono text-xs font-extrabold text-primary-ink tabular-nums mt-0.5">
+                        {bench.rateRange}
+                      </div>
+                      <div className="text-[10px] text-on-surface-variant mt-0.5 truncate">
+                        {bench.idealFor}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div>
                 <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                  Verified UPI / Bank Handle for T+1 Escrow Payouts
+                  Verified UPI ID / Bank Handle for Next-Day Payouts
                 </label>
                 <input
                   type="text"
@@ -456,11 +513,63 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
           </div>
         </section>
 
-        {/* Right 5 Cols: Live Public Card Preview */}
-        <aside className="lg:col-span-5 space-y-3 sticky top-24">
+        {/* Right 5 Cols: Interactive Monthly Earnings Calculator + Live Public Card Preview */}
+        <aside className="lg:col-span-5 space-y-4 sticky top-24">
+          <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/45 p-5 shadow-xs space-y-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+                  Interactive Earnings Estimator
+                </span>
+                <h3 className="text-sm font-extrabold text-on-surface mt-0.5">
+                  Aap Mahine Mein Kitna Kama Sakte Ho?
+                </h3>
+              </div>
+              <Icon name="trending_up" className="text-tertiary-ink text-[20px]" />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between text-xs font-semibold mb-1">
+                <span className="text-on-surface-variant">Weekly Hangout Hours</span>
+                <span className="font-mono font-extrabold text-on-surface tabular-nums">
+                  {hoursPerWeek} hrs / week
+                </span>
+              </div>
+              <input
+                type="range"
+                aria-label="Weekly hangout hours"
+                min={4}
+                max={24}
+                step={2}
+                value={hoursPerWeek}
+                onChange={(e) => setHoursPerWeek(Number(e.target.value))}
+                className="w-full accent-tertiary cursor-pointer"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <div className="rounded-2xl bg-surface-container-low p-3 border border-outline-variant/30">
+                <div className="text-[10px] font-bold uppercase text-on-surface-variant">
+                  Weekly Estimate
+                </div>
+                <div className="font-mono text-base font-extrabold text-on-surface tabular-nums mt-0.5">
+                  ₹{Math.round(hourlyRate * hoursPerWeek * 0.88).toLocaleString('en-IN')}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-tertiary-fixed/35 p-3 border border-tertiary/30">
+                <div className="text-[10px] font-bold uppercase text-tertiary-ink">
+                  Monthly Net (After Fee)
+                </div>
+                <div className="font-mono text-base font-extrabold text-tertiary-ink tabular-nums mt-0.5">
+                  ₹{Math.round(hourlyRate * hoursPerWeek * 4 * 0.88).toLocaleString('en-IN')}/mo
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="flex items-center justify-between px-1">
             <span className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
-              Live Marketplace Card Preview
+              Live Card Preview
             </span>
             <span className="text-[11px] font-semibold text-on-surface-variant">
               Updates as you type

@@ -155,8 +155,8 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
         </button>
 
         <div className="flex items-center gap-2 text-xs font-bold">
-          <span className="px-2.5 py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed">
-            Step 2 of 2 • Live Merchant Payment Config
+          <span className="text-tertiary-ink">
+            Step 2 of 2 · Public Venue Escrow · Free Refund 4h Prior
           </span>
         </div>
       </div>
@@ -165,9 +165,9 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
       <div className="rounded-2xl bg-[#fff8eb] dark:bg-amber-950/45 border border-amber-300 dark:border-amber-700/50 px-4 py-3 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
         <Icon name="info" className="text-amber-700 dark:text-amber-300 text-[18px] shrink-0 mt-0.5" />
         <div>
-          <strong>Escrow & Payment Policy:</strong>{' '}
+          <strong>Safe Escrow Guarantee:</strong>{' '}
           {paymentConfig.escrowBannerText ||
-            'Booking totals are validated authoritatively on the server before confirmation.'}
+            'Your payment stays safely inside Sathi until the public hangout is completed.'}
         </div>
       </div>
 
@@ -175,12 +175,12 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
         <div className="lg:col-span-7 space-y-5">
           <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-5">
             <div>
-              <h1 className="text-xl font-extrabold text-on-surface">
-                Authorize Booking & Payment
+              <h1 className="font-display text-xl md:text-2xl font-extrabold text-on-surface">
+                Confirm &amp; Pay Safely via UPI / QR
               </h1>
               <p className="text-xs text-on-surface-variant mt-1">
                 {paymentConfig.paymentInstructions ||
-                  'Select a payment option enabled by Sathi Trust & Finance Desk.'}
+                  'Select UPI QR, Card, or NetBanking below. Cash exchanges at the venue are never needed.'}
               </p>
             </div>
 

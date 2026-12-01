@@ -1,10 +1,14 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ACTIVITY_FORMATS,
   CITY_HUBS,
   CITY_NEIGHBORHOODS,
 } from '../../data/sathiData';
-import { filterAndSortCompanions } from '../../domain/marketplaceRules';
+import {
+  CompanionStylePreference,
+  filterAndSortCompanions,
+  inferCompanionStyle,
+} from '../../domain/marketplaceRules';
 import { CityHub, Companion } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
@@ -14,6 +18,8 @@ interface MarketplaceDiscoveryProps {
   savedIds: string[];
   selectedCity: CityHub;
   searchQuery: string;
+  initialCompanionStyle?: CompanionStylePreference;
+  initialActivity?: string;
   onSelectCity: (city: CityHub) => void;
   onSearchChange: (q: string) => void;
   onOpenProfile: (companion: Companion) => void;
@@ -26,6 +32,8 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   savedIds,
   selectedCity,
   searchQuery,
+  initialCompanionStyle = 'all',
+  initialActivity = 'All',
   onSelectCity,
   onSearchChange,
   onOpenProfile,
@@ -33,8 +41,11 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   onToast,
 }) => {
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [companionStyle, setCompanionStyle] = useState<CompanionStylePreference>(
+    initialCompanionStyle
+  );
   const [selectedNeighborhoods, setSelectedNeighborhoods] = useState<string[]>([]);
-  const [selectedActivity, setSelectedActivity] = useState<string>('All');
+  const [selectedActivity, setSelectedActivity] = useState<string>(initialActivity);
   const [minVettingTier, setMinVettingTier] = useState<number>(1);
   const [maxHourlyRate, setMaxHourlyRate] = useState<number>(5000);
   const [availableTodayOnly, setAvailableTodayOnly] = useState(false);
@@ -47,12 +58,21 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   const [enquiryActivity, setEnquiryActivity] = useState('Cafe Chats');
   const [activeMapCompanionId, setActiveMapCompanionId] = useState<string>('aanya-s');
 
+  useEffect(() => {
+    setCompanionStyle(initialCompanionStyle);
+  }, [initialCompanionStyle]);
+
+  useEffect(() => {
+    setSelectedActivity(initialActivity);
+  }, [initialActivity]);
+
   const cityNeighborhoods = CITY_NEIGHBORHOODS[selectedCity] || [];
 
   const filteredCompanions = useMemo(
     () =>
       filterAndSortCompanions(companions, {
         city: selectedCity,
+        companionStyle,
         neighborhoodKeys: selectedNeighborhoods,
         activity: selectedActivity,
         minVettingTier,
@@ -66,6 +86,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
     [
       companions,
       selectedCity,
+      companionStyle,
       selectedNeighborhoods,
       selectedActivity,
       minVettingTier,
@@ -85,6 +106,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   };
 
   const resetFilters = () => {
+    setCompanionStyle('all');
     setSelectedNeighborhoods([]);
     setSelectedActivity('All');
     setMinVettingTier(1);
@@ -114,6 +136,32 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
         >
           Reset All
         </button>
+      </div>
+
+      <div>
+        <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2.5">
+          Companion Preference
+        </p>
+        <div className="grid grid-cols-3 gap-1.5">
+          {[
+            { id: 'all' as const, label: 'All' },
+            { id: 'girlfriend' as const, label: 'Girlfriend' },
+            { id: 'boyfriend' as const, label: 'Boyfriend' },
+          ].map((roleOpt) => (
+            <button
+              key={roleOpt.id}
+              type="button"
+              onClick={() => setCompanionStyle(roleOpt.id)}
+              className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors ${
+                companionStyle === roleOpt.id
+                  ? 'bg-primary text-white border-primary'
+                  : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:bg-surface-container'
+              }`}
+            >
+              {roleOpt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div>
@@ -179,10 +227,10 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <span>{act.emoji}</span>
+                  <Icon name={act.icon} className="text-[15px]" />
                   {act.label}
                 </span>
-                <Icon name={act.icon} className="text-[16px]" />
+                <Icon name="arrow_forward" className="text-[14px] opacity-60" />
               </button>
             );
           })}
@@ -296,29 +344,53 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   return (
     <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-12 space-y-6">
       {/* Discovery Hero Strip */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#fff5f2] via-surface-container-lowest to-[#eefaf8] dark:from-[#261614] dark:via-[#1a1817] dark:to-[#102523] border border-outline-variant/40 dark:border-outline-variant/60 p-6 md:p-8 shadow-sm dark:shadow-[0_14px_36px_rgba(0,0,0,0.45)]">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/10 dark:bg-primary/15 blur-3xl" />
-        <div className="pointer-events-none absolute left-1/3 -bottom-24 h-72 w-72 rounded-full bg-tertiary/10 dark:bg-tertiary/15 blur-3xl" />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="max-w-2xl space-y-2.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-tertiary-fixed/70 text-on-tertiary-fixed text-xs font-bold">
-              <Icon name="verified_user" filled className="text-[15px]" />
-              <span>18+ Only • Public Venues Mandatory • Transparent INR Rates</span>
-            </div>
-            <h1 className="text-[26px] md:text-[32px] leading-[1.18] font-extrabold tracking-tight text-on-surface">
-              Discover Approved Platonic Companions in{' '}
+      <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-8 shadow-xs space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink flex items-center gap-1.5">
+              <Icon name="verified_user" filled className="text-[14px]" />
+              <span>18+ KYC Verified · 100% Platonic Hangouts · Public Places Only</span>
+            </p>
+            <h1 className="font-display text-[26px] md:text-[34px] leading-[1.15] font-extrabold tracking-tight text-on-surface">
+              Book a Verified Boyfriend or Girlfriend Companion in{' '}
               <span className="text-primary-ink">{selectedCity}</span>
             </h1>
-            <p className="text-sm text-on-surface-variant leading-relaxed">
-              Filter verified hosts for heritage walks, cafe chats, and public cultural
-              events. Private contact details remain masked inside Sathi.
+            <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
+              Coffee, movies, bazaar shopping ya wedding plus-one — filter ID-verified local
+              hosts with clear hourly INR rates. Phone numbers stay masked inside Sathi.
             </p>
+          </div>
+
+          {/* Interactive Role Filter Segmented Tabs */}
+          <div
+            role="group"
+            aria-label="Filter companion preference"
+            className="inline-flex flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/40 self-start lg:self-end"
+          >
+            {[
+              { id: 'all' as const, label: 'All Companions' },
+              { id: 'girlfriend' as const, label: 'Girlfriend / Female' },
+              { id: 'boyfriend' as const, label: 'Boyfriend / Male' },
+            ].map((roleTab) => (
+              <button
+                key={roleTab.id}
+                type="button"
+                onClick={() => setCompanionStyle(roleTab.id)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors duration-75 ${
+                  companionStyle === roleTab.id
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                }`}
+              >
+                {roleTab.label}
+              </button>
+            ))}
           </div>
         </div>
 
         {/* Search & City Bar */}
-        <div className="relative z-10 mt-6 bg-surface-container-lowest rounded-2xl border border-outline-variant/50 p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2 shadow-sm">
-          <div className="flex items-center gap-2 px-3 py-2 bg-surface-container-low rounded-xl md:w-56">
+        <div className="bg-surface-container-low/70 rounded-2xl border border-outline-variant/50 p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2">
+          <div className="flex items-center gap-2 px-3 py-2 bg-surface-container-lowest rounded-xl md:w-56 border border-outline-variant/30">
             <Icon name="location_city" className="text-primary-ink text-[18px]" />
             <select
               aria-label="Select City Hub"
@@ -344,7 +416,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               aria-label="Filter companions by interest, name, or area"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search by interest (stepwell, theatre, pour-over), companion name, or area..."
+              placeholder="Search coffee, movie, wedding plus-one, language, or companion name..."
               className="w-full bg-transparent text-xs md:text-sm font-medium text-on-surface placeholder:text-outline focus:outline-none"
             />
             {searchQuery && (
@@ -362,19 +434,19 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden flex-1 md:flex-none px-3.5 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold text-on-surface flex items-center justify-center gap-1.5 border border-outline-variant/40"
+              className="lg:hidden flex-1 md:flex-none px-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-xs font-bold text-on-surface flex items-center justify-center gap-1.5 border border-outline-variant/40"
             >
               <Icon name="tune" className="text-[16px]" />
               Filters
             </button>
 
-            <div className="flex items-center bg-surface-container-low p-1 rounded-xl border border-outline-variant/30 shrink-0">
+            <div className="flex items-center bg-surface-container-lowest p-1 rounded-xl border border-outline-variant/30 shrink-0">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
                 className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 whitespace-nowrap transition-colors ${
                   viewMode === 'grid'
-                    ? 'bg-surface-container-lowest text-primary-ink shadow-xs'
+                    ? 'bg-primary text-white shadow-xs'
                     : 'text-on-surface-variant'
                 }`}
               >
@@ -386,7 +458,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 onClick={() => setViewMode('map')}
                 className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 whitespace-nowrap transition-colors ${
                   viewMode === 'map'
-                    ? 'bg-surface-container-lowest text-primary-ink shadow-xs'
+                    ? 'bg-primary text-white shadow-xs'
                     : 'text-on-surface-variant'
                 }`}
               >
@@ -398,14 +470,14 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
         </div>
 
         {/* Activity Strip */}
-        <div className="relative z-10 mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           <button
             type="button"
             onClick={() => setSelectedActivity('All')}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors min-h-[36px] ${
               selectedActivity === 'All'
                 ? 'bg-on-surface text-surface'
-                : 'bg-surface-container-lowest/90 border border-outline-variant/40 text-on-surface-variant hover:border-primary/40'
+                : 'bg-surface-container-low border border-outline-variant/40 text-on-surface-variant hover:border-primary/40'
             }`}
           >
             All Formats
@@ -420,10 +492,10 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors min-h-[36px] ${
                   active
                     ? 'bg-primary text-white shadow-xs'
-                    : 'bg-surface-container-lowest/90 border border-outline-variant/40 text-on-surface-variant hover:border-primary/40'
+                    : 'bg-surface-container-low border border-outline-variant/40 text-on-surface-variant hover:border-primary/40'
                 }`}
               >
-                <span>{act.emoji}</span>
+                <Icon name={act.icon} className="text-[15px]" />
                 {act.label}
               </button>
             );
@@ -472,19 +544,30 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 <Icon name="search_off" className="text-[24px]" />
               </div>
               <h3 className="text-base font-bold text-on-surface">
-                No approved companions match these filters in {selectedCity}
+                No approved companions match these exact filters in {selectedCity}
               </h3>
               <p className="text-xs text-on-surface-variant max-w-md mx-auto">
-                Try broadening your honorarium cap, switching neighborhoods, or clearing
-                activity filters.
+                Try clearing the activity filter to see all verified companions in {selectedCity},
+                or browse other metro hubs.
               </p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-colors"
-              >
-                Reset Discovery Filters
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                {selectedActivity !== 'All' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedActivity('All')}
+                    className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-on-surface text-xs font-bold hover:border-primary/50 transition-colors"
+                  >
+                    Show All Formats in {selectedCity}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-colors"
+                >
+                  Reset Discovery Filters
+                </button>
+              </div>
             </div>
           ) : viewMode === 'map' ? (
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -608,7 +691,10 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                           <span className="px-2.5 py-1 rounded-lg bg-tertiary text-white text-[11px] font-bold flex items-center gap-1 shadow-sm truncate">
                             <Icon name="verified_user" filled className="text-[13px] shrink-0" />
                             <span className="truncate">
-                              Tier {comp.vettingTier} • {comp.verificationLabel}
+                              Tier {comp.vettingTier} ·{' '}
+                              {comp.verificationLabel
+                                .replace(/^tier\s*\d+\s*[•·\-:]?\s*/i, '')
+                                .trim() || 'Verified'}
                             </span>
                           </span>
                         </div>
@@ -639,43 +725,35 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                         </div>
                       </div>
 
-                      <div className="p-4 space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-xs font-bold text-primary-ink truncate">{comp.tagline}</p>
-                          <div className="flex items-center gap-1 shrink-0">
-                            {comp.isSponsored && (
-                              <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 dark:bg-amber-950/80 dark:text-amber-200 dark:border dark:border-amber-700/40 text-[10px] font-bold">
-                                Sponsored
-                              </span>
-                            )}
-                            {comp.isDemo && (
-                              <span className="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-[10px] font-semibold">
-                                Sample
-                              </span>
-                            )}
-                          </div>
+                      <div className="p-4 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-tertiary-ink">
+                          <span>
+                            {inferCompanionStyle(comp) === 'girlfriend'
+                              ? 'Girlfriend / Female Companion'
+                              : 'Boyfriend / Male Companion'}
+                            {comp.isSponsored ? ' · Sponsored' : ''}
+                          </span>
+                          {comp.isDemo && (
+                            <span className="text-on-surface-variant font-medium">Sample</span>
+                          )}
                         </div>
+                        <p className="text-xs font-bold text-primary-ink line-clamp-1">
+                          {comp.tagline}
+                        </p>
                         <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-2">
                           {comp.bio}
                         </p>
 
-                        <div className="flex flex-wrap gap-1.5">
-                          {comp.activities.slice(0, 3).map((act) => (
-                            <span
-                              key={act}
-                              className="px-2.5 py-1 rounded-lg bg-surface-container-low text-on-surface text-[11px] font-semibold border border-outline-variant/30"
-                            >
-                              {act}
-                            </span>
-                          ))}
-                        </div>
+                        <p className="text-[11px] text-on-surface font-medium line-clamp-1">
+                          {comp.activities.slice(0, 3).join(' · ')}
+                        </p>
 
-                        <div className="flex items-center justify-between text-[11px] text-on-surface-variant pt-1">
+                        <div className="flex items-center justify-between text-[11px] text-on-surface-variant pt-0.5">
                           <span className="flex items-center gap-1">
                             <Icon name="translate" className="text-[14px] text-outline" />
                             {comp.languages.join(', ')}
                           </span>
-                          <span className="tabular-nums font-semibold">
+                          <span className="font-mono tabular-nums font-semibold">
                             {comp.reviewCount} reviews
                           </span>
                         </div>

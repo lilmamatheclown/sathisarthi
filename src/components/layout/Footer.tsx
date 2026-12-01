@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppRoute, CityHub, LegalDocKey, OperationsSubTab } from '../../types/sathi';
 import { Icon } from '../common/Icon';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface FooterProps {
   onNavigate: (route: AppRoute, opsTab?: OperationsSubTab) => void;
@@ -19,10 +20,8 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-outline-variant/30">
           {/* Col 1: Brand & Charter */}
           <div className="lg:col-span-2 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-lg">
-                स
-              </div>
+            <div className="flex items-center gap-2.5 group">
+              <BrandLogo size="md" animated />
               <div>
                 <span className="text-lg font-extrabold text-primary-ink">Sathi</span>
                 <span className="text-xs text-outline font-semibold ml-1.5">
@@ -31,20 +30,21 @@ export const Footer: React.FC<FooterProps> = ({
               </div>
             </div>
             <p className="text-xs text-on-surface-variant leading-relaxed max-w-md">
-              India’s verified platonic social companionship platform for urban explorers,
-              solo travelers, cultural buffs, and thoughtful conversations across vetted
-              public cafes, galleries, and heritage zones.
+              India’s verified Rent a Boyfriend &amp; Girlfriend social hangout platform — for
+              coffee, movies, city walks, bazaar shopping, and wedding plus-ones in 100%
+              public venues only. Zero dating confusion, zero matrimony pressure.
             </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded bg-tertiary-fixed/60 text-on-tertiary-fixed">
+            <p className="text-[11px] font-bold text-tertiary-ink flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
+              <span className="inline-flex items-center gap-1">
                 <Icon name="verified_user" filled className="text-[14px]" />
-                18+ Mandatory Gate
+                18+ KYC Mandatory
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded bg-surface-container-highest text-on-surface">
+              <span>·</span>
+              <span className="inline-flex items-center gap-1">
                 <Icon name="storefront" className="text-[14px]" />
                 Public Venues Only
               </span>
-            </div>
+            </p>
           </div>
 
           {/* Col 2: Platform & City Guides */}
@@ -73,6 +73,24 @@ export const Footer: React.FC<FooterProps> = ({
                   </button>
                 </li>
               ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('about')}
+                  className="hover:text-primary-ink transition-colors"
+                >
+                  About Sathi &amp; Our Charter
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('venues')}
+                  className="hover:text-primary-ink transition-colors"
+                >
+                  Safe Public Venues Directory
+                </button>
+              </li>
               <li>
                 <button
                   type="button"

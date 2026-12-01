@@ -141,10 +141,95 @@ export function moderateMessageContent(text: string): ModerationResult {
   return { allowed: true };
 }
 
+export type CompanionStylePreference = 'all' | 'girlfriend' | 'boyfriend';
+
+const FEMALE_NAME_HINTS = new Set([
+  'aanya',
+  'ananya',
+  'pooja',
+  'meera',
+  'priya',
+  'neha',
+  'kavya',
+  'riya',
+  'sanya',
+  'diya',
+  'isha',
+  'nandini',
+  'shreya',
+  'aditi',
+  'tara',
+  'zoya',
+  'sneha',
+  'kriti',
+  'divya',
+  'simran',
+  'anjali',
+  'khushi',
+  'nisha',
+  'sakshi',
+  'tanvi',
+  'radhika',
+]);
+
+const MALE_NAME_HINTS = new Set([
+  'aarav',
+  'kabir',
+  'vikram',
+  'vikramaditya',
+  'rohan',
+  'arjun',
+  'dev',
+  'siddharth',
+  'karan',
+  'aditya',
+  'rahul',
+  'varun',
+  'nikhil',
+  'ishaan',
+  'pranav',
+  'vivaan',
+  'reyansh',
+  'harsh',
+  'manav',
+  'kunal',
+  'rohit',
+  'amit',
+  'raj',
+  'aryan',
+]);
+
+export function inferCompanionStyle(
+  companion: Pick<Companion, 'name' | 'avatarAlt' | 'bio' | 'tagline'>
+): 'girlfriend' | 'boyfriend' {
+  const altAndBio = `${companion.avatarAlt || ''} ${companion.tagline || ''} ${companion.bio || ''}`.toLowerCase();
+
+  if (/\b(female|woman|girl|girlfriend|sister|she\/her)\b/.test(altAndBio)) {
+    return 'girlfriend';
+  }
+  if (/\b(male|man|boy|boyfriend|gentleman|he\/him)\b/.test(altAndBio)) {
+    return 'boyfriend';
+  }
+
+  const firstToken = (companion.name || '')
+    .trim()
+    .toLowerCase()
+    .split(/[\s.]+/)[0];
+
+  if (FEMALE_NAME_HINTS.has(firstToken)) return 'girlfriend';
+  if (MALE_NAME_HINTS.has(firstToken)) return 'boyfriend';
+
+  if (/(a|i|ee|ya)$/.test(firstToken) && !['aditya', 'arya', 'surya'].includes(firstToken)) {
+    return 'girlfriend';
+  }
+  return 'boyfriend';
+}
+
 export interface CompanionFilterParams {
   city?: CityHub | 'All';
   neighborhoodKeys?: string[];
   activity?: string;
+  companionStyle?: CompanionStylePreference;
   minVettingTier?: number;
   maxHourlyRate?: number;
   availableTodayOnly?: boolean;
@@ -164,6 +249,12 @@ export function filterAndSortCompanions(
   const filtered = companions.filter((c) => {
     if (!params.includeUnapproved && c.status !== 'approved') {
       return false;
+    }
+
+    if (params.companionStyle && params.companionStyle !== 'all') {
+      if (inferCompanionStyle(c) !== params.companionStyle) {
+        return false;
+      }
     }
 
     if (params.city && params.city !== 'All') {

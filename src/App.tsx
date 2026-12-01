@@ -6,11 +6,13 @@ import {
   setAuthToken,
   wasExplicitlySignedOut,
 } from './api/client';
+import { AboutSathiPage } from './components/about/AboutSathiPage';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { AuthEligibilityModal } from './components/auth/AuthEligibilityModal';
 import { BookingCheckout } from './components/checkout/BookingCheckout';
 import { AdminPopupHost } from './components/common/AdminPopupHost';
 import { Icon } from './components/common/Icon';
+import { SathiSplashLoader } from './components/common/SathiSplashLoader';
 import { MarketplaceDiscovery } from './components/discovery/MarketplaceDiscovery';
 import { HomePage } from './components/home/HomePage';
 import { Footer } from './components/layout/Footer';
@@ -27,6 +29,7 @@ import {
   LocalCityPage,
 } from './components/seo/LocalSeoPages';
 import { SafetyAndSupportHub } from './components/support/SafetyAndSupportHub';
+import { SafeVenuesDirectory } from './components/venues/SafeVenuesDirectory';
 import {
   ACTIVITY_SEO_GUIDES,
   BLOG_ARTICLES,
@@ -40,6 +43,7 @@ import {
   INITIAL_INCOMING_REQUEST,
   INITIAL_USER_SESSION,
 } from './data/sathiData';
+import { CompanionStylePreference } from './domain/marketplaceRules';
 import {
   AppRoute,
   BlogArticle,
@@ -79,6 +83,8 @@ function parseLocationToRoute(
   if (clean === '/become-a-companion') return { route: 'onboarding' };
   if (clean === '/pricing') return { route: 'pricing' };
   if (clean === '/how-it-works') return { route: 'how-it-works' };
+  if (clean === '/about') return { route: 'about' };
+  if (clean === '/venues') return { route: 'venues' };
   if (clean === '/safety') return { route: 'safety-support' };
   if (clean === '/faq') return { route: 'faq' };
   if (clean === '/admin') return { route: 'admin' };
@@ -131,6 +137,8 @@ export default function App() {
     initialParsed.legalKey || 'privacy'
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [discoveryStyle, setDiscoveryStyle] = useState<CompanionStylePreference>('all');
+  const [discoveryActivity, setDiscoveryActivity] = useState<string>('All');
 
   const [companions, setCompanions] = useState<Companion[]>(INITIAL_COMPANIONS);
   const [plans, setPlans] = useState<SubscriptionPlan[]>(INITIAL_SUBSCRIPTION_PLANS);
@@ -156,7 +164,6 @@ export default function App() {
     activePopups: [],
     whatsappBusinessNumber: '+91 80412 27788',
     whatsappAlertsEnabled: true,
-    version: '1.0.0',
   });
   const [notifications, setNotifications] = useState<UserNotificationRecord[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -597,6 +604,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+      <SathiSplashLoader />
       <Navbar
         activeRoute={activeRoute}
         activeOpsTab={activeOpsTab}
@@ -664,12 +672,20 @@ export default function App() {
       <OfflineIndicator />
 
       <main className="flex-1">
+        <div key={activeRoute} className="sathi-view-enter">
         {activeRoute === 'home' && (
           <HomePage
             companions={companions}
             plans={plans}
             savedIds={userSession.savedCompanionIds}
+            paymentConfig={marketplaceConfig.paymentConfig}
             onNavigate={(route) => navigate(route)}
+            onExploreWithFilters={(opts) => {
+              if (opts.companionStyle) setDiscoveryStyle(opts.companionStyle);
+              if (opts.activity) setDiscoveryActivity(opts.activity);
+              else setDiscoveryActivity('All');
+              navigate('explore', undefined, opts.city ? { city: opts.city } : undefined);
+            }}
             onSelectCityPage={(city) => navigate('city', undefined, { city })}
             onSelectActivityPage={(slug) => navigate('activity', undefined, { activitySlug: slug })}
             onOpenProfile={handleOpenProfile}
@@ -684,6 +700,8 @@ export default function App() {
             savedIds={userSession.savedCompanionIds}
             selectedCity={selectedCity}
             searchQuery={searchQuery}
+            initialCompanionStyle={discoveryStyle}
+            initialActivity={discoveryActivity}
             onSelectCity={setSelectedCity}
             onSearchChange={setSearchQuery}
             onOpenProfile={handleOpenProfile}
@@ -707,6 +725,24 @@ export default function App() {
             activitySlug={selectedActivitySlug}
             companions={companions}
             onBackHome={() => navigate('home')}
+            onOpenProfile={handleOpenProfile}
+          />
+        )}
+
+        {activeRoute === 'about' && (
+          <AboutSathiPage
+            onNavigate={(route, opsTab) => navigate(route, opsTab)}
+          />
+        )}
+
+        {activeRoute === 'venues' && (
+          <SafeVenuesDirectory
+            companions={companions}
+            initialCity={selectedCity}
+            onBookInCityAndActivity={(city, activity) => {
+              setDiscoveryActivity(activity);
+              navigate('explore', undefined, { city });
+            }}
             onOpenProfile={handleOpenProfile}
           />
         )}
@@ -886,6 +922,7 @@ export default function App() {
             onSubmitReview={handleSubmitReview}
           />
         )}
+        </div>
       </main>
 
       <Footer

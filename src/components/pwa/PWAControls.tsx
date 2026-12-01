@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Icon } from '../common/Icon';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -75,9 +76,12 @@ export const PWAInstallButton: React.FC = () => {
         {showIOSGuide && (
           <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
             <div className="bg-surface-container-lowest max-w-sm w-full rounded-3xl p-6 space-y-3 shadow-2xl border border-outline-variant/40">
-              <h3 className="text-base font-extrabold text-on-surface">
-                Install Sathi on iPhone / iPad
-              </h3>
+              <div className="flex items-center gap-2.5">
+                <BrandLogo size="sm" />
+                <h3 className="text-base font-extrabold text-on-surface">
+                  Install Sathi on iPhone / iPad
+                </h3>
+              </div>
               <p className="text-xs text-on-surface-variant leading-relaxed">
                 1. Tap the <strong>Share</strong> icon in Safari toolbar.
                 <br />

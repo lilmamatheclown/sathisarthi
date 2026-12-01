@@ -5,6 +5,7 @@ import {
   canTransitionBookingStatus,
   filterAndSortCompanions,
   hasBookingOverlap,
+  inferCompanionStyle,
   moderateMessageContent,
   slugifyCompanion,
 } from './marketplaceRules';
@@ -17,6 +18,14 @@ test('calculateBookingQuote computes server-authoritative pricing & 18% GST', ()
   assert.equal(quote.gstFee, 27);
   assert.equal(quote.totalEscrow, 1877);
   assert.equal(quote.currency, 'INR');
+});
+
+test('calculateBookingQuote honors dynamic Admin platform fee and GST rate', () => {
+  const quote = calculateBookingQuote(1000, 3, 200, 18);
+  assert.equal(quote.baseFee, 3000);
+  assert.equal(quote.platformFee, 200);
+  assert.equal(quote.gstFee, 36);
+  assert.equal(quote.totalEscrow, 3236);
 });
 
 test('calculateBookingQuote rejects invalid rates or durations', () => {
@@ -82,4 +91,32 @@ test('filterAndSortCompanions filters unapproved profiles from public results', 
   const publicResults = filterAndSortCompanions(sample, { city: 'Jaipur' });
   assert.equal(publicResults.length, 1);
   assert.equal(publicResults[0].id, sample[0].id);
+});
+
+test('inferCompanionStyle and filterAndSortCompanions distinguish Girlfriend & Boyfriend companions accurately', () => {
+  assert.equal(inferCompanionStyle(INITIAL_COMPANIONS[0]), 'girlfriend'); // Aanya S.
+  assert.equal(inferCompanionStyle(INITIAL_COMPANIONS[1]), 'boyfriend'); // Aarav K.
+  assert.equal(
+    inferCompanionStyle({
+      name: 'Vikramaditya Mehta',
+      avatarAlt: 'Verified male companion portrait',
+      bio: 'Heritage walks host',
+      tagline: 'Jaipur guide',
+    }),
+    'boyfriend'
+  );
+
+  const jaipurGirlfriends = filterAndSortCompanions(INITIAL_COMPANIONS, {
+    city: 'Jaipur',
+    companionStyle: 'girlfriend',
+  });
+  const jaipurBoyfriends = filterAndSortCompanions(INITIAL_COMPANIONS, {
+    city: 'Jaipur',
+    companionStyle: 'boyfriend',
+  });
+
+  assert.ok(jaipurGirlfriends.length >= 2);
+  assert.ok(jaipurBoyfriends.length >= 2);
+  assert.ok(jaipurGirlfriends.every((c) => inferCompanionStyle(c) === 'girlfriend'));
+  assert.ok(jaipurBoyfriends.every((c) => inferCompanionStyle(c) === 'boyfriend'));
 });
