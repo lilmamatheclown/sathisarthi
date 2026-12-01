@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { sathiApi } from '../../api/client';
 import { PaymentConfig } from '../../types/sathi';
-import { buildUpiPaymentUri, DEFAULT_PAYMENT_CONFIG } from '../../utils/marketplaceConfig';
+import { buildUpiPaymentUri, DEFAULT_PAYMENT_CONFIG, fileToCompressedDataUrl } from '../../utils/marketplaceConfig';
 import { Icon } from '../common/Icon';
 import { SathiInlineLoader } from '../common/BrandLogo';
 import { QrCodeSvg } from '../common/QrCodeSvg';
@@ -75,12 +75,14 @@ export const AdminPaymentsPanel: React.FC<AdminPaymentsPanelProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {[
             { key: 'qrEnabled' as const, label: 'Payment QR' },
             { key: 'upiEnabled' as const, label: 'UPI VPA Input' },
             { key: 'cardEnabled' as const, label: 'Credit/Debit Card' },
             { key: 'netbankingEnabled' as const, label: 'NetBanking' },
+            { key: 'bankTransferEnabled' as const, label: 'NEFT / Bank Transfer' },
+            { key: 'payAtVenueEnabled' as const, label: 'Pay at Venue Hold' },
           ].map((opt) => (
             <label
               key={opt.key}
@@ -130,15 +132,60 @@ export const AdminPaymentsPanel: React.FC<AdminPaymentsPanelProps> = ({
         </div>
 
         <div>
+          <div className="flex items-center justify-between mb-1">
+            <label className="block text-[11px] font-bold uppercase text-on-surface-variant">
+              Custom QR Code Image (URL or Upload Screenshot — blank auto-generates dynamic UPI QR)
+            </label>
+            <label className="text-[11px] font-extrabold text-primary-ink cursor-pointer hover:underline">
+              Upload QR Image
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const dataUrl = await fileToCompressedDataUrl(file, 512);
+                    setConfig((prev) => ({ ...prev, qrImageUrl: dataUrl }));
+                    onToast('Custom payment QR image loaded into live preview!', 'teal');
+                  } catch (err) {
+                    onToast(err instanceof Error ? err.message : 'Unable to read QR image.', 'terracotta');
+                  }
+                }}
+              />
+            </label>
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={config.qrImageUrl}
+              onChange={(e) => setConfig({ ...config, qrImageUrl: e.target.value })}
+              placeholder="https://... or upload QR image"
+              className="flex-1 rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
+            />
+            {config.qrImageUrl && (
+              <button
+                type="button"
+                onClick={() => setConfig({ ...config, qrImageUrl: '' })}
+                className="px-3 py-2 rounded-xl bg-surface-container border border-outline-variant/40 text-xs font-bold"
+              >
+                Use Dynamic QR
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div>
           <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-            Custom QR Code Image URL (Optional — leave blank to auto-generate live amount UPI QR)
+            Bank Transfer Account Details (IMPS / NEFT — shown when Bank Transfer is enabled)
           </label>
-          <input
-            type="text"
-            value={config.qrImageUrl}
-            onChange={(e) => setConfig({ ...config, qrImageUrl: e.target.value })}
-            placeholder="https://... or leave blank for dynamic scannable UPI QR"
-            className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
+          <textarea
+            rows={2}
+            value={config.bankAccountDetails}
+            onChange={(e) => setConfig({ ...config, bankAccountDetails: e.target.value })}
+            placeholder="A/C Name • Bank Name • A/C No • IFSC"
+            className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
           />
         </div>
 
@@ -221,6 +268,18 @@ export const AdminPaymentsPanel: React.FC<AdminPaymentsPanelProps> = ({
         </div>
 
         <div className="space-y-2 pt-1">
+          <label className="flex items-center gap-2 text-xs font-bold text-on-surface cursor-pointer">
+            <input
+              type="checkbox"
+              checked={config.planPaymentsEnabled}
+              onChange={(e) =>
+                setConfig({ ...config, planPaymentsEnabled: e.target.checked })
+              }
+              className="rounded text-tertiary"
+            />
+            Enable Paid Membership Plan Upgrades on Pricing Page
+          </label>
+
           <label className="flex items-center gap-2 text-xs font-bold text-on-surface cursor-pointer">
             <input
               type="checkbox"
@@ -309,6 +368,16 @@ export const AdminPaymentsPanel: React.FC<AdminPaymentsPanelProps> = ({
             {config.netbankingEnabled && (
               <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[10px] font-bold">
                 NetBanking
+              </span>
+            )}
+            {config.bankTransferEnabled && (
+              <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[10px] font-bold">
+                NEFT/IMPS
+              </span>
+            )}
+            {config.payAtVenueEnabled && (
+              <span className="px-2 py-0.5 rounded bg-surface-container-high text-on-surface text-[10px] font-bold">
+                Pay at Venue
               </span>
             )}
           </div>

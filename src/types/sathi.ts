@@ -15,6 +15,7 @@ export type AppRoute =
   | 'faq'
   | 'blog'
   | 'legal'
+  | 'delete-account'
   | 'admin'
   | 'review';
 
@@ -27,13 +28,17 @@ export type LegalDocKey =
 export type OperationsSubTab =
   | 'live-meetups'
   | 'saved-profiles'
+  | 'profile'
   | 'companion-dashboard'
   | 'safety-chat'
-  | 'verification';
+  | 'verification'
+  | 'notifications';
 
 export type AdminSubTab =
   | 'moderation'
+  | 'users'
   | 'companions'
+  | 'bookings'
   | 'payments'
   | 'popups'
   | 'plans'
@@ -224,6 +229,9 @@ export interface SubscriptionPlan {
   enquiriesLimit: number;
   features: string[];
   active: boolean;
+  description?: string;
+  commissionNote?: string;
+  sortOrder?: number;
 }
 
 export interface SupportTicketRecord {
@@ -260,10 +268,14 @@ export interface PaymentConfig {
   qrEnabled: boolean;
   cardEnabled: boolean;
   netbankingEnabled: boolean;
+  bankTransferEnabled: boolean;
+  payAtVenueEnabled: boolean;
+  planPaymentsEnabled: boolean;
   upiMerchantId: string;
   upiMerchantName: string;
   qrImageUrl: string;
   qrCaption: string;
+  bankAccountDetails: string;
   paymentInstructions: string;
   escrowBannerText: string;
   platformFeeInr: number;
@@ -277,9 +289,9 @@ export type PopupType = 'announcement' | 'promo' | 'safety_alert' | 'event' | 'p
 export type PopupThemeTone = 'terracotta' | 'teal' | 'obsidian' | 'amber' | 'glass';
 export type PopupLayout = 'center_modal' | 'bottom_sheet' | 'top_banner' | 'corner_toast';
 export type PopupAudience = 'all' | 'guests' | 'signed_in' | 'customers' | 'companions';
-export type PopupTriggerMode = 'immediate' | 'delay' | 'exit_intent';
+export type PopupTriggerMode = 'immediate' | 'delay' | 'exit_intent' | 'scroll_50';
 export type PopupFrequency = 'every_visit' | 'once_per_session' | 'once_per_day' | 'once_ever';
-export type PopupCtaAction = 'route' | 'external_url' | 'open_auth' | 'dismiss';
+export type PopupCtaAction = 'route' | 'external_url' | 'open_auth' | 'whatsapp' | 'dismiss';
 
 export interface AdminPopup {
   id: string;
@@ -291,6 +303,10 @@ export interface AdminPopup {
   themeTone: PopupThemeTone;
   layout: PopupLayout;
   imageUrl: string;
+  promoCode?: string;
+  accentColor?: string;
+  maxWidth?: 'sm' | 'md' | 'lg';
+  showBackdrop?: boolean;
   ctaLabel: string;
   ctaActionType: PopupCtaAction;
   ctaTarget: string;
@@ -310,14 +326,17 @@ export interface AdminPopup {
   updatedAt: string;
 }
 
-export type NotificationTypeKey =
+export type BuiltinNotificationTypeKey =
   | 'booking_confirmed'
   | 'booking_cancelled'
   | 'meetup_live_checkin'
   | 'sos_safety_alert'
+  | 'companion_moderation'
   | 'admin_broadcast'
   | 'payment_qr_update'
   | 'plan_upgraded';
+
+export type NotificationTypeKey = BuiltinNotificationTypeKey | (string & {});
 
 export type NotificationPriority = 'normal' | 'important' | 'urgent';
 
@@ -331,6 +350,9 @@ export interface NotificationRule {
   priority: NotificationPriority;
   titleTemplate: string;
   bodyTemplate: string;
+  ctaLabel?: string;
+  ctaRoute?: string;
+  isCustom?: boolean;
 }
 
 export interface NotificationConfig {
@@ -338,10 +360,21 @@ export interface NotificationConfig {
   whatsappProvider: 'click_to_whatsapp' | 'webhook' | 'cloud_api';
   whatsappBusinessNumber: string;
   whatsappWebhookUrl: string;
+  whatsappWebhookAuth?: string;
   whatsappDefaultCountryCode: string;
   rules: NotificationRule[];
   updatedAt?: string;
 }
+
+export type KycStatus =
+  | 'Not Submitted'
+  | 'Pending'
+  | 'Under Review'
+  | 'KYC Verified'
+  | 'Rejected'
+  | 'Expired'
+  | 'Suspended'
+  | 'Liveness Pending';
 
 export interface UserNotificationRecord {
   id: string;
@@ -353,7 +386,14 @@ export interface UserNotificationRecord {
   ctaLabel?: string;
   ctaRoute?: string;
   read: boolean;
-  whatsappStatus: 'sent_cloud_api' | 'sent_webhook' | 'queued_wa_link' | 'disabled' | 'skipped_opt_out';
+  whatsappStatus:
+    | 'sent_cloud_api'
+    | 'sent_webhook'
+    | 'manual_wa_link'
+    | 'queued_wa_link'
+    | 'failed'
+    | 'disabled'
+    | 'skipped_opt_out';
   whatsappLink?: string;
   createdAt: string;
 }
@@ -377,6 +417,130 @@ export interface MarketplacePublicConfig {
   activePopups: AdminPopup[];
   whatsappBusinessNumber: string;
   whatsappAlertsEnabled: boolean;
+  version: string;
+}
+
+export type UserGender = 'Woman' | 'Man' | 'Non-binary' | 'Prefer not to say' | '';
+
+export interface UserProfileDetails {
+  gender: UserGender;
+  age?: number;
+  avatar: string;
+  photos: string[];
+  address: string;
+  neighborhood: string;
+  pincode: string;
+  bio: string;
+  profession: string;
+  interests: string[];
+  languages: string[];
+  lookingFor: string;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+  legalName?: string;
+  pronouns?: string;
+  dob?: string;
+  state?: string;
+  country?: string;
+}
+
+export interface AdminUserRecord extends UserProfileDetails {
+  id: string;
+  role: UserRole;
+  displayName: string;
+  email: string;
+  phone: string;
+  city: CityHub;
+  kycStatus: KycStatus;
+  livenessCompleted: boolean;
+  planKey: string;
+  enquiriesRemaining: number;
+  enquiriesTotal: number;
+  whatsappOptIn: boolean;
+  whatsappNumber: string;
+  isAnonymous: boolean;
+  isDeleted: boolean;
+  restrictedBooking?: boolean;
+  moderationNote?: string;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+  createdAt: string;
+}
+
+export interface PaymentOrderRecord {
+  orderId: string;
+  provider: string;
+  bookingId?: string;
+  userId: string;
+  productType: 'physical_meetup' | 'digital_subscription';
+  planKey?: string;
+  amountInr: number;
+  currency: string;
+  status: string;
+  providerOrderId?: string;
+  providerPaymentId?: string;
+  upiRef?: string;
+  receiptUrl?: string;
+  adminNote?: string;
+  verifiedBy?: string;
+  verifiedAt?: string;
+  createdAt: string;
+}
+
+export interface RefundRecord {
+  id: string;
+  orderId: string;
+  bookingId?: string;
+  userId: string;
+  amountInr: number;
+  reason: string;
+  status: 'requested' | 'processed' | 'rejected';
+  providerRefundId?: string;
+  processedBy?: string;
+  createdAt: string;
+}
+
+export interface UserReportRecord {
+  id: string;
+  reporterUserId: string;
+  targetUserId?: string;
+  targetCompanionId?: string;
+  targetMessageId?: string;
+  targetType: 'user' | 'companion' | 'message' | 'booking';
+  reason: string;
+  details: string;
+  evidenceUrl?: string;
+  status: 'open' | 'under_review' | 'resolved' | 'dismissed';
+  resolutionNote?: string;
+  reviewedBy?: string;
+  createdAt: string;
+}
+
+export interface UserBlockRecord {
+  id: string;
+  blockerUserId: string;
+  blockedUserId: string;
+  reason?: string;
+  createdAt: string;
+}
+
+export interface RuntimeHealthDiagnostics {
+  ok: boolean;
+  database: 'supabase-postgres' | 'sqlite-local' | 'unconfigured' | 'readonly-fallback';
+  productionMode?: boolean;
+  supabaseUrlConfigured: boolean;
+  secretKeyConfigured: boolean;
+  publishableKeyConfigured: boolean;
+  secretKeyLooksPublishable: boolean;
+  sessionSecretConfigured?: boolean;
+  supabaseReachable: boolean;
+  schema0002Ready: boolean;
+  schema0005Ready?: boolean;
+  schema0006Ready?: boolean;
+  supabaseDiagnostic: string;
+  paymentMode?: 'live' | 'sandbox';
+  whatsappMode?: 'cloud_api' | 'webhook' | 'manual_wa_link';
+  timestamp?: string;
 }
 
 export interface UserSession {
@@ -387,7 +551,7 @@ export interface UserSession {
   phone: string;
   email: string;
   city: CityHub;
-  kycStatus: 'KYC Verified' | 'Liveness Pending';
+  kycStatus: KycStatus;
   planName: string;
   enquiriesRemaining: number;
   enquiriesTotal: number;
@@ -395,5 +559,28 @@ export interface UserSession {
   savedCompanionIds: string[];
   whatsappOptIn?: boolean;
   whatsappNumber?: string;
+  gender?: UserGender;
+  age?: number;
+  avatar?: string;
+  photos?: string[];
+  address?: string;
+  neighborhood?: string;
+  pincode?: string;
+  bio?: string;
+  profession?: string;
+  interests?: string[];
+  languages?: string[];
+  lookingFor?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  legalName?: string;
+  pronouns?: string;
+  dob?: string;
+  state?: string;
+  country?: string;
+  restrictedBooking?: boolean;
+  emailVerified?: boolean;
+  phoneVerified?: boolean;
+  isAnonymous?: boolean;
   token?: string;
 }

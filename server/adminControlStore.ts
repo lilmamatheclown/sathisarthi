@@ -629,11 +629,20 @@ export const adminControlStore = {
       this.listPopups(true),
       this.getNotificationConfig(),
     ]);
+    const versionStamps = [
+      paymentConfig.updatedAt || '',
+      notifConfig.updatedAt || '',
+      ...activePopups.map((p) => p.updatedAt || ''),
+    ]
+      .filter(Boolean)
+      .sort()
+      .reverse();
     return {
       paymentConfig,
       activePopups,
       whatsappBusinessNumber: notifConfig.whatsappBusinessNumber,
       whatsappAlertsEnabled: notifConfig.whatsappEnabled,
+      version: versionStamps[0] || '1.0.0',
     };
   },
 
@@ -645,7 +654,7 @@ export const adminControlStore = {
     const id = `comp-${crypto.randomBytes(5).toString('hex')}`;
     const baseSlug = slugifyCompanion(d.name, d.city);
     const now = new Date().toISOString();
-    const citySpots: PublicVenue[] = JAIPUR_VENUES;
+    const citySpots: PublicVenue[] = getPublicVenuesForCity(d.city);
     const avatar = safeHttpOrRelativeUrl(d.avatar, true) || citySpots[0]?.image || JAIPUR_VENUES[0].image;
     const tierNum = Math.min(4, Math.max(1, d.vettingTier)) as 1 | 2 | 3 | 4;
     const defaultTierLabel =
@@ -720,7 +729,7 @@ export const adminControlStore = {
         .maybeSingle();
       const slug = slugExists ? `${baseSlug}-${id.slice(-4)}` : baseSlug;
 
-      const { error } = await sb.from('companions').insert({
+      const pgPayload = {
         id,
         slug,
         owner_user_id: null,
@@ -748,7 +757,7 @@ export const adminControlStore = {
         activity_categories_json: d.activities,
         preferred_venues_json: preferredVenues,
         avatar,
-        avatar_alt: `Verified Sathi companion portrait for ${d.name}`,
+        avatar_alt: `Verified SathiSarthi companion portrait for ${d.name}`,
         available_today: d.availableToday,
         weekend_only: d.weekendOnly,
         member_since: memberSince,
@@ -758,8 +767,21 @@ export const adminControlStore = {
         permitted_activities_json: permittedActivities,
         availability_matrix_json: availabilityMatrix,
         created_at: now,
+      };
+      const attempt0006 = await sb.from('companions').insert({
+        ...pgPayload,
+        admin_created: true,
+        created_by_admin: actorName,
       });
-      if (error) throw new Error(error.message);
+      if (attempt0006.error) {
+        const msg = String(attempt0006.error.message || '').toLowerCase();
+        if (attempt0006.error.code === '42703' || msg.includes('schema cache') || msg.includes('admin_created')) {
+          const fallback = await sb.from('companions').insert(pgPayload);
+          if (fallback.error) throw new Error(fallback.error.message);
+        } else {
+          throw new Error(attempt0006.error.message);
+        }
+      }
       await appendAuditLog(
         actorName,
         'COMPANION_CREATED_BY_ADMIN',
@@ -788,7 +810,7 @@ export const adminControlStore = {
         verificationLabel,
         languages: d.languages,
         bio: d.bio,
-        extendedBio: d.bio,
+        extendedBio,
         interests,
         activities: d.activities,
         activityCategories: d.activities,
@@ -797,9 +819,9 @@ export const adminControlStore = {
         avatarAlt: `Verified Sathi companion portrait for ${d.name}`,
         availableToday: d.availableToday,
         weekendOnly: d.weekendOnly,
-        memberSince: 'Nov 2026',
-        completionRate: '100%',
-        avgResponse: '~12 Minutes',
+        memberSince,
+        completionRate,
+        avgResponse,
         publicSpots: citySpots,
         permittedActivities,
         reviews: [],
@@ -822,8 +844,8 @@ export const adminControlStore = {
         bio, extended_bio, interests_json, activities_json, activity_categories_json,
         preferred_venues_json, avatar, avatar_alt, available_today, weekend_only,
         member_since, completion_rate, avg_response, public_spots_json,
-        permitted_activities_json, availability_matrix_json, created_at
-      ) VALUES (?, ?, NULL, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, 5.0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Nov 2026', '100%', '~12 Minutes', ?, ?, ?, ?)
+        permitted_activities_json, availability_matrix_json, admin_created, created_by_admin, created_at
+      ) VALUES (?, ?, NULL, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, 5.0, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
     `).run(
       id,
       slug,
@@ -842,18 +864,22 @@ export const adminControlStore = {
       verificationLabel,
       JSON.stringify(d.languages),
       d.bio,
-      d.bio,
+      extendedBio,
       JSON.stringify(interests),
       JSON.stringify(d.activities),
       JSON.stringify(d.activities),
       JSON.stringify(preferredVenues),
       avatar,
-      `Verified Sathi companion portrait for ${d.name}`,
+      `Verified SathiSarthi companion portrait for ${d.name}`,
       d.availableToday ? 1 : 0,
       d.weekendOnly ? 1 : 0,
+      memberSince,
+      completionRate,
+      avgResponse,
       JSON.stringify(citySpots),
       JSON.stringify(permittedActivities),
       JSON.stringify(availabilityMatrix),
+      actorName,
       now
     );
 
@@ -886,7 +912,7 @@ export const adminControlStore = {
       verificationLabel,
       languages: d.languages,
       bio: d.bio,
-      extendedBio: d.bio,
+      extendedBio,
       interests,
       activities: d.activities,
       activityCategories: d.activities,
@@ -895,9 +921,9 @@ export const adminControlStore = {
       avatarAlt: `Verified Sathi companion portrait for ${d.name}`,
       availableToday: d.availableToday,
       weekendOnly: d.weekendOnly,
-      memberSince: 'Nov 2026',
-      completionRate: '100%',
-      avgResponse: '~12 Minutes',
+      memberSince,
+      completionRate,
+      avgResponse,
       publicSpots: citySpots,
       permittedActivities,
       reviews: [],
@@ -928,8 +954,15 @@ export const adminControlStore = {
       if (d.verificationLabel !== undefined) patch.verification_label = d.verificationLabel;
       if (d.bio !== undefined) {
         patch.bio = d.bio;
-        patch.extended_bio = d.bio;
+        if (d.extendedBio === undefined) patch.extended_bio = d.bio;
       }
+      if (d.extendedBio !== undefined) patch.extended_bio = d.extendedBio;
+      if (d.interests !== undefined) patch.interests_json = d.interests;
+      if (d.preferredVenues !== undefined) patch.preferred_venues_json = d.preferredVenues;
+      if (d.memberSince !== undefined) patch.member_since = d.memberSince;
+      if (d.completionRate !== undefined) patch.completion_rate = d.completionRate;
+      if (d.avgResponse !== undefined) patch.avg_response = d.avgResponse;
+      if (d.city !== undefined) patch.public_spots_json = getPublicVenuesForCity(d.city);
       if (d.activities !== undefined) {
         patch.activities_json = d.activities;
         patch.activity_categories_json = d.activities;
@@ -970,6 +1003,10 @@ export const adminControlStore = {
     const nextTier = d.vettingTier ?? Number(existing.vetting_tier);
     const nextLabel = d.verificationLabel ?? String(existing.verification_label);
     const nextBio = d.bio ?? String(existing.bio);
+    const nextExtendedBio = d.extendedBio ?? (d.bio ?? String(existing.extended_bio || nextBio));
+    const nextInterests = d.interests ? JSON.stringify(d.interests) : String(existing.interests_json || '[]');
+    const nextPreferredVenues = d.preferredVenues ? JSON.stringify(d.preferredVenues) : String(existing.preferred_venues_json || '[]');
+    const nextPublicSpots = d.city ? JSON.stringify(getPublicVenuesForCity(d.city)) : String(existing.public_spots_json || '[]');
     const nextActivities = d.activities
       ? JSON.stringify(d.activities)
       : String(existing.activities_json);
@@ -988,7 +1025,8 @@ export const adminControlStore = {
       UPDATE companions SET
         name = ?, age = ?, tagline = ?, city = ?, neighborhood = ?,
         hourly_rate = ?, min_hours = ?, vetting_tier = ?, verification_label = ?,
-        bio = ?, extended_bio = ?, activities_json = ?, activity_categories_json = ?,
+        bio = ?, extended_bio = ?, interests_json = ?, preferred_venues_json = ?, public_spots_json = ?,
+        activities_json = ?, activity_categories_json = ?,
         languages_json = ?, avatar = ?, status = ?, is_sponsored = ?,
         accepting_bookings = ?, available_today = ?, weekend_only = ?
       WHERE id = ?
@@ -1003,7 +1041,10 @@ export const adminControlStore = {
       nextTier,
       nextLabel,
       nextBio,
-      nextBio,
+      nextExtendedBio,
+      nextInterests,
+      nextPreferredVenues,
+      nextPublicSpots,
       nextActivities,
       nextCategories,
       nextLanguages,
@@ -1042,6 +1083,7 @@ export const adminControlStore = {
       const { data } = await sb
         .from('subscription_plans')
         .select('*')
+        .order('sort_order', { ascending: true })
         .order('monthly_price_inr', { ascending: true });
       if (!data || data.length === 0) return INITIAL_SUBSCRIPTION_PLANS;
       return data.map((p) => ({
@@ -1055,11 +1097,14 @@ export const adminControlStore = {
         enquiriesLimit: Number(p.enquiries_limit),
         features: parseJson<string[]>(p.features_json, []),
         active: Boolean(p.active),
+        description: p.description ? String(p.description) : undefined,
+        commissionNote: p.commission_note ? String(p.commission_note) : undefined,
+        sortOrder: Number(p.sort_order ?? 100),
       }));
     }
     if (!isSqliteAvailable()) return INITIAL_SUBSCRIPTION_PLANS;
     const rows = db
-      .prepare('SELECT * FROM subscription_plans ORDER BY monthly_price_inr ASC')
+      .prepare('SELECT * FROM subscription_plans ORDER BY COALESCE(sort_order, 100) ASC, monthly_price_inr ASC')
       .all() as Record<string, unknown>[];
     return rows.map((p) => ({
       key: String(p.key),
@@ -1072,6 +1117,9 @@ export const adminControlStore = {
       enquiriesLimit: Number(p.enquiries_limit),
       features: parseJson<string[]>(p.features_json, []),
       active: Boolean(p.active),
+      description: p.description ? String(p.description) : undefined,
+      commissionNote: p.commission_note ? String(p.commission_note) : undefined,
+      sortOrder: Number(p.sort_order ?? 100),
     }));
   },
 
@@ -1095,6 +1143,9 @@ export const adminControlStore = {
       enquiriesLimit: input.enquiriesLimit,
       features: input.features,
       active: input.active,
+      description: input.description || '',
+      commissionNote: input.commissionNote || '',
+      sortOrder: input.sortOrder ?? 100,
     };
 
     const sb = getSupabaseAdmin();
@@ -1111,6 +1162,9 @@ export const adminControlStore = {
           enquiries_limit: plan.enquiriesLimit,
           features_json: plan.features,
           active: plan.active,
+          description: plan.description || '',
+          commission_note: plan.commissionNote || '',
+          sort_order: plan.sortOrder ?? 100,
         },
         { onConflict: 'key' }
       );
@@ -1123,8 +1177,9 @@ export const adminControlStore = {
     db.prepare(`
       INSERT OR REPLACE INTO subscription_plans (
         key, name, audience, monthly_price_inr, annual_price_inr,
-        badge, highlighted, enquiries_limit, features_json, active
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        badge, highlighted, enquiries_limit, features_json, active,
+        description, commission_note, sort_order
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       plan.key,
       plan.name,
@@ -1135,7 +1190,10 @@ export const adminControlStore = {
       plan.highlighted ? 1 : 0,
       plan.enquiriesLimit,
       JSON.stringify(plan.features),
-      plan.active ? 1 : 0
+      plan.active ? 1 : 0,
+      plan.description || '',
+      plan.commissionNote || '',
+      plan.sortOrder ?? 100
     );
     await appendAuditLog(actorName, 'PLAN_UPSERTED', 'subscription_plan', plan.key, `${plan.name} ₹${plan.monthlyPriceInr}/mo`);
     return plan;
@@ -1296,7 +1354,7 @@ export const adminControlStore = {
   async dispatchEventNotification(params: {
     type: NotificationTypeKey;
     targetUserIds?: string[];
-    targetAudience?: 'all' | 'customers' | 'companions' | 'city' | 'direct';
+    targetAudience?: 'all' | 'customers' | 'companions' | 'city' | 'direct' | 'selected';
     targetCity?: CityHub;
     directPhoneOrEmail?: string;
     titleOverride?: string;
@@ -1307,11 +1365,23 @@ export const adminControlStore = {
     ctaRoute?: string;
     forceInApp?: boolean;
     forceWhatsapp?: boolean;
-  }): Promise<{ deliveredInApp: number; whatsappDispatched: number; logs: WhatsAppDispatchLog[] }> {
+  }): Promise<{
+    deliveredInApp: number;
+    whatsappDispatched: number;
+    manualLinksGenerated: number;
+    failedDeliveries: number;
+    logs: WhatsAppDispatchLog[];
+  }> {
     const config = await this.getNotificationConfig();
     const rule = config.rules.find((r) => r.type === params.type);
     if (rule && !rule.enabled && !params.forceInApp && !params.forceWhatsapp) {
-      return { deliveredInApp: 0, whatsappDispatched: 0, logs: [] };
+      return {
+        deliveredInApp: 0,
+        whatsappDispatched: 0,
+        manualLinksGenerated: 0,
+        failedDeliveries: 0,
+        logs: [],
+      };
     }
 
     const sendInApp = params.forceInApp ?? (rule ? rule.inAppEnabled : true);
@@ -1319,7 +1389,7 @@ export const adminControlStore = {
       config.whatsappEnabled && (params.forceWhatsapp ?? (rule ? rule.whatsappEnabled : true));
     const priority = params.priorityOverride || rule?.priority || 'normal';
 
-    const rawTitle = params.titleOverride || rule?.titleTemplate || 'Sathi Notification';
+    const rawTitle = params.titleOverride || rule?.titleTemplate || 'SathiSarthi Notification';
     const rawBody = params.bodyOverride || rule?.bodyTemplate || '';
 
     // Resolve recipient users
@@ -1429,6 +1499,8 @@ export const adminControlStore = {
     const now = new Date().toISOString();
     let deliveredInApp = 0;
     let whatsappDispatched = 0;
+    let manualLinksGenerated = 0;
+    let failedDeliveries = 0;
     const createdLogs: WhatsAppDispatchLog[] = [];
 
     for (const r of recipients) {
@@ -1465,9 +1537,16 @@ export const adminControlStore = {
             body: personalBody,
             provider: config.whatsappProvider,
             webhookUrl: config.whatsappWebhookUrl,
+            webhookAuth: config.whatsappWebhookAuth,
             defaultCountryCode: config.whatsappDefaultCountryCode,
           });
-          whatsappDispatched += 1;
+          if (waResult.status === 'sent_cloud_api' || waResult.status === 'sent_webhook') {
+            whatsappDispatched += 1;
+          } else if (waResult.status === 'manual_wa_link' || waResult.status === 'queued_wa_link') {
+            manualLinksGenerated += 1;
+          } else if (waResult.status === 'failed') {
+            failedDeliveries += 1;
+          }
         }
       }
 
@@ -1495,8 +1574,8 @@ export const adminControlStore = {
           title: personalTitle,
           body: personalBody,
           priority,
-          ctaLabel: params.ctaLabel,
-          ctaRoute: params.ctaRoute,
+          ctaLabel: params.ctaLabel || rule?.ctaLabel,
+          ctaRoute: params.ctaRoute || rule?.ctaRoute,
           read: false,
           whatsappStatus: waResult.status,
           whatsappLink: waResult.whatsappLink || undefined,
@@ -1578,7 +1657,63 @@ export const adminControlStore = {
       }
     }
 
-    return { deliveredInApp, whatsappDispatched, logs: createdLogs };
+    return {
+      deliveredInApp,
+      whatsappDispatched,
+      manualLinksGenerated,
+      failedDeliveries,
+      logs: createdLogs,
+    };
+  },
+
+  async retryWhatsappLog(logId: string, actorName: string): Promise<WhatsAppDispatchLog | null> {
+    const { config, dispatchLogs } = await this.getNotificationsCenterAdmin();
+    const existing = dispatchLogs.find((l) => l.id === logId);
+    if (!existing) return null;
+
+    const [titlePart, ...bodyParts] = existing.messageText.split(': ');
+    const waResult = await dispatchWhatsAppMessage({
+      recipientPhone: existing.recipientPhone || config.whatsappBusinessNumber,
+      recipientName: existing.recipientName || 'Member',
+      title: titlePart || 'SathiSarthi Update',
+      body: bodyParts.join(': ') || existing.messageText,
+      provider: config.whatsappProvider,
+      webhookUrl: config.whatsappWebhookUrl,
+      webhookAuth: config.whatsappWebhookAuth,
+      defaultCountryCode: config.whatsappDefaultCountryCode,
+    });
+
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      await sb
+        .from('whatsapp_dispatch_logs')
+        .update({
+          status: waResult.status,
+          provider: waResult.provider,
+          detail: `Retry by ${actorName}: ${waResult.detail}`,
+          whatsapp_link: waResult.whatsappLink || existing.whatsappLink || '',
+        })
+        .eq('id', logId);
+    } else if (isSqliteAvailable()) {
+      db.prepare(
+        `UPDATE whatsapp_dispatch_logs SET status = ?, provider = ?, detail = ?, whatsapp_link = ? WHERE id = ?`
+      ).run(
+        waResult.status,
+        waResult.provider,
+        `Retry by ${actorName}: ${waResult.detail}`,
+        waResult.whatsappLink || existing.whatsappLink || '',
+        logId
+      );
+    }
+
+    await appendAuditLog(actorName, 'WHATSAPP_RETRY_DISPATCHED', 'whatsapp_dispatch_logs', logId, waResult.status);
+    return {
+      ...existing,
+      status: waResult.status,
+      provider: waResult.provider,
+      detail: `Retry by ${actorName}: ${waResult.detail}`,
+      whatsappLink: waResult.whatsappLink || existing.whatsappLink,
+    };
   },
 
   async getNotificationsCenterAdmin(): Promise<{

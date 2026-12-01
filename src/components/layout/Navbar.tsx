@@ -62,7 +62,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     explore: 'Explore Companions',
     city: `${selectedCity} Guide`,
     activity: 'Hangout Guide',
-    about: 'About Sathi',
+    about: 'About SathiSarthi',
     venues: 'Safe Public Venues',
     profile: 'Companion Profile',
     checkout: 'Escrow Checkout',
@@ -72,7 +72,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     'how-it-works': 'How It Works',
     'safety-support': 'Safety & Support',
     faq: 'Quick Answers & FAQ',
-    blog: 'Sathi Journal',
+    'delete-account': 'Delete Account (DPDP)',
+    blog: 'SathiSarthi Journal',
     legal: 'Policies & Legal',
     admin: 'Admin Control Center',
     review: 'Meetup Review',
@@ -130,14 +131,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                     {activeRoute !== 'home' && mobilePageTitles[activeRoute] ? (
                       <>
                         <span className="md:hidden">{mobilePageTitles[activeRoute]}</span>
-                        <span className="hidden md:inline">Sathi</span>
+                        <span className="hidden md:inline">SathiSarthi</span>
                       </>
                     ) : (
-                      'Sathi'
+                      'SathiSarthi'
                     )}
                   </span>
-                  <span className="text-xs text-outline font-semibold hidden lg:inline">
-                    सार्थी
+                  <span className="text-[10px] text-outline font-semibold hidden xl:inline">
+                    Apni Vibe. Apne Log.
                   </span>
                 </div>
                 <span className="text-[9px] font-bold uppercase tracking-wider text-on-surface-variant hidden xl:inline mt-0.5">
@@ -388,6 +389,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                                   setNotifOpen(false);
                                   if (n.ctaRoute === '/dashboard') {
                                     onNavigate('operations', 'live-meetups');
+                                  } else if (n.ctaRoute === '/notifications' || n.ctaRoute === '/dashboard/notifications') {
+                                    onNavigate('operations', 'notifications');
                                   } else if (n.ctaRoute === '/companions') {
                                     onNavigate('explore');
                                   } else if (n.ctaRoute === '/pricing') {

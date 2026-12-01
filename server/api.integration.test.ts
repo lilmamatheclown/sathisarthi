@@ -1,0 +1,389 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+import { Duplex } from 'node:stream';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+
+const tempDbPath = path.join(os.tmpdir(), `sathisarthi-test-${process.pid}-${Date.now()}.db`);
+process.env.SATHI_SQLITE_PATH = tempDbPath;
+process.env.SATHI_SKIP_AUTO_LISTEN = '1';
+process.env.SESSION_SECRET = 'test-integration-session-secret-0123456789abcdef';
+process.env.ADMIN_PASSCODE = 'TestAdminPass@999';
+
+const { createApp } = await import('../server');
+const { seedDatabaseIfEmpty, isSqliteAvailable, db } = await import('./db');
+const { paymentGateway } = await import('./payments');
+const { dispatchWhatsAppMessage } = await import('./whatsapp');
+
+seedDatabaseIfEmpty();
+const app = createApp();
+
+test.after(() => {
+  try {
+    db.close();
+  } catch {
+    // ignore
+  }
+  for (const suffix of ['', '-wal', '-shm']) {
+    try {
+      fs.unlinkSync(`${tempDbPath}${suffix}`);
+    } catch {
+      // ignore
+    }
+  }
+});
+
+class MockSocket extends Duplex {
+  public chunks: Buffer[] = [];
+  _read() {}
+  _write(chunk: any, _encoding: BufferEncoding, callback: (error?: Error | null) => void) {
+    this.chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    callback();
+  }
+}
+
+async function api(
+  pathname: string,
+  options: {
+    method?: string;
+    body?: unknown;
+    token?: string;
+    headers?: Record<string, string>;
+  } = {}
+): Promise<{ status: number; body: Record<string, any> }> {
+  const method = (options.method || 'GET').toUpperCase();
+  const payloadStr =
+    typeof options.body === 'string'
+      ? options.body
+      : options.body !== undefined
+        ? JSON.stringify(options.body)
+        : '';
+
+  const socket = new MockSocket();
+  const req = new http.IncomingMessage(socket as any);
+  req.method = method;
+  req.url = pathname;
+  req.headers = {
+    host: 'localhost:3000',
+    'content-type': 'application/json',
+    'content-length': String(Buffer.byteLength(payloadStr)),
+    ...(options.headers || {}),
+  };
+  if (options.token) {
+    req.headers.authorization = `Bearer ${options.token}`;
+  }
+
+  const res = new http.ServerResponse(req);
+  const bodyChunks: Buffer[] = [];
+  const origWrite = res.write.bind(res);
+  const origEnd = res.end.bind(res);
+
+  return new Promise((resolve, reject) => {
+    res.write = ((chunk: any, ...rest: any[]) => {
+      if (chunk) bodyChunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
+      return origWrite(chunk, ...rest);
+    }) as any;
+
+    res.end = ((chunk?: any, ...rest: any[]) => {
+      if (chunk && typeof chunk !== 'function') {
+        bodyChunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk)));
+      }
+      const raw = Buffer.concat(bodyChunks).toString('utf8');
+      let parsed: Record<string, any> = {};
+      try {
+        parsed = raw ? JSON.parse(raw) : {};
+      } catch {
+        parsed = { raw };
+      }
+      const ret = origEnd(chunk, ...rest);
+      resolve({ status: res.statusCode, body: parsed });
+      return ret;
+    }) as any;
+
+    try {
+      app(req as any, res as any);
+      if (payloadStr) req.push(Buffer.from(payloadStr));
+      req.push(null);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+test('Auth registration starts Pending KYC, supports login, forgot password & DPDP deletion', async () => {
+  const email = `member-${Date.now()}@example.in`;
+  const reg = await api('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'Priya Sharma',
+      email,
+      password: 'Password@123',
+      city: 'Jaipur',
+      ageConfirmed: true,
+      platonicConfirmed: true,
+    },
+  });
+  assert.equal(reg.status, 201);
+  assert.equal(reg.body.session.kycStatus, 'Pending');
+  assert.ok(reg.body.session.token);
+
+  const login = await api('/api/auth/login', {
+    method: 'POST',
+    body: { identifier: email, password: 'Password@123' },
+  });
+  assert.equal(login.status, 200);
+  const token = login.body.session.token as string;
+  assert.ok(token);
+
+  // Submitting liveness moves status to Under Review (NOT KYC Verified!)
+  const live = await api('/api/verification/liveness', {
+    method: 'POST',
+    token,
+  });
+  assert.equal(live.status, 200);
+  const meAfterLive = await api('/api/auth/me', { token });
+  assert.equal(meAfterLive.body.session.kycStatus, 'Under Review');
+
+  // Neutral forgot password response
+  const forgot = await api('/api/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+  });
+  assert.equal(forgot.status, 200);
+  assert.equal(forgot.body.ok, true);
+
+  // Public deletion request
+  const pubDel = await api('/api/account/deletion-request', {
+    method: 'POST',
+    body: { identifier: email, reason: 'DPDP test' },
+  });
+  assert.equal(pubDel.status, 201);
+  assert.ok(pubDel.body.requestId);
+
+  // Self deletion
+  const del = await api('/api/account', {
+    method: 'DELETE',
+    token,
+  });
+  assert.equal(del.status, 200);
+
+  // Re-login fails after deletion
+  const reLogin = await api('/api/auth/login', {
+    method: 'POST',
+    body: { identifier: email, password: 'Password@123' },
+  });
+  assert.equal(reLogin.status, 401);
+});
+
+test('Non-admin gets 403 on admin routes and admin claim is locked once admin exists', async () => {
+  const reg = await api('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'Customer Zero',
+      email: `cust-${Date.now()}@example.in`,
+      password: 'Password@123',
+      city: 'Delhi NCR',
+      ageConfirmed: true,
+      platonicConfirmed: true,
+    },
+  });
+  const custToken = reg.body.session.token as string;
+
+  const adminOverviewDenied = await api('/api/admin/overview', { token: custToken });
+  assert.equal(adminOverviewDenied.status, 403);
+
+  const adminUsersDenied = await api('/api/admin/users', { token: custToken });
+  assert.equal(adminUsersDenied.status, 403);
+
+  // Seeded DB already contains usr-admin-primary; public first-run claim must be locked (403 or 409)
+  const claimAttempt = await api('/api/admin/claim', {
+    method: 'POST',
+    body: { email: 'attacker@evil.com', password: 'Password@123' },
+  });
+  assert.ok(claimAttempt.status === 403 || claimAttempt.status === 409);
+});
+
+test('Payments verify server-side totals, reject invalid webhook HMAC, and enforce strict admin approvals/refunds', async () => {
+  const adminLogin = await api('/api/admin/login', {
+    method: 'POST',
+    body: { passcode: 'TestAdminPass@999', email: 'admin@sathisarthi.com' },
+  });
+  assert.equal(adminLogin.status, 200);
+  const adminToken = adminLogin.body.session.token as string;
+
+  const custReg = await api('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'PayTester',
+      email: `pay-${Date.now()}@example.in`,
+      password: 'Password@123',
+      city: 'Jaipur',
+      ageConfirmed: true,
+      platonicConfirmed: true,
+    },
+  });
+  const custToken = custReg.body.session.token as string;
+
+  const compsRes = await api('/api/companions');
+  const firstComp = compsRes.body.companions[0];
+  assert.ok(firstComp?.id);
+
+  const bkRes = await api('/api/bookings', {
+    method: 'POST',
+    token: custToken,
+    body: {
+      companionId: firstComp.id,
+      activityTitle: 'Heritage Cafe Walk',
+      dateLabel: 'Tomorrow • Integration Test',
+      startTime: '4:00 PM',
+      durationHours: 2,
+      venueName: 'The Stepwell Cafe, Amer Road',
+      paymentMethod: 'UPI/QR (test@okicici)',
+      paymentProofRef: 'UTR9988776655',
+      platonicConsent: true,
+      publicVenueConsent: true,
+      idempotencyKey: `test-bk-${Date.now()}`,
+    },
+  });
+  assert.equal(bkRes.status, 201);
+  assert.ok(bkRes.body.booking.escrowAmount > 0);
+
+  const overview = await api('/api/admin/overview', { token: adminToken });
+  assert.equal(overview.status, 200);
+  const pendingOrder = (overview.body.paymentOrders || []).find(
+    (po: any) => po.bookingId === bkRes.body.booking.id
+  );
+  assert.ok(pendingOrder);
+  assert.equal(pendingOrder.status, 'pending_verification');
+
+  const custApproveDenied = await api(`/api/admin/payments/${pendingOrder.orderId}/decision`, {
+    method: 'POST',
+    token: custToken,
+    body: { decision: 'captured', note: 'self approve' },
+  });
+  assert.equal(custApproveDenied.status, 403);
+
+  const adminApprove = await api(`/api/admin/payments/${pendingOrder.orderId}/decision`, {
+    method: 'POST',
+    token: adminToken,
+    body: { decision: 'captured', note: 'Bank statement matched' },
+  });
+  assert.equal(adminApprove.status, 200);
+  assert.equal(adminApprove.body.order.status, 'captured');
+
+  const refundRes = await api(`/api/admin/payments/${pendingOrder.orderId}/refund`, {
+    method: 'POST',
+    token: adminToken,
+    body: { reason: 'Customer test refund' },
+  });
+  assert.ok(refundRes.status === 200 || refundRes.status === 201);
+  assert.equal(refundRes.body.refund.status, 'processed');
+
+  process.env.RAZORPAY_WEBHOOK_SECRET = 'webhook_secret_unit_test';
+  const badWebhook = await api('/api/payments/webhooks/razorpay', {
+    method: 'POST',
+    headers: { 'x-razorpay-signature': 'deadbeef' },
+    body: { event: 'payment.captured' },
+  });
+  assert.equal(badWebhook.status, 401);
+
+  process.env.RAZORPAY_KEY_SECRET = 'rzp_secret_unit_test';
+  const validSig = crypto
+    .createHmac('sha256', 'rzp_secret_unit_test')
+    .update('order_123|pay_456')
+    .digest('hex');
+  assert.equal(
+    paymentGateway.verifyCheckoutSignature({
+      razorpayOrderId: 'order_123',
+      razorpayPaymentId: 'pay_456',
+      razorpaySignature: validSig,
+    }),
+    true
+  );
+  assert.equal(
+    paymentGateway.verifyCheckoutSignature({
+      razorpayOrderId: 'order_123',
+      razorpayPaymentId: 'pay_456',
+      razorpaySignature: 'forged_sig',
+    }),
+    false
+  );
+});
+
+test('Blocking prevents companion booking/messaging & WhatsApp reports honest manual_wa_link when unconfigured', async () => {
+  const reg = await api('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'Safety Tester',
+      email: `safety-${Date.now()}@example.in`,
+      password: 'Password@123',
+      city: 'Jaipur',
+      ageConfirmed: true,
+      platonicConfirmed: true,
+    },
+  });
+  const token = reg.body.session.token as string;
+
+  const compsRes = await api('/api/companions');
+  const firstComp = compsRes.body.companions[0];
+  assert.ok(firstComp?.id);
+
+  const rep = await api('/api/reports', {
+    method: 'POST',
+    token,
+    body: {
+      targetType: 'companion',
+      targetCompanionId: firstComp.id,
+      reason: 'Boundary check test',
+      details: 'Integration safety check',
+    },
+  });
+  assert.equal(rep.status, 201);
+
+  const blk = await api(`/api/blocks/${encodeURIComponent(firstComp.id)}`, {
+    method: 'POST',
+    token,
+    body: { reason: 'Test block' },
+  });
+  assert.ok(blk.status === 200 || blk.status === 201);
+
+  const blockedBooking = await api('/api/bookings', {
+    method: 'POST',
+    token,
+    body: {
+      companionId: firstComp.id,
+      activityTitle: 'Blocked Attempt',
+      dateLabel: 'Next Friday',
+      startTime: '5:00 PM',
+      durationHours: 2,
+      venueName: 'The Stepwell Cafe',
+      paymentMethod: 'Pay at Public Venue',
+      platonicConsent: true,
+      publicVenueConsent: true,
+    },
+  });
+  assert.equal(blockedBooking.status, 403);
+
+  const waRes = await dispatchWhatsAppMessage({
+    provider: 'click_to_whatsapp',
+    recipientPhone: '+919829044120',
+    recipientName: 'Safety Tester',
+    title: 'Booking Update',
+    body: 'Test SathiSarthi alert',
+    defaultCountryCode: '+91',
+  });
+  assert.equal(waRes.status, 'manual_wa_link');
+});
+
+test('Production fail-closed guard disables SQLite fallback', () => {
+  const prevNodeEnv = process.env.NODE_ENV;
+  try {
+    process.env.NODE_ENV = 'production';
+    assert.equal(isSqliteAvailable(), false);
+  } finally {
+    process.env.NODE_ENV = prevNodeEnv;
+  }
+});

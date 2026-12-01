@@ -15,17 +15,37 @@ export const Footer: React.FC<FooterProps> = ({
   onSelectLegal,
 }) => {
   return (
-    <footer className="bg-surface-container-low border-t border-outline-variant/40 mt-16 pb-24 md:pb-10">
-      <div className="max-w-[1440px] mx-auto px-4 md:px-8 py-12">
+    <footer className="relative overflow-hidden bg-surface-container-low border-t border-outline-variant/40 mt-16 pb-24 md:pb-10">
+      {/* Responsive Atmospheric Background Image Layer (Portrait + Landscape optimized, minimal opacity + protective shade) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <img
+          src="/assets/images/sathi-footer-bg.jpg"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-cover object-[50%_76%] sm:object-[50%_68%] md:object-[54%_62%] lg:object-[50%_58%] scale-[1.03] sm:scale-100 opacity-[0.075] dark:opacity-[0.09] transition-opacity duration-300"
+        />
+        {/* Gentle ambient tint */}
+        <div className="absolute inset-0 bg-surface-container-low/45 dark:bg-[#141312]/65" />
+        {/* Vertical top/bottom edge melt so borders stay seamless */}
+        <div className="absolute inset-0 bg-gradient-to-b from-surface-container-low/95 via-surface-container-low/40 to-surface-container-low/95" />
+        {/* Horizontal scrim protecting left charter text and right navigation columns */}
+        <div className="absolute inset-0 bg-gradient-to-r from-surface-container-low/85 via-surface-container-low/25 to-surface-container-low/80" />
+      </div>
+
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 md:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-outline-variant/30">
           {/* Col 1: Brand & Charter */}
           <div className="lg:col-span-2 space-y-3">
             <div className="flex items-center gap-2.5 group">
               <BrandLogo size="md" animated />
               <div>
-                <span className="text-lg font-extrabold text-primary-ink">Sathi</span>
+                <span className="text-lg font-extrabold text-primary-ink">SathiSarthi</span>
                 <span className="text-xs text-outline font-semibold ml-1.5">
-                  सार्थी
+                  Apni Vibe. Apne Log.
                 </span>
               </div>
             </div>
@@ -148,10 +168,10 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   type="button"
-                  onClick={() => onNavigate('admin')}
-                  className="hover:text-primary-ink transition-colors"
+                  onClick={() => onNavigate('delete-account')}
+                  className="hover:text-error-ink transition-colors"
                 >
-                  Admin & Moderation Desk
+                  Delete Account &amp; Data (DPDP)
                 </button>
               </li>
             </ul>

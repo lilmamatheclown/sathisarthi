@@ -25,14 +25,27 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
   const [cloudConfigured, setCloudConfigured] = useState(false);
   const [savingConfig, setSavingConfig] = useState(false);
   const [sendingBroadcast, setSendingBroadcast] = useState(false);
+  const [retryingLogId, setRetryingLogId] = useState<string | null>(null);
+  const [newRuleOpen, setNewRuleOpen] = useState(false);
+  const [newRule, setNewRule] = useState({
+    type: '',
+    label: '',
+    description: '',
+    priority: 'important' as NotificationPriority,
+    titleTemplate: '{{title}}',
+    bodyTemplate: 'Namaste {{userName}}, {{detail}}',
+    ctaLabel: 'Open Marketplace',
+    ctaRoute: '/companions',
+  });
 
   const [broadcast, setBroadcast] = useState({
     type: 'admin_broadcast' as NotificationTypeKey,
     title: '',
     body: '',
     priority: 'important' as NotificationPriority,
-    targetAudience: 'all' as 'all' | 'customers' | 'companions' | 'city' | 'direct',
+    targetAudience: 'all' as 'all' | 'customers' | 'companions' | 'city' | 'direct' | 'selected',
     targetCity: 'Jaipur' as CityHub,
+    targetUserIdsText: '',
     directPhoneOrEmail: '',
     ctaLabel: 'Open Sathi Marketplace',
     ctaRoute: '/companions',
@@ -74,9 +87,16 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
     e.preventDefault();
     setSendingBroadcast(true);
     try {
+      const { targetUserIdsText, ...restBroadcast } = broadcast;
+      const parsedIds = targetUserIdsText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
       const res = await sathiApi.broadcastAdminNotification({
-        ...broadcast,
+        ...restBroadcast,
         targetCity: broadcast.targetAudience === 'city' ? broadcast.targetCity : undefined,
+        targetUserIds:
+          broadcast.targetAudience === 'selected' && parsedIds.length > 0 ? parsedIds : undefined,
         directPhoneOrEmail:
           broadcast.targetAudience === 'direct' ? broadcast.directPhoneOrEmail : undefined,
       });
@@ -203,7 +223,155 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
                 />
               </div>
             </div>
+
+            {config.whatsappProvider === 'webhook' && (
+              <div>
+                <label className="block text-[10px] font-bold uppercase text-on-surface-variant mb-1">
+                  Webhook Authorization Header (Optional Bearer / Secret)
+                </label>
+                <input
+                  type="password"
+                  value={config.whatsappWebhookAuth || ''}
+                  onChange={(e) =>
+                    setConfig({ ...config, whatsappWebhookAuth: e.target.value })
+                  }
+                  placeholder="Bearer your_webhook_token"
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-2 text-xs font-semibold"
+                />
+              </div>
+            )}
           </div>
+
+          {/* Custom Notification Type Builder */}
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <span className="text-xs font-extrabold text-on-surface">
+              Notification Event Rules ({config.rules.length})
+            </span>
+            <button
+              type="button"
+              onClick={() => setNewRuleOpen((p) => !p)}
+              className="px-3 py-1.5 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed text-xs font-extrabold hover:opacity-90"
+            >
+              {newRuleOpen ? 'Close Custom Rule Form' : '+ Add Custom Notification Type'}
+            </button>
+          </div>
+
+          {newRuleOpen && (
+            <div className="p-4 rounded-2xl bg-primary-fixed/20 border border-primary/35 space-y-2.5">
+              <div className="text-xs font-extrabold text-primary-ink">
+                New Custom Notification Event Type
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={newRule.label}
+                  onChange={(e) => setNewRule({ ...newRule, label: e.target.value })}
+                  placeholder="Display Label (e.g., Diwali Meetup Bonus)"
+                  className="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-2 text-xs font-semibold"
+                />
+                <input
+                  type="text"
+                  value={newRule.type}
+                  onChange={(e) =>
+                    setNewRule({
+                      ...newRule,
+                      type: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_'),
+                    })
+                  }
+                  placeholder="type_key (e.g., festival_promo)"
+                  className="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-2 text-xs font-mono"
+                />
+              </div>
+              <input
+                type="text"
+                value={newRule.description}
+                onChange={(e) => setNewRule({ ...newRule, description: e.target.value })}
+                placeholder="When should this notification type trigger?"
+                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-1.5 text-xs"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={newRule.titleTemplate}
+                  onChange={(e) => setNewRule({ ...newRule, titleTemplate: e.target.value })}
+                  placeholder="Title template"
+                  className="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold"
+                />
+                <input
+                  type="text"
+                  value={newRule.bodyTemplate}
+                  onChange={(e) => setNewRule({ ...newRule, bodyTemplate: e.target.value })}
+                  placeholder="Body template"
+                  className="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-1.5 text-xs"
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  value={newRule.ctaLabel}
+                  onChange={(e) => setNewRule({ ...newRule, ctaLabel: e.target.value })}
+                  placeholder="CTA Label"
+                  className="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="text"
+                  value={newRule.ctaRoute}
+                  onChange={(e) => setNewRule({ ...newRule, ctaRoute: e.target.value })}
+                  placeholder="/companions"
+                  className="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-2.5 py-1.5 text-xs"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const cleanKey = newRule.type.trim().replace(/^_+|_+$/g, '');
+                    if (cleanKey.length < 2 || !newRule.label.trim()) {
+                      onToast('Provide both a type key and display label.', 'terracotta');
+                      return;
+                    }
+                    if (config.rules.some((r) => r.type === cleanKey)) {
+                      onToast(`Notification type "${cleanKey}" already exists.`, 'terracotta');
+                      return;
+                    }
+                    setConfig((prev) => ({
+                      ...prev,
+                      rules: [
+                        ...prev.rules,
+                        {
+                          type: cleanKey,
+                          label: newRule.label.trim(),
+                          description: newRule.description.trim() || 'Custom notification event',
+                          enabled: true,
+                          inAppEnabled: true,
+                          whatsappEnabled: true,
+                          priority: newRule.priority,
+                          titleTemplate: newRule.titleTemplate.trim() || '{{title}}',
+                          bodyTemplate: newRule.bodyTemplate.trim() || '{{body}}',
+                          ctaLabel: newRule.ctaLabel.trim() || undefined,
+                          ctaRoute: newRule.ctaRoute.trim() || undefined,
+                          isCustom: true,
+                        },
+                      ],
+                    }));
+                    setNewRuleOpen(false);
+                    setNewRule({
+                      type: '',
+                      label: '',
+                      description: '',
+                      priority: 'important',
+                      titleTemplate: '{{title}}',
+                      bodyTemplate: 'Namaste {{userName}}, {{detail}}',
+                      ctaLabel: 'Open Marketplace',
+                      ctaRoute: '/companions',
+                    });
+                    onToast(`Added custom type "${cleanKey}". Click Save Rules below to persist.`, 'teal');
+                  }}
+                  className="rounded-xl bg-primary text-white text-xs font-extrabold py-1.5"
+                >
+                  Add Type
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="space-y-3">
             {config.rules.map((rule) => (
@@ -275,6 +443,36 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
                     placeholder="Message template"
                   />
                 </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={rule.ctaLabel || ''}
+                    onChange={(e) => updateRule(rule.type, { ctaLabel: e.target.value })}
+                    placeholder="CTA Label (optional)"
+                    className="flex-1 min-w-[140px] rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-1.5 text-[11px]"
+                  />
+                  <input
+                    type="text"
+                    value={rule.ctaRoute || ''}
+                    onChange={(e) => updateRule(rule.type, { ctaRoute: e.target.value })}
+                    placeholder="CTA Route (e.g., /dashboard)"
+                    className="flex-1 min-w-[140px] rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-1.5 text-[11px]"
+                  />
+                  {rule.isCustom && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfig((prev) => ({
+                          ...prev,
+                          rules: prev.rules.filter((x) => x.type !== rule.type),
+                        }))
+                      }
+                      className="px-2.5 py-1.5 rounded-xl bg-error-container/75 text-on-error-container text-[11px] font-bold"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -340,10 +538,29 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
                 <option value="customers">Customers Only</option>
                 <option value="companions">Companions Only</option>
                 <option value="city">Specific City Hub</option>
+                <option value="selected">Specific User IDs</option>
                 <option value="direct">Direct Phone / Email</option>
               </select>
             </div>
           </div>
+
+          {broadcast.targetAudience === 'selected' && (
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                Target User IDs (comma-separated)
+              </label>
+              <input
+                type="text"
+                required
+                value={broadcast.targetUserIdsText}
+                onChange={(e) =>
+                  setBroadcast({ ...broadcast, targetUserIdsText: e.target.value })
+                }
+                placeholder="usr-aarav-demo, usr-aanya-demo"
+                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
+              />
+            </div>
+          )}
 
           {broadcast.targetAudience === 'city' && (
             <div>
@@ -484,16 +701,44 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
               WhatsApp Notification Dispatch Ledger ({dispatchLogs.length})
             </h3>
             <p className="text-xs text-on-surface-variant">
-              Real-time log of Cloud API dispatches, webhook deliveries, and one-click `wa.me` user handoffs.
+              Genuine status log of Cloud API dispatches, webhook deliveries, failures, and manual `wa.me` links.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={loadCenter}
-            className="px-3 py-1.5 rounded-xl bg-surface-container text-xs font-bold"
-          >
-            Refresh Log
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const headers = ['id', 'createdAt', 'recipientName', 'recipientPhone', 'type', 'provider', 'status', 'detail'];
+                const escape = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+                const csv = [
+                  headers.join(','),
+                  ...dispatchLogs.map((l) =>
+                    [l.id, l.createdAt, l.recipientName, l.recipientPhone, l.type, l.provider, l.status, l.detail]
+                      .map(escape)
+                      .join(',')
+                  ),
+                ].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `sathisarthi-wa-dispatch-${new Date().toISOString().slice(0, 10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                onToast(`Exported ${dispatchLogs.length} WhatsApp dispatch logs to CSV.`, 'teal');
+              }}
+              className="px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs font-bold"
+            >
+              Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={loadCenter}
+              className="px-3 py-1.5 rounded-xl bg-surface-container text-xs font-bold"
+            >
+              Refresh Log
+            </button>
+          </div>
         </div>
 
         {dispatchLogs.length === 0 ? (
@@ -502,37 +747,78 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
           </p>
         ) : (
           <div className="space-y-2 max-h-72 overflow-y-auto">
-            {dispatchLogs.map((log) => (
-              <div
-                key={log.id}
-                className="p-3 rounded-2xl bg-surface-container-low/70 border border-outline-variant/35 flex flex-wrap items-center justify-between gap-2 text-xs"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-extrabold text-on-surface">
-                      {log.recipientName || 'Member'} ({log.recipientPhone || 'N/A'})
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed text-[10px] font-bold uppercase">
-                      {log.status}
-                    </span>
-                    <span className="text-[10px] text-outline uppercase">{log.type}</span>
+            {dispatchLogs.map((log) => {
+              const statusLabel =
+                log.status === 'sent_cloud_api'
+                  ? 'Cloud API Sent'
+                  : log.status === 'sent_webhook'
+                    ? 'Webhook Sent'
+                    : log.status === 'failed'
+                      ? 'Failed'
+                      : log.status === 'manual_wa_link' || log.status === 'queued_wa_link'
+                        ? 'Manual Link (Not Auto-Sent)'
+                        : log.status;
+              const statusBadgeClass =
+                log.status === 'sent_cloud_api' || log.status === 'sent_webhook'
+                  ? 'bg-tertiary-fixed text-on-tertiary-fixed'
+                  : log.status === 'failed'
+                    ? 'bg-error-container text-on-error-container'
+                    : 'bg-amber-100 text-amber-900 dark:bg-amber-950/75 dark:text-amber-200';
+              return (
+                <div
+                  key={log.id}
+                  className="p-3 rounded-2xl bg-surface-container-low/70 border border-outline-variant/35 flex flex-wrap items-center justify-between gap-2 text-xs"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-extrabold text-on-surface">
+                        {log.recipientName || 'Member'} ({log.recipientPhone || 'N/A'})
+                      </span>
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${statusBadgeClass}`}>
+                        {statusLabel}
+                      </span>
+                      <span className="text-[10px] text-outline uppercase">{log.type}</span>
+                    </div>
+                    <p className="text-[11px] text-on-surface-variant truncate mt-0.5">
+                      {log.messageText} — {log.detail}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-on-surface-variant truncate mt-0.5">
-                    {log.messageText} — {log.detail}
-                  </p>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {(log.status === 'failed' || log.status === 'manual_wa_link' || log.status === 'queued_wa_link') && (
+                      <button
+                        type="button"
+                        disabled={retryingLogId === log.id}
+                        onClick={async () => {
+                          setRetryingLogId(log.id);
+                          try {
+                            await sathiApi.retryWhatsappLog(log.id);
+                            onToast('WhatsApp dispatch retry executed.', 'teal');
+                            await loadCenter();
+                          } catch (err) {
+                            onToast(err instanceof Error ? err.message : 'Retry failed.', 'terracotta');
+                          } finally {
+                            setRetryingLogId(null);
+                          }
+                        }}
+                        className="px-2.5 py-1.5 rounded-xl bg-surface-container border border-outline-variant/50 text-[11px] font-bold hover:border-primary disabled:opacity-50"
+                      >
+                        {retryingLogId === log.id ? 'Retrying...' : 'Retry'}
+                      </button>
+                    )}
+                    {log.whatsappLink && (
+                      <a
+                        href={log.whatsappLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-xl bg-tertiary text-white text-[11px] font-bold shrink-0"
+                      >
+                        Open WhatsApp ↗
+                      </a>
+                    )}
+                  </div>
                 </div>
-                {log.whatsappLink && (
-                  <a
-                    href={log.whatsappLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-xl bg-tertiary text-white text-[11px] font-bold shrink-0"
-                  >
-                    Open WhatsApp ↗
-                  </a>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

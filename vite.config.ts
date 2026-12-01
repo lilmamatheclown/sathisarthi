@@ -24,10 +24,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'Sathi — Strictly Platonic Companionship Marketplace',
-          short_name: 'Sathi',
+          name: 'SathiSarthi — Apni Vibe. Apne Log.',
+          short_name: 'SathiSarthi',
           description:
-            'Discover 18+ KYC-verified platonic companions in India for heritage walks, cafe chats, cultural events, and city exploration.',
+            'Apni Vibe. Apne Log. Discover 18+ KYC-verified platonic companions in India for heritage walks, cafe chats, cultural events, and city exploration.',
           theme_color: '#a83223',
           background_color: '#fbf9f5',
           display: 'standalone',
@@ -110,6 +110,23 @@ export default defineConfig(() => {
       },
     ],
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
+    build: {
+      chunkSizeWarningLimit: 700,
+      rollupOptions: {
+        output: {
+          manualChunks(id: string) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('react-dom') || id.includes(`${path.sep}react${path.sep}`) || id.includes('/react/')) {
+              return 'react-vendor';
+            }
+            if (id.includes('motion')) return 'motion-vendor';
+            if (id.includes('@supabase')) return 'supabase-vendor';
+            if (id.includes('lucide-react')) return 'lucide-vendor';
+            return undefined;
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

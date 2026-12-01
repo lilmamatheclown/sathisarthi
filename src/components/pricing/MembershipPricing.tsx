@@ -7,12 +7,14 @@ import { SafeImage } from '../common/SafeImage';
 interface MembershipPricingProps {
   plans: SubscriptionPlan[];
   currentPlan: string;
+  planPaymentsEnabled?: boolean;
   onSelectPlan: (planKey: string, billingCycle: 'monthly' | 'annual') => Promise<void> | void;
 }
 
 export const MembershipPricing: React.FC<MembershipPricingProps> = ({
   plans,
   currentPlan,
+  planPaymentsEnabled = true,
   onSelectPlan,
 }) => {
   const [audience, setAudience] = useState<'customer' | 'companion'>('customer');
@@ -157,6 +159,17 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
                   )}
                 </div>
 
+                {plan.description && (
+                  <p className="text-xs text-on-surface-variant leading-relaxed">
+                    {plan.description}
+                  </p>
+                )}
+                {plan.commissionNote && (
+                  <div className="inline-block px-2.5 py-0.5 rounded-lg bg-primary-fixed/40 text-primary-ink text-[11px] font-bold">
+                    {plan.commissionNote}
+                  </div>
+                )}
+
                 <ul className="space-y-2.5 pt-2 border-t border-outline-variant/30">
                   {plan.features.map((feat) => (
                     <li
@@ -176,8 +189,9 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
 
               <button
                 type="button"
+                disabled={!planPaymentsEnabled && price > 0}
                 onClick={() => onSelectPlan(plan.key, billing)}
-                className={`w-full py-3 rounded-2xl text-xs font-extrabold transition-colors ${
+                className={`w-full py-3 rounded-2xl text-xs font-extrabold transition-colors disabled:opacity-55 ${
                   isCurrent
                     ? 'bg-tertiary-fixed text-on-tertiary-fixed'
                     : plan.highlighted
@@ -185,7 +199,11 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
                       : 'bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/40'
                 }`}
               >
-                {isCurrent ? 'Current Active Plan ✓' : `Switch to ${plan.name}`}
+                {isCurrent
+                  ? 'Current Active Plan ✓'
+                  : !planPaymentsEnabled && price > 0
+                    ? 'Paid Plan Upgrades Paused'
+                    : `Switch to ${plan.name}`}
               </button>
             </div>
           );

@@ -3,8 +3,14 @@ import { setAuthToken, sathiApi } from '../../api/client';
 import {
   AdminAuditLog,
   AdminSubTab,
+  AdminUserRecord,
   Companion,
+  PaymentOrderRecord,
+  RefundRecord,
+  RuntimeHealthDiagnostics,
+  SubscriptionPlan,
   SupportTicketRecord,
+  UserReportRecord,
   UserSession,
 } from '../../types/sathi';
 import { Icon } from '../common/Icon';
@@ -14,9 +20,12 @@ import { AdminNotificationsPanel } from './AdminNotificationsPanel';
 import { AdminPaymentsPanel } from './AdminPaymentsPanel';
 import { AdminPlansPanel } from './AdminPlansPanel';
 import { AdminPopupsPanel } from './AdminPopupsPanel';
+import { AdminUsersPanel } from './AdminUsersPanel';
 
 interface AdminDashboardProps {
   userSession: UserSession;
+  gateUnlocked?: boolean;
+  onReturnHome?: () => void;
   onAdminAuthenticated: (session: UserSession) => void;
   onSignOut: () => Promise<void> | void;
   onModerationUpdated: () => void;
@@ -27,6 +36,8 @@ interface AdminDashboardProps {
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   userSession,
+  gateUnlocked = false,
+  onReturnHome,
   onAdminAuthenticated,
   onSignOut,
   onModerationUpdated,
@@ -43,27 +54,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [loginPasscode, setLoginPasscode] = useState('');
   const [authError, setAuthError] = useState('');
 
-  const [metrics, setMetrics] = useState({
+  const [metrics, setMetrics] = useState<{
+    totalUsers: number;
+    customersCount?: number;
+    approvedCompanions: number;
+    pendingCompanions: number;
+    totalBookings: number;
+    pendingPayments?: number;
+    capturedRevenueInr?: number;
+    refundCount?: number;
+    openReports?: number;
+    openTickets: number;
+  }>({
     totalUsers: 0,
     approvedCompanions: 0,
     pendingCompanions: 0,
     totalBookings: 0,
     openTickets: 0,
   });
+  const [users, setUsers] = useState<AdminUserRecord[]>([]);
+  const [bookings, setBookings] = useState<Record<string, unknown>[]>([]);
+  const [paymentOrders, setPaymentOrders] = useState<PaymentOrderRecord[]>([]);
+  const [refunds, setRefunds] = useState<RefundRecord[]>([]);
+  const [reports, setReports] = useState<UserReportRecord[]>([]);
+  const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
+  const [healthDiag, setHealthDiag] = useState<RuntimeHealthDiagnostics | null>(null);
   const [companions, setCompanions] = useState<Companion[]>([]);
   const [tickets, setTickets] = useState<SupportTicketRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
-  const [reasonNote, setReasonNote] = useState('Verified profile meets Sathi platonic & public-venue standards.');
+  const [reasonNote, setReasonNote] = useState('Verified profile meets SathiSarthi platonic & public-venue standards.');
+  const [busyActionId, setBusyActionId] = useState<string | null>(null);
 
   const isAdmin = userSession.role === 'admin' || userSession.role === 'moderator';
+  const isStrictAdmin = userSession.role === 'admin';
 
   const loadAdminOverview = async () => {
     try {
-      const data = await sathiApi.getAdminOverview();
+      const [data, plansRes, diagRes] = await Promise.all([
+        sathiApi.getAdminOverview(),
+        sathiApi.getAdminPlans().catch(() => ({ plans: [] as SubscriptionPlan[] })),
+        sathiApi.getHealthDiagnostics().catch(() => null),
+      ]);
       setMetrics(data.metrics);
+      setUsers(data.users || []);
+      setBookings(data.bookings || []);
+      setPaymentOrders(data.paymentOrders || []);
+      setRefunds(data.refunds || []);
+      setReports(data.reports || []);
       setCompanions(data.companions);
       setTickets(data.tickets);
       setAuditLogs(data.auditLogs);
+      if (plansRes?.plans) setPlans(plansRes.plans);
+      if (diagRes) setHealthDiag(diagRes);
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Unable to load admin metrics.', 'terracotta');
     }
@@ -74,11 +116,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       loadAdminOverview();
       return;
     }
+    if (!gateUnlocked) return;
     sathiApi
       .getAdminStatus()
       .then((res) => setAdminStatus(res.adminConfigured ? 'claimed' : 'unclaimed'))
       .catch(() => setAdminStatus('unclaimed'));
-  }, [isAdmin]);
+  }, [isAdmin, gateUnlocked]);
 
   const handleClaim = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,6 +164,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   if (!isAdmin) {
+    if (!gateUnlocked) {
+      return (
+        <div className="max-w-lg mx-auto px-4 pt-16 pb-28 text-center">
+          <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-8 shadow-sm space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-surface-container-low mx-auto flex items-center justify-center text-on-surface-variant">
+              <Icon name="explore_off" className="text-[26px]" />
+            </div>
+            <h1 className="text-xl font-extrabold text-on-surface">
+              404 — Page Not Found
+            </h1>
+            <p className="text-xs text-on-surface-variant leading-relaxed">
+              The page you requested does not exist or has moved. Continue exploring verified
+              platonic meetups across Sathi.
+            </p>
+            <button
+              type="button"
+              onClick={() => onReturnHome?.()}
+              className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold"
+            >
+              Return to Home
+            </button>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="max-w-md mx-auto px-4 pt-10 pb-24">
         <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-7 shadow-md space-y-5">
@@ -268,7 +337,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="flex items-center gap-1 bg-surface-container-low p-1.5 rounded-2xl overflow-x-auto max-w-full">
             {[
               { id: 'moderation' as AdminSubTab, label: 'Approvals' },
+              { id: 'users' as AdminSubTab, label: 'Users & Visitors' },
               { id: 'companions' as AdminSubTab, label: 'Profiles Studio' },
+              { id: 'bookings' as AdminSubTab, label: 'Bookings' },
               { id: 'payments' as AdminSubTab, label: 'Payment QR' },
               { id: 'popups' as AdminSubTab, label: 'Custom Popups' },
               { id: 'plans' as AdminSubTab, label: 'Pricing Plans' },
@@ -303,25 +374,304 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* Metrics Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
         {[
           { label: 'Total Users', value: metrics.totalUsers },
-          { label: 'Approved Profiles', value: metrics.approvedCompanions },
+          { label: 'Customers', value: metrics.customersCount ?? metrics.totalUsers },
+          { label: 'Approved Hosts', value: metrics.approvedCompanions },
           { label: 'Pending Review', value: metrics.pendingCompanions },
-          { label: 'Total Bookings', value: metrics.totalBookings },
-          { label: 'Open Tickets', value: metrics.openTickets },
+          { label: 'Bookings', value: metrics.totalBookings },
+          { label: 'Pending UPI', value: metrics.pendingPayments ?? 0 },
+          { label: 'Captured INR', value: `₹${(metrics.capturedRevenueInr ?? 0).toLocaleString('en-IN')}` },
+          { label: 'Open Safety Queue', value: (metrics.openReports ?? 0) + metrics.openTickets },
         ].map((m) => (
           <div
             key={m.label}
-            className="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-4"
+            className="bg-surface-container-lowest rounded-2xl border border-outline-variant/40 p-3.5"
           >
-            <div className="text-[11px] font-bold text-on-surface-variant">{m.label}</div>
-            <div className="text-2xl font-extrabold text-on-surface tabular-nums mt-1">
+            <div className="text-[10px] font-bold uppercase text-on-surface-variant">{m.label}</div>
+            <div className="text-xl font-extrabold text-on-surface tabular-nums mt-1">
               {m.value}
             </div>
           </div>
         ))}
       </div>
+
+      {/* Live Database & Supabase Diagnostics Strip */}
+      {healthDiag && (
+        <div
+          className={`rounded-2xl border px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2 ${
+            healthDiag.database === 'supabase-postgres' && healthDiag.schema0002Ready
+              ? 'bg-tertiary-fixed/30 border-tertiary/30 text-on-surface'
+              : healthDiag.database === 'sqlite-local' && !healthDiag.secretKeyLooksPublishable
+                ? 'bg-surface-container-low border-outline-variant/40 text-on-surface'
+                : 'bg-secondary-fixed/50 border-secondary/30 text-on-secondary-fixed'
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <Icon name="database" className="text-[18px] text-tertiary" />
+            <span>
+              <strong>Active Storage:</strong>{' '}
+              <code className="font-mono font-bold">{healthDiag.database}</code>
+            </span>
+            <span>•</span>
+            <span>
+              Supabase URL:{' '}
+              <strong>{healthDiag.supabaseUrlConfigured ? 'Set' : 'Not set'}</strong>
+            </span>
+            <span>•</span>
+            <span>
+              Server Secret Key:{' '}
+              <strong>
+                {healthDiag.secretKeyLooksPublishable
+                  ? 'Publishable Key (Needs Secret Key)'
+                  : healthDiag.secretKeyConfigured
+                    ? 'Configured'
+                    : 'Not set'}
+              </strong>
+            </span>
+            <span>•</span>
+            <span>
+              Schema Ready:{' '}
+              <strong>
+                {healthDiag.schema0002Ready
+                  ? healthDiag.database === 'supabase-postgres' && healthDiag.schema0005Ready === false
+                    ? '0002 OK (Run 0005 SQL)'
+                    : 'All Migrations Ready'
+                  : 'Pending / SQLite fallback'}
+              </strong>
+            </span>
+          </div>
+          <span className="text-[11px] font-semibold opacity-90">
+            {healthDiag.supabaseDiagnostic}
+          </span>
+        </div>
+      )}
+
+      {subTab === 'users' && (
+        <AdminUsersPanel
+          users={users}
+          plans={plans}
+          currentUserId={userSession.id}
+          onUsersUpdated={loadAdminOverview}
+          onToast={onToast}
+        />
+      )}
+
+      {subTab === 'bookings' && (
+        <div className="space-y-6">
+          <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-on-surface">
+                  Payment Orders &amp; Manual UPI Verification ({paymentOrders.length})
+                </h2>
+                <p className="text-xs text-on-surface-variant">
+                  Approve or reject Manual UPI references and trigger Razorpay / escrow refunds.
+                  {!isStrictAdmin && ' (Read-only for moderator role)'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={loadAdminOverview}
+                className="px-3 py-1.5 rounded-xl bg-surface-container-low text-xs font-bold"
+              >
+                Refresh
+              </button>
+            </div>
+            {paymentOrders.length === 0 ? (
+              <p className="text-xs text-on-surface-variant">No payment orders recorded yet.</p>
+            ) : (
+              <div className="space-y-2.5 max-h-96 overflow-y-auto">
+                {paymentOrders.map((po) => (
+                  <div
+                    key={po.orderId}
+                    className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/35 flex flex-wrap items-center justify-between gap-3 text-xs"
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-extrabold text-on-surface tabular-nums">
+                          {po.orderId} • ₹{po.amountInr.toLocaleString('en-IN')}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                            po.status === 'captured'
+                              ? 'bg-tertiary-fixed text-on-tertiary-fixed'
+                              : po.status === 'pending_verification'
+                                ? 'bg-amber-100 text-amber-900'
+                                : po.status === 'failed' || po.status === 'refunded'
+                                  ? 'bg-error-container text-on-error-container'
+                                  : 'bg-surface-container text-on-surface-variant'
+                          }`}
+                        >
+                          {po.status}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase text-outline">
+                          {po.provider} · {po.productType}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-on-surface-variant">
+                        {po.planKey ? `Plan: ${po.planKey} • ` : ''}
+                        {po.bookingId ? `Booking: ${po.bookingId}` : ''}
+                        {po.upiRef ? ` • UTR: ${po.upiRef}` : ''}
+                        {po.providerOrderId ? ` • Gateway Order: ${po.providerOrderId}` : ''}
+                      </div>
+                      {po.receiptUrl && (
+                        <a
+                          href={po.receiptUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block text-[11px] font-bold text-primary-ink underline"
+                        >
+                          View Uploaded UPI Receipt ↗
+                        </a>
+                      )}
+                    </div>
+                    {isStrictAdmin && (
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {po.status === 'pending_verification' && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={busyActionId === po.orderId}
+                              onClick={async () => {
+                                setBusyActionId(po.orderId);
+                                try {
+                                  await sathiApi.decideAdminPayment(po.orderId, 'captured', 'Verified UTR in bank ledger');
+                                  onToast(`Order ${po.orderId} approved and captured.`, 'teal');
+                                  await loadAdminOverview();
+                                } catch (err) {
+                                  onToast(err instanceof Error ? err.message : 'Approval failed.', 'terracotta');
+                                } finally {
+                                  setBusyActionId(null);
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-xl bg-tertiary text-white font-bold"
+                            >
+                              Approve Payment
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyActionId === po.orderId}
+                              onClick={async () => {
+                                setBusyActionId(po.orderId);
+                                try {
+                                  await sathiApi.decideAdminPayment(po.orderId, 'failed', 'UTR mismatch / not received');
+                                  onToast(`Order ${po.orderId} rejected.`, 'teal');
+                                  await loadAdminOverview();
+                                } catch (err) {
+                                  onToast(err instanceof Error ? err.message : 'Reject failed.', 'terracotta');
+                                } finally {
+                                  setBusyActionId(null);
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-xl bg-error-container text-on-error-container font-bold"
+                            >
+                              Reject
+                            </button>
+                          </>
+                        )}
+                        {po.status === 'captured' && (
+                          <button
+                            type="button"
+                            disabled={busyActionId === po.orderId}
+                            onClick={async () => {
+                              setBusyActionId(po.orderId);
+                              try {
+                                await sathiApi.refundAdminPayment(po.orderId, 'Admin escrow / policy refund');
+                                onToast(`Refund processed for ${po.orderId}.`, 'teal');
+                                await loadAdminOverview();
+                              } catch (err) {
+                                onToast(err instanceof Error ? err.message : 'Refund failed.', 'terracotta');
+                              } finally {
+                                setBusyActionId(null);
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-surface-container border border-error/40 text-error-ink font-bold"
+                          >
+                            Issue Refund
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {refunds.length > 0 && (
+              <div className="pt-3 border-t border-outline-variant/30 space-y-2">
+                <div className="text-xs font-extrabold text-on-surface">
+                  Recent Refund Ledger ({refunds.length})
+                </div>
+                {refunds.slice(0, 10).map((rf) => (
+                  <div
+                    key={rf.id}
+                    className="p-2.5 rounded-xl bg-surface-container-low/60 text-[11px] flex flex-wrap justify-between gap-2"
+                  >
+                    <span>
+                      <strong>{rf.id}</strong> (Order {rf.orderId}) • ₹{rf.amountInr} • {rf.reason}
+                    </span>
+                    <span className="font-bold uppercase text-tertiary-ink">{rf.status}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base font-extrabold text-on-surface">
+                  Platform Bookings &amp; Escrow Ledger ({bookings.length})
+                </h2>
+                <p className="text-xs text-on-surface-variant">
+                  Live view of all customer meetups saved in the database.
+                </p>
+              </div>
+            </div>
+            {bookings.length === 0 ? (
+              <p className="text-xs text-on-surface-variant">No bookings persisted yet.</p>
+            ) : (
+              <div className="space-y-2.5">
+                {bookings.map((b) => {
+                  const amount = Number(b.escrow_amount_inr ?? b.escrow_amount ?? 0);
+                  return (
+                    <div
+                      key={String(b.id)}
+                      className="p-4 rounded-2xl bg-surface-container-low border border-outline-variant/30 flex flex-wrap items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="font-extrabold text-on-surface">
+                          {String(b.id)} • {String(b.activity_title || 'Platonic Meetup')}
+                        </div>
+                        <div className="text-on-surface-variant">
+                          Customer: <strong>{String(b.customer_id || 'Unknown')}</strong> → Companion:{' '}
+                          <strong>{String(b.companion_name || b.companion_id)}</strong> • Venue:{' '}
+                          <strong>{String(b.venue_name || 'Verified Public Venue')}</strong>
+                        </div>
+                        <div className="text-on-surface-variant">
+                          Slot: {String(b.date_label || '')} {String(b.start_time || '')} (
+                          {String(b.duration_hours || 2)}h) • Escrow:{' '}
+                          <strong className="tabular-nums">₹{amount}</strong>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-1 rounded-full bg-primary/15 text-primary-ink font-extrabold uppercase text-[10px]">
+                          {String(b.status || 'upcoming')}
+                        </span>
+                        <span className="px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-bold text-[10px]">
+                          {String(b.payment_status || 'escrowed')}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
 
       {subTab === 'moderation' && (
         <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4">
@@ -401,42 +751,154 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {subTab === 'reports' && (
-        <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4">
-          <h2 className="text-base font-extrabold text-on-surface">
-            Support Tickets & Safety Reports
-          </h2>
-          {tickets.length === 0 ? (
-            <p className="text-xs text-on-surface-variant">No support tickets filed yet.</p>
-          ) : (
-            <div className="space-y-3">
-              {tickets.map((t) => (
-                <div
-                  key={t.id}
-                  className="p-4 rounded-2xl bg-surface-container-low/70 border border-outline-variant/35 flex items-center justify-between gap-4"
-                >
-                  <div>
-                    <div className="text-xs font-extrabold text-on-surface">
-                      {t.id} • {t.category} ({t.status})
+        <div className="space-y-6">
+          <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4">
+            <h2 className="text-base font-extrabold text-on-surface">
+              Safety &amp; Member Moderation Reports ({reports.length})
+            </h2>
+            {reports.length === 0 ? (
+              <p className="text-xs text-on-surface-variant">No member safety reports filed yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {reports.map((rp) => (
+                  <div
+                    key={rp.id}
+                    className="p-4 rounded-2xl bg-surface-container-low/70 border border-outline-variant/35 flex flex-wrap items-center justify-between gap-4 text-xs"
+                  >
+                    <div className="space-y-1">
+                      <div className="font-extrabold text-on-surface flex items-center gap-2 flex-wrap">
+                        <span>{rp.id} • {rp.reason}</span>
+                        <span className="px-2 py-0.5 rounded bg-surface-container text-[10px] uppercase">
+                          {rp.status}
+                        </span>
+                      </div>
+                      <p className="text-on-surface-variant">
+                        Reporter: {rp.reporterUserId}
+                        {rp.targetUserId ? ` • Target User: ${rp.targetUserId}` : ''}
+                        {rp.targetCompanionId ? ` • Companion: ${rp.targetCompanionId}` : ''}
+                        {` • Scope: ${rp.targetType}`}
+                      </p>
+                      {rp.details && <p className="text-on-surface">{rp.details}</p>}
                     </div>
-                    <p className="text-xs text-on-surface-variant mt-0.5">{t.description}</p>
+                    {rp.status !== 'resolved' && rp.status !== 'dismissed' && (
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={busyActionId === rp.id}
+                          onClick={async () => {
+                            setBusyActionId(rp.id);
+                            try {
+                              await sathiApi.decideAdminReport(
+                                rp.id,
+                                'resolved',
+                                'Reviewed & resolved by Trust Desk',
+                                false
+                              );
+                              onToast(`Report ${rp.id} marked resolved.`, 'teal');
+                              await loadAdminOverview();
+                            } catch (err) {
+                              onToast(err instanceof Error ? err.message : 'Action failed.', 'terracotta');
+                            } finally {
+                              setBusyActionId(null);
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-tertiary text-white font-bold"
+                        >
+                          Resolve
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyActionId === rp.id}
+                          onClick={async () => {
+                            setBusyActionId(rp.id);
+                            try {
+                              await sathiApi.decideAdminReport(
+                                rp.id,
+                                'resolved',
+                                'Target restricted/suspended following safety report',
+                                true
+                              );
+                              onToast(`Report ${rp.id} resolved & target suspended/restricted.`, 'teal');
+                              await loadAdminOverview();
+                            } catch (err) {
+                              onToast(err instanceof Error ? err.message : 'Action failed.', 'terracotta');
+                            } finally {
+                              setBusyActionId(null);
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-error text-white font-bold"
+                        >
+                          Suspend Target
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busyActionId === rp.id}
+                          onClick={async () => {
+                            setBusyActionId(rp.id);
+                            try {
+                              await sathiApi.decideAdminReport(
+                                rp.id,
+                                'dismissed',
+                                'Insufficient evidence / dismissed',
+                                false
+                              );
+                              onToast(`Report ${rp.id} dismissed.`, 'teal');
+                              await loadAdminOverview();
+                            } catch (err) {
+                              onToast(err instanceof Error ? err.message : 'Action failed.', 'terracotta');
+                            } finally {
+                              setBusyActionId(null);
+                            }
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-surface-container text-on-surface font-bold"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  {t.status !== 'resolved' && (
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await sathiApi.resolveTicket(t.id);
-                        await loadAdminOverview();
-                      }}
-                      className="px-3 py-1.5 rounded-xl bg-tertiary text-white text-xs font-bold shrink-0"
-                    >
-                      Mark Resolved
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4">
+            <h2 className="text-base font-extrabold text-on-surface">
+              Support Tickets ({tickets.length})
+            </h2>
+            {tickets.length === 0 ? (
+              <p className="text-xs text-on-surface-variant">No support tickets filed yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {tickets.map((t) => (
+                  <div
+                    key={t.id}
+                    className="p-4 rounded-2xl bg-surface-container-low/70 border border-outline-variant/35 flex items-center justify-between gap-4"
+                  >
+                    <div>
+                      <div className="text-xs font-extrabold text-on-surface">
+                        {t.id} • {t.category} ({t.status})
+                      </div>
+                      <p className="text-xs text-on-surface-variant mt-0.5">{t.description}</p>
+                    </div>
+                    {t.status !== 'resolved' && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await sathiApi.resolveTicket(t.id);
+                          await loadAdminOverview();
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-tertiary text-white text-xs font-bold shrink-0"
+                      >
+                        Mark Resolved
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       )}
 
       {subTab === 'companions' && (

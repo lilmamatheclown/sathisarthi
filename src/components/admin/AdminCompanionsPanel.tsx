@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { sathiApi } from '../../api/client';
 import { ACTIVITY_FORMATS, CITY_HUBS, JAIPUR_VENUES } from '../../data/sathiData';
+import { getPublicVenuesForCity } from '../../data/venuesData';
 import { CityHub, Companion } from '../../types/sathi';
+import { fileToCompressedDataUrl } from '../../utils/marketplaceConfig';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 
@@ -22,6 +24,9 @@ interface CompanionFormDraft {
   vettingTier: number;
   verificationLabel: string;
   bio: string;
+  extendedBio: string;
+  interestsText: string;
+  preferredVenuesText: string;
   activities: string[];
   languagesText: string;
   avatar: string;
@@ -43,6 +48,9 @@ const DEFAULT_DRAFT: CompanionFormDraft = {
   vettingTier: 3,
   verificationLabel: '',
   bio: 'Warm, articulate conversationalist offering strictly platonic cultural walks, cafe dialogues, and museum visits across verified public hubs.',
+  extendedBio: '',
+  interestsText: '☕ Artisan Coffee, 🏛️ Local Architecture, 📚 Bookstores',
+  preferredVenuesText: '',
   activities: ['Cafe Chats', 'Heritage Walks'],
   languagesText: 'English, Hindi',
   avatar: JAIPUR_VENUES[0].image,
@@ -87,6 +95,13 @@ export const AdminCompanionsPanel: React.FC<AdminCompanionsPanelProps> = ({
     vettingTier: Number(d.vettingTier) || 3,
     verificationLabel: d.verificationLabel.trim() || undefined,
     bio: d.bio.trim(),
+    extendedBio: d.extendedBio.trim() || undefined,
+    interests: d.interestsText
+      ? d.interestsText.split(',').map((s) => s.trim()).filter(Boolean)
+      : undefined,
+    preferredVenues: d.preferredVenuesText
+      ? d.preferredVenuesText.split(',').map((s) => s.trim()).filter(Boolean)
+      : getPublicVenuesForCity(d.city).map((v) => v.name),
     activities: d.activities,
     languages: d.languagesText
       .split(',')
@@ -151,6 +166,9 @@ export const AdminCompanionsPanel: React.FC<AdminCompanionsPanelProps> = ({
       vettingTier: comp.vettingTier,
       verificationLabel: comp.verificationLabel,
       bio: comp.bio,
+      extendedBio: comp.extendedBio || '',
+      interestsText: comp.interests?.join(', ') || '',
+      preferredVenuesText: comp.preferredVenues?.join(', ') || '',
       activities: comp.activities.length > 0 ? comp.activities : ['Cafe Chats'],
       languagesText: comp.languages.join(', '),
       avatar: comp.avatar,
@@ -341,14 +359,35 @@ export const AdminCompanionsPanel: React.FC<AdminCompanionsPanelProps> = ({
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-              Portrait Avatar Image URL
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant">
+                Portrait Avatar (URL or Upload Image)
+              </label>
+              <label className="text-[11px] font-extrabold text-primary-ink cursor-pointer hover:underline">
+                Upload File
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const dataUrl = await fileToCompressedDataUrl(file, 640);
+                      setForm((prev) => ({ ...prev, avatar: dataUrl }));
+                      onToast('Portrait photo attached cleanly.', 'teal');
+                    } catch (err) {
+                      onToast(err instanceof Error ? err.message : 'Unable to read image.', 'terracotta');
+                    }
+                  }}
+                />
+              </label>
+            </div>
             <input
-              type="url"
+              type="text"
               value={form.avatar}
               onChange={(e) => setForm({ ...form, avatar: e.target.value })}
-              placeholder="https://..."
+              placeholder="https://... or upload image"
               className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
             />
           </div>
@@ -387,6 +426,46 @@ export const AdminCompanionsPanel: React.FC<AdminCompanionsPanelProps> = ({
               required={!batchQueue.length}
               value={form.bio}
               onChange={(e) => setForm({ ...form, bio: e.target.value })}
+              className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                Interests Tags (comma-separated)
+              </label>
+              <input
+                type="text"
+                value={form.interestsText}
+                onChange={(e) => setForm({ ...form, interestsText: e.target.value })}
+                placeholder="☕ Coffee, 📚 Books, 🎨 Museums"
+                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                Preferred Public Venues (optional)
+              </label>
+              <input
+                type="text"
+                value={form.preferredVenuesText}
+                onChange={(e) => setForm({ ...form, preferredVenuesText: e.target.value })}
+                placeholder={`Auto: ${getPublicVenuesForCity(form.city)[0]?.name || 'City Venues'}`}
+                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+              Extended Host Narrative (Optional)
+            </label>
+            <textarea
+              rows={2}
+              value={form.extendedBio}
+              onChange={(e) => setForm({ ...form, extendedBio: e.target.value })}
+              placeholder="Additional story displayed on full profile page..."
               className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs"
             />
           </div>

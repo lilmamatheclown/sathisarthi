@@ -18,6 +18,9 @@ interface PlanDraft {
   highlighted: boolean;
   enquiriesLimit: number;
   featuresText: string;
+  description: string;
+  commissionNote: string;
+  sortOrder: number;
   active: boolean;
 }
 
@@ -31,6 +34,9 @@ const DEFAULT_PLAN_DRAFT: PlanDraft = {
   enquiriesLimit: 12,
   featuresText:
     '12 priority meetup enquiries per month\nVerified Tier 3 profile priority\n24/7 Live Safety Check-In Desk & WhatsApp Alerts',
+  description: '',
+  commissionNote: '',
+  sortOrder: 100,
   active: true,
 };
 
@@ -78,6 +84,9 @@ export const AdminPlansPanel: React.FC<AdminPlansPanelProps> = ({
         highlighted: draft.highlighted,
         enquiriesLimit: Number(draft.enquiriesLimit) || 5,
         features,
+        description: draft.description.trim() || undefined,
+        commissionNote: draft.commissionNote.trim() || undefined,
+        sortOrder: Number(draft.sortOrder) || 100,
         active: draft.active,
       });
       onToast(
@@ -107,6 +116,9 @@ export const AdminPlansPanel: React.FC<AdminPlansPanelProps> = ({
       highlighted: p.highlighted,
       enquiriesLimit: p.enquiriesLimit,
       featuresText: p.features.join('\n'),
+      description: p.description || '',
+      commissionNote: p.commissionNote || '',
+      sortOrder: p.sortOrder ?? 100,
       active: p.active,
     });
   };
@@ -188,7 +200,7 @@ export const AdminPlansPanel: React.FC<AdminPlansPanelProps> = ({
               <input
                 type="number"
                 min={0}
-                max={50000}
+                max={500000}
                 value={draft.annualPriceInr}
                 onChange={(e) => setDraft({ ...draft, annualPriceInr: Number(e.target.value) })}
                 className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold tabular-nums"
@@ -209,15 +221,55 @@ export const AdminPlansPanel: React.FC<AdminPlansPanelProps> = ({
             </div>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                Badge Text
+              </label>
+              <input
+                type="text"
+                value={draft.badge}
+                onChange={(e) => setDraft({ ...draft, badge: e.target.value })}
+                placeholder="Most Popular"
+                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                Commission / Tax Note
+              </label>
+              <input
+                type="text"
+                value={draft.commissionNote}
+                onChange={(e) => setDraft({ ...draft, commissionNote: e.target.value })}
+                placeholder="e.g., 0% booking fee"
+                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                Sort Order
+              </label>
+              <input
+                type="number"
+                min={0}
+                max={1000}
+                value={draft.sortOrder}
+                onChange={(e) => setDraft({ ...draft, sortOrder: Number(e.target.value) })}
+                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold tabular-nums"
+              />
+            </div>
+          </div>
+
           <div>
             <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-              Badge Text
+              Short Package Description (Optional)
             </label>
             <input
               type="text"
-              value={draft.badge}
-              onChange={(e) => setDraft({ ...draft, badge: e.target.value })}
-              placeholder="Most Popular"
+              value={draft.description}
+              onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+              placeholder="Ideal for frequent café & weekend event planners"
               className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
             />
           </div>
@@ -320,6 +372,12 @@ export const AdminPlansPanel: React.FC<AdminPlansPanelProps> = ({
                   (₹{p.annualPriceInr}/mo annual)
                 </span>
               </div>
+              {p.description && (
+                <p className="text-[11px] text-on-surface-variant">{p.description}</p>
+              )}
+              {p.commissionNote && (
+                <div className="text-[10px] font-bold text-primary-ink">{p.commissionNote}</div>
+              )}
 
               <ul className="space-y-1 text-[11px] text-on-surface-variant">
                 {p.features.slice(0, 4).map((f) => (

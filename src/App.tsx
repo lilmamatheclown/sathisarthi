@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import {
   getAuthToken,
   markSignedOut,
@@ -6,30 +6,66 @@ import {
   setAuthToken,
   wasExplicitlySignedOut,
 } from './api/client';
-import { AboutSathiPage } from './components/about/AboutSathiPage';
-import { AdminDashboard } from './components/admin/AdminDashboard';
 import { AuthEligibilityModal } from './components/auth/AuthEligibilityModal';
-import { BookingCheckout } from './components/checkout/BookingCheckout';
 import { AdminPopupHost } from './components/common/AdminPopupHost';
+import { SathiInlineLoader } from './components/common/BrandLogo';
 import { Icon } from './components/common/Icon';
 import { SathiSplashLoader } from './components/common/SathiSplashLoader';
 import { MarketplaceDiscovery } from './components/discovery/MarketplaceDiscovery';
 import { HomePage } from './components/home/HomePage';
 import { Footer } from './components/layout/Footer';
 import { Navbar } from './components/layout/Navbar';
-import { CompanionOnboardingWizard } from './components/onboarding/CompanionOnboardingWizard';
-import { OperationsHub } from './components/operations/OperationsHub';
-import { MembershipPricing } from './components/pricing/MembershipPricing';
-import { CompanionProfile } from './components/profile/CompanionProfile';
 import { OfflineIndicator } from './components/pwa/PWAControls';
-import { PostMeetupReview } from './components/review/PostMeetupReview';
-import {
-  BlogAndLegalView,
-  LocalActivityPage,
-  LocalCityPage,
-} from './components/seo/LocalSeoPages';
-import { SafetyAndSupportHub } from './components/support/SafetyAndSupportHub';
-import { SafeVenuesDirectory } from './components/venues/SafeVenuesDirectory';
+import { initCapacitorBridge } from './lib/capacitorBridge';
+import { openRazorpayModal } from './utils/razorpayCheckout';
+
+const AboutSathiPage = lazy(() =>
+  import('./components/about/AboutSathiPage').then((m) => ({ default: m.AboutSathiPage }))
+);
+const AdminDashboard = lazy(() =>
+  import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const BookingCheckout = lazy(() =>
+  import('./components/checkout/BookingCheckout').then((m) => ({ default: m.BookingCheckout }))
+);
+const CompanionOnboardingWizard = lazy(() =>
+  import('./components/onboarding/CompanionOnboardingWizard').then((m) => ({
+    default: m.CompanionOnboardingWizard,
+  }))
+);
+const OperationsHub = lazy(() =>
+  import('./components/operations/OperationsHub').then((m) => ({ default: m.OperationsHub }))
+);
+const MembershipPricing = lazy(() =>
+  import('./components/pricing/MembershipPricing').then((m) => ({
+    default: m.MembershipPricing,
+  }))
+);
+const CompanionProfile = lazy(() =>
+  import('./components/profile/CompanionProfile').then((m) => ({ default: m.CompanionProfile }))
+);
+const PostMeetupReview = lazy(() =>
+  import('./components/review/PostMeetupReview').then((m) => ({ default: m.PostMeetupReview }))
+);
+const BlogAndLegalView = lazy(() =>
+  import('./components/seo/LocalSeoPages').then((m) => ({ default: m.BlogAndLegalView }))
+);
+const LocalActivityPage = lazy(() =>
+  import('./components/seo/LocalSeoPages').then((m) => ({ default: m.LocalActivityPage }))
+);
+const LocalCityPage = lazy(() =>
+  import('./components/seo/LocalSeoPages').then((m) => ({ default: m.LocalCityPage }))
+);
+const SafetyAndSupportHub = lazy(() =>
+  import('./components/support/SafetyAndSupportHub').then((m) => ({
+    default: m.SafetyAndSupportHub,
+  }))
+);
+const SafeVenuesDirectory = lazy(() =>
+  import('./components/venues/SafeVenuesDirectory').then((m) => ({
+    default: m.SafeVenuesDirectory,
+  }))
+);
 import {
   ACTIVITY_SEO_GUIDES,
   BLOG_ARTICLES,
@@ -87,7 +123,8 @@ function parseLocationToRoute(
   if (clean === '/venues') return { route: 'venues' };
   if (clean === '/safety') return { route: 'safety-support' };
   if (clean === '/faq') return { route: 'faq' };
-  if (clean === '/admin') return { route: 'admin' };
+  if (clean === '/delete-account') return { route: 'delete-account' };
+  if (clean === '/admin' || clean === '/__ops-portal') return { route: 'admin' };
   if (clean === '/review') return { route: 'review' };
   if (clean === '/blog') return { route: 'blog' };
   if (clean.startsWith('/blog/')) {
@@ -159,11 +196,15 @@ export default function App() {
   const [reviewTarget, setReviewTarget] = useState<BookingRecord | null>(null);
   const [userSession, setUserSession] = useState<UserSession>(INITIAL_USER_SESSION);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [adminGateUnlocked, setAdminGateUnlocked] = useState<boolean>(
+    () => window.location.pathname.replace(/\/+$/, '') === '/__ops-portal'
+  );
   const [marketplaceConfig, setMarketplaceConfig] = useState<MarketplacePublicConfig>({
     paymentConfig: DEFAULT_PAYMENT_CONFIG,
     activePopups: [],
     whatsappBusinessNumber: '+91 80412 27788',
     whatsappAlertsEnabled: true,
+    version: '1.0.0',
   });
   const [notifications, setNotifications] = useState<UserNotificationRecord[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -338,9 +379,41 @@ export default function App() {
     };
   }, []);
 
+  // Native Capacitor Android lifecycle bridge (back button, status bar, deep links)
+  useEffect(() => {
+    return initCapacitorBridge({
+      onNavigatePath: (pathname) => {
+        const parsed = parseLocationToRoute(pathname, companions);
+        setActiveRoute(parsed.route);
+        if (parsed.city) setSelectedCity(parsed.city);
+        window.history.pushState({}, '', pathname);
+      },
+    });
+  }, []);
+
+  // Stealth operator hotkey (Ctrl + Shift + Alt + A) reveals Admin Gate only for operators
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.shiftKey && e.altKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setAdminGateUnlocked(true);
+        setActiveRoute('admin');
+        if (window.location.pathname !== '/__ops-portal') {
+          window.history.pushState({}, '', '/__ops-portal');
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   // Browser back/forward sync
   useEffect(() => {
     const handlePopState = () => {
+      const clean = window.location.pathname.replace(/\/+$/, '') || '/';
+      if (clean === '/__ops-portal') {
+        setAdminGateUnlocked(true);
+      }
       const parsed = parseLocationToRoute(window.location.pathname, companions);
       setActiveRoute(parsed.route);
       if (parsed.city) setSelectedCity(parsed.city);
@@ -450,7 +523,12 @@ export default function App() {
     }
   };
 
-  const handleCompleteEscrow = async (draft: BookingDraft, paymentMethodLabel: string) => {
+  const handleCompleteEscrow = async (
+    draft: BookingDraft,
+    paymentMethodLabel: string,
+    paymentProofRef?: string,
+    receiptUrl?: string
+  ) => {
     if (!userSession.signedIn) {
       setAuthModalOpen(true);
       throw new Error('Please sign in first to create a booking.');
@@ -463,10 +541,49 @@ export default function App() {
       durationHours: draft.durationHours,
       venueName: draft.venueName,
       paymentMethod: paymentMethodLabel,
+      paymentProofRef,
+      receiptUrl,
       platonicConsent: true,
       publicVenueConsent: true,
       idempotencyKey: `bk-${draft.companion.id}-${draft.date}-${draft.startTime}-${Date.now()}`,
     });
+
+    let disclosureMessage = res.paymentDisclosure;
+    const isPayAtVenue = paymentMethodLabel.toLowerCase().includes('pay at public venue');
+
+    if (paymentProofRef) {
+      disclosureMessage = 'Manual UPI UTR submitted (Pending Verification by Admin)';
+    } else if (!isPayAtVenue) {
+      const orderRes = await sathiApi
+        .createGatewayOrder({
+          productType: 'physical_meetup',
+          bookingId: res.booking.id,
+        })
+        .catch(() => null);
+
+      if (
+        orderRes?.mode === 'live' &&
+        orderRes.razorpayKeyId &&
+        orderRes.order.providerOrderId
+      ) {
+        const rpResult = await openRazorpayModal({
+          keyId: orderRes.razorpayKeyId,
+          orderId: orderRes.order.providerOrderId,
+          amountPaise: Math.round(orderRes.order.amountInr * 100),
+          currency: orderRes.order.currency || 'INR',
+          description: `${draft.companion.name} — ${draft.activityTitle}`,
+          prefillEmail: userSession.email || undefined,
+          prefillPhone: userSession.phone || undefined,
+        });
+        await sathiApi.verifyRazorpayPayment({
+          orderId: orderRes.order.orderId,
+          razorpayOrderId: rpResult.razorpay_order_id,
+          razorpayPaymentId: rpResult.razorpay_payment_id,
+          razorpaySignature: rpResult.razorpay_signature,
+        });
+        disclosureMessage = 'Razorpay Payment Verified & Captured';
+      }
+    }
 
     setBookings((prev) => [res.booking, ...prev]);
     setUserSession((prev) => ({
@@ -476,7 +593,7 @@ export default function App() {
     void refreshNotifications();
     navigate('operations', 'live-meetups');
     showToast(
-      `Booking ${res.booking.id} confirmed (${res.paymentDisclosure}).`,
+      `Booking ${res.booking.id} saved (${disclosureMessage}).`,
       'teal'
     );
   };
@@ -587,6 +704,42 @@ export default function App() {
       return;
     }
     try {
+      const selected = plans.find((p) => p.key === planKey);
+      const isPaid = selected
+        ? (billingCycle === 'annual' ? selected.annualPriceInr : selected.monthlyPriceInr) > 0
+        : false;
+      if (isPaid) {
+        const orderRes = await sathiApi.createGatewayOrder({
+          productType: 'digital_subscription',
+          planKey,
+          billingCycle,
+        });
+        if (
+          orderRes.mode === 'live' &&
+          orderRes.razorpayKeyId &&
+          orderRes.order.providerOrderId
+        ) {
+          const rpResult = await openRazorpayModal({
+            keyId: orderRes.razorpayKeyId,
+            orderId: orderRes.order.providerOrderId,
+            amountPaise: Math.round(orderRes.order.amountInr * 100),
+            currency: orderRes.order.currency || 'INR',
+            description: `${selected?.name || planKey} (${billingCycle})`,
+            prefillEmail: userSession.email || undefined,
+            prefillPhone: userSession.phone || undefined,
+          });
+          await sathiApi.verifyRazorpayPayment({
+            orderId: orderRes.order.orderId,
+            razorpayOrderId: rpResult.razorpay_order_id,
+            razorpayPaymentId: rpResult.razorpay_payment_id,
+            razorpaySignature: rpResult.razorpay_signature,
+          });
+          const refreshed = await sathiApi.getMe();
+          if (refreshed.session) setUserSession(refreshed.session);
+          showToast(`Membership activated via Razorpay (${planKey}).`, 'teal');
+          return;
+        }
+      }
       const res = await sathiApi.switchPlan(planKey, billingCycle);
       setUserSession((prev) => ({
         ...prev,
@@ -673,6 +826,7 @@ export default function App() {
 
       <main className="flex-1">
         <div key={activeRoute} className="sathi-view-enter">
+        <Suspense fallback={<SathiInlineLoader label="Loading SathiSarthi..." />}>
         {activeRoute === 'home' && (
           <HomePage
             companions={companions}
@@ -796,6 +950,37 @@ export default function App() {
             chatMessages={chatMessages}
             incomingRequest={incomingRequest}
             userSession={userSession}
+            onSessionUpdated={(updated) => setUserSession(updated)}
+            notifications={notifications}
+            unreadCount={unreadCount}
+            whatsappOptIn={whatsappOptIn}
+            whatsappNumber={whatsappNumber}
+            onMarkNotificationRead={async (id) => {
+              setNotifications((prev) =>
+                prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+              );
+              setUnreadCount((c) => Math.max(0, c - 1));
+              try {
+                await sathiApi.markNotificationRead(id);
+              } catch {
+                // ignore
+              }
+            }}
+            onMarkAllRead={async () => {
+              setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+              setUnreadCount(0);
+              try {
+                await sathiApi.markAllNotificationsRead();
+              } catch {
+                // ignore
+              }
+            }}
+            onSaveWhatsappPrefs={async (optIn, num) => {
+              const res = await sathiApi.updateNotificationPreferences(optIn, num);
+              setWhatsappOptIn(res.whatsappOptIn);
+              setWhatsappNumber(res.whatsappNumber);
+              showToast('WhatsApp alert preferences saved.', 'teal');
+            }}
             onOpenProfile={handleOpenProfile}
             onToggleSave={handleToggleSave}
             onSendChatMessage={handleSendChatMessage}
@@ -825,12 +1010,33 @@ export default function App() {
                 setUserSession((prev) => ({
                   ...prev,
                   livenessCompleted: true,
-                  kycStatus: 'KYC Verified',
+                  kycStatus: prev.kycStatus === 'KYC Verified' ? 'KYC Verified' : 'Under Review',
                 }));
-                showToast('Tier 3 Liveness check recorded for this account.', 'teal');
+                showToast('Selfie submitted for moderator verification review.', 'teal');
               } catch (err) {
                 showToast(err instanceof Error ? err.message : 'Unable to record liveness.', 'terracotta');
               }
+            }}
+            onBookingRescheduled={(updated) => {
+              setBookings((prev) =>
+                prev.map((b) => (b.id === updated.id ? { ...b, ...updated } : b))
+              );
+            }}
+            onAccountDeleted={() => {
+              markSignedOut();
+              setAdminGateUnlocked(false);
+              setUserSession({
+                ...INITIAL_USER_SESSION,
+                signedIn: false,
+                id: '',
+                name: 'Guest Explorer',
+                email: '',
+                phone: '',
+                role: 'customer',
+                savedCompanionIds: [],
+              });
+              setBookings([]);
+              navigate('home');
             }}
             onToast={showToast}
           />
@@ -840,7 +1046,6 @@ export default function App() {
           <CompanionOnboardingWizard
             selectedCity={selectedCity}
             onSubmitApplication={handleSubmitCompanionApplication}
-            onOpenAdmin={() => navigate('admin')}
             onToast={showToast}
           />
         )}
@@ -849,13 +1054,15 @@ export default function App() {
           <MembershipPricing
             plans={plans}
             currentPlan={userSession.planName}
+            planPaymentsEnabled={marketplaceConfig.paymentConfig.planPaymentsEnabled}
             onSelectPlan={handleSelectPlan}
           />
         )}
 
         {(activeRoute === 'how-it-works' ||
           activeRoute === 'safety-support' ||
-          activeRoute === 'faq') && (
+          activeRoute === 'faq' ||
+          activeRoute === 'delete-account') && (
           <SafetyAndSupportHub
             mode={activeRoute}
             onNavigate={(route, opsTab) => navigate(route, opsTab)}
@@ -877,6 +1084,8 @@ export default function App() {
         {activeRoute === 'admin' && (
           <AdminDashboard
             userSession={userSession}
+            gateUnlocked={adminGateUnlocked}
+            onReturnHome={() => navigate('home')}
             onAdminAuthenticated={async (session) => {
               if (session.token) setAuthToken(session.token);
               setUserSession(session);
@@ -892,6 +1101,7 @@ export default function App() {
                 // ignore
               } finally {
                 markSignedOut();
+                setAdminGateUnlocked(false);
                 setUserSession({
                   ...INITIAL_USER_SESSION,
                   signedIn: false,
@@ -903,6 +1113,7 @@ export default function App() {
                   savedCompanionIds: [],
                 });
                 setBookings([]);
+                navigate('home');
                 showToast('Signed out of Admin Center.', 'teal');
               }
             }}
@@ -922,6 +1133,7 @@ export default function App() {
             onSubmitReview={handleSubmitReview}
           />
         )}
+        </Suspense>
         </div>
       </main>
 
@@ -936,6 +1148,7 @@ export default function App() {
         activeRoute={activeRoute}
         selectedCity={selectedCity}
         userSession={userSession}
+        whatsappBusinessNumber={marketplaceConfig.whatsappBusinessNumber}
         onNavigate={(route) => navigate(route)}
         onOpenAuth={() => setAuthModalOpen(true)}
       />
@@ -975,7 +1188,6 @@ export default function App() {
           setUnreadCount(0);
           showToast('Signed out securely.', 'teal');
         }}
-        onOpenAdmin={() => navigate('admin')}
       />
 
       {/* Non-blocking In-App Toast Banner */}

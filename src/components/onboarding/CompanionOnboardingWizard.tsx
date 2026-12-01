@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ACTIVITY_FORMATS, CITY_HUBS, JAIPUR_VENUES } from '../../data/sathiData';
+import { ACTIVITY_FORMATS, CITY_HUBS } from '../../data/sathiData';
+import { getPublicVenuesForCity } from '../../data/venuesData';
 import { SERVICE_RATE_BENCHMARKS } from '../../domain/pincodeLookup';
 import { SATHI_VECTORS } from '../../data/vectorIllustrations';
 import { CityHub, Companion } from '../../types/sathi';
@@ -22,7 +23,6 @@ interface CompanionOnboardingWizardProps {
     zeroRomanceOath: true;
     publicVenuesOath: true;
   }) => Promise<Companion>;
-  onOpenAdmin: () => void;
   onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
 }
 
@@ -32,7 +32,6 @@ const SAMPLE_AVATAR =
 export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps> = ({
   selectedCity,
   onSubmitApplication,
-  onOpenAdmin,
   onToast,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(2);
@@ -131,18 +130,11 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               type="button"
-              onClick={onOpenAdmin}
-              className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold"
-            >
-              Open Admin Moderation Console →
-            </button>
-            <button
-              type="button"
               onClick={() => {
                 setSubmittedCompanion(null);
                 setStep(2);
               }}
-              className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface"
+              className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold"
             >
               Submit Another Application
             </button>
@@ -620,6 +612,9 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
                     {item}
                   </span>
                 ))}
+              </div>
+              <div className="text-[11px] text-tertiary-ink font-semibold">
+                Approved {city} meetup hubs: {getPublicVenuesForCity(city).map((v) => v.name).join(' • ')}
               </div>
               <div className="pt-3 border-t border-outline-variant/30 flex items-center justify-between">
                 <span className="text-base font-extrabold text-on-surface tabular-nums">

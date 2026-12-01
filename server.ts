@@ -5,24 +5,40 @@ import http from 'node:http';
 import path from 'node:path';
 import express, { NextFunction, Request, Response } from 'express';
 import {
+  AccountDeletionRequestSchema,
   AdminBatchCompanionsSchema,
   AdminBroadcastNotificationSchema,
   AdminCompanionProfileInputSchema,
   AdminModerationDecisionSchema,
+  AdminPaymentDecisionSchema,
   AdminPopupSchema,
+  AdminRefundSchema,
+  AdminReportDecisionSchema,
+  AdminUserCreateSchema,
+  AdminUserUpdateSchema,
+  AnonymousRegisterSchema,
+  BlockUserSchema,
+  BookingRescheduleSchema,
   CreateBookingSchema,
   CreateCompanionSchema,
   CreateReviewSchema,
   CreateTicketSchema,
+  DeviceTokenSchema,
+  ForgotPasswordRequestSchema,
   LoginSchema,
   NotificationConfigSchema,
   PaymentConfigSchema,
+  RazorpayCreateOrderSchema,
+  RazorpayVerifyPaymentSchema,
   RegisterSchema,
+  ReportCreateSchema,
   SendMessageSchema,
   SubscribePlanSchema,
   SubscriptionPlanAdminSchema,
   SupabaseSessionSchema,
+  UserCredentialsUpdateSchema,
   UserNotificationPrefSchema,
+  UserProfileUpdateSchema,
 } from './shared/schemas';
 import { adminControlStore } from './server/adminControlStore';
 import {
@@ -37,7 +53,7 @@ import {
   CITY_SEO_GUIDES,
 } from './src/data/cmsContent';
 import { BookingStatus } from './src/types/sathi';
-import { hashPassword, hashToken, verifyPassword } from './server/db';
+import { hashPassword, hashToken, isProductionRuntime, verifyPassword } from './server/db';
 import { paymentGateway } from './server/payments';
 import { createSignedSessionToken } from './server/sessionToken';
 import {
@@ -47,7 +63,10 @@ import {
   getRuntimeDiagnostics,
   getSessionSecret,
   getSupabaseAdmin,
+  getSupabaseAnon,
+  isSupabaseBackendConfigured,
   store,
+  toAuthedUser,
 } from './server/store';
 
 function signBearerToken(user: AuthedUser): { rawToken: string; tokenHash: string; expiresAt: string } {
@@ -103,6 +122,35 @@ function requireAdmin(req: AuthedRequest, res: Response, next: NextFunction) {
   next();
 }
 
+function requireStrictAdmin(req: AuthedRequest, res: Response, next: NextFunction) {
+  if (!req.user || req.user.role !== 'admin') {
+    res.status(403).json({
+      error: { code: 'FORBIDDEN', message: 'Full administrator role required for this financial/security action.' },
+    });
+    return;
+  }
+  next();
+}
+
+function isAllowedCorsOrigin(origin: string): boolean {
+  const clean = origin.trim().replace(/\/+$/, '');
+  const envOrigin = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  const allowed = new Set<string>([
+    'https://sathisarthi.vercel.app',
+    'capacitor://localhost',
+    'https://localhost',
+    'http://localhost',
+    'http://localhost:5173',
+    'http://localhost:3000',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:3000',
+  ]);
+  if (envOrigin) allowed.add(envOrigin);
+  if (allowed.has(clean)) return true;
+  if (clean.endsWith('.vercel.app') && clean.startsWith('https://sathisarthi')) return true;
+  return false;
+}
+
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 function rateLimit(maxPerMin: number) {
   return (req: Request, res: Response, next: NextFunction) => {
@@ -129,36 +177,73 @@ export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
 
-  // Security headers
-  app.use((_req, res, next) => {
+  // Security headers & CORS allow-list (Website + Vercel + Capacitor Android/iOS origins)
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && isAllowedCorsOrigin(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        'Content-Type, Authorization, X-Razorpay-Signature, X-Razorpay-Event-Id'
+      );
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+    }
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(self)');
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
     next();
   });
 
   app.use(
     express.json({
-      limit: '1mb',
+      limit: '4mb',
       verify: (req, _res, buf) => {
         (req as AuthedRequest).rawBody = buf.toString('utf8');
       },
     })
   );
 
-  // Ensure initial marketplace inventory exists on cold start (Supabase or SQLite)
+  // Enforce Supabase PostgreSQL in Production (NEVER silently store critical state in /tmp SQLite)
+  app.use((req, res, next) => {
+    if (
+      req.path.startsWith('/api/') &&
+      req.path !== '/api/health' &&
+      req.path !== '/api/config/public' &&
+      isProductionRuntime() &&
+      !isSupabaseBackendConfigured()
+    ) {
+      res.status(503).json({
+        error: {
+          code: 'DATABASE_NOT_CONFIGURED',
+          message:
+            'Production PostgreSQL (Supabase) is not configured. Refusing ephemeral fallback.',
+        },
+      });
+      return;
+    }
+    next();
+  });
+
+  // Ensure initial marketplace inventory exists on cold start (Supabase or local dev SQLite)
   app.use(
     asyncHandler(async (_req, _res, next) => {
       try {
         await ensureStoreSeeded();
       } catch (err) {
-        console.warn('[Sathi Server] Seed check skipped:', err);
+        console.warn('[SathiSarthi Server] Seed check skipped:', err);
       }
       next();
     })
   );
 
-  // Attach authenticated user from Bearer token (Sathi session OR Supabase JWT)
+  // Attach authenticated user from Bearer token (SathiSarthi session OR Supabase JWT)
   app.use(
     asyncHandler(async (req: AuthedRequest, _res, next) => {
       const authHeader = req.headers.authorization;
@@ -168,7 +253,7 @@ export function createApp() {
           try {
             req.user = await store.getAuthenticatedUser(token);
           } catch (err) {
-            console.warn('[Sathi Server] Token verification skipped:', err);
+            console.warn('[SathiSarthi Server] Token verification skipped:', err);
           }
         }
       }
@@ -181,9 +266,10 @@ export function createApp() {
     '/api/health',
     asyncHandler(async (_req, res) => {
       const diagnostics = await getRuntimeDiagnostics();
-      res.json({
-        ok: true,
-        service: 'sathi-marketplace',
+      const dbHealthy = !isProductionRuntime() || (diagnostics.supabaseReachable && isSupabaseBackendConfigured());
+      res.status(dbHealthy ? 200 : 503).json({
+        ok: dbHealthy,
+        service: 'sathisarthi-marketplace',
         ...diagnostics,
         paymentMode: paymentGateway.isLiveConfigured() ? 'live' : 'sandbox',
         timestamp: new Date().toISOString(),
@@ -263,6 +349,7 @@ export function createApp() {
         'Allow: /',
         'Disallow: /dashboard',
         'Disallow: /admin',
+        'Disallow: /__ops-portal',
         'Disallow: /checkout',
         'Disallow: /api/',
         `Sitemap: ${origin}/sitemap.xml`,
@@ -493,6 +580,15 @@ export function createApp() {
         phone: parsed.data.phone || undefined,
         password: parsed.data.password,
         city: parsed.data.city,
+        gender: parsed.data.gender,
+        age: parsed.data.age,
+        avatar: parsed.data.avatar,
+        address: parsed.data.address,
+        neighborhood: parsed.data.neighborhood,
+        pincode: parsed.data.pincode,
+        bio: parsed.data.bio,
+        whatsappOptIn: parsed.data.whatsappOptIn,
+        whatsappNumber: parsed.data.whatsappNumber || undefined,
       });
 
       if (result.conflict || !result.user) {
@@ -501,6 +597,34 @@ export function createApp() {
         });
         return;
       }
+
+      const { rawToken, tokenHash, expiresAt } = signBearerToken(result.user);
+      await store.createSession(tokenHash, result.user.id, 'customer', expiresAt);
+      res.status(201).json({ session: await store.buildSessionPayload(result.user, rawToken) });
+    })
+  );
+
+  app.post(
+    '/api/auth/anonymous',
+    rateLimit(20),
+    asyncHandler(async (req, res) => {
+      const parsed = AnonymousRegisterSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Confirm 18+ age and platonic guidelines.',
+          },
+        });
+        return;
+      }
+
+      const result = await store.registerAnonymousVisitor({
+        name: parsed.data.name || undefined,
+        city: parsed.data.city,
+        gender: parsed.data.gender,
+        age: parsed.data.age,
+      });
 
       const { rawToken, tokenHash, expiresAt } = signBearerToken(result.user);
       await store.createSession(tokenHash, result.user.id, 'customer', expiresAt);
@@ -525,26 +649,13 @@ export function createApp() {
         res.status(401).json({
           error: {
             code: 'INVALID_CREDENTIALS',
-            message: 'Invalid credentials. If you signed up via Phone OTP, use Phone OTP Sign-In.',
+            message: 'Invalid email/phone or password.',
           },
         });
         return;
       }
 
-      const user: AuthedUser = {
-        id: String(row.id),
-        role: row.role as AuthedUser['role'],
-        displayName: String(row.display_name),
-        email: row.email ? String(row.email) : '',
-        phone: row.phone ? String(row.phone) : '',
-        city: String(row.city || 'Jaipur'),
-        kycStatus: String(row.kyc_status || 'KYC Verified'),
-        livenessCompleted: Boolean(row.liveness_completed),
-        planKey: String(row.active_plan_key || 'customer-free'),
-        enquiriesRemaining: Number(row.enquiries_remaining ?? 2),
-        enquiriesTotal: Number(row.enquiries_total ?? 2),
-      };
-
+      const user = toAuthedUser(row);
       const { rawToken, tokenHash, expiresAt } = signBearerToken(user);
       await store.createSession(tokenHash, user.id, user.role, expiresAt);
       res.json({ session: await store.buildSessionPayload(user, rawToken) });
@@ -574,7 +685,89 @@ export function createApp() {
     })
   );
 
-  // DPDP Privacy: Data Export
+  // Anti-enumeration password recovery trigger (uses Supabase Auth email reset when active)
+  app.post(
+    '/api/auth/forgot-password',
+    rateLimit(8),
+    asyncHandler(async (req, res) => {
+      const parsed = ForgotPasswordRequestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Valid email address required.' } });
+        return;
+      }
+      const sbAnon = getSupabaseAnon();
+      if (sbAnon) {
+        const redirectBase = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
+        await sbAnon.auth
+          .resetPasswordForEmail(parsed.data.email.trim().toLowerCase(), {
+            redirectTo: `${redirectBase}/`,
+          })
+          .catch(() => undefined);
+      }
+      res.json({
+        ok: true,
+        message:
+          'If an account exists for that email, recovery instructions have been dispatched.',
+      });
+    })
+  );
+
+  // Rich User Profile & Credentials Management (Gender, Age, Address, Photos, Bio, Email/Phone/Password)
+  app.patch(
+    '/api/account/profile',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = UserProfileUpdateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid profile fields.',
+          },
+        });
+        return;
+      }
+
+      const updated = await store.updateOwnProfile(req.user!.id, parsed.data);
+      if (!updated) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'User account not found.' } });
+        return;
+      }
+      res.json({ session: await store.buildSessionPayload(updated) });
+    })
+  );
+
+  app.patch(
+    '/api/account/credentials',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = UserCredentialsUpdateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid credentials payload.',
+          },
+        });
+        return;
+      }
+
+      const result = await store.updateOwnCredentials(req.user!.id, parsed.data);
+      if (result.conflict) {
+        res.status(409).json({ error: { code: 'CONFLICT', message: result.conflict } });
+        return;
+      }
+      if (result.error || !result.user) {
+        res.status(400).json({
+          error: { code: 'CREDENTIALS_ERROR', message: result.error || 'Unable to update credentials.' },
+        });
+        return;
+      }
+      res.json({ session: await store.buildSessionPayload(result.user) });
+    })
+  );
+
+  // DPDP Privacy: Data Export & Account Deletion (Authenticated + Public Resource)
   app.get(
     '/api/account/export',
     requireAuth,
@@ -589,11 +782,84 @@ export function createApp() {
     })
   );
 
-  // Public Marketplace Companions
+  app.delete(
+    '/api/account',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const ok = await store.deleteUserAccountSelf(req.user!.id);
+      if (!ok) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Account not found.' } });
+        return;
+      }
+      res.json({ ok: true, deletedAt: new Date().toISOString() });
+    })
+  );
+
+  app.post(
+    '/api/account/deletion-request',
+    rateLimit(5),
+    asyncHandler(async (req, res) => {
+      const parsed = AccountDeletionRequestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: { code: 'VALIDATION_ERROR', message: 'Provide the account email or phone number.' },
+        });
+        return;
+      }
+      const created = await store.createPublicDeletionRequest(
+        parsed.data.identifier,
+        parsed.data.reason || ''
+      );
+      res.status(201).json({
+        ok: true,
+        requestId: created.id,
+        message: 'Deletion request recorded cleanly and queued for verification.',
+      });
+    })
+  );
+
+  // Mobile Push Notification Device Token Registration (Capacitor FCM)
+  app.post(
+    '/api/devices/register',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = DeviceTokenSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Valid push device token required.' } });
+        return;
+      }
+      await store.registerDeviceToken(
+        req.user!.id,
+        parsed.data.token,
+        parsed.data.platform,
+        parsed.data.deviceLabel
+      );
+      res.status(201).json({ ok: true });
+    })
+  );
+
+  app.delete(
+    '/api/devices/:token',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      await store.unregisterDeviceToken(req.user!.id, req.params.token);
+      res.json({ ok: true });
+    })
+  );
+
+  // Public Marketplace Companions (with optional pagination)
   app.get(
     '/api/companions',
-    asyncHandler(async (_req, res) => {
-      res.json({ companions: await store.listApprovedCompanions() });
+    asyncHandler(async (req, res) => {
+      const all = await store.listApprovedCompanions();
+      const rawLimit = Number(req.query.limit || 0);
+      const rawOffset = Math.max(0, Number(req.query.offset || 0));
+      if (rawLimit > 0) {
+        const sliced = all.slice(rawOffset, rawOffset + Math.min(rawLimit, 100));
+        res.json({ companions: sliced, total: all.length, limit: rawLimit, offset: rawOffset });
+        return;
+      }
+      res.json({ companions: all, total: all.length });
     })
   );
 
@@ -672,6 +938,16 @@ export function createApp() {
       }
 
       const d = parsed.data;
+      if (req.user!.restrictedBooking) {
+        res.status(403).json({
+          error: {
+            code: 'BOOKING_RESTRICTED',
+            message: 'Your booking access is currently restricted by Trust & Safety moderation.',
+          },
+        });
+        return;
+      }
+
       if (d.idempotencyKey) {
         const existingByKey = await store.getBookingByIdempotencyKey(d.idempotencyKey);
         if (existingByKey) {
@@ -688,6 +964,20 @@ export function createApp() {
         return;
       }
 
+      const blockedByCompanionId = await store.isBlockedBetweenUsers(req.user!.id, d.companionId);
+      const blockedByOwnerId = compRow.ownerUserId
+        ? await store.isBlockedBetweenUsers(req.user!.id, compRow.ownerUserId)
+        : false;
+      if (blockedByCompanionId || blockedByOwnerId) {
+        res.status(403).json({
+          error: {
+            code: 'USER_BLOCKED',
+            message: 'You cannot create a booking when a block exists between members.',
+          },
+        });
+        return;
+      }
+
       const paymentConfig = await adminControlStore.getPaymentConfig();
       const quote = calculateBookingQuote(
         compRow.hourlyRate,
@@ -699,11 +989,20 @@ export function createApp() {
         1000 + Math.random() * 8999
       )}`;
 
-      const authResult = paymentGateway.authorizeOrder({
+      const orderId = `ord_${bookingId}_${crypto.randomBytes(2).toString('hex')}`;
+      const authResult = await paymentGateway.createGatewayOrder({
+        internalOrderId: orderId,
         bookingId,
         amountInr: quote.totalEscrow,
         methodLabel: d.paymentMethod,
+        receipt: bookingId,
+        notes: { bookingId, customerId: req.user!.id, productType: 'physical_meetup' },
       });
+
+      const methodWithProof =
+        d.paymentProofRef && !d.paymentMethod.includes(d.paymentProofRef)
+          ? `${d.paymentMethod} • Ref:${d.paymentProofRef}`
+          : d.paymentMethod;
 
       const created = await store.createBooking({
         bookingId,
@@ -715,8 +1014,13 @@ export function createApp() {
         startTime: d.startTime,
         durationHours: d.durationHours,
         quote,
-        paymentMethod: d.paymentMethod,
-        paymentStatus: authResult.status,
+        paymentMethod: methodWithProof,
+        paymentStatus:
+          authResult.status === 'pending_verification'
+            ? 'pending'
+            : authResult.status === 'captured'
+              ? 'settled'
+              : 'authorized_test',
         disclosure: authResult.disclosure,
         idempotencyKey: d.idempotencyKey,
       });
@@ -731,11 +1035,29 @@ export function createApp() {
         return;
       }
 
+      await store.recordPaymentOrder({
+        orderId: authResult.orderId,
+        provider: authResult.provider,
+        bookingId,
+        userId: req.user!.id,
+        productType: 'physical_meetup',
+        amountInr: quote.totalEscrow,
+        status: authResult.status,
+        providerOrderId: authResult.providerOrderId,
+        upiRef: d.paymentProofRef || '',
+        receiptUrl: d.receiptUrl || '',
+      });
+
+      const recipientIds = [req.user!.id];
+      if (compRow.ownerUserId && compRow.ownerUserId !== req.user!.id) {
+        recipientIds.push(compRow.ownerUserId);
+      }
+
       // Dispatch Booking Confirmation notification (In-App + WhatsApp per Admin rules)
       void adminControlStore
         .dispatchEventNotification({
           type: 'booking_confirmed',
-          targetUserIds: [req.user!.id],
+          targetUserIds: recipientIds,
           vars: {
             userName: req.user!.displayName,
             companionName: compRow.name,
@@ -752,8 +1074,52 @@ export function createApp() {
 
       res.status(201).json({
         booking: created.booking,
+        paymentOrder: {
+          orderId: authResult.orderId,
+          provider: authResult.provider,
+          providerOrderId: authResult.providerOrderId,
+          mode: authResult.mode,
+          status: authResult.status,
+          amountInr: quote.totalEscrow,
+          razorpayKeyId: authResult.razorpayKeyId,
+        },
         paymentDisclosure: authResult.disclosure,
       });
+    })
+  );
+
+  app.post(
+    '/api/bookings/:id/reschedule',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = BookingRescheduleSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Valid date and time required.' } });
+        return;
+      }
+      const row = await store.getBookingRow(req.params.id);
+      if (!row) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Booking not found.' } });
+        return;
+      }
+      const isOwner = String(row.customer_id) === req.user!.id;
+      const isAdmin = req.user!.role === 'admin' || req.user!.role === 'moderator';
+      if (!isOwner && !isAdmin) {
+        res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Cannot reschedule another user’s booking.' } });
+        return;
+      }
+      const result = await store.rescheduleBooking(
+        req.params.id,
+        parsed.data.dateLabel,
+        parsed.data.startTime
+      );
+      if (result.overlap) {
+        res.status(409).json({
+          error: { code: 'BOOKING_SLOT_UNAVAILABLE', message: 'Requested reschedule slot overlaps with another booking.' },
+        });
+        return;
+      }
+      res.json({ ok: true, timeRange: result.timeRange });
     })
   );
 
@@ -829,12 +1195,22 @@ export function createApp() {
     })
   );
 
-  // Safety-Moderated Chat
+  // Safety-Moderated Chat (with pagination & block enforcement)
   app.get(
     '/api/messages',
     requireAuth,
-    asyncHandler(async (_req, res) => {
-      res.json({ messages: await store.listMessages() });
+    asyncHandler(async (req, res) => {
+      const all = await store.listMessages();
+      const rawLimit = Number(req.query.limit || 0);
+      const rawOffset = Math.max(0, Number(req.query.offset || 0));
+      if (rawLimit > 0) {
+        res.json({
+          messages: all.slice(rawOffset, rawOffset + Math.min(rawLimit, 200)),
+          total: all.length,
+        });
+        return;
+      }
+      res.json({ messages: all, total: all.length });
     })
   );
 
@@ -849,6 +1225,31 @@ export function createApp() {
         return;
       }
 
+      const booking = await store.getBookingRow(parsed.data.bookingId);
+      if (booking) {
+        const companionId = String(booking.companion_id || '');
+        const comp = await store.getApprovedCompanionRow(companionId);
+        const otherUserId =
+          String(booking.customer_id) === req.user!.id
+            ? comp?.ownerUserId || companionId
+            : String(booking.customer_id);
+        const blockedByComp = companionId
+          ? await store.isBlockedBetweenUsers(req.user!.id, companionId)
+          : false;
+        const blockedByUser = otherUserId
+          ? await store.isBlockedBetweenUsers(req.user!.id, otherUserId)
+          : false;
+        if (blockedByComp || blockedByUser) {
+          res.status(403).json({
+            error: {
+              code: 'BLOCKED_MESSAGING',
+              message: 'Messaging is disabled because one participant blocked the other.',
+            },
+          });
+          return;
+        }
+      }
+
       const mod = moderateMessageContent(parsed.data.text);
       if (!mod.allowed) {
         res.status(422).json({
@@ -859,6 +1260,58 @@ export function createApp() {
 
       const message = await store.createMessage(parsed.data.bookingId, req.user!.id, parsed.data.text);
       res.status(201).json({ message });
+    })
+  );
+
+  // User Safety: Reporting & Blocking
+  app.get(
+    '/api/blocks',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      res.json({ blockedUserIds: await store.listBlockedUsers(req.user!.id) });
+    })
+  );
+
+  app.post(
+    '/api/blocks/:userId',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      if (req.params.userId === req.user!.id) {
+        res.status(400).json({ error: { code: 'INVALID_TARGET', message: 'Cannot block yourself.' } });
+        return;
+      }
+      const parsed = BlockUserSchema.safeParse(req.body || {});
+      await store.blockUser(req.user!.id, req.params.userId, parsed.success ? parsed.data.reason : '');
+      res.status(201).json({ ok: true, blockedUserId: req.params.userId });
+    })
+  );
+
+  app.delete(
+    '/api/blocks/:userId',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      await store.unblockUser(req.user!.id, req.params.userId);
+      res.json({ ok: true, unblockedUserId: req.params.userId });
+    })
+  );
+
+  app.post(
+    '/api/reports',
+    requireAuth,
+    rateLimit(10),
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = ReportCreateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: { code: 'VALIDATION_ERROR', message: parsed.error.issues[0]?.message || 'Invalid report details.' },
+        });
+        return;
+      }
+      const report = await store.createUserReport({
+        reporterUserId: req.user!.id,
+        ...parsed.data,
+      });
+      res.status(201).json({ report });
     })
   );
 
@@ -986,6 +1439,107 @@ export function createApp() {
     })
   );
 
+  // Real Razorpay Order Creation, Checkout Signature Verification & Signed Webhook Capture
+  app.post(
+    '/api/payments/orders',
+    requireAuth,
+    rateLimit(15),
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = RazorpayCreateOrderSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Invalid order payload.' } });
+        return;
+      }
+      const d = parsed.data;
+      let amountInr = 0;
+
+      if (d.productType === 'physical_meetup') {
+        if (!d.bookingId) {
+          res.status(400).json({ error: { code: 'BOOKING_REQUIRED', message: 'bookingId required.' } });
+          return;
+        }
+        const bk = await store.getBookingRow(d.bookingId);
+        if (!bk || String(bk.customer_id) !== req.user!.id) {
+          res.status(404).json({ error: { code: 'BOOKING_NOT_FOUND', message: 'Booking not found.' } });
+          return;
+        }
+        amountInr = Number(bk.escrow_amount_inr ?? bk.escrow_amount ?? 0);
+      } else {
+        if (!d.planKey) {
+          res.status(400).json({ error: { code: 'PLAN_REQUIRED', message: 'planKey required.' } });
+          return;
+        }
+        const plans = await store.listActivePlans();
+        const plan = plans.find((p) => p.key === d.planKey);
+        if (!plan) {
+          res.status(404).json({ error: { code: 'PLAN_NOT_FOUND', message: 'Plan not found.' } });
+          return;
+        }
+        amountInr = d.billingCycle === 'annual' ? plan.annualPriceInr : plan.monthlyPriceInr;
+      }
+
+      const internalOrderId = `ord_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
+      const gwOrder = await paymentGateway.createGatewayOrder({
+        internalOrderId,
+        bookingId: d.bookingId,
+        amountInr,
+        methodLabel: 'razorpay',
+        receipt: d.bookingId || d.planKey || internalOrderId,
+        notes: {
+          userId: req.user!.id,
+          productType: d.productType,
+          ...(d.planKey ? { planKey: d.planKey } : {}),
+        },
+      });
+
+      const savedOrder = await store.recordPaymentOrder({
+        orderId: gwOrder.orderId,
+        provider: gwOrder.provider,
+        bookingId: d.bookingId,
+        userId: req.user!.id,
+        productType: d.productType,
+        planKey: d.planKey,
+        amountInr,
+        status: gwOrder.status,
+        providerOrderId: gwOrder.providerOrderId,
+      });
+
+      res.status(201).json({
+        order: savedOrder,
+        mode: gwOrder.mode,
+        razorpayKeyId: gwOrder.razorpayKeyId,
+        disclosure: gwOrder.disclosure,
+      });
+    })
+  );
+
+  app.post(
+    '/api/payments/razorpay/verify',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = RazorpayVerifyPaymentSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Payment verification fields required.' } });
+        return;
+      }
+      const order = await store.getPaymentOrder(parsed.data.orderId);
+      if (!order || order.userId !== req.user!.id) {
+        res.status(404).json({ error: { code: 'ORDER_NOT_FOUND', message: 'Payment order not found.' } });
+        return;
+      }
+      if (!paymentGateway.verifyCheckoutSignature(parsed.data)) {
+        res.status(401).json({ error: { code: 'INVALID_PAYMENT_SIGNATURE', message: 'Payment signature mismatch.' } });
+        return;
+      }
+      const verified = await store.markPaymentOrderVerified({
+        orderId: order.orderId,
+        providerPaymentId: parsed.data.razorpayPaymentId,
+        actorId: req.user!.id,
+      });
+      res.json({ ok: true, order: verified });
+    })
+  );
+
   // Payment Webhook with HMAC Verification & Idempotent Recording
   app.post(
     '/api/payments/webhooks/razorpay',
@@ -998,8 +1552,25 @@ export function createApp() {
       }
 
       const eventId = String(req.headers['x-razorpay-event-id'] || `evt-${Date.now()}`);
-      const eventType = String((req.body as { event?: string })?.event || 'payment.captured');
+      const bodyObj = (req.body || {}) as {
+        event?: string;
+        payload?: {
+          payment?: { entity?: { id?: string; order_id?: string } };
+        };
+      };
+      const eventType = String(bodyObj.event || 'payment.captured');
       const inserted = await store.recordPaymentEvent(eventId, 'razorpay', eventType, 'verified');
+
+      const paymentEntity = bodyObj.payload?.payment?.entity;
+      if (inserted && paymentEntity?.order_id && eventType === 'payment.captured') {
+        await store.markPaymentOrderVerified({
+          orderId: paymentEntity.order_id,
+          providerPaymentId: paymentEntity.id || '',
+          actorId: 'webhook:razorpay',
+          note: `Settled via Razorpay webhook ${eventId}`,
+        });
+      }
+
       res.json({ ok: true, idempotent: !inserted });
     })
   );
@@ -1054,6 +1625,116 @@ export function createApp() {
     })
   );
 
+  // Admin Full Users & Visitors Management Console (with pagination)
+  app.get(
+    '/api/admin/users',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req, res) => {
+      const all = await store.listAllUsersAdmin();
+      const rawLimit = Number(req.query.limit || 0);
+      const rawOffset = Math.max(0, Number(req.query.offset || 0));
+      if (rawLimit > 0) {
+        res.json({
+          users: all.slice(rawOffset, rawOffset + Math.min(rawLimit, 200)),
+          total: all.length,
+        });
+        return;
+      }
+      res.json({ users: all, total: all.length });
+    })
+  );
+
+  app.post(
+    '/api/admin/users',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = AdminUserCreateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid user payload.',
+          },
+        });
+        return;
+      }
+
+      const result = await store.createAdminUser(parsed.data, req.user!.displayName);
+      if (result.conflict || !result.user) {
+        res.status(409).json({
+          error: { code: 'USER_CONFLICT', message: result.conflict || 'User already exists.' },
+        });
+        return;
+      }
+      res.status(201).json({ user: result.user });
+    })
+  );
+
+  app.patch(
+    '/api/admin/users/:id',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = AdminUserUpdateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid user update fields.',
+          },
+        });
+        return;
+      }
+
+      if (parsed.data.role !== undefined && req.user!.role !== 'admin') {
+        res.status(403).json({
+          error: { code: 'FORBIDDEN', message: 'Only a full administrator can assign or alter user roles.' },
+        });
+        return;
+      }
+
+      const result = await store.updateAdminUser(req.params.id, parsed.data, req.user!.displayName);
+      if (result.notFound) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'User record not found.' } });
+        return;
+      }
+      if (result.conflict) {
+        res.status(409).json({ error: { code: 'USER_CONFLICT', message: result.conflict } });
+        return;
+      }
+      res.json({ user: result.user });
+    })
+  );
+
+  app.delete(
+    '/api/admin/users/:id',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      if (req.params.id === req.user!.id) {
+        res.status(400).json({
+          error: { code: 'SELF_DELETE_BLOCKED', message: 'Cannot delete your active admin session account.' },
+        });
+        return;
+      }
+      const hardDelete = String(req.query.permanent || '').toLowerCase() === 'true';
+      if (hardDelete && req.user!.role !== 'admin') {
+        res.status(403).json({
+          error: { code: 'FORBIDDEN', message: 'Only full administrators can permanently delete records.' },
+        });
+        return;
+      }
+      const ok = await store.deleteAdminUser(req.params.id, hardDelete, req.user!.displayName);
+      if (!ok) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'User record not found.' } });
+        return;
+      }
+      res.json({ ok: true, id: req.params.id, hardDelete });
+    })
+  );
+
   app.post(
     '/api/admin/companions/:id/decision',
     requireAuth,
@@ -1065,15 +1746,31 @@ export function createApp() {
         return;
       }
 
-      const ok = await store.moderateCompanion(
+      const modRes = await store.moderateCompanion(
         req.params.id,
         parsed.data.status,
         parsed.data.reason,
         req.user!.displayName
       );
-      if (!ok) {
+      if (!modRes.ok) {
         res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Companion record not found.' } });
         return;
+      }
+      if (modRes.ownerUserId) {
+        const statusLabel = parsed.data.status.replace('_', ' ').toUpperCase();
+        void adminControlStore
+          .dispatchEventNotification({
+            type: 'companion_moderation',
+            targetUserIds: [modRes.ownerUserId],
+            vars: {
+              companionName: modRes.name || 'Companion Listing',
+              statusLabel,
+              reason: parsed.data.reason,
+            },
+            ctaLabel: 'Open Companion Hub',
+            ctaRoute: '/dashboard',
+          })
+          .catch((err) => console.warn('[Notify] companion_moderation skipped:', err));
       }
       res.json({ ok: true, id: req.params.id, status: parsed.data.status });
     })
@@ -1188,7 +1885,7 @@ export function createApp() {
   app.put(
     '/api/admin/payment-config',
     requireAuth,
-    requireAdmin,
+    requireStrictAdmin,
     asyncHandler(async (req: AuthedRequest, res) => {
       const parsed = PaymentConfigSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -1410,6 +2107,7 @@ export function createApp() {
         type: d.type,
         targetAudience: d.targetAudience,
         targetCity: d.targetCity,
+        targetUserIds: d.targetUserIds,
         directPhoneOrEmail: d.directPhoneOrEmail,
         titleOverride: d.title,
         bodyOverride: d.body,
@@ -1421,9 +2119,113 @@ export function createApp() {
       });
       await adminControlStore.recordBroadcastAudit(
         req.user!.displayName,
-        `Sent "${d.title}" to ${d.targetAudience} (inApp=${result.deliveredInApp}, wa=${result.whatsappDispatched})`
+        `Sent "${d.title}" to ${d.targetAudience} (inApp=${result.deliveredInApp}, waSent=${result.whatsappDispatched}, waManual=${result.manualLinksGenerated})`
       );
       res.status(201).json(result);
+    })
+  );
+
+  app.post(
+    '/api/admin/notifications/logs/:id/retry',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const retried = await adminControlStore.retryWhatsappLog(req.params.id, req.user!.displayName);
+      if (!retried) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Dispatch log not found.' } });
+        return;
+      }
+      res.json({ log: retried });
+    })
+  );
+
+  // Admin Manual UPI Payment Verification & Gateway Refunds (Strict Admin Only)
+  app.post(
+    '/api/admin/payments/:orderId/decision',
+    requireAuth,
+    requireStrictAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = AdminPaymentDecisionSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Valid decision & note required.' } });
+        return;
+      }
+      const updated = await store.decideManualPaymentOrderAdmin(
+        req.params.orderId,
+        parsed.data.decision,
+        parsed.data.note,
+        req.user!.displayName
+      );
+      if (!updated) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Payment order not found.' } });
+        return;
+      }
+      res.json({ order: updated });
+    })
+  );
+
+  app.post(
+    '/api/admin/payments/:orderId/refund',
+    requireAuth,
+    requireStrictAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = AdminRefundSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Valid refund reason required.' } });
+        return;
+      }
+      const order = await store.getPaymentOrder(req.params.orderId);
+      if (!order) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Payment order not found.' } });
+        return;
+      }
+      const refundAmount = parsed.data.amountInr ?? order.amountInr;
+      if (refundAmount > order.amountInr) {
+        res.status(400).json({
+          error: { code: 'INVALID_REFUND_AMOUNT', message: 'Refund amount cannot exceed original order total.' },
+        });
+        return;
+      }
+      const gwRefund = await paymentGateway.initiateRefund({
+        providerPaymentId: order.providerPaymentId,
+        amountInr: refundAmount,
+        reason: parsed.data.reason,
+      });
+      const refund = await store.createRefundAdmin({
+        orderId: order.orderId,
+        amountInr: refundAmount,
+        reason: parsed.data.reason,
+        providerRefundId: gwRefund.providerRefundId,
+        actorName: req.user!.displayName,
+        isPartial: refundAmount < order.amountInr,
+      });
+      res.status(201).json({ refund, mode: gwRefund.mode });
+    })
+  );
+
+  // Admin & Moderator Safety Reports Review
+  app.post(
+    '/api/admin/reports/:id/decision',
+    requireAuth,
+    requireAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = AdminReportDecisionSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Valid report resolution required.' } });
+        return;
+      }
+      const updated = await store.decideReportAdmin(
+        req.params.id,
+        parsed.data.status,
+        parsed.data.resolutionNote,
+        req.user!.displayName,
+        Boolean(parsed.data.suspendTargetUser)
+      );
+      if (!updated) {
+        res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Report record not found.' } });
+        return;
+      }
+      res.json({ report: updated });
     })
   );
 
@@ -1457,9 +2259,15 @@ async function startServer() {
 
   if (isProd) {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    const htmlTemplate = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
+    app.use(express.static(distDir, { index: false }));
+    app.get('*', (req, res) => {
+      const origin = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
+      const absOg = `${origin}/og-image.jpg`;
+      const html = htmlTemplate
+        .replace(/content="\/og-image\.jpg"/g, `content="${absOg}"`)
+        .replace(/href="\/og-image\.jpg"/g, `href="${absOg}"`);
+      res.type('text/html').send(html);
     });
   } else {
     const { createServer: createViteServer } = await import('vite');
@@ -1481,6 +2289,6 @@ async function startServer() {
   });
 }
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && !process.env.SATHI_SKIP_AUTO_LISTEN) {
   startServer();
 }

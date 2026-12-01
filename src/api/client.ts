@@ -1,5 +1,6 @@
 import {
   AdminPopup,
+  AdminUserRecord,
   BookingRecord,
   BookingStatus,
   ChatMessage,
@@ -11,34 +12,92 @@ import {
   NotificationPriority,
   NotificationTypeKey,
   PaymentConfig,
+  PaymentOrderRecord,
+  RefundRecord,
+  RuntimeHealthDiagnostics,
   SubscriptionPlan,
   SupportTicketRecord,
+  KycStatus,
   UserNotificationRecord,
+  UserGender,
+  UserReportRecord,
+  UserRole,
   UserSession,
   WhatsAppDispatchLog,
 } from '../types/sathi';
 
-let memoryBearerToken: string | undefined;
-let explicitlySignedOut = false;
+const AUTH_TOKEN_STORAGE_KEY = 'sathi_auth_token_v1';
+const SIGNED_OUT_STORAGE_KEY = 'sathi_signed_out_v1';
+
+function readStorage(key: string): string | undefined {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return undefined;
+    return window.localStorage.getItem(key) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeStorage(key: string, val?: string) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    if (val === undefined) {
+      window.localStorage.removeItem(key);
+    } else {
+      window.localStorage.setItem(key, val);
+    }
+  } catch {
+    // ignore storage quota / privacy mode
+  }
+}
+
+let memoryBearerToken: string | undefined = readStorage(AUTH_TOKEN_STORAGE_KEY);
+let explicitlySignedOut = readStorage(SIGNED_OUT_STORAGE_KEY) === '1';
 
 export function setAuthToken(token?: string) {
   memoryBearerToken = token;
+  writeStorage(AUTH_TOKEN_STORAGE_KEY, token);
   if (token) {
     explicitlySignedOut = false;
+    writeStorage(SIGNED_OUT_STORAGE_KEY, undefined);
   }
 }
 
 export function getAuthToken(): string | undefined {
-  return memoryBearerToken;
+  return memoryBearerToken || readStorage(AUTH_TOKEN_STORAGE_KEY);
 }
 
 export function markSignedOut() {
   memoryBearerToken = undefined;
   explicitlySignedOut = true;
+  writeStorage(AUTH_TOKEN_STORAGE_KEY, undefined);
+  writeStorage(SIGNED_OUT_STORAGE_KEY, '1');
 }
 
 export function wasExplicitlySignedOut(): boolean {
   return explicitlySignedOut;
+}
+
+export function getApiBaseUrl(): string {
+  const configured =
+    (typeof import.meta !== 'undefined' &&
+      (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_API_BASE_URL) ||
+    '';
+  if (configured.trim()) return configured.trim().replace(/\/+$/, '');
+  if (
+    typeof window !== 'undefined' &&
+    (window.location.protocol === 'capacitor:' ||
+      (window.location.hostname === 'localhost' && window.location.port === ''))
+  ) {
+    return 'https://sathisarthi.vercel.app';
+  }
+  return '';
+}
+
+function resolveApiUrl(url: string): string {
+  if (/^https?:\/\//i.test(url)) return url;
+  const base = getApiBaseUrl();
+  return base ? `${base}${url.startsWith('/') ? url : `/${url}`}` : url;
 }
 
 async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
@@ -46,11 +105,12 @@ async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
     'Content-Type': 'application/json',
     ...((options.headers as Record<string, string>) || {}),
   };
-  if (memoryBearerToken) {
-    headers.Authorization = `Bearer ${memoryBearerToken}`;
+  const token = getAuthToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, { ...options, headers });
+  const res = await fetch(resolveApiUrl(url), { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const message = data?.error?.message || `Request failed (${res.status})`;
@@ -97,17 +157,82 @@ export const sathiApi = {
       body: JSON.stringify({ preset }),
     }),
 
+  getHealthDiagnostics: () => apiFetch<RuntimeHealthDiagnostics>('/api/health'),
+
   register: (payload: {
     name: string;
     email?: string;
     phone?: string;
     password: string;
     city: string;
+    gender?: UserGender;
+    age?: number;
+    avatar?: string;
+    address?: string;
+    neighborhood?: string;
+    pincode?: string;
+    bio?: string;
+    whatsappOptIn?: boolean;
+    whatsappNumber?: string;
     ageConfirmed: true;
     platonicConfirmed: true;
   }) =>
     apiFetch<{ session: UserSession }>('/api/auth/register', {
       method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  registerAnonymous: (payload: {
+    name?: string;
+    city: string;
+    gender?: UserGender;
+    age?: number;
+    ageConfirmed: true;
+    platonicConfirmed: true;
+  }) =>
+    apiFetch<{ session: UserSession }>('/api/auth/anonymous', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateMyProfile: (payload: {
+    displayName: string;
+    legalName?: string;
+    pronouns?: string;
+    dob?: string;
+    city: CityHub;
+    state?: string;
+    country?: string;
+    gender: UserGender;
+    age?: number | null;
+    avatar: string;
+    photos: string[];
+    address: string;
+    neighborhood: string;
+    pincode: string;
+    bio: string;
+    profession: string;
+    interests: string[];
+    languages: string[];
+    lookingFor: string;
+    emergencyContactName: string;
+    emergencyContactPhone: string;
+    whatsappOptIn: boolean;
+    whatsappNumber: string;
+  }) =>
+    apiFetch<{ session: UserSession }>('/api/account/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  updateMyCredentials: (payload: {
+    email?: string;
+    phone?: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }) =>
+    apiFetch<{ session: UserSession }>('/api/account/credentials', {
+      method: 'PATCH',
       body: JSON.stringify(payload),
     }),
 
@@ -156,6 +281,8 @@ export const sathiApi = {
     durationHours: number;
     venueName: string;
     paymentMethod: string;
+    paymentProofRef?: string;
+    receiptUrl?: string;
     platonicConsent: true;
     publicVenueConsent: true;
     idempotencyKey?: string;
@@ -231,12 +358,17 @@ export const sathiApi = {
       body: JSON.stringify({ status }),
     }),
 
-  switchPlan: (planKey: string, billingCycle: 'monthly' | 'annual') =>
+  switchPlan: (
+    planKey: string,
+    billingCycle: 'monthly' | 'annual',
+    paymentMethod?: string,
+    paymentProofRef?: string
+  ) =>
     apiFetch<{ ok: boolean; planName: string; enquiriesRemaining: number; enquiriesTotal: number }>(
       '/api/subscriptions/switch',
       {
         method: 'POST',
-        body: JSON.stringify({ planKey, billingCycle }),
+        body: JSON.stringify({ planKey, billingCycle, paymentMethod, paymentProofRef }),
       }
     ),
 
@@ -252,17 +384,123 @@ export const sathiApi = {
 
   exportMyData: () => apiFetch<Record<string, unknown>>('/api/account/export'),
 
+  forgotPassword: (email: string) =>
+    apiFetch<{ ok: boolean; message: string }>('/api/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+
+  deleteMyAccount: () => apiFetch<{ ok: boolean }>('/api/account', { method: 'DELETE' }),
+
+  requestAccountDeletion: (identifier: string, reason = '') =>
+    apiFetch<{ ok: boolean; requestId: string; message: string }>('/api/account/deletion-request', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, reason }),
+    }),
+
+  submitPublicDeletionRequest: (payload: { email?: string; phone?: string; reason?: string }) =>
+    apiFetch<{ ok: boolean; requestId: string; message: string }>('/api/account/deletion-request', {
+      method: 'POST',
+      body: JSON.stringify({
+        identifier: (payload.email || payload.phone || '').trim(),
+        reason: payload.reason || '',
+      }),
+    }),
+
+  registerDeviceToken: (token: string, platform: 'android' | 'ios' | 'web' = 'android', deviceLabel = '') =>
+    apiFetch<{ ok: boolean }>('/api/devices/register', {
+      method: 'POST',
+      body: JSON.stringify({ token, platform, deviceLabel }),
+    }),
+
+  unregisterDeviceToken: (token: string) =>
+    apiFetch<{ ok: boolean }>(`/api/devices/${encodeURIComponent(token)}`, {
+      method: 'DELETE',
+    }),
+
+  rescheduleBooking: (bookingId: string, dateLabel: string, startTime: string) =>
+    apiFetch<{ ok: boolean; timeRange: string }>(`/api/bookings/${encodeURIComponent(bookingId)}/reschedule`, {
+      method: 'POST',
+      body: JSON.stringify({ dateLabel, startTime }),
+    }),
+
+  getBlocks: () => apiFetch<{ blockedUserIds: string[] }>('/api/blocks'),
+
+  blockUser: (userId: string, reason = '') =>
+    apiFetch<{ ok: boolean }>(`/api/blocks/${encodeURIComponent(userId)}`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
+    }),
+
+  unblockUser: (userId: string) =>
+    apiFetch<{ ok: boolean }>(`/api/blocks/${encodeURIComponent(userId)}`, {
+      method: 'DELETE',
+    }),
+
+  submitReport: (payload: {
+    targetType: 'user' | 'companion' | 'message' | 'booking';
+    targetUserId?: string;
+    targetCompanionId?: string;
+    targetMessageId?: string;
+    reason: string;
+    details?: string;
+  }) =>
+    apiFetch<{ report: UserReportRecord }>('/api/reports', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  createGatewayOrder: (payload: {
+    productType: 'physical_meetup' | 'digital_subscription';
+    bookingId?: string;
+    planKey?: string;
+    billingCycle?: 'monthly' | 'annual';
+  }) =>
+    apiFetch<{
+      order: PaymentOrderRecord;
+      mode: 'live' | 'sandbox';
+      razorpayKeyId?: string;
+      disclosure: string;
+    }>('/api/payments/orders', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  verifyRazorpayPayment: (payload: {
+    orderId: string;
+    razorpayOrderId: string;
+    razorpayPaymentId: string;
+    razorpaySignature: string;
+  }) =>
+    apiFetch<{ ok: boolean; order: PaymentOrderRecord }>('/api/payments/razorpay/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   getAdminOverview: () =>
     apiFetch<{
       metrics: {
         totalUsers: number;
+        totalCustomers?: number;
+        suspendedUsers?: number;
         approvedCompanions: number;
         pendingCompanions: number;
         totalBookings: number;
+        activeBookings?: number;
+        completedBookings?: number;
+        cancelledBookings?: number;
+        pendingPayments?: number;
+        capturedRevenueInr?: number;
+        totalRefunds?: number;
         openTickets: number;
+        openReports?: number;
       };
+      users: AdminUserRecord[];
       companions: Companion[];
       bookings: Record<string, unknown>[];
+      paymentOrders?: PaymentOrderRecord[];
+      refunds?: RefundRecord[];
+      reports?: UserReportRecord[];
       tickets: SupportTicketRecord[];
       auditLogs: {
         id: string;
@@ -274,6 +512,137 @@ export const sathiApi = {
         createdAt: string;
       }[];
     }>('/api/admin/overview'),
+
+  decideAdminPayment: (orderId: string, decision: 'captured' | 'failed' | 'cancelled', note: string) =>
+    apiFetch<{ order: PaymentOrderRecord }>(
+      `/api/admin/payments/${encodeURIComponent(orderId)}/decision`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ decision, note }),
+      }
+    ),
+
+  refundAdminPayment: (orderId: string, reason: string, amountInr?: number) =>
+    apiFetch<{ refund: RefundRecord; mode: string }>(
+      `/api/admin/payments/${encodeURIComponent(orderId)}/refund`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason, amountInr }),
+      }
+    ),
+
+  decideAdminReport: (
+    reportId: string,
+    status: 'under_review' | 'resolved' | 'dismissed',
+    resolutionNote: string,
+    suspendTargetUser = false
+  ) =>
+    apiFetch<{ report: UserReportRecord }>(
+      `/api/admin/reports/${encodeURIComponent(reportId)}/decision`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ status, resolutionNote, suspendTargetUser }),
+      }
+    ),
+
+  retryWhatsappLog: (logId: string) =>
+    apiFetch<{ log: WhatsAppDispatchLog }>(
+      `/api/admin/notifications/logs/${encodeURIComponent(logId)}/retry`,
+      { method: 'POST' }
+    ),
+
+  getAdminUsers: () => apiFetch<{ users: AdminUserRecord[] }>('/api/admin/users'),
+
+  createAdminUser: (payload: {
+    displayName: string;
+    email?: string;
+    phone?: string;
+    password?: string;
+    role: UserRole;
+    city: CityHub;
+    gender?: UserGender;
+    age?: number | null;
+    avatar?: string;
+    photos?: string[];
+    address?: string;
+    neighborhood?: string;
+    pincode?: string;
+    bio?: string;
+    profession?: string;
+    interests?: string[];
+    languages?: string[];
+    lookingFor?: string;
+    emergencyContactName?: string;
+    emergencyContactPhone?: string;
+    legalName?: string;
+    pronouns?: string;
+    dob?: string;
+    state?: string;
+    country?: string;
+    kycStatus: KycStatus;
+    livenessCompleted: boolean;
+    planKey: string;
+    enquiriesRemaining: number;
+    enquiriesTotal: number;
+    whatsappOptIn: boolean;
+    whatsappNumber?: string;
+    isAnonymous?: boolean;
+  }) =>
+    apiFetch<{ user: AdminUserRecord }>('/api/admin/users', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateAdminUser: (
+    id: string,
+    patch: {
+      displayName?: string;
+      email?: string;
+      phone?: string;
+      role?: UserRole;
+      city?: CityHub;
+      gender?: UserGender;
+      age?: number | null;
+      avatar?: string;
+      photos?: string[];
+      address?: string;
+      neighborhood?: string;
+      pincode?: string;
+      bio?: string;
+      profession?: string;
+      interests?: string[];
+      languages?: string[];
+      lookingFor?: string;
+      emergencyContactName?: string;
+      emergencyContactPhone?: string;
+      legalName?: string;
+      pronouns?: string;
+      dob?: string;
+      state?: string;
+      country?: string;
+      restrictedBooking?: boolean;
+      moderationNote?: string;
+      kycStatus?: KycStatus;
+      livenessCompleted?: boolean;
+      planKey?: string;
+      enquiriesRemaining?: number;
+      enquiriesTotal?: number;
+      whatsappOptIn?: boolean;
+      whatsappNumber?: string;
+      isDeleted?: boolean;
+      newPassword?: string;
+    }
+  ) =>
+    apiFetch<{ user: AdminUserRecord }>(`/api/admin/users/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }),
+
+  deleteAdminUser: (id: string, permanent = false) =>
+    apiFetch<{ ok: boolean }>(
+      `/api/admin/users/${encodeURIComponent(id)}${permanent ? '?permanent=true' : ''}`,
+      { method: 'DELETE' }
+    ),
 
   moderateCompanion: (
     id: string,
@@ -303,9 +672,15 @@ export const sathiApi = {
       vettingTier: number;
       verificationLabel?: string;
       bio: string;
+      extendedBio?: string;
       activities: string[];
+      interests?: string[];
       languages: string[];
+      preferredVenues?: string[];
       avatar?: string;
+      memberSince?: string;
+      completionRate?: string;
+      avgResponse?: string;
       status: Companion['status'];
       isSponsored: boolean;
       acceptingBookings: boolean;
@@ -331,9 +706,15 @@ export const sathiApi = {
       vettingTier: number;
       verificationLabel: string;
       bio: string;
+      extendedBio: string;
       activities: string[];
+      interests: string[];
       languages: string[];
+      preferredVenues: string[];
       avatar: string;
+      memberSince: string;
+      completionRate: string;
+      avgResponse: string;
       status: Companion['status'];
       isSponsored: boolean;
       acceptingBookings: boolean;
@@ -424,8 +805,9 @@ export const sathiApi = {
     title: string;
     body: string;
     priority: NotificationPriority;
-    targetAudience: 'all' | 'customers' | 'companions' | 'city' | 'direct';
+    targetAudience: 'all' | 'customers' | 'companions' | 'city' | 'direct' | 'selected';
     targetCity?: CityHub;
+    targetUserIds?: string[];
     directPhoneOrEmail?: string;
     ctaLabel?: string;
     ctaRoute?: string;

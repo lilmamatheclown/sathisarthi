@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AdminPopup, AppRoute, CityHub, PopupThemeTone, UserSession } from '../../types/sathi';
-import { evaluateActivePopups, safeHttpOrRelativeUrl } from '../../utils/marketplaceConfig';
+import {
+  buildWhatsAppShareUrl,
+  evaluateActivePopups,
+  safeHttpOrRelativeUrl,
+} from '../../utils/marketplaceConfig';
 import { Icon } from './Icon';
 import { SafeImage } from './SafeImage';
 
@@ -9,6 +13,7 @@ interface AdminPopupHostProps {
   activeRoute: AppRoute;
   selectedCity: CityHub;
   userSession: UserSession;
+  whatsappBusinessNumber?: string;
   onNavigate: (route: AppRoute) => void;
   onOpenAuth: () => void;
 }
@@ -112,11 +117,13 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
   activeRoute,
   selectedCity,
   userSession,
+  whatsappBusinessNumber = '+918041227788',
   onNavigate,
   onOpenAuth,
 }) => {
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
   const [readyPopupId, setReadyPopupId] = useState<string | null>(null);
+  const [promoCopied, setPromoCopied] = useState(false);
 
   const candidates = useMemo(() => {
     // Do not overlay admin popups directly inside /admin workspace
@@ -149,7 +156,20 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
       return () => window.clearTimeout(t);
     }
 
-    // exit_intent: top viewport mouse leave on desktop, or fallback timer on mobile
+    if (topCandidate.triggerMode === 'scroll_50') {
+      const handleScroll = () => {
+        const doc = document.documentElement;
+        const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+        if (window.scrollY / maxScroll >= 0.45) {
+          setReadyPopupId(topCandidate.id);
+        }
+      };
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      handleScroll();
+      return () => window.removeEventListener('scroll', handleScroll);
+    }
+
+    // exit_intent: top viewport mouse leave on desktop
     const handleMouseLeave = (e: MouseEvent) => {
       if (e.clientY <= 12) {
         setReadyPopupId(topCandidate.id);
@@ -166,6 +186,15 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
   const safeImg = topCandidate.imageUrl
     ? safeHttpOrRelativeUrl(topCandidate.imageUrl, true)
     : '';
+  const safeAccent = /^#[0-9a-fA-F]{3,8}$/.test(topCandidate.accentColor || '')
+    ? topCandidate.accentColor
+    : undefined;
+  const maxWidthClass =
+    topCandidate.maxWidth === 'sm'
+      ? 'max-w-sm'
+      : topCandidate.maxWidth === 'lg'
+        ? 'max-w-2xl'
+        : 'max-w-lg';
 
   const dismiss = () => {
     recordPopupDismissal(topCandidate);
@@ -178,6 +207,12 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
       onOpenAuth();
     } else if (topCandidate.ctaActionType === 'route') {
       onNavigate(routePathToAppRoute(topCandidate.ctaTarget));
+    } else if (topCandidate.ctaActionType === 'whatsapp') {
+      const waUrl = buildWhatsAppShareUrl(
+        whatsappBusinessNumber,
+        topCandidate.ctaTarget || `${topCandidate.title} — ${topCandidate.body}`
+      );
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     } else if (topCandidate.ctaActionType === 'external_url') {
       const safeUrl = safeHttpOrRelativeUrl(topCandidate.ctaTarget, false);
       if (safeUrl) {
@@ -308,16 +343,19 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
   return (
     <div
       role="dialog"
-      aria-modal="true"
+      aria-modal={topCandidate.showBackdrop !== false}
       aria-label={topCandidate.title}
       data-testid="admin-popup-active"
-      className={`fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex justify-center p-4 ${
-        isSheet ? 'items-end pb-safe' : 'items-center'
-      }`}
+      className={`fixed inset-0 z-50 flex justify-center p-4 ${
+        topCandidate.showBackdrop === false
+          ? 'pointer-events-none'
+          : 'bg-black/55 backdrop-blur-xs sathi-backdrop-in'
+      } ${isSheet ? 'items-end pb-safe' : 'items-center'}`}
     >
       <div
-        className={`w-full border shadow-2xl overflow-hidden ${tone.surface} ${
-          isSheet ? 'max-w-xl rounded-t-3xl rounded-b-2xl' : 'max-w-lg rounded-3xl'
+        style={safeAccent ? { borderColor: safeAccent } : undefined}
+        className={`pointer-events-auto w-full border shadow-2xl overflow-hidden ${tone.surface} ${
+          isSheet ? 'max-w-xl rounded-t-3xl rounded-b-2xl sathi-sheet-up' : `${maxWidthClass} rounded-3xl sathi-view-enter`
         }`}
       >
         {safeImg && (
@@ -371,6 +409,23 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
             <p className={`text-xs md:text-sm leading-relaxed pt-1 ${isObsidian ? 'text-stone-300' : 'text-on-surface-variant'}`}>
               {topCandidate.body}
             </p>
+            {topCandidate.promoCode && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(topCandidate.promoCode || '').catch(() => {});
+                    setPromoCopied(true);
+                    window.setTimeout(() => setPromoCopied(false), 1800);
+                  }}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-dashed border-primary/50 bg-primary-fixed/35 text-xs font-extrabold text-primary-ink"
+                >
+                  <span>Code: {topCandidate.promoCode}</span>
+                  <Icon name={promoCopied ? 'check' : 'content_copy'} className="text-[14px]" />
+                  <span className="text-[10px] font-bold">{promoCopied ? 'Copied!' : 'Copy'}</span>
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
@@ -378,6 +433,7 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
               <button
                 type="button"
                 onClick={handlePrimaryCta}
+                style={safeAccent ? { backgroundColor: safeAccent } : undefined}
                 className={`flex-1 py-3 px-4 rounded-xl text-xs font-extrabold shadow-sm transition-colors ${tone.cta}`}
               >
                 {topCandidate.ctaLabel}

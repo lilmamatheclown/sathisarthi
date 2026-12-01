@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { getPublicVenuesForCity } from '../../data/venuesData';
 import { calculateBookingQuote, inferCompanionStyle } from '../../domain/marketplaceRules';
 import { BookingDraft, Companion, PaymentConfig } from '../../types/sathi';
 import { Icon } from '../common/Icon';
@@ -24,6 +25,13 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
   onToast,
 }) => {
   const effectiveMinHours = Math.max(companion.minHours, paymentConfig?.minBookingHours ?? 2);
+  const cityVenues = useMemo(
+    () =>
+      companion.publicSpots.length > 0 && companion.publicSpots[0]?.city === companion.city
+        ? companion.publicSpots
+        : getPublicVenuesForCity(companion.city),
+    [companion.publicSpots, companion.city]
+  );
   const [selectedActivityTitle, setSelectedActivityTitle] = useState(
     companion.permittedActivities[0]?.title || companion.activities[0] || 'Heritage & Architectural Walk'
   );
@@ -31,13 +39,20 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
   const [selectedStartTime, setSelectedStartTime] = useState('03:30 PM');
   const [durationHours, setDurationHours] = useState<number>(effectiveMinHours);
   const [selectedVenue, setSelectedVenue] = useState(
-    companion.publicSpots[0]?.name || companion.preferredVenues[0] || 'Caffé Palladio'
+    cityVenues[0]?.name || companion.preferredVenues[0] || 'Caffé Palladio'
   );
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
   useEffect(() => {
     setDurationHours((prev) => Math.max(prev, effectiveMinHours));
   }, [effectiveMinHours]);
+
+  useEffect(() => {
+    setSelectedVenue(cityVenues[0]?.name || companion.preferredVenues[0] || 'Public Venue');
+    setSelectedActivityTitle(
+      companion.permittedActivities[0]?.title || companion.activities[0] || 'Social Coffee & Walk'
+    );
+  }, [companion.id, cityVenues]);
 
   const platformFeeInr = paymentConfig?.platformFeeInr ?? 150;
   const gstPercent = paymentConfig?.gstPercent ?? 18;
@@ -171,7 +186,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
           onChange={(e) => setSelectedVenue(e.target.value)}
           className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2.5 text-xs font-semibold text-on-surface"
         >
-          {companion.publicSpots.map((spot) => (
+          {cityVenues.map((spot) => (
             <option key={spot.id} value={spot.name}>
               {spot.name} ({spot.area})
             </option>

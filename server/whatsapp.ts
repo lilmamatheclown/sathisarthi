@@ -11,23 +11,47 @@ export interface WhatsAppDeliveryInput {
   body: string;
   provider: 'click_to_whatsapp' | 'webhook' | 'cloud_api';
   webhookUrl?: string;
+  webhookAuth?: string;
   defaultCountryCode?: string;
 }
 
 export interface WhatsAppDeliveryResult {
-  status: 'sent_cloud_api' | 'sent_webhook' | 'queued_wa_link' | 'disabled' | 'skipped_opt_out';
+  status:
+    | 'sent_cloud_api'
+    | 'sent_webhook'
+    | 'manual_wa_link'
+    | 'queued_wa_link'
+    | 'failed'
+    | 'disabled'
+    | 'skipped_opt_out';
   provider: string;
   detail: string;
   whatsappLink: string;
 }
 
+export function getWhatsAppApiVersion(): string {
+  return (process.env.WHATSAPP_API_VERSION || 'v22.0').trim();
+}
+
 function isBlockedPrivateIp(ip: string): boolean {
   if (!net.isIP(ip)) return false;
-  if (ip === '127.0.0.1' || ip === '::1' || ip.startsWith('169.254.') || ip.startsWith('10.') || ip.startsWith('192.168.')) {
+  const lower = ip.toLowerCase();
+  if (
+    lower === '127.0.0.1' ||
+    lower === '0.0.0.0' ||
+    lower === '::1' ||
+    lower === '::' ||
+    lower.startsWith('fc') ||
+    lower.startsWith('fd') ||
+    lower.startsWith('fe80:') ||
+    lower.startsWith('169.254.') ||
+    lower.startsWith('10.') ||
+    lower.startsWith('192.168.')
+  ) {
     return true;
   }
-  if (ip.startsWith('172.')) {
-    const second = Number(ip.split('.')[1]);
+  if (lower.startsWith('172.')) {
+    const second = Number(lower.split('.')[1]);
     if (second >= 16 && second <= 31) return true;
   }
   return false;
@@ -66,7 +90,7 @@ export async function dispatchWhatsAppMessage(
 ): Promise<WhatsAppDeliveryResult> {
   const cc = input.defaultCountryCode || '+91';
   const digits = normalizeDigitsForWhatsApp(input.recipientPhone, cc);
-  const formattedText = `*${input.title}*\n${input.body}\n\n— Sathi (सार्थी) Strictly Platonic Marketplace`;
+  const formattedText = `*${input.title}*\n${input.body}\n\n— SathiSarthi (Apni Vibe. Apne Log.)`;
   const whatsappLink = buildWhatsAppShareUrl(input.recipientPhone, formattedText, cc);
 
   if (!digits || digits.length < 10) {
@@ -82,9 +106,10 @@ export async function dispatchWhatsAppMessage(
   if (input.provider === 'cloud_api' && isWhatsAppCloudApiConfigured()) {
     const token = process.env.WHATSAPP_CLOUD_TOKEN!.trim();
     const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID!.trim();
+    const apiVersion = getWhatsAppApiVersion();
     try {
       const resp = await fetch(
-        `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneId)}/messages`,
+        `https://graph.facebook.com/${encodeURIComponent(apiVersion)}/${encodeURIComponent(phoneId)}/messages`,
         {
           method: 'POST',
           headers: {
@@ -104,33 +129,37 @@ export async function dispatchWhatsAppMessage(
         return {
           status: 'sent_cloud_api',
           provider: 'meta_cloud_api',
-          detail: `Delivered via Meta WhatsApp Cloud API to +${digits}`,
+          detail: `Delivered via Meta WhatsApp Cloud API (${apiVersion}) to +${digits}`,
           whatsappLink,
         };
       }
       const errText = await resp.text().catch(() => '');
       return {
-        status: 'queued_wa_link',
+        status: 'failed',
         provider: 'meta_cloud_api',
-        detail: `Cloud API returned ${resp.status}; fallback WhatsApp link ready. ${errText.slice(0, 120)}`,
+        detail: `Cloud API delivery failed (${resp.status}). ${errText.slice(0, 140)}`,
         whatsappLink,
       };
     } catch (err) {
       return {
-        status: 'queued_wa_link',
+        status: 'failed',
         provider: 'meta_cloud_api',
-        detail: `Cloud API network notice (${err instanceof Error ? err.message : 'timeout'}); wa.me link active.`,
+        detail: `Cloud API request failed (${err instanceof Error ? err.message : 'timeout'}).`,
         whatsappLink,
       };
     }
   }
 
-  // 2. External SSRF-validated webhook provider (e.g., Twilio/Interakt/n8n/Gupshup bridge)
+  // 2. External SSRF-validated webhook provider (e.g., Interakt/Gupshup/Twilio bridge)
   if (input.provider === 'webhook' && input.webhookUrl && isSafePublicWebhookUrl(input.webhookUrl)) {
     try {
+      const webhookHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (input.webhookAuth?.trim()) {
+        webhookHeaders.Authorization = input.webhookAuth.trim();
+      }
       const resp = await fetch(input.webhookUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: webhookHeaders,
         body: JSON.stringify({
           channel: 'whatsapp',
           to: `+${digits}`,
@@ -146,31 +175,31 @@ export async function dispatchWhatsAppMessage(
         return {
           status: 'sent_webhook',
           provider: 'webhook',
-          detail: `Dispatched to WhatsApp webhook (+${digits})`,
+          detail: `Delivered to WhatsApp webhook (+${digits})`,
           whatsappLink,
         };
       }
       return {
-        status: 'queued_wa_link',
+        status: 'failed',
         provider: 'webhook',
-        detail: `Webhook responded ${resp.status}; direct wa.me fallback ready.`,
+        detail: `Webhook delivery failed (${resp.status}).`,
         whatsappLink,
       };
     } catch (err) {
       return {
-        status: 'queued_wa_link',
+        status: 'failed',
         provider: 'webhook',
-        detail: `Webhook dispatch notice (${err instanceof Error ? err.message : 'error'}); direct wa.me link active.`,
+        detail: `Webhook delivery failed (${err instanceof Error ? err.message : 'error'}).`,
         whatsappLink,
       };
     }
   }
 
-  // 3. Click-to-WhatsApp / In-app dispatch queue ready without requiring paid Meta secrets
+  // 3. Explicit manual Click-to-WhatsApp link (NEVER reported as auto-sent)
   return {
-    status: 'queued_wa_link',
-    provider: input.provider,
-    detail: `WhatsApp alert queued with instant launch link (+${digits}).`,
+    status: 'manual_wa_link',
+    provider: input.provider === 'cloud_api' ? 'manual_wa_fallback' : input.provider,
+    detail: `Manual click-to-WhatsApp link generated for +${digits} (not automatically delivered; configure Cloud API for automated sends).`,
     whatsappLink,
   };
 }

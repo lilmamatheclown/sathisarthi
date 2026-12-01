@@ -11,11 +11,13 @@ import {
   Companion,
   IncomingCompanionRequest,
   OperationsSubTab,
+  UserNotificationRecord,
   UserSession,
 } from '../../types/sathi';
 import { sathiApi } from '../../api/client';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
+import { UserProfileStudio } from './UserProfileStudio';
 
 interface OperationsHubProps {
   activeSubTab: OperationsSubTab;
@@ -25,6 +27,14 @@ interface OperationsHubProps {
   chatMessages: ChatMessage[];
   incomingRequest: IncomingCompanionRequest;
   userSession: UserSession;
+  onSessionUpdated?: (session: UserSession) => void;
+  notifications?: UserNotificationRecord[];
+  unreadCount?: number;
+  whatsappOptIn?: boolean;
+  whatsappNumber?: string;
+  onMarkNotificationRead?: (id: string) => void;
+  onMarkAllRead?: () => void;
+  onSaveWhatsappPrefs?: (optIn: boolean, number: string) => Promise<void>;
   onOpenProfile: (companion: Companion) => void;
   onToggleSave: (companionId: string) => void;
   onSendChatMessage: (text: string) => Promise<void> | void;
@@ -33,6 +43,8 @@ interface OperationsHubProps {
   onOpenReview: (booking: BookingRecord) => void;
   onUpdateIncomingRequest: (status: IncomingCompanionRequest['status']) => void;
   onCompleteLiveness: () => void;
+  onBookingRescheduled?: (booking: BookingRecord) => void;
+  onAccountDeleted?: () => void;
   onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
 }
 
@@ -44,6 +56,14 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   chatMessages,
   incomingRequest,
   userSession,
+  onSessionUpdated,
+  notifications = [],
+  unreadCount = 0,
+  whatsappOptIn = true,
+  whatsappNumber = '',
+  onMarkNotificationRead,
+  onMarkAllRead,
+  onSaveWhatsappPrefs,
   onOpenProfile,
   onToggleSave,
   onSendChatMessage,
@@ -52,6 +72,8 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   onOpenReview,
   onUpdateIncomingRequest,
   onCompleteLiveness,
+  onBookingRescheduled,
+  onAccountDeleted,
   onToast,
 }) => {
   const [bookingFilter, setBookingFilter] = useState<'upcoming' | 'past' | 'cancelled'>('upcoming');
@@ -78,8 +100,22 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
     Sun: 'open',
   });
 
-  // Liveness verification simulator state
+  // Liveness verification state
   const [livenessScanning, setLivenessScanning] = useState(false);
+  const [waOptDraft, setWaOptDraft] = useState(whatsappOptIn);
+  const [waPhoneDraft, setWaPhoneDraft] = useState(whatsappNumber || userSession.phone || '');
+  const [savingWaPrefs, setSavingWaPrefs] = useState(false);
+
+  // Reschedule & Safety Report/Block modal state
+  const [rescheduleTarget, setRescheduleTarget] = useState<BookingRecord | null>(null);
+  const [rescheduleDate, setRescheduleDate] = useState('');
+  const [rescheduleTime, setRescheduleTime] = useState('');
+  const [savingReschedule, setSavingReschedule] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportReason, setReportReason] = useState('Boundary Violation');
+  const [reportDetails, setReportDetails] = useState('');
+  const [submittingReport, setSubmittingReport] = useState(false);
+  const [blockingUser, setBlockingUser] = useState(false);
 
   const liveBooking = bookings.find((b) => b.status === 'live');
   const filteredBookings = bookings.filter((b) => b.status === bookingFilter);
@@ -140,6 +176,11 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
           {[
             { id: 'live-meetups' as OperationsSubTab, label: 'Live Meetup Hub', icon: 'radar' },
             {
+              id: 'profile' as OperationsSubTab,
+              label: 'My Profile & Pics',
+              icon: 'account_circle',
+            },
+            {
               id: 'saved-profiles' as OperationsSubTab,
               label: `Saved (${userSession.savedCompanionIds.length})`,
               icon: 'favorite',
@@ -151,6 +192,11 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
             },
             { id: 'safety-chat' as OperationsSubTab, label: 'Safety Chat', icon: 'shield_lock' },
             { id: 'verification' as OperationsSubTab, label: 'Trust & KYC Tiers', icon: 'verified_user' },
+            {
+              id: 'notifications' as OperationsSubTab,
+              label: `Alerts${unreadCount > 0 ? ` (${unreadCount})` : ''}`,
+              icon: 'notifications_active',
+            },
           ].map((tab) => {
             const active = activeSubTab === tab.id;
             return (
@@ -428,6 +474,17 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                                 className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface"
                               >
                                 Message
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRescheduleTarget(bk);
+                                  setRescheduleDate(bk.dateLabel);
+                                  setRescheduleTime(bk.timeRange);
+                                }}
+                                className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-primary-ink"
+                              >
+                                Reschedule
                               </button>
                               <button
                                 type="button"
@@ -835,17 +892,49 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
             <div className="flex items-center gap-2 text-xs font-bold text-on-tertiary-fixed">
               <Icon name="shield_lock" className="text-[18px]" />
               <span>
-                AI-Moderated Platonic Chat • Phone numbers, cash requests & off-app handles
+                Moderated Platonic Chat • Phone numbers, cash requests &amp; off-app handles
                 are masked
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => setSafetyShieldOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-tertiary text-white text-[11px] font-bold shrink-0"
-            >
-              Safety Shield
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setReportModalOpen(true)}
+                className="px-2.5 py-1.5 rounded-lg bg-error/90 text-white text-[11px] font-bold"
+              >
+                Report
+              </button>
+              <button
+                type="button"
+                disabled={blockingUser}
+                onClick={async () => {
+                  const targetCompanionId = liveBooking?.companionId || bookings[0]?.companionId;
+                  if (!targetCompanionId) {
+                    onToast('No active counterpart found to block.', 'terracotta');
+                    return;
+                  }
+                  setBlockingUser(true);
+                  try {
+                    await sathiApi.blockUser(targetCompanionId, 'Blocked from Safety Chat');
+                    onToast('Counterpart blocked. Messaging and bookings between you are disabled.', 'teal');
+                  } catch (err) {
+                    onToast(err instanceof Error ? err.message : 'Unable to block member.', 'terracotta');
+                  } finally {
+                    setBlockingUser(false);
+                  }
+                }}
+                className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-error/40 text-error-ink text-[11px] font-bold"
+              >
+                {blockingUser ? 'Blocking...' : 'Block'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSafetyShieldOpen(true)}
+                className="px-3 py-1.5 rounded-lg bg-tertiary text-white text-[11px] font-bold"
+              >
+                Safety Shield
+              </button>
+            </div>
           </div>
 
           {/* Collapsible Booking Context */}
@@ -987,14 +1076,17 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
           <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
             <div className="space-y-1.5">
               <div className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
-                Trust & KYC Progress
+                Trust &amp; KYC Status: {userSession.kycStatus}
               </div>
               <h2 className="text-xl font-extrabold text-on-surface">
-                {userSession.livenessCompleted ? '3 of 4' : '2 of 4'} Verification
-                Milestones Completed
+                {userSession.kycStatus === 'KYC Verified'
+                  ? 'Account Fully Verified'
+                  : userSession.livenessCompleted
+                    ? 'Selfie Check Submitted — Under Moderator Review'
+                    : 'Verification Pending Review'}
               </h2>
               <p className="text-xs text-on-surface-variant">
-                Complete your 5-second facial liveness check to unlock Tier 3 Priority Escrow.
+                Verification badges are only granted after server/admin review. Submitting a liveness selfie queues your profile for moderation.
               </p>
             </div>
             <button
@@ -1002,20 +1094,24 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               onClick={triggerLivenessScan}
               disabled={userSession.livenessCompleted || livenessScanning}
               className={`px-5 py-3 rounded-2xl text-xs font-extrabold flex items-center gap-2 shrink-0 ${
-                userSession.livenessCompleted
+                userSession.kycStatus === 'KYC Verified'
                   ? 'bg-tertiary-fixed text-on-tertiary-fixed'
-                  : 'bg-primary text-white hover:bg-primary-container'
+                  : userSession.livenessCompleted
+                    ? 'bg-surface-container text-on-surface-variant'
+                    : 'bg-primary text-white hover:bg-primary-container'
               }`}
             >
               <Icon
-                name={userSession.livenessCompleted ? 'verified' : 'face_retouching_natural'}
+                name={userSession.kycStatus === 'KYC Verified' ? 'verified' : 'face_retouching_natural'}
                 className="text-[18px]"
               />
-              {userSession.livenessCompleted
-                ? 'Tier 3 Liveness Verified ✓'
-                : livenessScanning
-                  ? 'Scanning 3D Liveness...'
-                  : 'Start 5-Second Liveness Selfie'}
+              {userSession.kycStatus === 'KYC Verified'
+                ? 'KYC Verified ✓'
+                : userSession.livenessCompleted
+                  ? 'Selfie Submitted (Under Review)'
+                  : livenessScanning
+                    ? 'Capturing Selfie...'
+                    : 'Submit Selfie for Moderator Review'}
             </button>
           </div>
 
@@ -1024,31 +1120,43 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
             {[
               {
                 tier: 'Tier 1',
-                title: 'Mobile + OTP + 18+ Oath',
-                status: 'Completed',
-                done: true,
-                desc: 'SIM-bound phone verification and binding platonic age declaration.',
+                title: 'Email / Phone Sign-In + 18+ Oath',
+                status: userSession.signedIn
+                  ? userSession.phoneVerified || userSession.emailVerified
+                    ? 'Verified'
+                    : 'Unverified Contact'
+                  : 'Not Signed In',
+                done: Boolean(userSession.signedIn && (userSession.phoneVerified || userSession.emailVerified)),
+                desc: 'Account credential verification and mandatory 18+ platonic social oath.',
               },
               {
                 tier: 'Tier 2',
-                title: 'DigiLocker Aadhaar KYC',
-                status: 'Completed',
-                done: true,
-                desc: 'Encrypted UIDAI demographic verification with zero raw document storage.',
+                title: 'Identity KYC Verification',
+                status:
+                  userSession.kycStatus === 'KYC Verified'
+                    ? 'KYC Verified'
+                    : userSession.kycStatus || 'Pending',
+                done: userSession.kycStatus === 'KYC Verified',
+                desc: 'Manual/API identity document check completed by SathiSarthi Trust Desk. Zero auto-approval.',
               },
               {
                 tier: 'Tier 3',
-                title: '3D Biometric Liveness',
-                status: userSession.livenessCompleted ? 'Completed' : 'Action Required',
-                done: userSession.livenessCompleted,
-                desc: 'Anti-spoofing 5-second video selfie matched against DigiLocker portrait.',
+                title: 'Selfie Liveness Submission',
+                status:
+                  userSession.kycStatus === 'KYC Verified'
+                    ? 'Verified'
+                    : userSession.livenessCompleted
+                      ? 'Under Review'
+                      : 'Not Submitted',
+                done: userSession.kycStatus === 'KYC Verified',
+                desc: 'Live selfie submission reviewed by Trust & Safety moderators before verified badge unlock.',
               },
               {
                 tier: 'Tier 4',
                 title: 'Police Clearance Declaration',
                 status: 'Optional for Pro Hosts',
                 done: false,
-                desc: 'State e-Verification certificate for Tier 4 Wedding Plus-One hosts.',
+                desc: 'State e-Verification certificate for Tier 4 Event Plus-One companions.',
               },
             ].map((item) => (
               <div
@@ -1114,6 +1222,154 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* TAB: MY PROFILE, PICS & CREDENTIALS */}
+      {activeSubTab === 'profile' && (
+        <UserProfileStudio
+          userSession={userSession}
+          onSessionUpdated={(updated) => onSessionUpdated?.(updated)}
+          onAccountDeleted={onAccountDeleted}
+          onToast={onToast}
+        />
+      )}
+
+      {/* TAB 6: NOTIFICATIONS & WHATSAPP ALERTS CENTER */}
+      {activeSubTab === 'notifications' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <section className="lg:col-span-7 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-outline-variant/30">
+              <div>
+                <h2 className="text-base font-extrabold text-on-surface">
+                  In-App &amp; WhatsApp Notifications ({notifications.length})
+                </h2>
+                <p className="text-xs text-on-surface-variant">
+                  {unreadCount > 0 ? `${unreadCount} unread alert(s)` : 'All notifications caught up'}
+                </p>
+              </div>
+              {unreadCount > 0 && onMarkAllRead && (
+                <button
+                  type="button"
+                  onClick={onMarkAllRead}
+                  className="px-3 py-1.5 rounded-xl bg-primary-fixed/60 text-primary-ink text-xs font-extrabold hover:bg-primary-fixed"
+                >
+                  Mark All Read
+                </button>
+              )}
+            </div>
+
+            {notifications.length === 0 ? (
+              <div className="py-10 text-center space-y-2">
+                <Icon name="notifications_none" className="text-outline text-[32px] mx-auto" />
+                <p className="text-xs font-semibold text-on-surface-variant">
+                  Booking confirmations, KYC approvals, safety alerts, and admin broadcasts appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {notifications.map((n) => (
+                  <div
+                    key={n.id}
+                    className={`p-4 rounded-2xl border space-y-2 transition-colors ${
+                      !n.read
+                        ? 'bg-primary-fixed/20 border-primary/40'
+                        : 'bg-surface-container-low/60 border-outline-variant/35'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        {!n.read && <span className="w-2 h-2 rounded-full bg-primary shrink-0" />}
+                        <span className="text-xs font-extrabold text-on-surface truncate">
+                          {n.title}
+                        </span>
+                        <span className="px-2 py-0.5 rounded bg-surface-container text-[10px] font-bold uppercase text-on-surface-variant">
+                          {n.priority}
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-outline tabular-nums">
+                        {new Date(n.createdAt).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                    <p className="text-xs text-on-surface-variant leading-relaxed">{n.body}</p>
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {!n.read && onMarkNotificationRead && (
+                        <button
+                          type="button"
+                          onClick={() => onMarkNotificationRead(n.id)}
+                          className="px-2.5 py-1 rounded-lg bg-surface-container border border-outline-variant/40 text-[11px] font-bold"
+                        >
+                          Mark Read
+                        </button>
+                      )}
+                      {n.whatsappLink && (
+                        <a
+                          href={n.whatsappLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 rounded-lg bg-tertiary text-white text-[11px] font-extrabold"
+                        >
+                          Open on WhatsApp ↗
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <aside className="lg:col-span-5 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 space-y-4 shadow-xs">
+            <div>
+              <h3 className="text-base font-extrabold text-on-surface flex items-center gap-2">
+                <Icon name="chat" className="text-tertiary-ink text-[20px]" />
+                WhatsApp Alert Preferences
+              </h3>
+              <p className="text-xs text-on-surface-variant mt-0.5">
+                Receive instant booking receipts, check-in confirmations, and safety alerts directly on WhatsApp.
+              </p>
+            </div>
+
+            <label className="flex items-center gap-2.5 p-3 rounded-2xl bg-surface-container-low border border-outline-variant/35 cursor-pointer text-xs font-extrabold text-on-surface">
+              <input
+                type="checkbox"
+                checked={waOptDraft}
+                onChange={(e) => setWaOptDraft(e.target.checked)}
+                className="rounded text-tertiary"
+              />
+              Enable Instant WhatsApp Delivery
+            </label>
+
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                WhatsApp Mobile Number (with +91)
+              </label>
+              <input
+                type="tel"
+                value={waPhoneDraft}
+                onChange={(e) => setWaPhoneDraft(e.target.value)}
+                placeholder="+91 98290 44120"
+                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold tabular-nums"
+              />
+            </div>
+
+            <button
+              type="button"
+              disabled={savingWaPrefs || !onSaveWhatsappPrefs}
+              onClick={async () => {
+                if (!onSaveWhatsappPrefs) return;
+                setSavingWaPrefs(true);
+                try {
+                  await onSaveWhatsappPrefs(waOptDraft, waPhoneDraft.trim());
+                } finally {
+                  setSavingWaPrefs(false);
+                }
+              }}
+              className="w-full py-2.5 rounded-xl bg-tertiary hover:bg-tertiary-container text-white text-xs font-extrabold disabled:opacity-60"
+            >
+              {savingWaPrefs ? 'Saving Preferences...' : 'Save WhatsApp Preferences'}
+            </button>
+          </aside>
         </div>
       )}
 
@@ -1236,6 +1492,161 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
             >
               Got It
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Reschedule Booking Modal */}
+      {rescheduleTarget && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border border-outline-variant/40">
+            <h3 className="text-base font-extrabold text-on-surface">
+              Reschedule Booking {rescheduleTarget.id}
+            </h3>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                  New Date Label
+                </label>
+                <input
+                  type="text"
+                  value={rescheduleDate}
+                  onChange={(e) => setRescheduleDate(e.target.value)}
+                  placeholder="e.g., Tomorrow • 14 Dec"
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 font-semibold"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                  New Public Time Slot
+                </label>
+                <input
+                  type="text"
+                  value={rescheduleTime}
+                  onChange={(e) => setRescheduleTime(e.target.value)}
+                  placeholder="e.g., 4:00 PM – 6:00 PM"
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 font-semibold"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={savingReschedule}
+                onClick={async () => {
+                  if (!rescheduleDate.trim() || !rescheduleTime.trim()) {
+                    onToast('Enter both new date and time slot.', 'terracotta');
+                    return;
+                  }
+                  setSavingReschedule(true);
+                  try {
+                    const res = await sathiApi.rescheduleBooking(
+                      rescheduleTarget.id,
+                      rescheduleDate.trim(),
+                      rescheduleTime.trim()
+                    );
+                    onBookingRescheduled?.({
+                      ...rescheduleTarget,
+                      dateLabel: rescheduleDate.trim(),
+                      timeRange: res.timeRange || rescheduleTime.trim(),
+                    });
+                    onToast('Booking rescheduled cleanly.', 'teal');
+                    setRescheduleTarget(null);
+                  } catch (err) {
+                    onToast(err instanceof Error ? err.message : 'Unable to reschedule.', 'terracotta');
+                  } finally {
+                    setSavingReschedule(false);
+                  }
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold disabled:opacity-60"
+              >
+                {savingReschedule ? 'Saving...' : 'Confirm Reschedule'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setRescheduleTarget(null)}
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Safety Report Modal */}
+      {reportModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border border-error/40">
+            <h3 className="text-base font-extrabold text-error-ink flex items-center gap-2">
+              <Icon name="flag" />
+              Report Safety / Boundary Violation
+            </h3>
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                  Reason
+                </label>
+                <select
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 font-semibold"
+                >
+                  <option value="Boundary Violation">Boundary Violation</option>
+                  <option value="Harassment or Disrespect">Harassment or Disrespect</option>
+                  <option value="Off-Platform Cash Solicitation">Off-Platform Cash Solicitation</option>
+                  <option value="Fake Profile or Misrepresentation">Fake Profile or Misrepresentation</option>
+                  <option value="No-Show / Unsafe Venue Request">No-Show / Unsafe Venue Request</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                  Details for Trust &amp; Safety Team
+                </label>
+                <textarea
+                  rows={3}
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  placeholder="Describe what happened cleanly..."
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low p-3"
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={submittingReport}
+                onClick={async () => {
+                  const targetCompanionId = liveBooking?.companionId || bookings[0]?.companionId;
+                  setSubmittingReport(true);
+                  try {
+                    await sathiApi.submitReport({
+                      targetType: 'companion',
+                      targetCompanionId,
+                      reason: reportReason,
+                      details: reportDetails.trim() || undefined,
+                    });
+                    setReportDetails('');
+                    setReportModalOpen(false);
+                    onToast('Safety report submitted to SathiSarthi Trust Desk.', 'teal');
+                  } catch (err) {
+                    onToast(err instanceof Error ? err.message : 'Unable to submit report.', 'terracotta');
+                  } finally {
+                    setSubmittingReport(false);
+                  }
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-error text-white text-xs font-extrabold disabled:opacity-60"
+              >
+                {submittingReport ? 'Submitting...' : 'Submit Safety Report'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setReportModalOpen(false)}
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

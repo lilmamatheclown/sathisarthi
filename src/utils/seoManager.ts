@@ -53,6 +53,8 @@ export function buildRoutePath(state: RouteSeoState): string {
       return '/safety';
     case 'faq':
       return '/faq';
+    case 'delete-account':
+      return '/delete-account';
     case 'blog':
       return state.blogArticle ? `/blog/${state.blogArticle.slug}` : '/blog';
     case 'legal':
@@ -77,27 +79,27 @@ function setMetaTag(selector: string, attrName: 'name' | 'property', key: string
 }
 
 export function applySeoMetadata(state: RouteSeoState): void {
-  let title = 'Sathi (सार्थी) — Rent a Verified Boyfriend or Girlfriend | Platonic Hangouts India';
+  let title = 'SathiSarthi — Apni Vibe. Apne Log. | Verified Platonic Hangouts India';
   let description =
-    'Book a friendly, 18+ ID-verified Boyfriend or Girlfriend companion for coffee, movies, shopping & weddings in 100% public places across India. Zero dating drama.';
+    'Book a friendly, 18+ ID-verified companion for coffee, movies, city walks & cultural events in 100% public places across India. Apni Vibe. Apne Log.';
   let noindex = false;
   let extraSchema: Record<string, unknown> | null = null;
 
   if (state.route === 'explore') {
-    title = `Browse Verified Companions in ${state.city} | Sathi`;
+    title = `Browse Verified Companions in ${state.city} | SathiSarthi`;
     description = `Filter 18+ KYC-vetted social companions in ${state.city} by public neighborhood, hourly rate, languages, and verified availability.`;
   } else if (state.route === 'city') {
     const guide = CITY_SEO_GUIDES.find((g) => g.city === state.city) || CITY_SEO_GUIDES[0];
-    title = `${guide.headline} | Sathi`;
+    title = `${guide.headline} | SathiSarthi`;
     description = guide.summary;
   } else if (state.route === 'activity') {
     const act =
       ACTIVITY_SEO_GUIDES.find((a) => a.slug === state.activitySlug) ||
       ACTIVITY_SEO_GUIDES[0];
-    title = `${act.title} Companions in India | Sathi`;
+    title = `${act.title} Companions in India | SathiSarthi`;
     description = act.description;
   } else if (state.route === 'profile' && state.companion) {
-    title = `${state.companion.name} — ${state.companion.tagline} in ${state.companion.city} | Sathi`;
+    title = `${state.companion.name} — ${state.companion.tagline} in ${state.companion.city} | SathiSarthi`;
     description = state.companion.bio.slice(0, 155);
     if (state.companion.status !== 'approved') {
       noindex = true;
@@ -115,27 +117,27 @@ export function applySeoMetadata(state: RouteSeoState): void {
       };
     }
   } else if (state.route === 'pricing') {
-    title = 'Membership & Pricing Plans (INR) | Sathi';
+    title = 'Membership & Pricing Plans (INR) | SathiSarthi';
     description =
       'Transparent customer and companion membership plans in INR with zero hidden fees and 1-click cancellation.';
   } else if (state.route === 'onboarding') {
-    title = 'Become a Verified Platonic Companion | Sathi';
+    title = 'Become a Verified Platonic Companion | SathiSarthi';
     description =
       'Apply to host strictly platonic heritage walks, cafe conversations, and public cultural experiences across Indian metros.';
   } else if (state.route === 'how-it-works') {
-    title = 'How Sathi Works — Public Venues & Safety Protocol | Sathi';
+    title = 'How SathiSarthi Works — Public Venues & Safety Protocol | SathiSarthi';
     description =
-      'Learn how Sathi enforces 18+ verification, public-only meetups, moderated chat, and transparent bookings.';
+      'Learn how SathiSarthi enforces 18+ verification, public-only meetups, moderated chat, and transparent bookings.';
   } else if (state.route === 'about') {
-    title = 'About Sathi (सार्थी) — India’s Verified Platonic Companionship Platform';
+    title = 'About SathiSarthi — Apni Vibe. Apne Log. | Verified Platonic Companionship';
     description =
-      'Why Sathi built a strictly platonic, 18+ KYC-verified Boyfriend & Girlfriend social hangout platform for public cafés, movies, malls & events across India.';
+      'Why SathiSarthi built a strictly platonic, 18+ KYC-verified social companionship platform for public cafés, movies, malls & events across India.';
   } else if (state.route === 'venues') {
-    title = 'Safe Public Venues Directory Across India | Sathi';
+    title = 'Safe Public Venues Directory Across India | SathiSarthi';
     description =
       'Browse vetted cafés, bookstores, cinemas, bazaars, and reception hubs across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune & Ahmedabad.';
   } else if (state.route === 'safety-support' || state.route === 'faq') {
-    title = 'Safety Center, FAQs & Grievance Redressal | Sathi';
+    title = 'Safety Center, FAQs & Grievance Redressal | SathiSarthi';
     description =
       'Read answers on verification, cancellation refunds, public venue rules, and contact our IT Rules / DPDP Grievance Officer.';
     extraSchema = {
@@ -147,25 +149,29 @@ export function applySeoMetadata(state: RouteSeoState): void {
         acceptedAnswer: { '@type': 'Answer', text: f.a },
       })),
     };
+  } else if (state.route === 'delete-account') {
+    title = 'Account & Data Deletion (DPDP Act 2023) | SathiSarthi';
+    description =
+      'Submit a permanent account and personal data deletion request for SathiSarthi under India DPDP Act 2023 & Google Play Data Safety.';
   } else if (state.route === 'blog') {
     if (state.blogArticle) {
-      title = `${state.blogArticle.title} | Sathi Journal`;
+      title = `${state.blogArticle.title} | SathiSarthi Journal`;
       description = state.blogArticle.summary;
       extraSchema = {
         '@context': 'https://schema.org',
         '@type': 'Article',
         headline: state.blogArticle.title,
         description: state.blogArticle.summary,
-        author: { '@type': 'Organization', name: 'Sathi Editorial & Trust Team' },
+        author: { '@type': 'Organization', name: 'SathiSarthi Editorial & Trust Team' },
       };
     } else {
-      title = 'Sathi Journal — City Guides, Safety & Urban Community | Sathi';
+      title = 'SathiSarthi Journal — City Guides, Safety & Urban Community | SathiSarthi';
       description =
         'Guides on platonic social companionship, public-venue safety checklists, and DPDP privacy practices in India.';
     }
   } else if (state.route === 'legal') {
     const doc = LEGAL_DOCUMENTS[state.legalKey || 'privacy'];
-    title = `${doc.title} | Sathi`;
+    title = `${doc.title} | SathiSarthi`;
     description = `${doc.title} updated ${doc.updated}. Transparent policies for India's strictly platonic companionship marketplace.`;
   } else if (
     state.route === 'operations' ||
@@ -173,7 +179,7 @@ export function applySeoMetadata(state: RouteSeoState): void {
     state.route === 'admin' ||
     state.route === 'review'
   ) {
-    title = `${state.route === 'admin' ? 'Admin & Moderation Center' : 'Account & Meetup Hub'} | Sathi`;
+    title = `${state.route === 'admin' ? 'Admin & Moderation Center' : 'Account & Meetup Hub'} | SathiSarthi`;
     noindex = true;
   }
 
@@ -190,8 +196,28 @@ export function applySeoMetadata(state: RouteSeoState): void {
     noindex ? 'noindex, nofollow' : 'index, follow'
   );
 
-  const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
+  const origin = window.location.origin;
+  const ogImageUrl = `${origin}/og-image.jpg`;
+  const canonicalUrl = `${origin}${window.location.pathname}`;
   setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+  setMetaTag('meta[property="og:image"]', 'property', 'og:image', ogImageUrl);
+  setMetaTag('meta[property="og:image:secure_url"]', 'property', 'og:image:secure_url', ogImageUrl);
+  setMetaTag('meta[property="og:image:type"]', 'property', 'og:image:type', 'image/jpeg');
+  setMetaTag('meta[property="og:image:width"]', 'property', 'og:image:width', '1200');
+  setMetaTag('meta[property="og:image:height"]', 'property', 'og:image:height', '630');
+  setMetaTag(
+    'meta[property="og:image:alt"]',
+    'property',
+    'og:image:alt',
+    'Sathi (सार्थी) — Strictly Platonic Verified Social Companionship Marketplace India'
+  );
+  setMetaTag('meta[name="twitter:image"]', 'name', 'twitter:image', ogImageUrl);
+  setMetaTag(
+    'meta[name="twitter:image:alt"]',
+    'name',
+    'twitter:image:alt',
+    'Sathi (सार्थी) — Strictly Platonic Verified Social Companionship Marketplace India'
+  );
 
   let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonicalLink) {
@@ -205,10 +231,11 @@ export function applySeoMetadata(state: RouteSeoState): void {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'Sathi (सार्थी)',
-    logo: `${window.location.origin}/pwa-512x512.png`,
+    logo: `${origin}/pwa-512x512.png`,
+    image: ogImageUrl,
     description:
       'Strictly platonic, public-venue-only social companionship marketplace in India.',
-    url: window.location.origin,
+    url: origin,
     areaServed: 'IN',
   };
 

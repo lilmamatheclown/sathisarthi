@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SathiSarthi</string>
+    <string name="title_activity_main">SathiSarthi</string>
+    <string name="package_name">com.sathisarthi.app</string>
+    <string name="custom_url_scheme">com.sathisarthi.app</string>
+</resources>

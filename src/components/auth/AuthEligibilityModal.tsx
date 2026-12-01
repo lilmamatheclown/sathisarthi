@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { sathiApi, setAuthToken } from '../../api/client';
 import { AUTH_HERO_URL, CITY_HUBS } from '../../data/sathiData';
 import {
@@ -7,7 +7,8 @@ import {
   hasSupabaseClient,
   normalizeIndianPhone,
 } from '../../lib/supabase';
-import { CityHub, UserSession } from '../../types/sathi';
+import { CityHub, UserGender, UserSession } from '../../types/sathi';
+import { compressImageFileToDataUrl } from '../../utils/imageUpload';
 import { Icon } from '../common/Icon';
 import { BrandLogo } from '../common/BrandLogo';
 import { SafeImage } from '../common/SafeImage';
@@ -21,7 +22,6 @@ interface AuthEligibilityModalProps {
   onClose: () => void;
   onSessionChange: (session: UserSession, message: string) => void;
   onSignedOut: () => void;
-  onOpenAdmin: () => void;
 }
 
 export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
@@ -33,21 +33,30 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
   onClose,
   onSessionChange,
   onSignedOut,
-  onOpenAdmin,
 }) => {
   const [authTab, setAuthTab] = useState<'signup' | 'login'>('signup');
-  const [authMethod, setAuthMethod] = useState<'email' | 'phone'>('email');
-  const [phoneFlow, setPhoneFlow] = useState<'otp' | 'password'>(
-    hasSupabaseClient() ? 'otp' : 'password'
-  );
+  const [authMethod, setAuthMethod] = useState<'email' | 'phone' | 'anonymous'>('email');
+  const [phoneFlow, setPhoneFlow] = useState<'otp' | 'password'>('password');
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
+  const [otpCooldown, setOtpCooldown] = useState(0);
+  const [countryCode, setCountryCode] = useState('+91');
 
   const [displayName, setDisplayName] = useState('');
   const [emailInput, setEmailInput] = useState('');
-  const [phoneInput, setPhoneInput] = useState('+91 98290 44120');
+  const [phoneInput, setPhoneInput] = useState('');
   const [passwordInput, setPasswordInput] = useState('');
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState('');
+  const [signupWhatsappOptIn, setSignupWhatsappOptIn] = useState(true);
   const [city, setCity] = useState<CityHub>(userSession.city || 'Jaipur');
+  const [gender, setGender] = useState<UserGender>('');
+  const [ageInput, setAgeInput] = useState<string>('');
+  const [avatarDraft, setAvatarDraft] = useState<string>('');
+  const [addressInput, setAddressInput] = useState<string>('');
+  const [neighborhoodInput, setNeighborhoodInput] = useState<string>('');
+  const [pincodeInput, setPincodeInput] = useState<string>('');
+  const [bioInput, setBioInput] = useState<string>('');
+  const [showExtendedProfile, setShowExtendedProfile] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(true);
   const [platonicConfirmed, setPlatonicConfirmed] = useState(true);
   const [waOptInDraft, setWaOptInDraft] = useState(whatsappOptIn);
@@ -58,7 +67,23 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
   const [infoMsg, setInfoMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const t = setTimeout(() => setOtpCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => clearTimeout(t);
+  }, [otpCooldown]);
+
   if (!open) return null;
+
+  const formatPhoneE164 = (raw: string): string => {
+    const cleaned = raw.trim().replace(/[\s\-().]/g, '');
+    if (!cleaned) return '';
+    if (cleaned.startsWith('+')) return cleaned;
+    const digits = cleaned.replace(/\D/g, '');
+    if (!digits) return '';
+    if (countryCode === '+91') return normalizeIndianPhone(digits);
+    return `${countryCode}${digits}`;
+  };
 
   const validateEligibility = () => {
     if (!ageConfirmed || !platonicConfirmed) {
@@ -83,9 +108,9 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
       setErrorMsg('Supabase SMS OTP is not configured yet. Use Phone + Password below.');
       return;
     }
-    const e164 = normalizeIndianPhone(phoneInput);
+    const e164 = formatPhoneE164(phoneInput);
     if (e164.length < 10) {
-      setErrorMsg('Please enter a valid 10-digit Indian mobile number (+91).');
+      setErrorMsg('Please enter a valid mobile number with country code.');
       return;
     }
 
@@ -103,6 +128,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
       });
       if (error) throw error;
       setOtpSent(true);
+      setOtpCooldown(30);
       setInfoMsg(`6-digit OTP sent to ${e164}. Enter it below to verify.`);
     } catch (err) {
       setErrorMsg(
@@ -166,59 +192,78 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
     resetMessages();
     const sb = await ensureSupabaseClient();
 
+    const parsedAge = ageInput.trim() ? Number(ageInput.trim()) : undefined;
+    if (parsedAge !== undefined && (!Number.isInteger(parsedAge) || parsedAge < 18 || parsedAge > 99)) {
+      setErrorMsg('Age must be between 18 and 99 years.');
+      return;
+    }
+
     try {
+      if (authMethod === 'anonymous') {
+        const res = await sathiApi.registerAnonymous({
+          name: displayName.trim() || undefined,
+          city,
+          gender: gender || undefined,
+          age: parsedAge,
+          ageConfirmed: true,
+          platonicConfirmed: true,
+        });
+        if (res.session.token) setAuthToken(res.session.token);
+        onSessionChange(
+          res.session,
+          `Welcome ${res.session.name}! Anonymous 18+ visitor session saved.`
+        );
+        onClose();
+        return;
+      }
+
       if (authTab === 'signup') {
+        if (passwordInput !== confirmPasswordInput) {
+          setErrorMsg('Passwords do not match. Please re-enter matching passwords.');
+          setLoading(false);
+          return;
+        }
         if (authMethod === 'email') {
-          if (sb) {
-            const { data, error } = await sb.auth.signUp({
-              email: emailInput.trim(),
-              password: passwordInput,
-              options: {
-                emailRedirectTo: window.location.origin,
-                data: {
-                  display_name: displayName.trim(),
-                  city,
-                  phone: normalizeIndianPhone(phoneInput),
-                },
-              },
-            });
-            if (error) throw error;
-            if (data.session?.access_token) {
-              const res = await sathiApi.exchangeSupabaseSession({
-                accessToken: data.session.access_token,
-                displayName: displayName.trim(),
-                city,
-              });
-              if (res.session.token) setAuthToken(res.session.token);
-              onSessionChange(res.session, `Welcome ${res.session.name}! 18+ account created.`);
-              onClose();
-            } else {
-              setInfoMsg(
-                `Verification link sent to ${emailInput.trim()}. Please confirm your email, then sign in.`
-              );
-            }
-          } else {
-            const res = await sathiApi.register({
-              name: displayName.trim(),
-              email: emailInput.trim(),
-              phone: phoneInput.trim(),
-              password: passwordInput,
-              city,
-              ageConfirmed: true,
-              platonicConfirmed: true,
-            });
-            if (res.session.token) setAuthToken(res.session.token);
-            onSessionChange(res.session, `Welcome ${res.session.name}! 18+ account created.`);
-            onClose();
-          }
-        } else {
-          // Phone + Password registration
+          const normalizedPhone = phoneInput.trim() ? formatPhoneE164(phoneInput) : undefined;
           const res = await sathiApi.register({
             name: displayName.trim(),
-            phone: normalizeIndianPhone(phoneInput),
+            email: emailInput.trim(),
+            phone: normalizedPhone,
+            password: passwordInput,
+            city,
+            gender: gender || undefined,
+            age: parsedAge,
+            avatar: avatarDraft || undefined,
+            address: addressInput.trim() || undefined,
+            neighborhood: neighborhoodInput.trim() || undefined,
+            pincode: pincodeInput.trim() || undefined,
+            bio: bioInput.trim() || undefined,
+            whatsappOptIn: Boolean(normalizedPhone && signupWhatsappOptIn),
+            whatsappNumber: normalizedPhone,
+            ageConfirmed: true,
+            platonicConfirmed: true,
+          });
+          if (res.session.token) setAuthToken(res.session.token);
+          onSessionChange(res.session, `Welcome ${res.session.name}! 18+ account created.`);
+          onClose();
+        } else {
+          // Instant $0 Phone + Password registration (persisted directly to database)
+          const normalizedPhone = formatPhoneE164(phoneInput);
+          const res = await sathiApi.register({
+            name: displayName.trim(),
+            phone: normalizedPhone,
             email: emailInput.trim() || undefined,
             password: passwordInput,
             city,
+            gender: gender || undefined,
+            age: parsedAge,
+            avatar: avatarDraft || undefined,
+            address: addressInput.trim() || undefined,
+            neighborhood: neighborhoodInput.trim() || undefined,
+            pincode: pincodeInput.trim() || undefined,
+            bio: bioInput.trim() || undefined,
+            whatsappOptIn: signupWhatsappOptIn,
+            whatsappNumber: normalizedPhone,
             ageConfirmed: true,
             platonicConfirmed: true,
           });
@@ -227,39 +272,34 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
           onClose();
         }
       } else {
-        // Sign In
-        if (authMethod === 'email' && sb) {
-          const { data, error } = await sb.auth.signInWithPassword({
-            email: emailInput.trim(),
-            password: passwordInput,
-          });
-          if (!error && data.session?.access_token) {
-            const res = await sathiApi.exchangeSupabaseSession({
-              accessToken: data.session.access_token,
-            });
-            if (res.session.token) setAuthToken(res.session.token);
-            onSessionChange(res.session, `Signed in as ${res.session.name}.`);
-            onClose();
-            return;
-          }
-          // Fallback to backend users table login (e.g. locally-created or migrated account)
-          try {
-            const res = await sathiApi.login(emailInput.trim(), passwordInput);
-            if (res.session.token) setAuthToken(res.session.token);
-            onSessionChange(res.session, `Signed in as ${res.session.name}.`);
-            onClose();
-            return;
-          } catch {
-            throw error || new Error('Invalid email or password.');
-          }
-        }
-
+        // Sign In (backend users table first, plus Supabase password sync fallback)
         const identifier =
-          authMethod === 'phone' ? normalizeIndianPhone(phoneInput) : emailInput.trim();
-        const res = await sathiApi.login(identifier, passwordInput);
-        if (res.session.token) setAuthToken(res.session.token);
-        onSessionChange(res.session, `Signed in as ${res.session.name}.`);
-        onClose();
+          authMethod === 'phone' ? formatPhoneE164(phoneInput) : emailInput.trim();
+
+        try {
+          const res = await sathiApi.login(identifier, passwordInput);
+          if (res.session.token) setAuthToken(res.session.token);
+          onSessionChange(res.session, `Signed in as ${res.session.name}.`);
+          onClose();
+          return;
+        } catch (localErr) {
+          if (authMethod === 'email' && sb) {
+            const { data, error } = await sb.auth.signInWithPassword({
+              email: emailInput.trim(),
+              password: passwordInput,
+            });
+            if (!error && data.session?.access_token) {
+              const res = await sathiApi.exchangeSupabaseSession({
+                accessToken: data.session.access_token,
+              });
+              if (res.session.token) setAuthToken(res.session.token);
+              onSessionChange(res.session, `Signed in as ${res.session.name}.`);
+              onClose();
+              return;
+            }
+          }
+          throw localErr;
+        }
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Authentication failed.');
@@ -310,7 +350,14 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <BrandLogo size="sm" />
-              <span className="font-extrabold text-primary-ink text-lg">Sathi</span>
+              <div>
+                <span className="font-extrabold text-primary-ink text-lg block leading-none">
+                  SathiSarthi
+                </span>
+                <span className="text-[10px] font-bold text-tertiary-ink tracking-wide">
+                  Apni Vibe. Apne Log.
+                </span>
+              </div>
             </div>
             <h2 className="text-lg font-extrabold text-on-surface leading-snug">
               18+ Verified Platonic Community
@@ -352,16 +399,6 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                 Demo Companion
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenAdmin();
-              }}
-              className="w-full px-3 py-2 rounded-xl bg-tertiary-fixed/55 text-on-tertiary-fixed text-[11px] font-bold hover:bg-tertiary-fixed"
-            >
-              Open Admin & Moderation Login →
-            </button>
           </div>
         </div>
 
@@ -386,6 +423,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                 type="button"
                 onClick={() => {
                   setAuthTab('login');
+                  if (authMethod === 'anonymous') setAuthMethod('email');
                   setOtpSent(false);
                   resetMessages();
                 }}
@@ -406,8 +444,8 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
             </button>
           </div>
 
-          {/* Email vs Phone Selector */}
-          <div className="grid grid-cols-2 gap-2">
+          {/* Email vs Phone vs Anonymous Visitor Selector */}
+          <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => {
@@ -415,7 +453,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                 setOtpSent(false);
                 resetMessages();
               }}
-              className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+              className={`py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                 authMethod === 'email'
                   ? 'border-primary bg-primary/10 text-primary-ink'
                   : 'border-outline-variant/50 bg-surface-container-low text-on-surface-variant'
@@ -431,7 +469,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                 setOtpSent(false);
                 resetMessages();
               }}
-              className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+              className={`py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                 authMethod === 'phone'
                   ? 'border-primary bg-primary/10 text-primary-ink'
                   : 'border-outline-variant/50 bg-surface-container-low text-on-surface-variant'
@@ -439,6 +477,23 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
             >
               <Icon name="smartphone" className="text-[16px]" />
               Phone (+91)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthTab('signup');
+                setAuthMethod('anonymous');
+                setOtpSent(false);
+                resetMessages();
+              }}
+              className={`py-2 px-2.5 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                authMethod === 'anonymous'
+                  ? 'border-tertiary bg-tertiary/10 text-tertiary'
+                  : 'border-outline-variant/50 bg-surface-container-low text-on-surface-variant'
+              }`}
+            >
+              <Icon name="visibility_off" className="text-[16px]" />
+              Visitor
             </button>
           </div>
 
@@ -450,7 +505,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                     Active: {userSession.name} ({userSession.role})
                   </div>
                   <div className="text-[11px] text-on-surface-variant">
-                    {userSession.email || userSession.phone}
+                    {userSession.email || userSession.phone || 'Anonymous Visitor Session'}
                   </div>
                 </div>
                 <button
@@ -509,41 +564,191 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
           )}
 
           <form onSubmit={handleSubmit} className="space-y-3">
-            {authTab === 'signup' && !(authMethod === 'phone' && phoneFlow === 'otp' && otpSent) && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                    Full Name / Alias
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="e.g., Meera K."
-                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
-                  />
+            {(authTab === 'signup' || authMethod === 'anonymous') &&
+              !(authMethod === 'phone' && phoneFlow === 'otp' && otpSent) && (
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                      {authMethod === 'anonymous' ? 'Display Alias (Optional)' : 'Full Name / Alias'}
+                    </label>
+                    <input
+                      type="text"
+                      required={authMethod !== 'anonymous'}
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder={authMethod === 'anonymous' ? 'Leave blank for Guest #' : 'e.g., Meera K.'}
+                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                      City Hub
+                    </label>
+                    <select
+                      value={city}
+                      onChange={(e) => setCity(e.target.value as CityHub)}
+                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
+                    >
+                      {CITY_HUBS.map((h) => (
+                        <option key={h.id} value={h.id}>
+                          {h.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                    City Hub
-                  </label>
-                  <select
-                    value={city}
-                    onChange={(e) => setCity(e.target.value as CityHub)}
-                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
-                  >
-                    {CITY_HUBS.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.label}
-                      </option>
-                    ))}
-                  </select>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                      Gender
+                    </label>
+                    <select
+                      value={gender}
+                      onChange={(e) => setGender(e.target.value as UserGender)}
+                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
+                    >
+                      <option value="">Select (Optional)</option>
+                      <option value="Woman">Woman</option>
+                      <option value="Man">Man</option>
+                      <option value="Non-binary">Non-binary</option>
+                      <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                      Age (18+)
+                    </label>
+                    <input
+                      type="number"
+                      min={18}
+                      max={99}
+                      value={ageInput}
+                      onChange={(e) => setAgeInput(e.target.value)}
+                      placeholder="e.g., 25"
+                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold tabular-nums"
+                    />
+                  </div>
                 </div>
+
+                {authMethod !== 'anonymous' && (
+                  <div className="pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setShowExtendedProfile((v) => !v)}
+                      className="text-[11px] font-bold text-primary-ink hover:underline flex items-center gap-1"
+                    >
+                      <Icon
+                        name={showExtendedProfile ? 'expand_less' : 'add_a_photo'}
+                        className="text-[15px]"
+                      />
+                      {showExtendedProfile
+                        ? 'Hide Profile Photo, Address & Bio'
+                        : 'Add Profile Photo, Locality / Address & Bio (Optional)'}
+                    </button>
+
+                    {showExtendedProfile && (
+                      <div className="mt-2 p-3 rounded-2xl bg-surface-container-low border border-outline-variant/40 space-y-2.5">
+                        <div className="flex items-center gap-3">
+                          {avatarDraft ? (
+                            <img
+                              src={avatarDraft}
+                              alt="Profile preview"
+                              className="w-12 h-12 rounded-2xl object-cover border border-outline-variant/40 shrink-0"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
+                              <Icon name="person" className="text-[22px]" />
+                            </div>
+                          )}
+                          <div className="flex-1 space-y-1">
+                            <label className="block text-[10px] font-extrabold uppercase text-on-surface-variant">
+                              Profile Photo (Upload or URL)
+                            </label>
+                            <div className="flex flex-wrap gap-2">
+                              <label className="px-2.5 py-1.5 rounded-xl bg-primary/10 text-primary-ink text-[11px] font-bold cursor-pointer hover:bg-primary/20">
+                                Choose Photo
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={async (e) => {
+                                    const file = e.target.files?.[0];
+                                    if (!file) return;
+                                    try {
+                                      const compressed = await compressImageFileToDataUrl(file);
+                                      setAvatarDraft(compressed);
+                                    } catch (err) {
+                                      setErrorMsg(
+                                        err instanceof Error ? err.message : 'Photo upload failed.'
+                                      );
+                                    }
+                                  }}
+                                />
+                              </label>
+                              {avatarDraft && (
+                                <button
+                                  type="button"
+                                  onClick={() => setAvatarDraft('')}
+                                  className="px-2.5 py-1.5 rounded-xl bg-error-container/50 text-on-error-container text-[11px] font-bold"
+                                >
+                                  Remove
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            value={neighborhoodInput}
+                            onChange={(e) => setNeighborhoodInput(e.target.value)}
+                            placeholder="Area / Locality (e.g., C-Scheme, Bandra)"
+                            className="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold"
+                          />
+                          <input
+                            type="text"
+                            value={pincodeInput}
+                            onChange={(e) => setPincodeInput(e.target.value)}
+                            placeholder="PIN Code (e.g., 302001)"
+                            className="rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold tabular-nums"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          value={addressInput}
+                          onChange={(e) => setAddressInput(e.target.value)}
+                          placeholder="Full Address (saved privately in DB, never public)"
+                          className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold"
+                        />
+                        <textarea
+                          rows={2}
+                          value={bioInput}
+                          onChange={(e) => setBioInput(e.target.value)}
+                          placeholder="Short intro about hobbies, coffee spots, or interests..."
+                          className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-1.5 text-xs font-semibold"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
-            {authMethod === 'email' ? (
+            {authMethod === 'anonymous' ? (
+              <div className="p-3.5 rounded-2xl bg-tertiary-fixed/30 border border-tertiary/20 text-xs space-y-1.5">
+                <div className="font-extrabold text-on-surface flex items-center gap-1.5">
+                  <Icon name="shield" className="text-[16px] text-tertiary" />
+                  Anonymous &amp; Instant 18+ Visitor Account (Zero Cost)
+                </div>
+                <p className="text-[11px] text-on-surface-variant leading-relaxed">
+                  No email, phone number, or SMS OTP required. Creates a real saved visitor profile in
+                  our database so you can browse companions, save favourites, book meetups, and message securely.
+                </p>
+              </div>
+            ) : authMethod === 'email' ? (
               <>
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
@@ -562,40 +767,82 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                 {authTab === 'signup' && (
                   <div>
                     <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                      Mobile (+91)
+                      Mobile / WhatsApp (+91) — Optional
                     </label>
                     <input
                       type="tel"
-                      required
                       value={phoneInput}
                       onChange={(e) => setPhoneInput(e.target.value)}
-                      placeholder="+91 98290 44120"
+                      placeholder="Optional (+91 98290 44120)"
                       className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold tabular-nums"
                     />
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                    Password (min 8 chars)
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[11px] font-bold uppercase text-on-surface-variant">
+                      Password (min 6 chars)
+                    </label>
+                    {authTab === 'login' && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!emailInput.trim() || !emailInput.includes('@')) {
+                            setErrorMsg('Enter your registered email address first.');
+                            return;
+                          }
+                          setLoading(true);
+                          resetMessages();
+                          try {
+                            const res = await sathiApi.forgotPassword(emailInput.trim());
+                            setInfoMsg(res.message);
+                          } catch (err) {
+                            setErrorMsg(err instanceof Error ? err.message : 'Unable to request reset.');
+                          } finally {
+                            setLoading(false);
+                          }
+                        }}
+                        className="text-[11px] font-bold text-primary-ink hover:underline"
+                      >
+                        Forgot Password?
+                      </button>
+                    )}
+                  </div>
                   <input
                     type="password"
                     required
-                    minLength={8}
+                    minLength={6}
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
                     placeholder="Enter secure password"
                     className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
                   />
                 </div>
+
+                {authTab === 'signup' && (
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                      Confirm Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={confirmPasswordInput}
+                      onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                      placeholder="Re-enter password"
+                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
+                    />
+                  </div>
+                )}
               </>
             ) : (
               <>
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-[11px] font-bold uppercase text-on-surface-variant">
-                      Mobile Number (+91)
+                      Mobile Number (E.164)
                     </label>
                     {hasSupabaseClient() && (
                       <button
@@ -607,26 +854,66 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                         }}
                         className="text-[11px] font-bold text-primary-ink hover:underline"
                       >
-                        {phoneFlow === 'otp' ? 'Use Phone + Password instead' : 'Use SMS OTP instead'}
+                        {phoneFlow === 'otp' ? 'Use Phone + Password (Free)' : 'Use SMS OTP instead'}
                       </button>
                     )}
                   </div>
-                  <input
-                    type="tel"
-                    required
-                    value={phoneInput}
-                    onChange={(e) => setPhoneInput(e.target.value)}
-                    placeholder="+91 98290 44120"
-                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold tabular-nums"
-                  />
+                  <div className="flex gap-2">
+                    <select
+                      aria-label="Country code"
+                      value={countryCode}
+                      onChange={(e) => setCountryCode(e.target.value)}
+                      className="w-24 rounded-xl border border-outline-variant/50 bg-surface-container-low px-2 py-2 text-xs font-bold tabular-nums"
+                    >
+                      <option value="+91">🇮🇳 +91</option>
+                      <option value="+971">🇦🇪 +971</option>
+                      <option value="+44">🇬🇧 +44</option>
+                      <option value="+1">🇺🇸 +1</option>
+                      <option value="+65">🇸🇬 +65</option>
+                      <option value="+61">🇦🇺 +61</option>
+                    </select>
+                    <input
+                      type="tel"
+                      required
+                      value={phoneInput}
+                      onChange={(e) => setPhoneInput(e.target.value)}
+                      placeholder="98290 44120"
+                      className="flex-1 rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold tabular-nums"
+                    />
+                  </div>
                 </div>
+
+                {authTab === 'signup' && phoneFlow === 'password' && (
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                      Email Address — Optional
+                    </label>
+                    <input
+                      type="email"
+                      value={emailInput}
+                      onChange={(e) => setEmailInput(e.target.value)}
+                      placeholder="Optional for receipts & backup login"
+                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
+                    />
+                  </div>
+                )}
 
                 {phoneFlow === 'otp' ? (
                   otpSent && (
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                        6-Digit SMS OTP Code
-                      </label>
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <label className="block text-[11px] font-bold uppercase text-on-surface-variant">
+                          6-Digit SMS OTP Code
+                        </label>
+                        <button
+                          type="button"
+                          disabled={otpCooldown > 0 || loading}
+                          onClick={handleSendPhoneOtp}
+                          className="text-[11px] font-bold text-primary-ink hover:underline disabled:opacity-50"
+                        >
+                          {otpCooldown > 0 ? `Resend in ${otpCooldown}s` : 'Resend OTP'}
+                        </button>
+                      </div>
                       <input
                         type="text"
                         inputMode="numeric"
@@ -640,22 +927,54 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                     </div>
                   )
                 ) : (
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                      Password (min 8 chars)
-                    </label>
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      value={passwordInput}
-                      onChange={(e) => setPasswordInput(e.target.value)}
-                      placeholder="Enter secure password"
-                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
-                    />
-                  </div>
+                  <>
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                        Password (min 6 chars)
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        minLength={6}
+                        value={passwordInput}
+                        onChange={(e) => setPasswordInput(e.target.value)}
+                        placeholder="Enter secure password"
+                        className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
+                      />
+                    </div>
+                    {authTab === 'signup' && (
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                          Confirm Password
+                        </label>
+                        <input
+                          type="password"
+                          required
+                          minLength={6}
+                          value={confirmPasswordInput}
+                          onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                          placeholder="Re-enter password"
+                          className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
+                        />
+                      </div>
+                    )}
+                  </>
                 )}
               </>
+            )}
+
+            {authTab === 'signup' && authMethod !== 'anonymous' && (
+              <label className="flex items-start gap-2.5 text-[11px] text-on-surface leading-relaxed cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={signupWhatsappOptIn}
+                  onChange={(e) => setSignupWhatsappOptIn(e.target.checked)}
+                  className="mt-0.5 rounded text-tertiary focus:ring-tertiary"
+                />
+                <span>
+                  Receive booking &amp; safety alerts on <strong>WhatsApp</strong> (when mobile provided)
+                </span>
+              </label>
             )}
 
             <div className="space-y-2 pt-1">
@@ -706,13 +1025,15 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
             >
               {loading
                 ? 'Authenticating...'
-                : authMethod === 'phone' && phoneFlow === 'otp'
-                  ? otpSent
-                    ? 'Verify OTP & Continue'
-                    : 'Send 6-Digit SMS OTP'
-                  : authTab === 'signup'
-                    ? 'Create Verified 18+ Account'
-                    : 'Sign In to Sathi'}
+                : authMethod === 'anonymous'
+                  ? 'Continue as Anonymous 18+ Visitor'
+                  : authMethod === 'phone' && phoneFlow === 'otp'
+                    ? otpSent
+                      ? 'Verify OTP & Continue'
+                      : 'Send 6-Digit SMS OTP'
+                    : authTab === 'signup'
+                      ? 'Create Verified 18+ Account'
+                      : 'Sign In to Sathi'}
             </button>
           </form>
 
@@ -731,16 +1052,6 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
               className="px-3 py-1.5 rounded-xl bg-surface-container-low text-[11px] font-bold"
             >
               Demo Companion
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenAdmin();
-              }}
-              className="px-3 py-1.5 rounded-xl bg-tertiary-fixed/50 text-on-tertiary-fixed text-[11px] font-bold"
-            >
-              Admin Login
             </button>
           </div>
         </div>

@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
-import os from 'node:os';
 import path from 'node:path';
 import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 import { INITIAL_SUBSCRIPTION_PLANS } from '../src/data/cmsContent';
@@ -21,21 +20,29 @@ const require = createRequire(import.meta.url);
 let sqliteInstance: DatabaseSyncType | null = null;
 let sqliteUnavailableReason: string | null = null;
 
+export function isProductionRuntime(): boolean {
+  return process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
+}
+
 export function getSqliteDb(): DatabaseSyncType | null {
+  if (isProductionRuntime()) {
+    sqliteUnavailableReason = 'Local SQLite disabled in production/Vercel runtime. Configure Supabase PostgreSQL.';
+    return null;
+  }
   if (sqliteInstance) return sqliteInstance;
   if (sqliteUnavailableReason) return null;
 
   try {
     const sqliteMod = require('node:sqlite') as { DatabaseSync: typeof DatabaseSyncType };
-    const DATA_DIR = process.env.VERCEL
-      ? path.join(os.tmpdir(), 'sathi-data')
-      : path.resolve(process.cwd(), 'data');
+    const explicitPath = process.env.SATHI_SQLITE_PATH?.trim();
+    const targetPath = explicitPath || path.join(path.resolve(process.cwd(), 'data'), 'sathi.db');
+    const targetDir = path.dirname(targetPath);
 
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+    if (explicitPath !== ':memory:' && !fs.existsSync(targetDir)) {
+      fs.mkdirSync(targetDir, { recursive: true });
     }
 
-    const instance = new sqliteMod.DatabaseSync(path.join(DATA_DIR, 'sathi.db'));
+    const instance = new sqliteMod.DatabaseSync(targetPath);
     initSqliteSchema(instance);
     sqliteInstance = instance;
     return sqliteInstance;
@@ -47,6 +54,7 @@ export function getSqliteDb(): DatabaseSyncType | null {
 }
 
 export function isSqliteAvailable(): boolean {
+  if (isProductionRuntime()) return false;
   return Boolean(getSqliteDb());
 }
 
@@ -82,7 +90,7 @@ function initSqliteSchema(instance: DatabaseSyncType): void {
     phone TEXT NOT NULL,
     password_hash TEXT NOT NULL,
     city TEXT NOT NULL DEFAULT 'Jaipur',
-    kyc_status TEXT NOT NULL DEFAULT 'KYC Verified',
+    kyc_status TEXT NOT NULL DEFAULT 'Pending',
     liveness_completed INTEGER NOT NULL DEFAULT 0,
     age_confirmed INTEGER NOT NULL DEFAULT 1,
     platonic_consent INTEGER NOT NULL DEFAULT 1,
@@ -367,18 +375,150 @@ function initSqliteSchema(instance: DatabaseSyncType): void {
   } catch {
     // column already exists
   }
+
+  const alterMigrations = [
+    `ALTER TABLE admin_popups ADD COLUMN promo_code TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE admin_popups ADD COLUMN accent_color TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE admin_popups ADD COLUMN max_width TEXT NOT NULL DEFAULT 'md'`,
+    `ALTER TABLE admin_popups ADD COLUMN show_backdrop INTEGER NOT NULL DEFAULT 1`,
+    `ALTER TABLE subscription_plans ADD COLUMN description TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE subscription_plans ADD COLUMN commission_note TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE subscription_plans ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 100`,
+    `ALTER TABLE users ADD COLUMN gender TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN age INTEGER`,
+    `ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN photos_json TEXT NOT NULL DEFAULT '[]'`,
+    `ALTER TABLE users ADD COLUMN address TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN neighborhood TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN pincode TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN bio TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN profession TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN interests_json TEXT NOT NULL DEFAULT '[]'`,
+    `ALTER TABLE users ADD COLUMN languages_json TEXT NOT NULL DEFAULT '[]'`,
+    `ALTER TABLE users ADD COLUMN looking_for TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN emergency_contact_name TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN emergency_contact_phone TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN legal_name TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN pronouns TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN dob TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN state TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN country TEXT NOT NULL DEFAULT 'India'`,
+    `ALTER TABLE users ADD COLUMN restricted_booking INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE users ADD COLUMN moderation_note TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE users ADD COLUMN phone_verified INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE companions ADD COLUMN admin_created INTEGER NOT NULL DEFAULT 0`,
+    `ALTER TABLE companions ADD COLUMN created_by_admin TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE companions ADD COLUMN claim_token_hash TEXT`,
+    `ALTER TABLE companions ADD COLUMN claimed_at TEXT`,
+    `ALTER TABLE bookings ADD COLUMN plan_key_applied TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE bookings ADD COLUMN rescheduled_from TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE bookings ADD COLUMN cancellation_reason TEXT NOT NULL DEFAULT ''`,
+    `ALTER TABLE bookings ADD COLUMN cancelled_at TEXT`,
+  ];
+  for (const stmt of alterMigrations) {
+    try {
+      instance.exec(stmt);
+    } catch {
+      // column already exists
+    }
+  }
+
+  instance.exec(`
+  CREATE TABLE IF NOT EXISTS payment_orders (
+    order_id TEXT PRIMARY KEY,
+    provider TEXT NOT NULL,
+    booking_id TEXT,
+    user_id TEXT NOT NULL,
+    product_type TEXT NOT NULL DEFAULT 'physical_meetup',
+    plan_key TEXT NOT NULL DEFAULT '',
+    amount_inr INTEGER NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'INR',
+    status TEXT NOT NULL,
+    provider_order_id TEXT NOT NULL DEFAULT '',
+    provider_payment_id TEXT NOT NULL DEFAULT '',
+    upi_ref TEXT NOT NULL DEFAULT '',
+    receipt_url TEXT NOT NULL DEFAULT '',
+    admin_note TEXT NOT NULL DEFAULT '',
+    verified_by TEXT NOT NULL DEFAULT '',
+    verified_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS refund_records (
+    id TEXT PRIMARY KEY,
+    order_id TEXT NOT NULL,
+    booking_id TEXT,
+    user_id TEXT NOT NULL,
+    amount_inr INTEGER NOT NULL,
+    reason TEXT NOT NULL,
+    status TEXT NOT NULL,
+    provider_refund_id TEXT NOT NULL DEFAULT '',
+    processed_by TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS user_reports (
+    id TEXT PRIMARY KEY,
+    reporter_user_id TEXT NOT NULL,
+    target_user_id TEXT,
+    target_companion_id TEXT,
+    target_message_id TEXT,
+    target_type TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    details TEXT NOT NULL DEFAULT '',
+    evidence_url TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'open',
+    resolution_note TEXT NOT NULL DEFAULT '',
+    reviewed_by TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS user_blocks (
+    id TEXT PRIMARY KEY,
+    blocker_user_id TEXT NOT NULL,
+    blocked_user_id TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    UNIQUE (blocker_user_id, blocked_user_id)
+  );
+
+  CREATE TABLE IF NOT EXISTS device_tokens (
+    token TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    platform TEXT NOT NULL,
+    device_label TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS account_deletion_requests (
+    id TEXT PRIMARY KEY,
+    user_id TEXT,
+    identifier TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'pending',
+    requested_at TEXT NOT NULL,
+    processed_at TEXT
+  );
+  `);
 }
 
-export function normalizePhone(raw: string): string {
+export function normalizePhone(raw: string, defaultCountryCode = '+91'): string {
   const cleaned = raw.replace(/[\s\-().]/g, '');
   if (!cleaned) return '';
   if (cleaned.startsWith('+')) return cleaned;
   const digits = cleaned.replace(/\D/g, '');
   if (digits.length === 10 && /^[6-9]/.test(digits)) {
-    return `+91${digits}`;
+    return `${defaultCountryCode}${digits}`;
   }
   if (digits.length === 12 && digits.startsWith('91')) {
     return `+${digits}`;
+  }
+  if (digits.length >= 8 && digits.length <= 15) {
+    return `${defaultCountryCode}${digits}`;
   }
   return cleaned;
 }
@@ -423,7 +563,7 @@ export function seedDatabaseIfEmpty(): void {
       '+91 98*** **412',
       demoPassHash,
       'Jaipur',
-      'KYC Verified',
+      'Pending',
       0,
       'customer-plus',
       4,
@@ -439,8 +579,8 @@ export function seedDatabaseIfEmpty(): void {
       '+91 98*** **811',
       demoPassHash,
       'Jaipur',
-      'KYC Verified',
-      1,
+      'Pending',
+      0,
       'companion-pro',
       200,
       200,

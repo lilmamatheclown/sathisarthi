@@ -11,6 +11,7 @@ import {
   PopupTriggerMode,
   PopupType,
 } from '../../types/sathi';
+import { fileToCompressedDataUrl } from '../../utils/marketplaceConfig';
 import { Icon } from '../common/Icon';
 
 interface AdminPopupsPanelProps {
@@ -29,6 +30,10 @@ const DEFAULT_POPUP_DRAFT: PopupDraft = {
   themeTone: 'terracotta',
   layout: 'center_modal',
   imageUrl: '',
+  promoCode: '',
+  accentColor: '',
+  maxWidth: 'md',
+  showBackdrop: true,
   ctaLabel: 'Explore Companions',
   ctaActionType: 'route',
   ctaTarget: '/companions',
@@ -122,6 +127,10 @@ export const AdminPopupsPanel: React.FC<AdminPopupsPanelProps> = ({
       themeTone: p.themeTone,
       layout: p.layout,
       imageUrl: p.imageUrl,
+      promoCode: p.promoCode || '',
+      accentColor: p.accentColor || '',
+      maxWidth: p.maxWidth || 'md',
+      showBackdrop: p.showBackdrop !== false,
       ctaLabel: p.ctaLabel,
       ctaActionType: p.ctaActionType,
       ctaTarget: p.ctaTarget,
@@ -298,6 +307,7 @@ export const AdminPopupsPanel: React.FC<AdminPopupsPanelProps> = ({
               >
                 <option value="route">Navigate App Route</option>
                 <option value="open_auth">Open Auth / KYC Modal</option>
+                <option value="whatsapp">Launch WhatsApp Chat</option>
                 <option value="external_url">Open External URL</option>
                 <option value="dismiss">Dismiss Only</option>
               </select>
@@ -392,6 +402,7 @@ export const AdminPopupsPanel: React.FC<AdminPopupsPanelProps> = ({
               >
                 <option value="immediate">Immediate</option>
                 <option value="delay">Time Delay</option>
+                <option value="scroll_50">Scroll 50%</option>
                 <option value="exit_intent">Exit Intent</option>
               </select>
             </div>
@@ -416,22 +427,75 @@ export const AdminPopupsPanel: React.FC<AdminPopupsPanelProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div>
-              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                Image URL (Optional)
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant">
+                  Image URL / Upload
+                </label>
+                <label className="text-[10px] font-extrabold text-primary-ink cursor-pointer hover:underline">
+                  Upload
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const dataUrl = await fileToCompressedDataUrl(file, 720);
+                        setDraft((prev) => ({ ...prev, imageUrl: dataUrl }));
+                        onToast('Popup banner image uploaded.', 'teal');
+                      } catch (err) {
+                        onToast(err instanceof Error ? err.message : 'Unable to upload image.', 'terracotta');
+                      }
+                    }}
+                  />
+                </label>
+              </div>
               <input
-                type="url"
+                type="text"
                 value={draft.imageUrl}
                 onChange={(e) => setDraft({ ...draft, imageUrl: e.target.value })}
-                placeholder="https://..."
+                placeholder="https://... or upload"
                 className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
               />
             </div>
             <div>
               <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                Delay Secs / Priority
+                Promo Code / Accent Hex
               </label>
               <div className="grid grid-cols-2 gap-1.5">
+                <input
+                  type="text"
+                  value={draft.promoCode || ''}
+                  onChange={(e) => setDraft({ ...draft, promoCode: e.target.value })}
+                  placeholder="SATHI100"
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-2.5 py-2 text-xs font-semibold uppercase"
+                />
+                <input
+                  type="text"
+                  value={draft.accentColor || ''}
+                  onChange={(e) => setDraft({ ...draft, accentColor: e.target.value })}
+                  placeholder="#a83223"
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-2.5 py-2 text-xs font-semibold"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                Max Width / Delay / Prio
+              </label>
+              <div className="grid grid-cols-3 gap-1">
+                <select
+                  value={draft.maxWidth || 'md'}
+                  onChange={(e) =>
+                    setDraft({ ...draft, maxWidth: e.target.value as 'sm' | 'md' | 'lg' })
+                  }
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-1.5 py-2 text-xs font-semibold"
+                >
+                  <option value="sm">SM</option>
+                  <option value="md">MD</option>
+                  <option value="lg">LG</option>
+                </select>
                 <input
                   type="number"
                   min={0}
@@ -439,7 +503,7 @@ export const AdminPopupsPanel: React.FC<AdminPopupsPanelProps> = ({
                   title="Delay seconds"
                   value={draft.delaySeconds}
                   onChange={(e) => setDraft({ ...draft, delaySeconds: Number(e.target.value) })}
-                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-2.5 py-2 text-xs font-semibold tabular-nums"
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-2 py-2 text-xs font-semibold tabular-nums"
                 />
                 <input
                   type="number"
@@ -448,30 +512,40 @@ export const AdminPopupsPanel: React.FC<AdminPopupsPanelProps> = ({
                   title="Priority (higher shows first)"
                   value={draft.priority}
                   onChange={(e) => setDraft({ ...draft, priority: Number(e.target.value) })}
-                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-2.5 py-2 text-xs font-semibold tabular-nums"
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-2 py-2 text-xs font-semibold tabular-nums"
                 />
               </div>
             </div>
-            <div className="flex flex-col justify-end gap-1.5 pb-1 text-xs">
-              <label className="flex items-center gap-2 font-bold cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={draft.isActive}
-                  onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })}
-                  className="rounded text-tertiary"
-                />
-                Live / Active
-              </label>
-              <label className="flex items-center gap-2 font-semibold cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={draft.dismissible}
-                  onChange={(e) => setDraft({ ...draft, dismissible: e.target.checked })}
-                  className="rounded text-primary"
-                />
-                User Dismissible
-              </label>
-            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-4 pt-1 text-xs">
+            <label className="flex items-center gap-2 font-bold cursor-pointer">
+              <input
+                type="checkbox"
+                checked={draft.isActive}
+                onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })}
+                className="rounded text-tertiary"
+              />
+              Live / Active
+            </label>
+            <label className="flex items-center gap-2 font-semibold cursor-pointer">
+              <input
+                type="checkbox"
+                checked={draft.dismissible}
+                onChange={(e) => setDraft({ ...draft, dismissible: e.target.checked })}
+                className="rounded text-primary"
+              />
+              User Dismissible
+            </label>
+            <label className="flex items-center gap-2 font-semibold cursor-pointer">
+              <input
+                type="checkbox"
+                checked={draft.showBackdrop !== false}
+                onChange={(e) => setDraft({ ...draft, showBackdrop: e.target.checked })}
+                className="rounded text-primary"
+              />
+              Dim Modal Backdrop
+            </label>
           </div>
 
           <button
@@ -503,6 +577,11 @@ export const AdminPopupsPanel: React.FC<AdminPopupsPanelProps> = ({
             <p className="text-xs text-on-surface-variant">
               {draft.body || 'Your announcement, promotional offer, or safety bulletin appears here.'}
             </p>
+            {draft.promoCode && (
+              <span className="inline-block px-2.5 py-1 rounded-lg border border-dashed border-primary/60 bg-primary-fixed/30 text-[11px] font-extrabold text-primary-ink">
+                Code: {draft.promoCode}
+              </span>
+            )}
             <div className="flex gap-2 pt-1">
               <span className="px-3 py-1.5 rounded-lg bg-primary text-white text-[11px] font-bold">
                 {draft.ctaLabel || 'Explore'}

@@ -7,7 +7,7 @@ import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 
 interface SafetyAndSupportHubProps {
-  mode: 'how-it-works' | 'safety-support' | 'faq';
+  mode: 'how-it-works' | 'safety-support' | 'faq' | 'delete-account';
   onNavigate: (route: AppRoute, opsTab?: OperationsSubTab) => void;
   onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
 }
@@ -23,6 +23,13 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
   const [ticketDescription, setTicketDescription] = useState('');
   const [submittedTicketId, setSubmittedTicketId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  // Public DPDP Account Deletion Request state (/delete-account for Play Store compliance)
+  const [deleteEmail, setDeleteEmail] = useState('');
+  const [deletePhone, setDeletePhone] = useState('');
+  const [deleteReason, setDeleteReason] = useState('');
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [deleteRequestId, setDeleteRequestId] = useState<string | null>(null);
 
   const filteredFaqs = useMemo(() => {
     const q = faqQuery.trim().toLowerCase();
@@ -85,6 +92,117 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
           Open Live Meetup Hub
         </button>
       </div>
+
+      {/* Public Account Deletion Flow (/delete-account — Play Store & DPDP Compliance) */}
+      {mode === 'delete-account' && (
+        <section className="bg-surface-container-lowest rounded-3xl border border-error/30 p-6 md:p-8 shadow-xs space-y-5">
+          <div className="space-y-1.5">
+            <span className="text-xs font-extrabold uppercase tracking-wider text-error-ink">
+              DPDP Act 2023 · Google Play Data Deletion Portal
+            </span>
+            <h1 className="font-display text-2xl md:text-3xl font-extrabold text-on-surface">
+              Request SathiSarthi Account &amp; Data Deletion
+            </h1>
+            <p className="text-xs md:text-sm text-on-surface-variant max-w-2xl leading-relaxed">
+              Signed-in members can erase their account immediately inside{' '}
+              <button
+                type="button"
+                onClick={() => onNavigate('operations', 'profile')}
+                className="font-bold text-primary-ink underline"
+              >
+                My Profile &amp; Pics
+              </button>
+              . If you cannot sign in or uninstalled the app, submit a deletion request below using your registered email or +91 phone number.
+            </p>
+          </div>
+
+          {deleteRequestId ? (
+            <div className="p-4 rounded-2xl bg-tertiary-fixed/50 border border-tertiary/30 text-xs font-bold text-on-tertiary-fixed space-y-1">
+              <div className="flex items-center gap-1.5">
+                <Icon name="check_circle" filled className="text-[16px]" />
+                Deletion Request Recorded ({deleteRequestId})
+              </div>
+              <p className="font-medium">
+                Our Data Protection Officer (grievance@sathisarthi.in) will verify ownership and purge personal profile photos, addresses, and credentials within 7 business days. Financial escrow ledgers required under statutory tax rules are anonymized.
+              </p>
+            </div>
+          ) : (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!deleteEmail.trim() && !deletePhone.trim()) {
+                  onToast('Provide your registered email address or phone number.', 'terracotta');
+                  return;
+                }
+                setDeleteSubmitting(true);
+                try {
+                  const res = await sathiApi.submitPublicDeletionRequest({
+                    email: deleteEmail.trim() || undefined,
+                    phone: deletePhone.trim() || undefined,
+                    reason: deleteReason.trim() || undefined,
+                  });
+                  setDeleteRequestId(res.requestId);
+                  onToast('Account deletion request submitted to Data Protection Desk.', 'teal');
+                } catch (err) {
+                  onToast(
+                    err instanceof Error ? err.message : 'Unable to submit deletion request.',
+                    'terracotta'
+                  );
+                } finally {
+                  setDeleteSubmitting(false);
+                }
+              }}
+              className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs max-w-3xl"
+            >
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                  Registered Email
+                </label>
+                <input
+                  type="email"
+                  value={deleteEmail}
+                  onChange={(e) => setDeleteEmail(e.target.value)}
+                  placeholder="you@example.in"
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 font-semibold"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                  Registered Phone (+91 / E.164)
+                </label>
+                <input
+                  type="tel"
+                  value={deletePhone}
+                  onChange={(e) => setDeletePhone(e.target.value)}
+                  placeholder="+91 98290 44120"
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 font-semibold tabular-nums"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                  Reason / Notes (Optional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={deleteReason}
+                  onChange={(e) => setDeleteReason(e.target.value)}
+                  placeholder="Optional reason or confirmation notes..."
+                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 font-semibold"
+                />
+              </div>
+              <div className="md:col-span-2">
+                <button
+                  type="submit"
+                  disabled={deleteSubmitting}
+                  className="px-6 py-3 rounded-xl bg-error text-white text-xs font-extrabold hover:opacity-95 disabled:opacity-50"
+                >
+                  {deleteSubmitting ? 'Submitting Request...' : 'Submit Permanent Deletion Request'}
+                </button>
+              </div>
+            </form>
+          )}
+        </section>
+      )}
 
       {/* How It Works Walkthrough (shown prominently in how-it-works or top section) */}
       {mode === 'how-it-works' && (

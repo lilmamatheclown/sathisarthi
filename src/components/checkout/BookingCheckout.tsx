@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BookingDraft, PaymentConfig } from '../../types/sathi';
+import { compressImageFileToDataUrl } from '../../utils/imageUpload';
 import { buildUpiPaymentUri, DEFAULT_PAYMENT_CONFIG } from '../../utils/marketplaceConfig';
 import { Icon } from '../common/Icon';
 import { QrCodeSvg } from '../common/QrCodeSvg';
@@ -9,7 +10,12 @@ interface BookingCheckoutProps {
   draft: BookingDraft;
   paymentConfig?: PaymentConfig;
   onBackToProfile: () => void;
-  onCompleteEscrow: (draft: BookingDraft, paymentMethodLabel: string) => Promise<void> | void;
+  onCompleteEscrow: (
+    draft: BookingDraft,
+    paymentMethodLabel: string,
+    paymentProofRef?: string,
+    receiptUrl?: string
+  ) => Promise<void> | void;
 }
 
 export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
@@ -20,7 +26,11 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
 }) => {
   const showUpiOrQrTab = paymentConfig.upiEnabled || paymentConfig.qrEnabled;
   const availableTabs = useMemo(() => {
-    const tabs: { id: 'upi' | 'card' | 'netbanking'; label: string; icon: string }[] = [];
+    const tabs: {
+      id: 'upi' | 'card' | 'netbanking' | 'bank_transfer' | 'pay_at_venue';
+      label: string;
+      icon: string;
+    }[] = [];
     if (showUpiOrQrTab) {
       tabs.push({
         id: 'upi',
@@ -39,6 +49,12 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
     if (paymentConfig.netbankingEnabled) {
       tabs.push({ id: 'netbanking', label: 'NetBanking', icon: 'account_balance' });
     }
+    if (paymentConfig.bankTransferEnabled) {
+      tabs.push({ id: 'bank_transfer', label: 'NEFT / Bank', icon: 'account_balance_wallet' });
+    }
+    if (paymentConfig.payAtVenueEnabled) {
+      tabs.push({ id: 'pay_at_venue', label: 'Pay at Venue', icon: 'storefront' });
+    }
     if (tabs.length === 0) {
       tabs.push({ id: 'upi', label: 'UPI / QR', icon: 'qr_code_2' });
     }
@@ -49,14 +65,18 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
     paymentConfig.upiEnabled,
     paymentConfig.cardEnabled,
     paymentConfig.netbankingEnabled,
+    paymentConfig.bankTransferEnabled,
+    paymentConfig.payAtVenueEnabled,
   ]);
 
-  const [paymentTab, setPaymentTab] = useState<'upi' | 'card' | 'netbanking'>(
-    availableTabs[0]?.id || 'upi'
-  );
+  const [paymentTab, setPaymentTab] = useState<
+    'upi' | 'card' | 'netbanking' | 'bank_transfer' | 'pay_at_venue'
+  >(availableTabs[0]?.id || 'upi');
   const [upiId, setUpiId] = useState('aarav.s@okicici');
   const [upiVerified, setUpiVerified] = useState(false);
   const [utrReference, setUtrReference] = useState('');
+  const [receiptUrl, setReceiptUrl] = useState('');
+  const [uploadingReceipt, setUploadingReceipt] = useState(false);
   const [vpaCopied, setVpaCopied] = useState(false);
   const [cardLast4, setCardLast4] = useState('4242');
   const [selectedBank, setSelectedBank] = useState('HDFC Bank');
@@ -110,12 +130,12 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
       return;
     }
     if (
-      paymentTab === 'upi' &&
+      (paymentTab === 'upi' || paymentTab === 'bank_transfer') &&
       paymentConfig.requirePaymentProofRef &&
       utrReference.trim().length < 6
     ) {
       setErrorMsg(
-        'Please enter the 6+ character UPI UTR / Transaction Reference ID after scanning the payment QR.'
+        'Please enter the 6+ character UTR / Transaction Reference ID after completing payment.'
       );
       return;
     }
@@ -131,10 +151,19 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
           }${utrSuffix})`
         : paymentTab === 'card'
           ? `Card •••• ${cardLast4}${utrSuffix}`
-          : `${selectedBank} NetBanking${utrSuffix}`;
+          : paymentTab === 'bank_transfer'
+            ? `NEFT / IMPS Bank Transfer${utrSuffix}`
+            : paymentTab === 'pay_at_venue'
+              ? `Pay at Public Venue${utrSuffix}`
+              : `${selectedBank} NetBanking${utrSuffix}`;
 
     try {
-      await onCompleteEscrow(draft, methodLabel);
+      await onCompleteEscrow(
+        draft,
+        methodLabel,
+        utrReference.trim() || undefined,
+        receiptUrl || undefined
+      );
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to confirm booking slot.');
     } finally {
@@ -318,18 +347,51 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
                 )}
 
                 {(paymentConfig.qrEnabled || paymentConfig.requirePaymentProofRef) && (
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
-                      UPI UTR / Transaction Reference{' '}
-                      {paymentConfig.requirePaymentProofRef ? '(Required)' : '(Optional)'}
-                    </label>
-                    <input
-                      type="text"
-                      value={utrReference}
-                      onChange={(e) => setUtrReference(e.target.value)}
-                      placeholder="e.g., 432918273645"
-                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold text-on-surface tabular-nums"
-                    />
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
+                        UPI UTR / Transaction Reference{' '}
+                        {paymentConfig.requirePaymentProofRef ? '(Required)' : '(Optional)'}
+                      </label>
+                      <input
+                        type="text"
+                        value={utrReference}
+                        onChange={(e) => setUtrReference(e.target.value)}
+                        placeholder="e.g., 432918273645"
+                        className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold text-on-surface tabular-nums"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300/60 text-[11px] text-amber-950 dark:text-amber-100">
+                      <span>
+                        Manual QR transfers remain <strong>Pending Verification</strong> until Admin confirms the UTR.
+                      </span>
+                      <label className="px-3 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 font-bold cursor-pointer">
+                        {uploadingReceipt
+                          ? 'Uploading...'
+                          : receiptUrl
+                            ? 'Receipt Attached ✓'
+                            : 'Upload Payment Screenshot (Optional)'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const f = e.target.files?.[0];
+                            if (!f) return;
+                            setUploadingReceipt(true);
+                            try {
+                              const url = await compressImageFileToDataUrl(f);
+                              setReceiptUrl(url);
+                            } catch {
+                              setErrorMsg('Unable to process receipt screenshot image.');
+                            } finally {
+                              setUploadingReceipt(false);
+                              e.target.value = '';
+                            }
+                          }}
+                        />
+                      </label>
+                    </div>
                   </div>
                 )}
               </div>
@@ -363,6 +425,40 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
                     {bank}
                   </button>
                 ))}
+              </div>
+            )}
+
+            {paymentTab === 'bank_transfer' && (
+              <div className="space-y-3 rounded-2xl border border-outline-variant/50 bg-surface-container-low p-4">
+                <div className="text-xs font-extrabold text-on-surface">
+                  Direct IMPS / NEFT Escrow Transfer Details
+                </div>
+                <p className="text-xs text-primary-ink font-bold select-all">
+                  {paymentConfig.bankAccountDetails || 'Account details configured in Sathi Trust Desk.'}
+                </p>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">
+                    IMPS / NEFT UTR Reference {paymentConfig.requirePaymentProofRef ? '(Required)' : '(Optional)'}
+                  </label>
+                  <input
+                    type="text"
+                    value={utrReference}
+                    onChange={(e) => setUtrReference(e.target.value)}
+                    placeholder="Enter 12-digit IMPS / UTR number"
+                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3.5 py-2 text-xs font-semibold tabular-nums"
+                  />
+                </div>
+              </div>
+            )}
+
+            {paymentTab === 'pay_at_venue' && (
+              <div className="rounded-2xl border border-tertiary/35 bg-tertiary-fixed/25 p-4 text-xs text-on-surface space-y-1.5">
+                <div className="font-extrabold text-tertiary-ink">
+                  Verified Public Venue Hold (Pay via Sathi Desk at Arrival)
+                </div>
+                <p className="text-on-surface-variant leading-relaxed">
+                  Your time slot is locked upon confirmation. Complete digital payment at the verified public venue arrival check-in. Zero off-platform cash tipping permitted.
+                </p>
               </div>
             )}
           </section>

@@ -13,10 +13,14 @@ export const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
   qrEnabled: true,
   cardEnabled: true,
   netbankingEnabled: true,
+  bankTransferEnabled: false,
+  payAtVenueEnabled: false,
+  planPaymentsEnabled: true,
   upiMerchantId: 'sathi.escrow@icici',
   upiMerchantName: 'Sathi Technologies Pvt Ltd',
   qrImageUrl: '',
   qrCaption: 'Scan with Google Pay, PhonePe, Paytm, or BHIM UPI',
+  bankAccountDetails: 'A/C Name: Sathi Technologies Pvt Ltd • Bank: ICICI Bank • A/C: 010405009912 • IFSC: ICIC0000104',
   paymentInstructions:
     'Verify the payee name before authorizing. Funds stay protected in Sathi nodal escrow until both parties verify meetup departure.',
   escrowBannerText:
@@ -101,6 +105,18 @@ export const DEFAULT_NOTIFICATION_RULES: NotificationRule[] = [
       'Welcome to {{planName}}! Your monthly verified enquiry quota is now {{enquiriesTotal}}.',
   },
   {
+    type: 'companion_moderation',
+    label: 'Companion Profile Review Decision',
+    description: 'Sent to companion applicant when admin approves, requests changes, or pauses listing.',
+    enabled: true,
+    inAppEnabled: true,
+    whatsappEnabled: true,
+    priority: 'important',
+    titleTemplate: 'Profile Status Updated: {{statusLabel}}',
+    bodyTemplate:
+      'Namaste {{userName}}, your companion profile "{{companionName}}" status is now {{statusLabel}}. Note: {{reason}}',
+  },
+  {
     type: 'admin_broadcast',
     label: 'Admin Custom Broadcast',
     description: 'Manual announcements, curated events, or city updates pushed from Admin.',
@@ -118,6 +134,7 @@ export const DEFAULT_NOTIFICATION_CONFIG: NotificationConfig = {
   whatsappProvider: 'click_to_whatsapp',
   whatsappBusinessNumber: '+918041227788',
   whatsappWebhookUrl: '',
+  whatsappWebhookAuth: '',
   whatsappDefaultCountryCode: '+91',
   rules: DEFAULT_NOTIFICATION_RULES,
 };
@@ -262,4 +279,35 @@ export function evaluateActivePopups(params: {
       return true;
     })
     .sort((a, b) => b.priority - a.priority || b.updatedAt.localeCompare(a.updatedAt));
+}
+
+export async function fileToCompressedDataUrl(file: File, maxDim = 640): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Unable to read image file.'));
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      if (result.length <= 180_000) {
+        resolve(result);
+        return;
+      }
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image format.'));
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height, 1));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve(result.slice(0, 220_000));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+  });
 }
