@@ -584,6 +584,16 @@ export interface RuntimeHealthDiagnostics {
   schema0002Ready: boolean;
   schema0005Ready?: boolean;
   schema0006Ready?: boolean;
+  activeSecretSource?: string;
+  supabaseProjectRef?: string;
+  keyDiagnostics?: {
+    source: string;
+    format: string;
+    jwtRole?: string;
+    jwtRef?: string;
+    refMatch?: boolean;
+    authResult?: string;
+  }[];
   supabaseDiagnostic: string;
   paymentMode?: 'live' | 'sandbox';
   whatsappMode?: 'cloud_api' | 'webhook' | 'manual_wa_link';

@@ -3155,32 +3155,135 @@ function isMissingTableOrColumnError(err) {
   return code === "42P01" || code === "42703" || code === "42501" || code === "PGRST204" || code === "PGRST205" || msg.includes("permission denied") || msg.includes("schema cache") || msg.includes("does not exist") || msg.includes("could not find the table") || msg.includes("could not find the");
 }
 function cleanEnvValue(raw) {
-  return String(raw || "").trim().replace(/^["']+|["']+$/g, "").trim();
+  return String(raw || "").trim().replace(/^["']+|["']+$/g, "").replace(/(?:\\r|\\n)+$/gi, "").replace(/^["']+|["']+$/g, "").replace(/^Bearer\s+/i, "").replace(/[\r\n]+/g, "").trim();
 }
 function isPlaceholderSecret(val) {
   const lower = val.toLowerCase();
   return !val || lower.startsWith("your_") || lower.startsWith("replace_with_") || lower.startsWith("<") || lower.includes("placeholder");
 }
+function extractSupabaseProjectRef(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (host.endsWith(".supabase.co")) {
+      return host.slice(0, -".supabase.co".length);
+    }
+    return "";
+  } catch {
+    return "";
+  }
+}
+function inspectSupabaseSecretCandidate(source, rawValue, expectedRef) {
+  const value = cleanEnvValue(rawValue).replace(/\s+/g, "");
+  if (!value || isPlaceholderSecret(value)) {
+    return { value, info: { source, format: "placeholder", usable: false } };
+  }
+  if (value.startsWith("sb_publishable_")) {
+    return { value, info: { source, format: "sb_publishable_WRONG", usable: false } };
+  }
+  if (value.startsWith("sbp_")) {
+    return { value, info: { source, format: "sbp_cli_token_WRONG", usable: false } };
+  }
+  if (value.startsWith("sb_secret_")) {
+    return { value, info: { source, format: "sb_secret", usable: true } };
+  }
+  const parts = value.split(".");
+  if (parts.length === 3 && parts.every(Boolean)) {
+    try {
+      const normalized = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      const pad = normalized.length % 4 === 0 ? "" : "=".repeat(4 - normalized.length % 4);
+      const payload = JSON.parse(Buffer.from(normalized + pad, "base64").toString("utf8"));
+      const jwtRole = typeof payload.role === "string" ? payload.role : "";
+      const jwtRef = typeof payload.ref === "string" ? payload.ref : "";
+      const refMatch = !expectedRef || !jwtRef ? void 0 : jwtRef === expectedRef;
+      if (jwtRole === "anon") {
+        return {
+          value,
+          info: { source, format: "jwt_anon_WRONG", jwtRole, jwtRef, refMatch, usable: false }
+        };
+      }
+      if (refMatch === false) {
+        return {
+          value,
+          info: {
+            source,
+            format: "jwt_project_mismatch",
+            jwtRole: jwtRole || void 0,
+            jwtRef,
+            refMatch: false,
+            usable: false
+          }
+        };
+      }
+      if (jwtRole === "service_role") {
+        return {
+          value,
+          info: { source, format: "jwt_service_role", jwtRole, jwtRef, refMatch, usable: true }
+        };
+      }
+    } catch {
+    }
+  }
+  return { value, info: { source, format: "unrecognized_format", usable: false } };
+}
 function getSupabaseUrl() {
   return cleanEnvValue(
     process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL
-  );
+  ).replace(/\s+/g, "").replace(/\/+$/, "");
+}
+var verifiedSecretEnvFingerprint = "";
+var verifiedWorkingSecretKey = "";
+var lastWorkingSource = "";
+function getSecretEnvFingerprint() {
+  return `${getSupabaseUrl()}::${cleanEnvValue(process.env.SUPABASE_SECRET_KEY)}::${cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY)}`;
+}
+function getSupabaseSecretCandidates() {
+  const url = getSupabaseUrl();
+  const expectedRef = extractSupabaseProjectRef(url);
+  const rawPairs = [
+    ["SUPABASE_SECRET_KEY", process.env.SUPABASE_SECRET_KEY],
+    ["SUPABASE_SERVICE_ROLE_KEY", process.env.SUPABASE_SERVICE_ROLE_KEY]
+  ];
+  const inspected = rawPairs.filter(([, raw]) => Boolean(cleanEnvValue(raw))).map(([source, raw]) => inspectSupabaseSecretCandidate(source, raw || "", expectedRef));
+  const seen = /* @__PURE__ */ new Set();
+  const deduped = inspected.filter((item) => {
+    if (!item.value || seen.has(item.value)) return false;
+    seen.add(item.value);
+    return true;
+  });
+  const fp = getSecretEnvFingerprint();
+  if (verifiedWorkingSecretKey && verifiedSecretEnvFingerprint === fp) {
+    deduped.sort((a, b) => {
+      if (a.value === verifiedWorkingSecretKey) return -1;
+      if (b.value === verifiedWorkingSecretKey) return 1;
+      return Number(b.info.usable) - Number(a.info.usable);
+    });
+  } else {
+    deduped.sort((a, b) => Number(b.info.usable) - Number(a.info.usable));
+  }
+  return deduped;
 }
 function getSupabaseSecretKey() {
-  const candidates = [
-    cleanEnvValue(process.env.SUPABASE_SECRET_KEY),
-    cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY)
-  ].filter(Boolean);
-  const validSecret = candidates.find(
-    (k) => !k.startsWith("sb_publishable_") && !isPlaceholderSecret(k)
-  );
-  if (validSecret) return validSecret;
-  return candidates[0] || "";
+  const candidates = getSupabaseSecretCandidates();
+  const preferred = candidates.find((c) => c.info.usable);
+  if (preferred) return preferred.value;
+  return candidates[0]?.value || "";
 }
 function getSupabaseAnonKey() {
-  return cleanEnvValue(
-    process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY
-  );
+  const rawCandidates = [
+    process.env.SUPABASE_PUBLISHABLE_KEY,
+    process.env.SUPABASE_ANON_KEY,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY,
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+    process.env.VITE_SUPABASE_ANON_KEY
+  ];
+  for (const raw of rawCandidates) {
+    const cleaned = cleanEnvValue(raw).replace(/\s+/g, "");
+    if (!cleaned || isPlaceholderSecret(cleaned) || cleaned.startsWith("sb_secret_")) continue;
+    return cleaned;
+  }
+  return "";
 }
 function getSupabaseJwksUrl() {
   return resolveJwksUrl(getSupabaseUrl(), cleanEnvValue(process.env.SUPABASE_JWKS_URL));
@@ -3216,12 +3319,85 @@ function getEnvStatus() {
     sessionSecretConfigured: Boolean(process.env.SESSION_SECRET?.trim())
   };
 }
+function isSupabaseAuthKeyError(err) {
+  const msg = String(err?.message || "").toLowerCase();
+  return msg.includes("unregistered api key") || msg.includes("invalid api key") || msg.includes("no api key found");
+}
+async function probeAndSelectWorkingSupabaseAdmin() {
+  const url = getSupabaseUrl();
+  const urlProjectRef = extractSupabaseProjectRef(url);
+  const candidates = getSupabaseSecretCandidates();
+  const fp = getSecretEnvFingerprint();
+  const candidateResults = [];
+  if (!url || isPlaceholderSecret(url) || candidates.length === 0) {
+    return { client: null, activeSource: "", urlProjectRef, candidateResults };
+  }
+  let selectedClient = null;
+  let activeSource = "";
+  for (const cand of candidates) {
+    if (cand.info.format === "sb_publishable_WRONG" || cand.info.format === "sbp_cli_token_WRONG" || cand.info.format === "jwt_anon_WRONG" || cand.info.format === "placeholder") {
+      candidateResults.push({
+        source: cand.info.source,
+        format: cand.info.format,
+        jwtRole: cand.info.jwtRole,
+        jwtRef: cand.info.jwtRef,
+        refMatch: cand.info.refMatch,
+        authResult: `skipped_${cand.info.format}`
+      });
+      continue;
+    }
+    const testClient = createClient(url, cand.value, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    try {
+      const { error } = await testClient.from("users").select("id").limit(1);
+      if (!error || !isSupabaseAuthKeyError(error)) {
+        verifiedSecretEnvFingerprint = fp;
+        verifiedWorkingSecretKey = cand.value;
+        lastWorkingSource = cand.info.source;
+        supabaseAdminClient = testClient;
+        supabaseAdminCacheKey = `${url}::${cand.value}`;
+        selectedClient = testClient;
+        activeSource = cand.info.source;
+        candidateResults.push({
+          source: cand.info.source,
+          format: cand.info.format,
+          jwtRole: cand.info.jwtRole,
+          jwtRef: cand.info.jwtRef,
+          refMatch: cand.info.refMatch,
+          authResult: error ? `key_accepted_db_notice(${error.code || error.message})` : "ok"
+        });
+        break;
+      }
+      candidateResults.push({
+        source: cand.info.source,
+        format: cand.info.format,
+        jwtRole: cand.info.jwtRole,
+        jwtRef: cand.info.jwtRef,
+        refMatch: cand.info.refMatch,
+        authResult: `rejected(${error.message})`
+      });
+    } catch (probeErr) {
+      candidateResults.push({
+        source: cand.info.source,
+        format: cand.info.format,
+        jwtRole: cand.info.jwtRole,
+        jwtRef: cand.info.jwtRef,
+        refMatch: cand.info.refMatch,
+        authResult: probeErr instanceof Error ? probeErr.message : "probe_error"
+      });
+    }
+  }
+  return { client: selectedClient, activeSource, urlProjectRef, candidateResults };
+}
 async function getRuntimeDiagnostics() {
   const base = getEnvStatus();
-  const secretKeyLooksPublishable = getSupabaseSecretKey().startsWith("sb_publishable_");
+  const candidates = getSupabaseSecretCandidates();
+  const secretKeyLooksPublishable = candidates.some(
+    (c) => c.info.format === "sb_publishable_WRONG"
+  ) && !candidates.some((c) => c.info.usable);
   const whatsappMode = isWhatsAppCloudApiConfigured() ? "cloud_api" : "manual_wa_link";
-  const sb = getSupabaseAdmin();
-  if (!sb) {
+  if (!isSupabaseBackendConfigured()) {
     return {
       ...base,
       secretKeyLooksPublishable,
@@ -3230,7 +3406,33 @@ async function getRuntimeDiagnostics() {
       schema0005Ready: isSqliteAvailable(),
       schema0006Ready: isSqliteAvailable(),
       whatsappMode,
-      supabaseDiagnostic: secretKeyLooksPublishable ? "SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEY starts with sb_publishable_ \u2014 replace it with your secret key (sb_secret_... or service_role JWT)." : isSqliteAvailable() ? "Using local SQLite storage (development only)" : "Production requires Supabase PostgreSQL (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)"
+      keyDiagnostics: candidates.map((c) => ({
+        source: c.info.source,
+        format: c.info.format,
+        jwtRole: c.info.jwtRole,
+        jwtRef: c.info.jwtRef,
+        refMatch: c.info.refMatch
+      })),
+      supabaseDiagnostic: secretKeyLooksPublishable ? "SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEY starts with sb_publishable_ \u2014 replace it with your secret key (sb_secret_... or service_role JWT)." : isSqliteAvailable() ? "Using local SQLite storage (development only)" : "Production requires Supabase PostgreSQL (SUPABASE_URL + SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY)"
+    };
+  }
+  const probe = await probeAndSelectWorkingSupabaseAdmin();
+  const sb = probe.client || getSupabaseAdmin();
+  if (!sb) {
+    const mismatchMsg = probe.candidateResults.map(
+      (r) => `${r.source}[${r.format}${r.refMatch === false ? `, jwtRef=${r.jwtRef}!=urlRef=${probe.urlProjectRef}` : ""}]: ${r.authResult}`
+    ).join(" | ");
+    return {
+      ...base,
+      secretKeyLooksPublishable,
+      supabaseReachable: false,
+      schema0002Ready: false,
+      schema0005Ready: false,
+      schema0006Ready: false,
+      whatsappMode,
+      supabaseProjectRef: probe.urlProjectRef || void 0,
+      keyDiagnostics: probe.candidateResults,
+      supabaseDiagnostic: mismatchMsg ? `SUPABASE_AUTH_KEY_INVALID (${mismatchMsg}). Re-copy your Secret Key (sb_secret_... or service_role JWT) from Supabase Project Settings -> API for project "${probe.urlProjectRef || "your project"}".` : "SUPABASE_AUTH_KEY_INVALID: No valid Supabase secret key found."
     };
   }
   try {
@@ -3248,8 +3450,9 @@ async function getRuntimeDiagnostics() {
     let supabaseDiagnostic = "ok";
     if (usersCheck.error) {
       const rawMsg = String(usersCheck.error.message || "");
-      if (rawMsg.toLowerCase().includes("unregistered api key") || rawMsg.toLowerCase().includes("invalid api key")) {
-        supabaseDiagnostic = "SUPABASE_AUTH_KEY_INVALID: Supabase rejected SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY (Unregistered API key). Re-copy your Secret Key (sb_secret_... or service_role JWT) from Supabase Project Settings -> API for this exact project without quotes.";
+      if (isSupabaseAuthKeyError(usersCheck.error)) {
+        const detail = probe.candidateResults.map((r) => `${r.source}[${r.format}]: ${r.authResult}`).join(" | ");
+        supabaseDiagnostic = `SUPABASE_AUTH_KEY_INVALID: Supabase rejected ${detail || "SECRET KEY"}. Ensure the Secret Key (sb_secret_... or service_role JWT) in Vercel matches Supabase Project "${probe.urlProjectRef || ""}" -> Settings -> API Keys without quotes or extra whitespace.`;
       } else {
         supabaseDiagnostic = `${usersCheck.error.code || "SUPABASE_ERROR"}: ${rawMsg}`;
       }
@@ -3269,6 +3472,9 @@ async function getRuntimeDiagnostics() {
       schema0005Ready,
       schema0006Ready,
       whatsappMode,
+      activeSecretSource: probe.activeSource || lastWorkingSource || void 0,
+      supabaseProjectRef: probe.urlProjectRef || void 0,
+      keyDiagnostics: probe.candidateResults,
       supabaseDiagnostic
     };
   } catch (err) {
@@ -3280,6 +3486,8 @@ async function getRuntimeDiagnostics() {
       schema0005Ready: false,
       schema0006Ready: false,
       whatsappMode,
+      supabaseProjectRef: probe.urlProjectRef || void 0,
+      keyDiagnostics: probe.candidateResults,
       supabaseDiagnostic: err instanceof Error ? err.message : "Supabase check failed"
     };
   }
@@ -3592,7 +3800,7 @@ function getDemoUsersSeedRows(now) {
 }
 async function ensureStoreSeeded() {
   if (seededOnce) return;
-  const sb = getSupabaseAdmin();
+  let sb = getSupabaseAdmin();
   if (!sb) {
     if (!isSqliteAvailable()) {
       seededOnce = true;
@@ -3604,7 +3812,16 @@ async function ensureStoreSeeded() {
   }
   try {
     const now = (/* @__PURE__ */ new Date()).toISOString();
-    const { data: demoExists, error: userErr } = await sb.from("users").select("id").eq("id", "usr-aarav-demo").maybeSingle();
+    let { data: demoExists, error: userErr } = await sb.from("users").select("id").eq("id", "usr-aarav-demo").maybeSingle();
+    if (userErr && isSupabaseAuthKeyError(userErr)) {
+      const probe = await probeAndSelectWorkingSupabaseAdmin();
+      if (probe.client) {
+        sb = probe.client;
+        const retryRes = await sb.from("users").select("id").eq("id", "usr-aarav-demo").maybeSingle();
+        demoExists = retryRes.data;
+        userErr = retryRes.error;
+      }
+    }
     if (userErr) {
       console.warn("[Sathi Store] Supabase users check notice:", userErr.message);
       return;

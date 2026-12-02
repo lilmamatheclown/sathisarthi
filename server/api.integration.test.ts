@@ -17,6 +17,13 @@ const { createApp } = await import('../server');
 const { seedDatabaseIfEmpty, isSqliteAvailable, db } = await import('./db');
 const { paymentGateway } = await import('./payments');
 const { dispatchWhatsAppMessage } = await import('./whatsapp');
+const {
+  extractSupabaseProjectRef,
+  inspectSupabaseSecretCandidate,
+  getSupabaseSecretKey,
+  getSupabaseAnonKey,
+  resetSupabaseAdminKeyCache,
+} = await import('./store');
 
 seedDatabaseIfEmpty();
 const app = createApp();
@@ -459,4 +466,71 @@ test('Admin Map Control endpoints enforce RBAC and sync chosen map provider publ
   assert.equal(pubCfg.status, 200);
   assert.equal(pubCfg.body.mapConfig.provider, 'osm_standard');
   assert.equal(pubCfg.body.mapConfig.defaultZoom, 14);
+});
+
+function encodeFakeJwt(payloadObj: Record<string, unknown>): string {
+  const hdr = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const pld = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
+  return `${hdr}.${pld}.fakesignature123`;
+}
+
+test('Supabase key sanitizer rejects publishable, CLI, anon, and wrong-project keys and picks valid secret', () => {
+  const prevUrl = process.env.SUPABASE_URL;
+  const prevSec = process.env.SUPABASE_SECRET_KEY;
+  const prevSvc = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const prevPub = process.env.SUPABASE_PUBLISHABLE_KEY;
+
+  try {
+    assert.equal(extractSupabaseProjectRef('https://abcd1234.supabase.co/'), 'abcd1234');
+
+    const anonJwt = encodeFakeJwt({ iss: 'supabase', ref: 'abcd1234', role: 'anon' });
+    const otherProjJwt = encodeFakeJwt({ iss: 'supabase', ref: 'otherproj', role: 'service_role' });
+    const validSvcJwt = encodeFakeJwt({ iss: 'supabase', ref: 'abcd1234', role: 'service_role' });
+
+    assert.equal(
+      inspectSupabaseSecretCandidate('SUPABASE_SECRET_KEY', 'sb_publishable_abc', 'abcd1234').info.format,
+      'sb_publishable_WRONG'
+    );
+    assert.equal(
+      inspectSupabaseSecretCandidate('SUPABASE_SECRET_KEY', 'sbp_cli_token_123', 'abcd1234').info.format,
+      'sbp_cli_token_WRONG'
+    );
+    assert.equal(
+      inspectSupabaseSecretCandidate('SUPABASE_SECRET_KEY', anonJwt, 'abcd1234').info.format,
+      'jwt_anon_WRONG'
+    );
+    assert.equal(
+      inspectSupabaseSecretCandidate('SUPABASE_SECRET_KEY', otherProjJwt, 'abcd1234').info.format,
+      'jwt_project_mismatch'
+    );
+    assert.equal(
+      inspectSupabaseSecretCandidate('SUPABASE_SERVICE_ROLE_KEY', `"${validSvcJwt}\\n"`, 'abcd1234').info.usable,
+      true
+    );
+    assert.equal(
+      inspectSupabaseSecretCandidate('SUPABASE_SECRET_KEY', '  "Bearer sb_secret_test123\\n"  ', 'abcd1234').info.usable,
+      true
+    );
+
+    // If SUPABASE_SECRET_KEY holds a wrong-project JWT or CLI token while SUPABASE_SERVICE_ROLE_KEY is valid,
+    // getSupabaseSecretKey automatically skips the bad one and picks SUPABASE_SERVICE_ROLE_KEY!
+    resetSupabaseAdminKeyCache();
+    process.env.SUPABASE_URL = ' "https://abcd1234.supabase.co/" ';
+    process.env.SUPABASE_SECRET_KEY = otherProjJwt;
+    process.env.SUPABASE_SERVICE_ROLE_KEY = `"${validSvcJwt}\\n"`;
+    process.env.SUPABASE_PUBLISHABLE_KEY = 'sb_secret_accidental_leak_test';
+
+    assert.equal(getSupabaseSecretKey(), validSvcJwt);
+    assert.equal(getSupabaseAnonKey(), '');
+  } finally {
+    resetSupabaseAdminKeyCache();
+    if (prevUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = prevUrl;
+    if (prevSec === undefined) delete process.env.SUPABASE_SECRET_KEY;
+    else process.env.SUPABASE_SECRET_KEY = prevSec;
+    if (prevSvc === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = prevSvc;
+    if (prevPub === undefined) delete process.env.SUPABASE_PUBLISHABLE_KEY;
+    else process.env.SUPABASE_PUBLISHABLE_KEY = prevPub;
+  }
 });
