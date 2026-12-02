@@ -6,6 +6,8 @@ export interface SathiSelectOption {
   label: string;
   sublabel?: string;
   emoji?: string;
+  icon?: string;
+  iconClassName?: string;
   badge?: string;
 }
 
@@ -22,6 +24,8 @@ interface SathiSelectProps {
   variant?: 'surface' | 'lowest' | 'transparent';
   searchable?: boolean;
   leadingEmoji?: string;
+  leadingIcon?: string;
+  leadingIconClassName?: string;
   className?: string;
   buttonClassName?: string;
 }
@@ -39,6 +43,8 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
   variant = 'surface',
   searchable,
   leadingEmoji,
+  leadingIcon,
+  leadingIconClassName = 'text-primary-ink',
   className = '',
   buttonClassName = '',
 }) => {
@@ -150,11 +156,16 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
         } ${buttonClassName}`}
       >
         <span className="flex items-center gap-2 min-w-0 truncate text-left">
-          {(selectedOption?.emoji || leadingEmoji) && (
+          {selectedOption?.icon || leadingIcon ? (
+            <Icon
+              name={selectedOption?.icon || leadingIcon || 'sparkles'}
+              className={`text-[15px] shrink-0 ${selectedOption?.iconClassName || leadingIconClassName}`}
+            />
+          ) : (selectedOption?.emoji || leadingEmoji) ? (
             <span aria-hidden="true" className="shrink-0 leading-none">
               {selectedOption?.emoji || leadingEmoji}
             </span>
-          )}
+          ) : null}
           <span className="truncate">
             {selectedOption ? selectedOption.label : placeholder}
           </span>
@@ -223,12 +234,25 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
                           : 'text-on-surface hover:bg-surface-container-low hover:translate-x-0.5'
                     }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                      {opt.emoji && (
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      {opt.icon ? (
+                        <span
+                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                            isSelected
+                              ? 'bg-surface-container-lowest/85 dark:bg-surface-container-highest/90'
+                              : 'bg-surface-container-low dark:bg-surface-container'
+                          }`}
+                        >
+                          <Icon
+                            name={opt.icon}
+                            className={`text-[15px] ${opt.iconClassName || 'text-primary-ink'}`}
+                          />
+                        </span>
+                      ) : opt.emoji ? (
                         <span aria-hidden="true" className="text-sm shrink-0 leading-none">
                           {opt.emoji}
                         </span>
-                      )}
+                      ) : null}
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-bold leading-snug truncate">
                           {opt.label}

@@ -105,10 +105,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 md:h-20 bg-surface-container-lowest/92 dark:bg-[#1a1817]/90 backdrop-blur-xl border-b border-outline-variant/40 dark:border-outline-variant/55 shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)] transition-colors">
-        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 md:px-6 h-full flex items-center justify-between gap-1.5 sm:gap-2">
+      <header className="sticky top-0 z-40 min-h-14 md:min-h-[76px] bg-surface-container-lowest/92 dark:bg-[#1a1817]/90 backdrop-blur-xl border-b border-outline-variant/40 dark:border-outline-variant/55 shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)] transition-colors">
+        <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 h-14 md:h-[76px] flex items-center justify-between gap-2 lg:gap-3">
           {/* Left: Brand + Mobile Back + City Hub */}
-          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-3 flex-1 md:flex-initial min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 lg:gap-3 flex-1 md:flex-initial min-w-0 md:shrink-0">
             {activeRoute !== 'home' && (
               <button
                 type="button"
@@ -122,27 +122,25 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('home')}
-              className="flex items-center gap-1.5 sm:gap-2 text-left group min-w-0 sathi-press"
+              className="flex items-center gap-2 text-left group min-w-0 md:shrink-0 sathi-press"
             >
               <BrandLogo size="md" animated />
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-1 min-w-0">
-                  <span className="font-display text-[15px] sm:text-[17px] md:text-[20px] font-extrabold tracking-tight text-primary-ink leading-none truncate">
-                    {activeRoute !== 'home' && mobilePageTitles[activeRoute] ? (
-                      <>
-                        <span className="md:hidden">{mobilePageTitles[activeRoute]}</span>
-                        <span className="hidden md:inline">SathiSarthi</span>
-                      </>
-                    ) : (
-                      'SathiSarthi'
-                    )}
+              <div className="flex flex-col min-w-0 leading-none">
+                <span className="font-display text-[15px] sm:text-[17px] md:text-[19px] font-extrabold tracking-tight text-primary-ink leading-none truncate max-w-[42vw] md:max-w-none whitespace-nowrap">
+                  {activeRoute !== 'home' && mobilePageTitles[activeRoute] ? (
+                    <>
+                      <span className="md:hidden">{mobilePageTitles[activeRoute]}</span>
+                      <span className="hidden md:inline">SathiSarthi</span>
+                    </>
+                  ) : (
+                    'SathiSarthi'
+                  )}
+                </span>
+                <span className="hidden 2xl:flex items-center gap-1 text-[10px] font-semibold text-on-surface-variant whitespace-nowrap mt-1">
+                  <span>Apni Vibe. Apne Log.</span>
+                  <span className="text-tertiary-ink font-extrabold uppercase tracking-wider text-[9px]">
+                    · Platonic
                   </span>
-                  <span className="text-[10px] text-outline font-semibold hidden xl:inline">
-                    Apni Vibe. Apne Log.
-                  </span>
-                </div>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-on-surface-variant hidden xl:inline mt-0.5">
-                  Strictly Platonic
                 </span>
               </div>
             </button>
@@ -153,10 +151,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-label={`Active city hub: ${selectedCity}`}
                 aria-expanded={cityMenuOpen}
                 onClick={() => setCityMenuOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant/40 text-xs font-bold text-on-surface transition-colors min-h-[36px] sm:min-h-[40px]"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant/40 text-xs font-bold text-on-surface transition-colors min-h-[36px] sm:min-h-[40px] whitespace-nowrap"
               >
-                <span aria-hidden="true" className="text-xs leading-none">📍</span>
-                <span className="truncate max-w-[72px] sm:max-w-none">{selectedCity}</span>
+                <Icon name="location_on" className="text-primary-ink text-[15px] shrink-0" />
+                <span className="truncate max-w-[76px] sm:max-w-none">{selectedCity}</span>
                 <Icon
                   name="expand_more"
                   className={`text-on-surface-variant text-[15px] transition-transform duration-200 ${
@@ -211,14 +209,45 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Center Nav Links */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-1 bg-surface-container-low/75 p-1.5 rounded-2xl border border-outline-variant/30 shrink-0"
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-surface-container-low/80 p-1 rounded-2xl border border-outline-variant/30 shrink-0"
           >
             {[
-              { id: 'explore' as AppRoute, label: '✨ Explore Companions' },
-              { id: 'how-it-works' as AppRoute, label: '🧭 How It Works' },
-              { id: 'safety-support' as AppRoute, label: '🛡️ Safety & Support' },
-              { id: 'pricing' as AppRoute, label: '💎 Pricing' },
-              { id: 'onboarding' as AppRoute, label: '🤝 Become a Host' },
+              {
+                id: 'explore' as AppRoute,
+                label: 'Explore Companions',
+                xlLabel: 'Explore',
+                shortLabel: 'Explore',
+                icon: 'explore',
+                iconClass: 'text-primary-ink',
+              },
+              {
+                id: 'how-it-works' as AppRoute,
+                label: 'How It Works',
+                shortLabel: 'How It Works',
+                icon: 'tour',
+                iconClass: 'text-tertiary-ink',
+              },
+              {
+                id: 'safety-support' as AppRoute,
+                label: 'Safety & Support',
+                shortLabel: 'Safety',
+                icon: 'shield_lock',
+                iconClass: 'text-emerald-600 dark:text-emerald-400',
+              },
+              {
+                id: 'pricing' as AppRoute,
+                label: 'Pricing',
+                shortLabel: 'Pricing',
+                icon: 'gem',
+                iconClass: 'text-amber-600 dark:text-amber-400',
+              },
+              {
+                id: 'onboarding' as AppRoute,
+                label: 'Become a Host',
+                shortLabel: 'Host',
+                icon: 'heart_handshake',
+                iconClass: 'text-rose-600 dark:text-rose-400',
+              },
             ].map((item) => {
               const isActive =
                 activeRoute === item.id ||
@@ -229,24 +258,40 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
+                  className={`px-2 xl:px-2.5 2xl:px-3 py-2 rounded-xl text-[11px] xl:text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${
                     isActive
-                      ? 'bg-surface-container-lowest text-primary-ink shadow-sm border border-outline-variant/30'
+                      ? 'bg-surface-container-lowest text-primary-ink font-bold shadow-sm border border-outline-variant/35'
                       : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                   }`}
                 >
-                  {item.label}
+                  <Icon
+                    name={item.icon}
+                    filled={isActive}
+                    className={`text-[15px] shrink-0 ${isActive ? 'text-primary-ink' : item.iconClass}`}
+                  />
+                  {'xlLabel' in item && item.xlLabel ? (
+                    <>
+                      <span className="hidden 2xl:inline">{item.label}</span>
+                      <span className="hidden xl:inline 2xl:hidden">{item.xlLabel}</span>
+                      <span className="xl:hidden">{item.shortLabel}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="hidden xl:inline">{item.label}</span>
+                      <span className="xl:hidden">{item.shortLabel}</span>
+                    </>
+                  )}
                 </button>
               );
             })}
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="hidden 2xl:flex items-center relative w-44">
+          <div className="flex items-center gap-1.5 xl:gap-2 shrink-0">
+            <div className="hidden 2xl:flex items-center relative w-40">
               <Icon
                 name="search"
-                className="absolute left-3 text-outline text-[17px] pointer-events-none"
+                className="absolute left-3 text-outline text-[16px] pointer-events-none"
               />
               <input
                 ref={searchInputRef}
@@ -298,11 +343,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'bg-tertiary-fixed/50 text-on-tertiary-fixed border-tertiary/35 hover:bg-tertiary-fixed/80'
               }`}
             >
-              <span className="relative flex h-2 w-2">
+              <span className="relative flex h-2 w-2 shrink-0">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-ink opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-tertiary-ink" />
               </span>
-              <span className="hidden sm:inline">Dashboard</span>
+              <span className="hidden sm:inline lg:hidden xl:inline">Dashboard</span>
               {liveBookingCount > 0 && (
                 <span className="tabular-nums px-1.5 py-0.5 rounded-md bg-white/85 dark:bg-surface-container-highest text-on-tertiary-fixed text-[10px] font-extrabold">
                   {liveBookingCount}
@@ -499,11 +544,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 fallbackText={userSession.name}
                 className="w-7 h-7 rounded-lg object-cover shrink-0"
               />
-              <div className="hidden md:flex flex-col text-left leading-tight">
-                <span className="text-xs font-bold text-on-surface whitespace-nowrap">
+              <div className="hidden md:flex flex-col text-left leading-tight min-w-0">
+                <span className="text-xs font-bold text-on-surface whitespace-nowrap truncate max-w-[96px] xl:max-w-[132px]">
                   {userSession.signedIn ? userSession.name : 'Sign In'}
                 </span>
-                <span className="text-[10px] font-semibold text-tertiary-ink capitalize">
+                <span className="text-[10px] font-semibold text-tertiary-ink capitalize whitespace-nowrap">
                   {userSession.signedIn ? userSession.role : 'Verify 18+'}
                 </span>
               </div>

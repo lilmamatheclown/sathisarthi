@@ -68,7 +68,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-14 space-y-8">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-14 space-y-8">
       {/* Emergency Banner */}
       <div className="bg-[#fff1ef] dark:bg-[#2a1514] border border-error/30 dark:border-error-ink/40 rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
@@ -422,10 +422,10 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
                 value={ticketCategory}
                 onChange={setTicketCategory}
                 options={[
-                  { value: 'Escrow & Refund Query', label: 'Escrow & Refund Query', emoji: '💸' },
-                  { value: 'Boundary Violation Report', label: 'Boundary Violation Report', emoji: '🚩' },
-                  { value: 'DigiLocker KYC Help', label: 'Identity KYC Verification Help', emoji: '🪪' },
-                  { value: 'Venue Safety Escalation', label: 'Venue Safety Escalation', emoji: '🛡️' },
+                  { value: 'Escrow & Refund Query', label: 'Escrow & Refund Query', icon: 'payments', iconClassName: 'text-amber-600 dark:text-amber-400' },
+                  { value: 'Boundary Violation Report', label: 'Boundary Violation Report', icon: 'flag', iconClassName: 'text-error-ink' },
+                  { value: 'DigiLocker KYC Help', label: 'Identity KYC Verification Help', icon: 'verified_user', iconClassName: 'text-sky-600 dark:text-sky-400' },
+                  { value: 'Venue Safety Escalation', label: 'Venue Safety Escalation', icon: 'shield_lock', iconClassName: 'text-emerald-600 dark:text-emerald-400' },
                 ]}
               />
             </div>

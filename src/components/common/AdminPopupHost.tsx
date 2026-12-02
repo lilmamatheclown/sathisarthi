@@ -240,7 +240,7 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
         data-testid="admin-popup-active"
         className={`relative z-30 border-b px-4 py-2.5 shadow-sm ${tone.surface}`}
       >
-        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div className="w-full max-w-[1680px] mx-auto px-2 sm:px-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase shrink-0 ${tone.badge}`}>
               {topCandidate.badgeText}

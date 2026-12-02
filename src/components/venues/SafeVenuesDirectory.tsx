@@ -39,7 +39,7 @@ export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
   );
 
   return (
-    <div className="max-w-6xl mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-16 space-y-8">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-16 space-y-8">
       {/* Header Split */}
       <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center shadow-xs">
         <div className="lg:col-span-7 space-y-3">

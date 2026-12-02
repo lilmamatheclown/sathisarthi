@@ -267,7 +267,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 md:pt-8 pb-24 md:pb-16 space-y-12 lg:space-y-16">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-5 md:pt-8 pb-24 md:pb-16 space-y-12 lg:space-y-16">
       {/* Mobile Native Quick-Action Snap Rail */}
       <div className="md:hidden -mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar sathi-snap-rail">
         {[
@@ -293,12 +293,24 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch shadow-xs">
         <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
-            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-emerald-800 dark:text-emerald-200 bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-700/50 px-3.5 py-1.5 rounded-full inline-flex items-center gap-2 w-fit">
-              <span aria-hidden="true">🛡️</span>
-              <span>18+ KYC Vetted · 🤝 100% Platonic · 📍 Public Venues Only</span>
-            </p>
+            <div className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.1em] text-emerald-800 dark:text-emerald-200 bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-700/50 px-3.5 py-1.5 rounded-full inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 w-fit">
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="verified_user" filled className="text-emerald-600 dark:text-emerald-400 text-[14px]" />
+                <span>18+ KYC Vetted</span>
+              </span>
+              <span className="text-emerald-600/60 dark:text-emerald-400/60">·</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="heart_handshake" className="text-primary-ink text-[14px]" />
+                <span>100% Platonic</span>
+              </span>
+              <span className="text-emerald-600/60 dark:text-emerald-400/60">·</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="location_on" className="text-tertiary-ink text-[14px]" />
+                <span>Public Venues Only</span>
+              </span>
+            </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] font-extrabold leading-[1.12] tracking-tight text-on-surface">
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] 2xl:text-[52px] font-extrabold leading-[1.12] tracking-tight text-on-surface">
               Book a Verified{' '}
               <span className="text-primary-ink">Social Companion</span> for
               Coffee, Movies &amp; Events
@@ -624,14 +636,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                   id="estimator-city"
                   ariaLabel="Select City Hub"
                   variant="lowest"
-                  leadingEmoji="📍"
+                  leadingIcon="location_on"
+                  leadingIconClassName="text-primary-ink"
                   value={estCity}
                   onChange={(val) => setEstCity(val as CityHub)}
                   options={CITY_HUBS.map((hub) => ({
                     value: hub.id,
                     label: hub.label,
                     badge: `${hub.count} hubs`,
-                    emoji: '🏙️',
+                    icon: 'location_city',
+                    iconClassName: 'text-tertiary-ink',
                   }))}
                 />
               </div>
@@ -744,8 +758,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                           <h3 className="text-sm font-extrabold text-on-surface truncate">
                             {comp.name}, {comp.age}
                           </h3>
-                          <span className="font-mono text-[11px] font-bold text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
-                            ★ {comp.rating.toFixed(1)}
+                          <span className="font-mono text-[11px] font-bold text-amber-700 dark:text-amber-300 tabular-nums shrink-0 inline-flex items-center gap-1">
+                            <Icon name="star" filled className="text-amber-500 text-[12px]" />
+                            {comp.rating.toFixed(1)}
                           </span>
                         </div>
                         <p className="text-[11px] text-on-surface-variant line-clamp-1">
@@ -895,8 +910,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <h3 className="text-base font-extrabold text-on-surface">
                         {comp.name}, {comp.age}
                       </h3>
-                      <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-300 tabular-nums">
-                        ★ {comp.rating.toFixed(2)}
+                      <span className="font-mono text-xs font-bold text-amber-700 dark:text-amber-300 tabular-nums inline-flex items-center gap-1">
+                        <Icon name="star" filled className="text-amber-500 text-[13px]" />
+                        {comp.rating.toFixed(2)}
                       </span>
                     </div>
                     <p className="text-xs font-bold text-primary-ink line-clamp-1">

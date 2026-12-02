@@ -343,7 +343,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   );
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-12 space-y-6">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-12 space-y-6">
       {/* Discovery Hero Strip */}
       <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-8 shadow-xs space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -395,7 +395,8 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
             <SathiSelect
               ariaLabel="Select City Hub"
               variant="lowest"
-              leadingEmoji="📍"
+              leadingIcon="location_on"
+              leadingIconClassName="text-primary-ink"
               value={selectedCity}
               onChange={(val) => {
                 onSelectCity(val as CityHub);
@@ -405,7 +406,8 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 value: hub.id,
                 label: hub.label,
                 badge: `${hub.count} hubs`,
-                emoji: '🏙️',
+                icon: 'location_city',
+                iconClassName: 'text-tertiary-ink',
               }))}
             />
           </div>
@@ -530,14 +532,14 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 ariaLabel="Sort companions"
                 size="sm"
                 align="right"
-                className="w-48"
+                className="w-52"
                 value={sortBy}
                 onChange={(val) => setSortBy(val as typeof sortBy)}
                 options={[
-                  { value: 'recommended', label: 'Recommended', emoji: '✨' },
-                  { value: 'rating', label: 'Highest Rated', emoji: '⭐' },
-                  { value: 'rate-low', label: 'Honorarium: Low to High', emoji: '💸' },
-                  { value: 'rate-high', label: 'Honorarium: High to Low', emoji: '💎' },
+                  { value: 'recommended', label: 'Recommended', icon: 'sparkles', iconClassName: 'text-primary-ink' },
+                  { value: 'rating', label: 'Highest Rated', icon: 'star', iconClassName: 'text-amber-500' },
+                  { value: 'rate-low', label: 'Honorarium: Low to High', icon: 'trending_up', iconClassName: 'text-emerald-600 dark:text-emerald-400' },
+                  { value: 'rate-high', label: 'Honorarium: High to Low', icon: 'gem', iconClassName: 'text-sky-600 dark:text-sky-400' },
                 ]}
               />
             </div>
@@ -694,7 +696,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
 
                         <div className="absolute top-3 left-3 right-14 flex items-center gap-1.5 flex-wrap">
                           <span className="px-2.5 py-1 rounded-lg bg-emerald-700/95 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm truncate">
-                            <span aria-hidden="true">✅</span>
+                            <Icon name="verified_user" filled className="text-emerald-200 text-[13px] shrink-0" />
                             <span className="truncate">
                               Tier {comp.vettingTier} ·{' '}
                               {comp.verificationLabel
@@ -703,8 +705,9 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                             </span>
                           </span>
                           {comp.availableToday && (
-                            <span className="px-2 py-0.5 rounded-lg bg-black/60 backdrop-blur-sm text-emerald-200 text-[10px] font-extrabold">
-                              🟢 Today
+                            <span className="px-2 py-0.5 rounded-lg bg-black/65 backdrop-blur-sm text-emerald-200 text-[10px] font-extrabold inline-flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              Today
                             </span>
                           )}
                         </div>
@@ -724,12 +727,12 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                               {comp.name}, {comp.age}
                             </h2>
                             <p className="text-[11px] font-medium text-white/90 flex items-center gap-1 mt-0.5 truncate">
-                              <span aria-hidden="true">📍</span>
+                              <Icon name="location_on" className="text-primary-fixed-dim text-[13px] shrink-0" />
                               <span className="truncate">{comp.neighborhood}</span>
                             </p>
                           </div>
                           <div className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-xs font-extrabold tabular-nums flex items-center gap-1 shrink-0">
-                            <span aria-hidden="true" className="text-amber-300">★</span>
+                            <Icon name="star" filled className="text-amber-400 text-[13px]" />
                             {comp.rating.toFixed(2)}
                           </div>
                         </div>
@@ -737,11 +740,21 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
 
                       <div className="p-4 sm:p-5 space-y-2.5">
                         <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-tertiary-ink">
-                          <span>
-                            {inferCompanionStyle(comp) === 'girlfriend'
-                              ? '🌸 Girlfriend / Female Companion'
-                              : '🤝 Boyfriend / Male Companion'}
-                            {comp.isSponsored ? ' · Featured' : ''}
+                          <span className="inline-flex items-center gap-1.5">
+                            <Icon
+                              name={inferCompanionStyle(comp) === 'girlfriend' ? 'favorite' : 'heart_handshake'}
+                              className={
+                                inferCompanionStyle(comp) === 'girlfriend'
+                                  ? 'text-rose-500 dark:text-rose-400 text-[13px]'
+                                  : 'text-tertiary-ink text-[13px]'
+                              }
+                            />
+                            <span>
+                              {inferCompanionStyle(comp) === 'girlfriend'
+                                ? 'Girlfriend / Female Companion'
+                                : 'Boyfriend / Male Companion'}
+                              {comp.isSponsored ? ' · Featured' : ''}
+                            </span>
                           </span>
                           {comp.isDemo && (
                             <span className="px-1.5 py-0.5 rounded bg-secondary-fixed/70 text-on-secondary-fixed text-[10px] font-bold">
@@ -886,7 +899,8 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                   options={quickEnquiryTarget.activities.map((act) => ({
                     value: act,
                     label: act,
-                    emoji: '🤝',
+                    icon: 'heart_handshake',
+                    iconClassName: 'text-primary-ink',
                   }))}
                 />
               </div>

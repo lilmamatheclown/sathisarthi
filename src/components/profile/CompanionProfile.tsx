@@ -112,9 +112,10 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                   value: act.title,
                   label: act.title,
                   sublabel: `${act.duration} · ${act.pace}`,
-                  emoji: '✨',
+                  icon: 'sparkles',
+                  iconClassName: 'text-primary-ink',
                 }))
-              : [{ value: selectedActivityTitle, label: selectedActivityTitle, emoji: '✨' }]
+              : [{ value: selectedActivityTitle, label: selectedActivityTitle, icon: 'sparkles', iconClassName: 'text-primary-ink' }]
           }
         />
       </div>
@@ -130,10 +131,10 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
             value={selectedDate}
             onChange={setSelectedDate}
             options={[
-              { value: 'Fri, Dec 05, 2026', label: 'Fri, Dec 05', emoji: '📅' },
-              { value: 'Sat, Dec 06, 2026', label: 'Sat, Dec 06', emoji: '📅' },
-              { value: 'Sun, Dec 07, 2026', label: 'Sun, Dec 07', emoji: '📅' },
-              { value: 'Thu, Dec 04, 2026', label: 'Thu, Dec 04', emoji: '📅' },
+              { value: 'Fri, Dec 05, 2026', label: 'Fri, Dec 05', icon: 'calendar_today', iconClassName: 'text-tertiary-ink' },
+              { value: 'Sat, Dec 06, 2026', label: 'Sat, Dec 06', icon: 'calendar_today', iconClassName: 'text-tertiary-ink' },
+              { value: 'Sun, Dec 07, 2026', label: 'Sun, Dec 07', icon: 'calendar_today', iconClassName: 'text-tertiary-ink' },
+              { value: 'Thu, Dec 04, 2026', label: 'Thu, Dec 04', icon: 'calendar_today', iconClassName: 'text-tertiary-ink' },
             ]}
           />
         </div>
@@ -148,10 +149,10 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
             value={selectedStartTime}
             onChange={setSelectedStartTime}
             options={[
-              { value: '09:30 AM', label: '09:30 AM', sublabel: 'Morning walk / brunch', emoji: '🌅' },
-              { value: '01:30 PM', label: '01:30 PM', sublabel: 'Afternoon café slot', emoji: '☕' },
-              { value: '03:30 PM', label: '03:30 PM', sublabel: 'Evening hangout', emoji: '🌇' },
-              { value: '04:30 PM', label: '04:30 PM', sublabel: 'Twilight / cinema', emoji: '🎬' },
+              { value: '09:30 AM', label: '09:30 AM', sublabel: 'Morning walk / brunch', icon: 'sunrise', iconClassName: 'text-amber-500' },
+              { value: '01:30 PM', label: '01:30 PM', sublabel: 'Afternoon café slot', icon: 'coffee', iconClassName: 'text-primary-ink' },
+              { value: '03:30 PM', label: '03:30 PM', sublabel: 'Evening hangout', icon: 'sunset', iconClassName: 'text-rose-500 dark:text-rose-400' },
+              { value: '04:30 PM', label: '04:30 PM', sublabel: 'Twilight / cinema', icon: 'film', iconClassName: 'text-sky-600 dark:text-sky-400' },
             ]}
           />
         </div>
@@ -193,7 +194,8 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
             value: spot.name,
             label: spot.name,
             sublabel: spot.area,
-            emoji: '📍',
+            icon: 'location_on',
+            iconClassName: 'text-primary-ink',
           }))}
         />
       </div>
@@ -246,7 +248,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
   );
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-16 space-y-6">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-28 md:pb-16 space-y-6">
       {/* Breadcrumb Back Bar */}
       <div className="flex items-center justify-between gap-3">
         <button
@@ -620,8 +622,9 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
               <h2 className="text-base font-extrabold text-on-surface">
                 Verified Post-Meetup Reviews
               </h2>
-              <span className="text-xs font-extrabold text-tertiary-ink tabular-nums">
-                ★ {companion.rating.toFixed(2)} ({companion.reviewCount} total)
+              <span className="text-xs font-extrabold text-tertiary-ink tabular-nums inline-flex items-center gap-1">
+                <Icon name="star" filled className="text-amber-500 text-[14px]" />
+                {companion.rating.toFixed(2)} ({companion.reviewCount} total)
               </span>
             </div>
 

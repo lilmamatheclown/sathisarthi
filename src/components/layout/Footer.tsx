@@ -36,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="absolute inset-0 bg-gradient-to-r from-surface-container-low/85 via-surface-container-low/25 to-surface-container-low/80" />
       </div>
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-14">
+      <div className="relative z-10 w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-12 lg:py-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-outline-variant/30">
           {/* Col 1: Brand & Charter */}
           <div className="lg:col-span-2 space-y-3">

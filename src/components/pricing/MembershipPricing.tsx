@@ -23,7 +23,7 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
   const activePlans = plans.filter((p) => p.audience === audience && p.active);
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pb-16 space-y-8">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-16 space-y-8">
       {/* Hero Banner */}
       <section className="relative rounded-3xl overflow-hidden border border-outline-variant/40 bg-surface-container-lowest shadow-xs grid grid-cols-1 md:grid-cols-12">
         <div className="md:col-span-7 p-6 md:p-8 space-y-4">

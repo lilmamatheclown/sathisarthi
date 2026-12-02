@@ -146,7 +146,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
   }
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-14 space-y-6">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-14 space-y-6">
       {/* Header & Stepper */}
       <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 md:p-7 shadow-xs space-y-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
@@ -255,10 +255,13 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
                     ariaLabel="Primary Metro City"
                     size="sm"
                     variant="surface"
-                    leadingEmoji="📍"
+                    leadingIcon="location_on"
+                    leadingIconClassName="text-primary-ink"
                     options={CITY_HUBS.map((h) => ({
                       value: h.id,
                       label: h.label,
+                      icon: 'location_city',
+                      iconClassName: 'text-tertiary-ink',
                     }))}
                   />
                 </div>
@@ -596,8 +599,9 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
                     {neighborhood}, {city}
                   </p>
                 </div>
-                <span className="px-2 py-1 rounded-lg bg-black/55 text-xs font-extrabold tabular-nums">
-                  ★ 5.00
+                <span className="px-2 py-1 rounded-lg bg-black/55 text-xs font-extrabold tabular-nums inline-flex items-center gap-1">
+                  <Icon name="star" filled className="text-amber-400 text-[12px]" />
+                  5.00
                 </span>
               </div>
             </div>

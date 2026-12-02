@@ -162,7 +162,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pb-16 space-y-6">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-16 space-y-6">
       {/* Sub-Navigation Pills Row */}
       <div className="flex flex-col gap-4 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-4 sm:p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -174,40 +174,62 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               Manage active geofenced meetups, companion earnings, moderated chat &amp; KYC status
             </p>
           </div>
-          <span
-            className={`px-3 py-1 rounded-full border text-xs font-extrabold inline-flex items-center gap-1.5 ${
-              getSemanticStatusStyle(userSession.kycStatus).badgeClass
-            }`}
-          >
-            <span aria-hidden="true">{getSemanticStatusStyle(userSession.kycStatus).emoji}</span>
-            <span>KYC: {userSession.kycStatus}</span>
-          </span>
+          {(() => {
+            const kycStyle = getSemanticStatusStyle(userSession.kycStatus);
+            return (
+              <span
+                className={`px-3 py-1 rounded-full border text-xs font-extrabold inline-flex items-center gap-1.5 ${kycStyle.badgeClass}`}
+              >
+                <Icon name={kycStyle.icon} filled className={`text-[14px] ${kycStyle.iconClass}`} />
+                <span>KYC: {userSession.kycStatus}</span>
+              </span>
+            );
+          })()}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/25">
           {[
-            { id: 'live-meetups' as OperationsSubTab, label: '📡 Live Meetup Hub', icon: 'radar' },
+            {
+              id: 'live-meetups' as OperationsSubTab,
+              label: 'Live Meetup Hub',
+              icon: 'radar',
+              iconClass: 'text-emerald-600 dark:text-emerald-400',
+            },
             {
               id: 'profile' as OperationsSubTab,
-              label: '👤 My Profile & Pics',
+              label: 'My Profile & Pics',
               icon: 'account_circle',
+              iconClass: 'text-primary-ink',
             },
             {
               id: 'saved-profiles' as OperationsSubTab,
-              label: `❤️ Saved (${userSession.savedCompanionIds.length})`,
+              label: `Saved (${userSession.savedCompanionIds.length})`,
               icon: 'favorite',
+              iconClass: 'text-rose-600 dark:text-rose-400',
             },
             {
               id: 'companion-dashboard' as OperationsSubTab,
-              label: '💼 Companion Earnings',
+              label: 'Companion Earnings',
               icon: 'account_balance_wallet',
+              iconClass: 'text-amber-600 dark:text-amber-400',
             },
-            { id: 'safety-chat' as OperationsSubTab, label: '🛡️ Safety Chat', icon: 'shield_lock' },
-            { id: 'verification' as OperationsSubTab, label: '✅ Trust & KYC Tiers', icon: 'verified_user' },
+            {
+              id: 'safety-chat' as OperationsSubTab,
+              label: 'Safety Chat',
+              icon: 'shield_lock',
+              iconClass: 'text-sky-600 dark:text-sky-400',
+            },
+            {
+              id: 'verification' as OperationsSubTab,
+              label: 'Trust & KYC Tiers',
+              icon: 'verified_user',
+              iconClass: 'text-emerald-600 dark:text-emerald-400',
+            },
             {
               id: 'notifications' as OperationsSubTab,
-              label: `🔔 Alerts${unreadCount > 0 ? ` (${unreadCount})` : ''}`,
+              label: `Alerts${unreadCount > 0 ? ` (${unreadCount})` : ''}`,
               icon: 'notifications_active',
+              iconClass: 'text-tertiary-ink',
             },
           ].map((tab) => {
             const active = activeSubTab === tab.id;
@@ -222,7 +244,12 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                 }`}
               >
-                {tab.label}
+                <Icon
+                  name={tab.icon}
+                  filled={active && (tab.icon === 'favorite' || tab.icon === 'verified_user')}
+                  className={`text-[15px] ${active ? 'text-white' : tab.iconClass}`}
+                />
+                <span>{tab.label}</span>
               </button>
             );
           })}
@@ -282,8 +309,9 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                           <span className="text-sm font-extrabold text-on-surface">
                             {liveBooking.companionName}
                           </span>
-                          <span className="text-[11px] font-bold text-tertiary-ink tabular-nums">
-                            ★ {liveBooking.companionRating} • {liveBooking.companionWalks} walks
+                          <span className="text-[11px] font-bold text-tertiary-ink tabular-nums inline-flex items-center gap-1">
+                            <Icon name="star" filled className="text-amber-500 text-[12px]" />
+                            {liveBooking.companionRating} • {liveBooking.companionWalks} walks
                           </span>
                         </div>
                         <p className="text-xs font-semibold text-primary-ink">
@@ -1611,11 +1639,11 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                   value={reportReason}
                   onChange={setReportReason}
                   options={[
-                    { value: 'Boundary Violation', label: 'Boundary Violation', emoji: '🚫' },
-                    { value: 'Harassment or Disrespect', label: 'Harassment or Disrespect', emoji: '🚩' },
-                    { value: 'Off-Platform Cash Solicitation', label: 'Off-Platform Cash Solicitation', emoji: '💵' },
-                    { value: 'Fake Profile or Misrepresentation', label: 'Fake Profile or Misrepresentation', emoji: '🎭' },
-                    { value: 'No-Show / Unsafe Venue Request', label: 'No-Show / Unsafe Venue Request', emoji: '📍' },
+                    { value: 'Boundary Violation', label: 'Boundary Violation', icon: 'ban', iconClassName: 'text-rose-600 dark:text-rose-400' },
+                    { value: 'Harassment or Disrespect', label: 'Harassment or Disrespect', icon: 'flag', iconClassName: 'text-error-ink' },
+                    { value: 'Off-Platform Cash Solicitation', label: 'Off-Platform Cash Solicitation', icon: 'banknote', iconClassName: 'text-amber-600 dark:text-amber-400' },
+                    { value: 'Fake Profile or Misrepresentation', label: 'Fake Profile or Misrepresentation', icon: 'verified_user', iconClassName: 'text-sky-600 dark:text-sky-400' },
+                    { value: 'No-Show / Unsafe Venue Request', label: 'No-Show / Unsafe Venue Request', icon: 'location_on', iconClassName: 'text-primary-ink' },
                   ]}
                 />
               </div>

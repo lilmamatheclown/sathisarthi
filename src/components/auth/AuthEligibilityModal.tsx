@@ -594,7 +594,8 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                       options={CITY_HUBS.map((h) => ({
                         value: h.id,
                         label: h.label,
-                        emoji: '🏙️',
+                        icon: 'location_city',
+                        iconClassName: 'text-tertiary-ink',
                       }))}
                     />
                   </div>
@@ -611,11 +612,11 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                       value={gender}
                       onChange={(val) => setGender(val as UserGender)}
                       options={[
-                        { value: '', label: 'Select (Optional)', emoji: '👤' },
-                        { value: 'Woman', label: 'Woman', emoji: '👩' },
-                        { value: 'Man', label: 'Man', emoji: '👨' },
-                        { value: 'Non-binary', label: 'Non-binary', emoji: '🧑' },
-                        { value: 'Prefer not to say', label: 'Prefer not to say', emoji: '🔒' },
+                        { value: '', label: 'Select (Optional)', icon: 'user', iconClassName: 'text-on-surface-variant' },
+                        { value: 'Woman', label: 'Woman', icon: 'favorite', iconClassName: 'text-rose-600 dark:text-rose-400' },
+                        { value: 'Man', label: 'Man', icon: 'heart_handshake', iconClassName: 'text-sky-600 dark:text-sky-400' },
+                        { value: 'Non-binary', label: 'Non-binary', icon: 'sparkles', iconClassName: 'text-amber-600 dark:text-amber-400' },
+                        { value: 'Prefer not to say', label: 'Prefer not to say', icon: 'lock', iconClassName: 'text-on-surface-variant' },
                       ]}
                     />
                   </div>

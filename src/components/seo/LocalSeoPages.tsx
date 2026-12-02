@@ -35,7 +35,7 @@ export const LocalCityPage: React.FC<LocalCityPageProps> = ({
   const cityCompanions = companions.filter((c) => c.city === city);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-16 space-y-6">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-16 space-y-6">
       <button
         type="button"
         onClick={onBackHome}
@@ -181,7 +181,7 @@ export const LocalActivityPage: React.FC<LocalActivityPageProps> = ({
   );
 
   return (
-    <div className="max-w-6xl mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-16 space-y-6">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-16 space-y-6">
       <button
         type="button"
         onClick={onBackHome}

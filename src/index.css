@@ -190,6 +190,22 @@
 }
 
 @layer base {
+  html {
+    font-size: 16px;
+  }
+
+  @media (min-width: 1536px) {
+    html {
+      font-size: 16.5px;
+    }
+  }
+
+  @media (min-width: 1920px) {
+    html {
+      font-size: 17px;
+    }
+  }
+
   html,
   body {
     font-family: var(--font-sans);

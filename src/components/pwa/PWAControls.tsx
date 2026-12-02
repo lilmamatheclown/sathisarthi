@@ -54,10 +54,10 @@ export const PWAInstallButton: React.FC = () => {
             setDeferredPrompt(null);
           }
         }}
-        className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-bold text-on-surface transition-colors min-h-[40px]"
+        className="hidden sm:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-bold text-on-surface transition-colors min-h-[36px] sm:min-h-[40px] shrink-0 whitespace-nowrap"
       >
         <Icon name="download" className="text-primary-ink text-[16px]" />
-        Install App
+        <span className="hidden 2xl:inline">Install App</span>
       </button>
     );
   }

@@ -355,14 +355,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pb-16 space-y-6">
+    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-16 space-y-6">
       <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 sm:p-6 space-y-4 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <BrandLogo size="md" />
             <div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                🔐 Admin RBAC Active · {userSession.role.toUpperCase()} · {userSession.email}
+              <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1.5">
+                <Icon name="shield_lock" filled className="text-[14px] text-emerald-600 dark:text-emerald-400" />
+                <span>Admin RBAC Active · {userSession.role.toUpperCase()} · {userSession.email}</span>
               </span>
               <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface">
                 SathiSarthi Platform Operations &amp; Moderation Center
@@ -381,51 +382,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         <div className="flex flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/30">
           {[
-            { id: 'moderation' as AdminSubTab, label: '✅ Approvals' },
-            { id: 'users' as AdminSubTab, label: '👥 Users & Visitors' },
-            { id: 'companions' as AdminSubTab, label: '🌟 Profiles Studio' },
-            { id: 'bookings' as AdminSubTab, label: '📅 Bookings & Payments' },
-            { id: 'payments' as AdminSubTab, label: '💳 Payment QR' },
-            { id: 'popups' as AdminSubTab, label: '📣 Custom Popups' },
-            { id: 'plans' as AdminSubTab, label: '💎 Pricing Plans' },
-            { id: 'notifications' as AdminSubTab, label: '📲 Notifications & WA' },
-            { id: 'reports' as AdminSubTab, label: '🚩 Reports & Tickets' },
-            { id: 'audit' as AdminSubTab, label: '📜 Audit Logs' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              data-testid={`admin-tab-${tab.id}`}
-              onClick={() => setSubTab(tab.id)}
-              className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
-                subTab === tab.id
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+            { id: 'moderation' as AdminSubTab, label: 'Approvals', icon: 'check_circle', iconClass: 'text-emerald-600 dark:text-emerald-400' },
+            { id: 'users' as AdminSubTab, label: 'Users & Visitors', icon: 'users', iconClass: 'text-primary-ink' },
+            { id: 'companions' as AdminSubTab, label: 'Profiles Studio', icon: 'sparkles', iconClass: 'text-amber-600 dark:text-amber-400' },
+            { id: 'bookings' as AdminSubTab, label: 'Bookings & Payments', icon: 'calendar_today', iconClass: 'text-tertiary-ink' },
+            { id: 'payments' as AdminSubTab, label: 'Payment QR', icon: 'qr_code_2', iconClass: 'text-sky-600 dark:text-sky-400' },
+            { id: 'popups' as AdminSubTab, label: 'Custom Popups', icon: 'campaign', iconClass: 'text-rose-600 dark:text-rose-400' },
+            { id: 'plans' as AdminSubTab, label: 'Pricing Plans', icon: 'gem', iconClass: 'text-amber-600 dark:text-amber-400' },
+            { id: 'notifications' as AdminSubTab, label: 'Notifications & WA', icon: 'notifications_active', iconClass: 'text-emerald-600 dark:text-emerald-400' },
+            { id: 'reports' as AdminSubTab, label: 'Reports & Tickets', icon: 'flag', iconClass: 'text-error-ink' },
+            { id: 'audit' as AdminSubTab, label: 'Audit Logs', icon: 'scroll', iconClass: 'text-on-surface-variant' },
+          ].map((tab) => {
+            const active = subTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                data-testid={`admin-tab-${tab.id}`}
+                onClick={() => setSubTab(tab.id)}
+                className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors inline-flex items-center gap-1.5 ${
+                  active
+                    ? 'bg-primary text-white shadow-xs'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                }`}
+              >
+                <Icon name={tab.icon} className={`text-[14px] ${active ? 'text-white' : tab.iconClass}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Metrics Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3.5">
         {[
-          { label: '👥 Total Users', value: metrics.totalUsers, tone: 'border-l-primary' },
-          { label: '🧭 Customers', value: metrics.customersCount ?? metrics.totalUsers, tone: 'border-l-secondary' },
-          { label: '✅ Approved Hosts', value: metrics.approvedCompanions, tone: 'border-l-emerald-600' },
-          { label: '⏳ Pending Review', value: metrics.pendingCompanions, tone: 'border-l-amber-500' },
-          { label: '📅 Bookings', value: metrics.totalBookings, tone: 'border-l-tertiary' },
-          { label: '💸 Pending UPI', value: metrics.pendingPayments ?? 0, tone: 'border-l-amber-600' },
-          { label: '💰 Captured INR', value: `₹${(metrics.capturedRevenueInr ?? 0).toLocaleString('en-IN')}`, tone: 'border-l-emerald-700' },
-          { label: '🚩 Open Safety', value: (metrics.openReports ?? 0) + metrics.openTickets, tone: 'border-l-error' },
+          { label: 'Total Users', value: metrics.totalUsers, tone: 'border-l-primary', icon: 'users', iconClass: 'text-primary-ink' },
+          { label: 'Customers', value: metrics.customersCount ?? metrics.totalUsers, tone: 'border-l-secondary', icon: 'explore', iconClass: 'text-secondary' },
+          { label: 'Approved Hosts', value: metrics.approvedCompanions, tone: 'border-l-emerald-600', icon: 'check_circle', iconClass: 'text-emerald-600 dark:text-emerald-400' },
+          { label: 'Pending Review', value: metrics.pendingCompanions, tone: 'border-l-amber-500', icon: 'hourglass_top', iconClass: 'text-amber-600 dark:text-amber-400' },
+          { label: 'Bookings', value: metrics.totalBookings, tone: 'border-l-tertiary', icon: 'calendar_today', iconClass: 'text-tertiary-ink' },
+          { label: 'Pending UPI', value: metrics.pendingPayments ?? 0, tone: 'border-l-amber-600', icon: 'credit_card', iconClass: 'text-amber-600 dark:text-amber-400' },
+          { label: 'Captured INR', value: `₹${(metrics.capturedRevenueInr ?? 0).toLocaleString('en-IN')}`, tone: 'border-l-emerald-700', icon: 'payments', iconClass: 'text-emerald-600 dark:text-emerald-400' },
+          { label: 'Open Safety', value: (metrics.openReports ?? 0) + metrics.openTickets, tone: 'border-l-error', icon: 'flag', iconClass: 'text-error-ink' },
         ].map((m) => (
           <div
             key={m.label}
             className={`bg-surface-container-lowest rounded-2xl border border-outline-variant/40 border-l-4 ${m.tone} p-4 shadow-xs`}
           >
-            <div className="text-[11px] font-bold text-on-surface-variant truncate">{m.label}</div>
+            <div className="text-[11px] font-bold text-on-surface-variant flex items-center gap-1.5 truncate">
+              <Icon name={m.icon} className={`text-[14px] shrink-0 ${m.iconClass}`} />
+              <span className="truncate">{m.label}</span>
+            </div>
             <div className="text-xl font-extrabold text-on-surface tabular-nums mt-1.5">
               {m.value}
             </div>
