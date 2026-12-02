@@ -16,6 +16,7 @@ export default defineConfig(() => {
           'sathisarthi.svg',
           'sathisarthi.png',
           'icon.svg',
+          'og-image.jpg',
           'favicon.ico',
           'favicon-16x16.png',
           'favicon-32x32.png',
@@ -58,7 +59,15 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/auth\//, /^\/sitemap\.xml$/, /^\/robots\.txt$/, /^\/llms\.txt$/],
+          navigateFallbackDenylist: [
+            /^\/api\//,
+            /^\/auth\//,
+            /^\/sitemap\.xml$/,
+            /^\/robots\.txt$/,
+            /^\/llms\.txt$/,
+            /^\/og-image\.jpg$/,
+            /^\/og\.png$/,
+          ],
           runtimeCaching: [
             {
               urlPattern: /^\/api\/.*/i,
@@ -106,6 +115,21 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
+        },
+      },
+      {
+        name: 'resolve-og-canonical-origin',
+        transformIndexHtml(html: string): string {
+          const rawOrigin =
+            process.env.VITE_APP_URL ||
+            process.env.APP_URL ||
+            (process.env.VERCEL_PROJECT_PRODUCTION_URL
+              ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+              : process.env.VERCEL_URL
+                ? `https://${process.env.VERCEL_URL}`
+                : 'https://sathisarthi.vercel.app');
+          const canonicalOrigin = rawOrigin.replace(/\/+$/, '');
+          return html.replace(/https:\/\/sathisarthi\.vercel\.app/g, canonicalOrigin);
         },
       },
     ],

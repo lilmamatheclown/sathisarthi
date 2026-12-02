@@ -17,11 +17,14 @@ async function startServer() {
     const htmlTemplate = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
     app.use(express.static(distDir, { index: false }));
     app.get('*', (req, res) => {
-      const origin = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
+      const origin = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
       const absOg = `${origin}/og-image.jpg`;
       const html = htmlTemplate
+        .replace(/https:\/\/sathisarthi\.vercel\.app\/og-image\.jpg/g, absOg)
         .replace(/content="\/og-image\.jpg"/g, `content="${absOg}"`)
-        .replace(/href="\/og-image\.jpg"/g, `href="${absOg}"`);
+        .replace(/href="\/og-image\.jpg"/g, `href="${absOg}"`)
+        .replace(/content="https:\/\/sathisarthi\.vercel\.app\/"/g, `content="${origin}/"`)
+        .replace(/href="https:\/\/sathisarthi\.vercel\.app\/"/g, `href="${origin}/"`);
       res.type('text/html').send(html);
     });
   } else {

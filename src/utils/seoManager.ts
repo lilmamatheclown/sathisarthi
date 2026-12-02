@@ -201,6 +201,7 @@ export function applySeoMetadata(state: RouteSeoState): void {
   const canonicalUrl = `${origin}${window.location.pathname}`;
   setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
   setMetaTag('meta[property="og:image"]', 'property', 'og:image', ogImageUrl);
+  setMetaTag('meta[property="og:image:url"]', 'property', 'og:image:url', ogImageUrl);
   setMetaTag('meta[property="og:image:secure_url"]', 'property', 'og:image:secure_url', ogImageUrl);
   setMetaTag('meta[property="og:image:type"]', 'property', 'og:image:type', 'image/jpeg');
   setMetaTag('meta[property="og:image:width"]', 'property', 'og:image:width', '1200');
