@@ -111,10 +111,33 @@ async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
   }
 
   const res = await fetch(resolveApiUrl(url), { ...options, headers });
-  const data = await res.json().catch(() => ({}));
+  const rawText = await res.text().catch(() => '');
+  let data: Record<string, any> = {};
+  if (rawText) {
+    try {
+      data = JSON.parse(rawText) as Record<string, any>;
+    } catch {
+      data = {};
+    }
+  }
   if (!res.ok) {
-    const message = data?.error?.message || `Request failed (${res.status})`;
-    throw new Error(message);
+    const statusDefaults: Record<number, string> = {
+      401: 'Authentication required. Please sign in again.',
+      403: 'You do not have permission for this action.',
+      404: 'Requested API endpoint or resource was not found.',
+      422: 'The submitted input failed validation.',
+      429: 'Too many requests. Please wait a moment and try again.',
+      500: 'Server error while processing the request. Please try again shortly.',
+      503: 'Database or server configuration is currently unavailable.',
+    };
+    const msg =
+      (typeof data?.error?.message === 'string' && data.error.message) ||
+      (typeof data?.message === 'string' && data.message) ||
+      (typeof data?.error === 'string' && data.error) ||
+      statusDefaults[res.status] ||
+      `Service responded with status ${res.status}`;
+    const reqSuffix = typeof data?.requestId === 'string' ? ` [Ref: ${data.requestId}]` : '';
+    throw new Error(`${msg}${reqSuffix}`);
   }
   return data as T;
 }

@@ -4,8 +4,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/index.ts": {
-      "includeFiles": "src/data/**"
+    "api/index.mjs": {
+      "maxDuration": 30
     }
   },
   "rewrites": [

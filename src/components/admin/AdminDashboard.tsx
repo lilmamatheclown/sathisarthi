@@ -46,7 +46,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onToast,
 }) => {
   const [subTab, setSubTab] = useState<AdminSubTab>('moderation');
-  const [adminStatus, setAdminStatus] = useState<'loading' | 'unclaimed' | 'claimed'>('loading');
+  const [adminStatus, setAdminStatus] = useState<'loading' | 'unclaimed' | 'claimed' | 'error'>('loading');
+  const [adminStatusError, setAdminStatusError] = useState('');
   const [useExistingLogin, setUseExistingLogin] = useState(false);
   const [claimEmail, setClaimEmail] = useState('admin@sathisarthi.com');
   const [claimPassword, setClaimPassword] = useState('');
@@ -119,8 +120,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     if (!gateUnlocked) return;
     sathiApi
       .getAdminStatus()
-      .then((res) => setAdminStatus(res.adminConfigured ? 'claimed' : 'unclaimed'))
-      .catch(() => setAdminStatus('unclaimed'));
+      .then((res) => {
+        setAdminStatusError('');
+        setAdminStatus(res.adminConfigured ? 'claimed' : 'unclaimed');
+      })
+      .catch((err) => {
+        setAdminStatusError(
+          err instanceof Error
+            ? err.message
+            : 'Unable to check server admin status. Verify Supabase & Vercel environment configuration.'
+        );
+        setAdminStatus('error');
+      });
   }, [isAdmin, gateUnlocked]);
 
   const handleClaim = async (e: React.FormEvent) => {
@@ -207,6 +218,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {adminStatus === 'loading' ? (
             <SathiInlineLoader label="Checking server admin configuration..." compact />
+          ) : adminStatus === 'error' ? (
+            <div className="space-y-3">
+              <div className="p-3.5 rounded-2xl bg-error-container text-on-error-container text-xs font-bold leading-relaxed">
+                <strong>Backend Configuration / Server Error:</strong> {adminStatusError}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAdminStatus('loading');
+                  setAdminStatusError('');
+                  sathiApi
+                    .getAdminStatus()
+                    .then((res) => setAdminStatus(res.adminConfigured ? 'claimed' : 'unclaimed'))
+                    .catch((err) => {
+                      setAdminStatusError(err instanceof Error ? err.message : 'Unable to reach API.');
+                      setAdminStatus('error');
+                    });
+                }}
+                className="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold"
+              >
+                Retry Server Connection Check
+              </button>
+            </div>
           ) : adminStatus === 'unclaimed' && !useExistingLogin ? (
             <form onSubmit={handleClaim} className="space-y-3.5">
               <div className="p-3 rounded-2xl bg-tertiary-fixed/40 text-on-tertiary-fixed text-xs leading-relaxed">

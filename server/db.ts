@@ -2,7 +2,6 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 import { INITIAL_SUBSCRIPTION_PLANS } from '../src/data/cmsContent';
 import {
   INITIAL_BOOKINGS,
@@ -17,14 +16,26 @@ import {
 
 const require = createRequire(import.meta.url);
 
-let sqliteInstance: DatabaseSyncType | null = null;
+type SqliteStatement = {
+  run: (...params: unknown[]) => { changes?: number | bigint; lastInsertRowid?: number | bigint };
+  get: (...params: unknown[]) => Record<string, unknown> | undefined;
+  all: (...params: unknown[]) => Record<string, unknown>[];
+};
+
+type SqliteDb = {
+  exec: (sql: string) => void;
+  prepare: (sql: string) => SqliteStatement;
+  close: () => void;
+};
+
+let sqliteInstance: SqliteDb | null = null;
 let sqliteUnavailableReason: string | null = null;
 
 export function isProductionRuntime(): boolean {
   return process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
 }
 
-export function getSqliteDb(): DatabaseSyncType | null {
+export function getSqliteDb(): SqliteDb | null {
   if (isProductionRuntime()) {
     sqliteUnavailableReason = 'Local SQLite disabled in production/Vercel runtime. Configure Supabase PostgreSQL.';
     return null;
@@ -33,7 +44,8 @@ export function getSqliteDb(): DatabaseSyncType | null {
   if (sqliteUnavailableReason) return null;
 
   try {
-    const sqliteMod = require('node:sqlite') as { DatabaseSync: typeof DatabaseSyncType };
+    const sqliteBuiltin = ['node', 'sqlite'].join(':');
+    const sqliteMod = require(sqliteBuiltin) as { DatabaseSync: new (path: string) => SqliteDb };
     const explicitPath = process.env.SATHI_SQLITE_PATH?.trim();
     const targetPath = explicitPath || path.join(path.resolve(process.cwd(), 'data'), 'sathi.db');
     const targetDir = path.dirname(targetPath);
@@ -58,17 +70,17 @@ export function isSqliteAvailable(): boolean {
   return Boolean(getSqliteDb());
 }
 
-function requireSqliteDb(): DatabaseSyncType {
+function requireSqliteDb(): SqliteDb {
   const instance = getSqliteDb();
   if (!instance) {
     throw new Error(
-      'Database not configured for serverless runtime. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel Environment Variables.'
+      'Database not configured for serverless runtime. Set SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) in Vercel Environment Variables.'
     );
   }
   return instance;
 }
 
-export const db = new Proxy({} as DatabaseSyncType, {
+export const db = new Proxy({} as SqliteDb, {
   get(_target, prop) {
     const instance = requireSqliteDb();
     const val = (instance as unknown as Record<PropertyKey, unknown>)[prop];
@@ -76,7 +88,7 @@ export const db = new Proxy({} as DatabaseSyncType, {
   },
 });
 
-function initSqliteSchema(instance: DatabaseSyncType): void {
+function initSqliteSchema(instance: SqliteDb): void {
   instance.exec(`
   PRAGMA journal_mode = WAL;
   PRAGMA foreign_keys = ON;

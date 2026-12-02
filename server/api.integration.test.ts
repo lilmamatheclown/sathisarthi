@@ -23,7 +23,7 @@ const app = createApp();
 
 test.after(() => {
   try {
-    db.close();
+    db.close?.();
   } catch {
     // ignore
   }
@@ -378,12 +378,37 @@ test('Blocking prevents companion booking/messaging & WhatsApp reports honest ma
   assert.equal(waRes.status, 'manual_wa_link');
 });
 
-test('Production fail-closed guard disables SQLite fallback', () => {
+test('Production fail-closed guard disables SQLite fallback and /api/health reports controlled 503', async () => {
+  const devHealth = await api('/api/health');
+  assert.equal(devHealth.status, 200);
+  assert.equal(devHealth.body.status, 'ok');
+  assert.equal(devHealth.body.schemaReady, true);
+  assert.equal(devHealth.body.sessionSecretConfigured, true);
+
   const prevNodeEnv = process.env.NODE_ENV;
+  const prevUrl = process.env.SUPABASE_URL;
+  const prevSecret = process.env.SUPABASE_SECRET_KEY;
+  const prevService = process.env.SUPABASE_SERVICE_ROLE_KEY;
   try {
     process.env.NODE_ENV = 'production';
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SECRET_KEY;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
     assert.equal(isSqliteAvailable(), false);
+
+    const prodHealth = await api('/api/health');
+    assert.equal(prodHealth.status, 503);
+    assert.equal(prodHealth.body.status, 'error');
+    assert.equal(prodHealth.body.errorCode, 'SUPABASE_CONFIGURATION_ERROR');
+
+    const prodAdminStatus = await api('/api/auth/admin-status');
+    assert.equal(prodAdminStatus.status, 503);
+    assert.equal(prodAdminStatus.body.error.code, 'DATABASE_NOT_CONFIGURED');
   } finally {
     process.env.NODE_ENV = prevNodeEnv;
+    if (prevUrl !== undefined) process.env.SUPABASE_URL = prevUrl;
+    if (prevSecret !== undefined) process.env.SUPABASE_SECRET_KEY = prevSecret;
+    if (prevService !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevService;
   }
 });

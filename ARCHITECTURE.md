@@ -45,8 +45,9 @@
 
 ## 4. Key Source Layout
 
-- `api/index.ts` — Vercel Serverless entry exporting Express `createApp()`
-- `server.ts` — Express REST API routes, CORS, auth/RBAC middleware, SEO routes
+- `server/vercelEntry.ts` -> compiled to `api/index.mjs` — Vercel Serverless entry with lazy `createApp()` & safe JSON crash recovery
+- `server/app.ts` — Express REST API routes, CORS, auth/RBAC middleware, SEO routes, central error handler
+- `server.ts` — Local development Express + Vite server entry
 - `server/db.ts` — Supabase client factory & local dev SQLite adapter
 - `server/store.ts` — Core persistence repository across Supabase PostgREST & local dev
 - `server/adminControlStore.ts` — Popups, payment gateway settings, notification rules, WhatsApp dispatch logs

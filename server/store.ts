@@ -124,11 +124,13 @@ export function getSupabaseUrl(): string {
 }
 
 export function getSupabaseSecretKey(): string {
-  return (
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_SECRET_KEY ||
-    ''
-  ).trim();
+  const candidates = [
+    (process.env.SUPABASE_SECRET_KEY || '').trim(),
+    (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
+  ].filter(Boolean);
+  const validSecret = candidates.find((k) => !k.startsWith('sb_publishable_') && !k.startsWith('your_'));
+  if (validSecret) return validSecret;
+  return candidates[0] || '';
 }
 
 export function getSupabaseAnonKey(): string {
@@ -1202,23 +1204,25 @@ export const store = {
     const envConfigured = Boolean(process.env.ADMIN_PASSCODE);
     const sb = getSupabaseAdmin();
     if (sb) {
-      const [{ data, error }, { count: adminCount }] = await Promise.all([
+      const [{ data, error: credErr }, { count: adminCount, error: usersErr }] = await Promise.all([
         sb.from('admin_credentials').select('id').eq('id', 1).maybeSingle(),
         sb.from('users').select('id', { count: 'exact', head: true }).eq('role', 'admin').eq('is_deleted', false),
       ]);
-      const dbClaimed = (!error && Boolean(data)) || (adminCount ?? 0) > 0;
+      if (credErr) {
+        throw new Error(`Supabase admin_credentials error: ${credErr.message}`);
+      }
+      if (usersErr) {
+        throw new Error(`Supabase admin user check error: ${usersErr.message}`);
+      }
+      const dbClaimed = Boolean(data) || (adminCount ?? 0) > 0;
       return {
         adminConfigured: envConfigured || dbClaimed,
         source: envConfigured ? ('env' as const) : dbClaimed ? ('claimed' as const) : ('unclaimed' as const),
-        storageReady: !error,
+        storageReady: true,
       };
     }
     if (!isSqliteAvailable()) {
-      return {
-        adminConfigured: envConfigured,
-        source: envConfigured ? ('env' as const) : ('unclaimed' as const),
-        storageReady: false,
-      };
+      throw new Error('STORAGE_UNAVAILABLE');
     }
     const credExists = Boolean(db.prepare('SELECT id FROM admin_credentials WHERE id = 1').get());
     const adminRowCount = (
