@@ -412,3 +412,51 @@ test('Production fail-closed guard disables SQLite fallback and /api/health repo
     if (prevService !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevService;
   }
 });
+
+test('Admin Map Control endpoints enforce RBAC and sync chosen map provider publicly', async () => {
+  const adminLogin = await api('/api/admin/login', {
+    method: 'POST',
+    body: { passcode: 'TestAdminPass@999', email: 'admin@sathisarthi.com' },
+  });
+  assert.equal(adminLogin.status, 200);
+  const adminToken = adminLogin.body.session.token as string;
+
+  const custReg = await api('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'MapNonAdmin',
+      email: `mapcust-${Date.now()}@example.in`,
+      password: 'Password@123',
+      city: 'Jaipur',
+      ageConfirmed: true,
+      platonicConfirmed: true,
+    },
+  });
+  const custToken = custReg.body.session.token as string;
+
+  const denied = await api('/api/admin/map-config', { token: custToken });
+  assert.equal(denied.status, 403);
+
+  const initialGet = await api('/api/admin/map-config', { token: adminToken });
+  assert.equal(initialGet.status, 200);
+  assert.equal(initialGet.body.mapConfig.enabled, true);
+
+  const saveRes = await api('/api/admin/map-config', {
+    method: 'PUT',
+    token: adminToken,
+    body: {
+      ...initialGet.body.mapConfig,
+      provider: 'osm_standard',
+      defaultZoom: 14,
+      privacyRadiusMeters: 650,
+    },
+  });
+  assert.equal(saveRes.status, 200);
+  assert.equal(saveRes.body.mapConfig.provider, 'osm_standard');
+  assert.equal(saveRes.body.mapConfig.privacyRadiusMeters, 650);
+
+  const pubCfg = await api('/api/public/marketplace-config');
+  assert.equal(pubCfg.status, 200);
+  assert.equal(pubCfg.body.mapConfig.provider, 'osm_standard');
+  assert.equal(pubCfg.body.mapConfig.defaultZoom, 14);
+});

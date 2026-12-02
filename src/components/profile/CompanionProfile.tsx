@@ -1,15 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { getPublicVenuesForCity } from '../../data/venuesData';
 import { calculateBookingQuote, inferCompanionStyle } from '../../domain/marketplaceRules';
-import { BookingDraft, Companion, PaymentConfig } from '../../types/sathi';
+import { BookingDraft, Companion, MapConfig, PaymentConfig } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
+import { SathiInteractiveMap } from '../map/SathiInteractiveMap';
 
 interface CompanionProfileProps {
   companion: Companion;
   isSaved: boolean;
   paymentConfig?: PaymentConfig;
+  mapConfig?: MapConfig;
   onBack: () => void;
   onToggleSave: (companionId: string) => void;
   onProceedToCheckout: (draft: BookingDraft) => void;
@@ -20,6 +22,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
   companion,
   isSaved,
   paymentConfig,
+  mapConfig,
   onBack,
   onToggleSave,
   onProceedToCheckout,
@@ -560,14 +563,44 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
 
           {/* Pre-Approved Public Venues */}
           <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-on-surface">
-                Pre-Approved Geofenced Venues
-              </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-extrabold text-on-surface flex items-center gap-2">
+                  <Icon name="map" className="text-tertiary-ink text-[18px]" />
+                  Pre-Approved Geofenced Venues
+                </h2>
+                <p className="text-[11px] text-on-surface-variant">
+                  Inspect {companion.name.split(' ')[0]}’s public zone ({companion.neighborhood}) and select a meetup point on the map or cards.
+                </p>
+              </div>
               <span className="text-[11px] font-bold text-on-surface-variant">
-                Click to select meetup point
+                Click pin or card to select meetup point
               </span>
             </div>
+
+            <SathiInteractiveMap
+              mode="profile"
+              city={companion.city}
+              mapConfig={mapConfig}
+              companions={[companion]}
+              venues={cityVenues.map((v) => ({
+                id: v.id,
+                name: v.name,
+                area: v.area,
+                city: v.city,
+                category: 'Cafes & Bookstores' as const,
+                activityMatch: 'Cafe Chats',
+                safetyHighlights: v.safetyNote,
+                crowdLevel: 'High Footfall' as const,
+                bestHours: '10:00 AM – 09:00 PM',
+                metroOrLandmark: v.area,
+              }))}
+              selectedCompanionId={companion.id}
+              selectedVenueId={selectedVenue}
+              onSelectVenue={(v) => setSelectedVenue(v.name)}
+              heightClassName="h-[300px] sm:h-[340px]"
+            />
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {companion.publicSpots.map((spot) => {
                 const chosen = selectedVenue === spot.name;

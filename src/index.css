@@ -525,3 +525,47 @@
 .sathi-snap-item {
   scroll-snap-align: start;
 }
+
+/* SathiSarthi Interactive Map Theme Integration (Leaflet + Custom Markers) */
+.sathi-leaflet-map {
+  font-family: var(--font-sans) !important;
+  background-color: var(--md-surface-container-low);
+  z-index: 1;
+}
+
+.sathi-leaflet-map .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #58413d !important;
+  font-size: 10px !important;
+  padding: 2px 7px !important;
+  border-top-left-radius: 8px;
+  backdrop-filter: blur(6px);
+}
+
+.dark .sathi-leaflet-map .leaflet-control-attribution {
+  background: rgba(26, 24, 23, 0.85) !important;
+  color: #cbbdb8 !important;
+}
+
+.sathi-leaflet-map .leaflet-control-attribution a {
+  color: var(--md-primary-ink) !important;
+  font-weight: 600;
+}
+
+.sathi-map-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+.sathi-leaflet-map .leaflet-popup-content-wrapper {
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface);
+  border-radius: 14px;
+  border: 1px solid var(--md-outline-variant);
+  box-shadow: 0 12px 28px -6px rgba(27, 28, 26, 0.25);
+  padding: 2px;
+}
+
+.sathi-leaflet-map .leaflet-popup-tip {
+  background: var(--md-surface-container-lowest);
+}

@@ -7,6 +7,7 @@ import {
   CityHub,
   Companion,
   IncomingCompanionRequest,
+  MapConfig,
   MarketplacePublicConfig,
   NotificationConfig,
   NotificationPriority,
@@ -763,6 +764,16 @@ export const sathiApi = {
     config: Omit<PaymentConfig, 'updatedAt'> & { notifyUsers?: boolean }
   ) =>
     apiFetch<{ paymentConfig: PaymentConfig }>('/api/admin/payment-config', {
+      method: 'PUT',
+      body: JSON.stringify(config),
+    }),
+
+  // Admin Map Service Provider & Layer Controls
+  getAdminMapConfig: () =>
+    apiFetch<{ mapConfig: MapConfig }>('/api/admin/map-config'),
+
+  saveAdminMapConfig: (config: Omit<MapConfig, 'updatedAt'>) =>
+    apiFetch<{ mapConfig: MapConfig }>('/api/admin/map-config', {
       method: 'PUT',
       body: JSON.stringify(config),
     }),

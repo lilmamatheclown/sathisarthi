@@ -9,16 +9,19 @@ import {
   filterAndSortCompanions,
   inferCompanionStyle,
 } from '../../domain/marketplaceRules';
-import { CityHub, Companion } from '../../types/sathi';
+import { CityHub, Companion, MapConfig } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
+import { SathiInteractiveMap } from '../map/SathiInteractiveMap';
+import { getVenueMapEntries, resolveVenueCoords } from '../../data/geoCoordinates';
 
 interface MarketplaceDiscoveryProps {
   companions: Companion[];
   savedIds: string[];
   selectedCity: CityHub;
   searchQuery: string;
+  mapConfig?: MapConfig;
   initialCompanionStyle?: CompanionStylePreference;
   initialActivity?: string;
   onSelectCity: (city: CityHub) => void;
@@ -33,6 +36,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   savedIds,
   selectedCity,
   searchQuery,
+  mapConfig,
   initialCompanionStyle = 'all',
   initialActivity = 'All',
   onSelectCity,
@@ -577,88 +581,124 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               </div>
             </div>
           ) : viewMode === 'map' ? (
-            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-              <div className="lg:col-span-7 relative rounded-2xl overflow-hidden border border-outline-variant/40 bg-[#f2efe8] dark:bg-[#191715] min-h-[380px] flex flex-col justify-between p-4">
-                <svg
-                  viewBox="0 0 600 380"
-                  className="absolute inset-0 w-full h-full opacity-85"
-                  aria-label={`${selectedCity} Public Companion Zones Map`}
-                >
-                  <rect width="600" height="380" className="fill-[#f3efe7] dark:fill-[#1d1a18]" />
-                  <path d="M 40 90 Q 220 40 360 140 T 560 110" className="stroke-[#d8d1c5] dark:stroke-[#38322e]" strokeWidth="12" fill="none" />
-                  <path d="M 80 310 Q 260 220 420 260 T 570 220" className="stroke-[#d8d1c5] dark:stroke-[#38322e]" strokeWidth="10" fill="none" />
-                  <circle cx="290" cy="185" r="78" className="fill-[#9cf2e8]/30 dark:fill-[#10443e]/45 stroke-[#006860] dark:stroke-[#62e2d4]" strokeDasharray="5 5" />
-                </svg>
-
-                <div className="relative z-10 flex items-center justify-between">
-                  <span className="px-3 py-1.5 rounded-xl bg-surface-container-lowest/95 border border-outline-variant/40 text-xs font-bold text-on-surface shadow-xs flex items-center gap-1.5">
-                    <Icon name="radar" className="text-tertiary-ink text-[16px]" />
-                    {selectedCity} Public Meetup Districts
+            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 shadow-xs">
+              <div className="lg:col-span-7 space-y-2.5">
+                <SathiInteractiveMap
+                  mode="discovery"
+                  city={selectedCity}
+                  mapConfig={mapConfig}
+                  companions={filteredCompanions}
+                  selectedCompanionId={activeMapCompanion?.id}
+                  onSelectCompanion={(comp) => setActiveMapCompanionId(comp.id)}
+                  onOpenCompanionProfile={onOpenProfile}
+                  heightClassName="h-[420px] sm:h-[460px] lg:h-[500px]"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-semibold text-on-surface-variant">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Icon name="shield_lock" className="text-tertiary-ink text-[14px]" />
+                    <span>
+                      {mapConfig?.privacyBannerText ||
+                        'Coarse neighborhood zones & verified public venues only — private addresses never exposed.'}
+                    </span>
                   </span>
-                </div>
-
-                <div className="relative z-10 flex flex-wrap gap-2.5 my-auto py-8 justify-center">
-                  {filteredCompanions.map((comp) => {
-                    const selected = activeMapCompanion?.id === comp.id;
-                    return (
-                      <button
-                        key={comp.id}
-                        type="button"
-                        onClick={() => setActiveMapCompanionId(comp.id)}
-                        className={`px-3 py-2 rounded-2xl border shadow-md flex items-center gap-2 transition-all ${
-                          selected
-                            ? 'bg-primary text-white border-primary scale-105'
-                            : 'bg-surface-container-lowest text-on-surface border-outline-variant/50 hover:border-primary'
-                        }`}
-                      >
-                        <SafeImage
-                          src={comp.avatar}
-                          alt={comp.name}
-                          fallbackText={comp.name}
-                          className="w-7 h-7 rounded-full object-cover border border-white/60"
-                        />
-                        <div className="text-left">
-                          <div className="text-xs font-bold leading-tight">{comp.name}</div>
-                          <div className={`text-[10px] tabular-nums ${selected ? 'text-white/90' : 'text-on-surface-variant'}`}>
-                            ₹{comp.hourlyRate}/hr
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="relative z-10 text-[11px] font-semibold text-on-surface-variant bg-surface-container-lowest/90 px-3 py-1.5 rounded-xl self-start border border-outline-variant/30">
-                  Coarse neighborhood areas only — exact private addresses never exposed
                 </div>
               </div>
 
               {activeMapCompanion && (
                 <div className="lg:col-span-5 flex flex-col justify-between bg-surface-container-low/70 rounded-2xl border border-outline-variant/40 p-5 space-y-4">
-                  <div className="space-y-3">
-                    <div className="flex items-start gap-3.5">
-                      <SafeImage
-                        src={activeMapCompanion.avatar}
-                        alt={activeMapCompanion.avatarAlt}
-                        fallbackText={activeMapCompanion.name}
-                        className="w-16 h-16 rounded-2xl object-cover border border-outline-variant/40 shrink-0"
-                      />
-                      <div>
-                        <h3 className="text-lg font-extrabold text-on-surface">
-                          {activeMapCompanion.name}
-                        </h3>
-                        <p className="text-xs font-semibold text-primary-ink">
-                          {activeMapCompanion.tagline}
-                        </p>
-                        <p className="text-xs text-on-surface-variant mt-1">
-                          {activeMapCompanion.neighborhood}
-                        </p>
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        <SafeImage
+                          src={activeMapCompanion.avatar}
+                          alt={activeMapCompanion.avatarAlt}
+                          fallbackText={activeMapCompanion.name}
+                          className="w-16 h-16 rounded-2xl object-cover border border-outline-variant/40 shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <div className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+                            Tier {activeMapCompanion.vettingTier} Verified Host
+                          </div>
+                          <h3 className="text-lg font-extrabold text-on-surface truncate">
+                            {activeMapCompanion.name}, {activeMapCompanion.age}
+                          </h3>
+                          <p className="text-xs font-semibold text-primary-ink line-clamp-1">
+                            {activeMapCompanion.tagline}
+                          </p>
+                          <p className="text-xs text-on-surface-variant mt-0.5 inline-flex items-center gap-1">
+                            <Icon name="location_on" className="text-primary-ink text-[13px]" />
+                            <span>{activeMapCompanion.neighborhood}</span>
+                          </p>
+                        </div>
                       </div>
+                      <span className="px-2 py-1 rounded-lg bg-surface-container-lowest border border-outline-variant/40 text-xs font-extrabold tabular-nums inline-flex items-center gap-1 shrink-0">
+                        <Icon name="star" filled className="text-amber-500 text-[13px]" />
+                        {activeMapCompanion.rating.toFixed(2)}
+                      </span>
                     </div>
+
                     <p className="text-xs text-on-surface-variant leading-relaxed">
                       {activeMapCompanion.bio}
                     </p>
+
+                    <div className="rounded-xl bg-surface-container-lowest border border-outline-variant/35 p-3 space-y-2">
+                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
+                        <Icon name="verified_user" filled className="text-emerald-600 dark:text-emerald-400 text-[13px]" />
+                        <span>Nearby Safe Public Venues ({selectedCity})</span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {getVenueMapEntries(selectedCity)
+                          .slice(0, 3)
+                          .map((v) => {
+                            const coords = resolveVenueCoords(v);
+                            return (
+                              <div
+                                key={v.id}
+                                className="flex items-center justify-between gap-2 text-[11px] bg-surface-container-low/65 rounded-lg px-2.5 py-1.5"
+                              >
+                                <div className="min-w-0">
+                                  <div className="font-bold text-on-surface truncate">{v.name}</div>
+                                  <div className="text-[10px] text-on-surface-variant truncate">
+                                    {v.metroOrLandmark} · {v.crowdLevel}
+                                  </div>
+                                </div>
+                                <span className="font-mono text-[10px] font-semibold text-tertiary-ink shrink-0">
+                                  {coords.lat.toFixed(2)}°N
+                                </span>
+                              </div>
+                            );
+                          })}
+                      </div>
+                    </div>
+
+                    {filteredCompanions.length > 1 && (
+                      <div className="space-y-1.5">
+                        <div className="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">
+                          Switch Host Pin on Map
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {filteredCompanions.slice(0, 6).map((c) => {
+                            const isCurrent = c.id === activeMapCompanion.id;
+                            return (
+                              <button
+                                key={c.id}
+                                type="button"
+                                onClick={() => setActiveMapCompanionId(c.id)}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
+                                  isCurrent
+                                    ? 'bg-primary text-white border-primary'
+                                    : 'bg-surface-container-lowest text-on-surface border-outline-variant/40 hover:border-primary/50'
+                                }`}
+                              >
+                                {c.name.split(' ')[0]} · ₹{c.hourlyRate}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
+
                   <div className="pt-3 border-t border-outline-variant/30 flex items-center justify-between gap-3">
                     <div className="text-lg font-extrabold text-on-surface tabular-nums">
                       ₹{activeMapCompanion.hourlyRate}
@@ -667,7 +707,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenProfile(activeMapCompanion)}
-                      className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-bold"
+                      className="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold transition-colors"
                     >
                       View Profile & Book
                     </button>

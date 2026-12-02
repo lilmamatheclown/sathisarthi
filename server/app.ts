@@ -23,6 +23,7 @@ import {
   DeviceTokenSchema,
   ForgotPasswordRequestSchema,
   LoginSchema,
+  MapConfigSchema,
   NotificationConfigSchema,
   PaymentConfigSchema,
   RazorpayCreateOrderSchema,
@@ -1952,6 +1953,36 @@ export function createApp() {
       }
 
       res.json({ paymentConfig: saved });
+    })
+  );
+
+  // ---------------- ADMIN MAP SERVICE CONTROL CENTER ----------------
+  app.get(
+    '/api/admin/map-config',
+    requireAuth,
+    requireStrictAdmin,
+    asyncHandler(async (_req, res) => {
+      res.json({ mapConfig: await adminControlStore.getMapConfig() });
+    })
+  );
+
+  app.put(
+    '/api/admin/map-config',
+    requireAuth,
+    requireStrictAdmin,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      const parsed = MapConfigSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid map configuration.',
+          },
+        });
+        return;
+      }
+      const saved = await adminControlStore.saveMapConfig(parsed.data, req.user!.displayName);
+      res.json({ mapConfig: saved });
     })
   );
 

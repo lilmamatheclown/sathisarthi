@@ -13,16 +13,28 @@ import {
   AdminUserUpdateSchema,
   UserProfileUpdateSchema,
   UserCredentialsUpdateSchema,
+  MapConfigSchema,
 } from '../../shared/schemas';
 import { store } from '../../server/store';
 import {
   buildUpiPaymentUri,
   buildWhatsAppShareUrl,
+  DEFAULT_MAP_CONFIG,
   DEFAULT_PAYMENT_CONFIG,
   evaluateActivePopups,
   renderNotificationTemplate,
+  resolveMapTileSpec,
   safeHttpOrRelativeUrl,
+  sanitizePublicMapConfig,
 } from './marketplaceConfig';
+import {
+  buildDirectionsUrl,
+  CITY_CENTER_COORDS,
+  formatDistanceAndEta,
+  getVenueMapEntries,
+  haversineKm,
+  parseCoordinatesString,
+} from '../data/geoCoordinates';
 
 test('safeHttpOrRelativeUrl permits safe URLs and blocks script schemes', () => {
   assert.equal(safeHttpOrRelativeUrl('/companions'), '/companions');
@@ -405,4 +417,53 @@ test('rich dating-style profile (gender, age, address, photos) and credential up
       await store.deleteAdminUser(id, true, 'Test Cleanup');
     }
   }
+});
+
+test('MapConfigSchema, tile resolution, auto-dark theme switching, and geo helpers work accurately', () => {
+  const parsed = MapConfigSchema.safeParse({
+    enabled: true,
+    provider: 'esri_satellite',
+    darkProvider: 'carto_dark_matter',
+    autoMatchTheme: true,
+    defaultZoom: 14,
+    privacyRadiusMeters: 600,
+    mapboxAccessToken: 'pk.test123',
+    customTileUrlTemplate: 'https://tiles.example.com/{z}/{x}/{y}.png',
+  });
+  assert.equal(parsed.success, true);
+
+  const lightTile = resolveMapTileSpec(DEFAULT_MAP_CONFIG, false);
+  assert.equal(lightTile.engine, 'leaflet');
+  assert.ok(lightTile.tileUrl.includes('voyager'));
+
+  const darkTile = resolveMapTileSpec(DEFAULT_MAP_CONFIG, true);
+  assert.equal(darkTile.engine, 'leaflet');
+  assert.ok(darkTile.tileUrl.includes('dark_all'));
+
+  const missingMapbox = resolveMapTileSpec(
+    { ...DEFAULT_MAP_CONFIG, provider: 'mapbox', mapboxAccessToken: '' },
+    false
+  );
+  assert.ok(missingMapbox.notice?.includes('fallback'));
+
+  const gmaps = resolveMapTileSpec({ ...DEFAULT_MAP_CONFIG, provider: 'google_maps' }, false);
+  assert.equal(gmaps.engine, 'google');
+
+  const sanitized = sanitizePublicMapConfig({
+    ...DEFAULT_MAP_CONFIG,
+    provider: 'mapbox',
+    mapboxAccessToken: 'pk.live_active',
+    googleMapsApiKey: 'AIzaShouldNotLeak',
+  });
+  assert.equal(sanitized.mapboxAccessToken, 'pk.live_active');
+  assert.equal(sanitized.googleMapsApiKey, '');
+
+  const pt = parseCoordinatesString('26.9021° N, 75.8087° E');
+  assert.ok(pt && Math.abs(pt.lat - 26.9021) < 0.001 && Math.abs(pt.lng - 75.8087) < 0.001);
+
+  const dist = haversineKm(CITY_CENTER_COORDS.Jaipur, { lat: 26.9248, lng: 75.8246 });
+  assert.ok(dist > 1 && dist < 5);
+  assert.ok(formatDistanceAndEta(dist).etaLabel.includes('min'));
+  assert.ok(getVenueMapEntries('Jaipur').length >= 4);
+  assert.ok(buildDirectionsUrl(pt!, 'Palladio').includes('google.com/maps/dir'));
 });

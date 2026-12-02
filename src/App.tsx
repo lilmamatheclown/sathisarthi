@@ -96,7 +96,7 @@ import {
   UserNotificationRecord,
   UserSession,
 } from './types/sathi';
-import { DEFAULT_PAYMENT_CONFIG } from './utils/marketplaceConfig';
+import { DEFAULT_MAP_CONFIG, DEFAULT_PAYMENT_CONFIG } from './utils/marketplaceConfig';
 import { applySeoMetadata, buildRoutePath } from './utils/seoManager';
 import { ensureSupabaseClient, getSupabaseClient } from './lib/supabase';
 
@@ -201,6 +201,7 @@ export default function App() {
   );
   const [marketplaceConfig, setMarketplaceConfig] = useState<MarketplacePublicConfig>({
     paymentConfig: DEFAULT_PAYMENT_CONFIG,
+    mapConfig: DEFAULT_MAP_CONFIG,
     activePopups: [],
     whatsappBusinessNumber: '+91 80412 27788',
     whatsappAlertsEnabled: true,
@@ -854,6 +855,7 @@ export default function App() {
             savedIds={userSession.savedCompanionIds}
             selectedCity={selectedCity}
             searchQuery={searchQuery}
+            mapConfig={marketplaceConfig.mapConfig}
             initialCompanionStyle={discoveryStyle}
             initialActivity={discoveryActivity}
             onSelectCity={setSelectedCity}
@@ -893,6 +895,7 @@ export default function App() {
           <SafeVenuesDirectory
             companions={companions}
             initialCity={selectedCity}
+            mapConfig={marketplaceConfig.mapConfig}
             onBookInCityAndActivity={(city, activity) => {
               setDiscoveryActivity(activity);
               navigate('explore', undefined, { city });
@@ -906,6 +909,7 @@ export default function App() {
             companion={selectedCompanion}
             isSaved={userSession.savedCompanionIds.includes(selectedCompanion.id)}
             paymentConfig={marketplaceConfig.paymentConfig}
+            mapConfig={marketplaceConfig.mapConfig}
             onBack={() => navigate('explore')}
             onToggleSave={handleToggleSave}
             onProceedToCheckout={handleProceedToCheckout}
@@ -950,6 +954,7 @@ export default function App() {
             chatMessages={chatMessages}
             incomingRequest={incomingRequest}
             userSession={userSession}
+            mapConfig={marketplaceConfig.mapConfig}
             onSessionUpdated={(updated) => setUserSession(updated)}
             notifications={notifications}
             unreadCount={unreadCount}

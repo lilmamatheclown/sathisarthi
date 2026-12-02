@@ -276,6 +276,57 @@ export const NotificationConfigSchema = z.object({
   rules: z.array(NotificationRuleSchema).min(1),
 });
 
+export const MapServiceProviderEnum = z.enum([
+  'carto_voyager',
+  'carto_positron',
+  'carto_dark_matter',
+  'osm_standard',
+  'esri_world_street',
+  'esri_satellite',
+  'opentopomap',
+  'mapbox',
+  'maptiler',
+  'stadia_maps',
+  'google_maps',
+  'custom_xyz',
+  'svg_offline',
+]);
+
+export const MapConfigSchema = z.object({
+  enabled: z.boolean().default(true),
+  provider: MapServiceProviderEnum.default('carto_voyager'),
+  darkProvider: MapServiceProviderEnum.default('carto_dark_matter'),
+  autoMatchTheme: z.boolean().default(true),
+  defaultZoom: z.number().int().min(4).max(18).default(13),
+  minZoom: z.number().int().min(2).max(12).default(4),
+  maxZoom: z.number().int().min(10).max(20).default(19),
+  privacyRadiusMeters: z.number().int().min(150).max(2500).default(550),
+  showCompanionsLayer: z.boolean().default(true),
+  showSafeVenuesLayer: z.boolean().default(true),
+  showGeofenceRings: z.boolean().default(true),
+  showDistanceEstimator: z.boolean().default(true),
+  enableUserLocation: z.boolean().default(true),
+  enableExternalDirections: z.boolean().default(true),
+  allowUserLayerSwitch: z.boolean().default(true),
+  googleMapsApiKey: z.string().trim().max(240).default(''),
+  googleMapsMapId: z.string().trim().max(120).default(''),
+  mapboxAccessToken: z.string().trim().max(260).default(''),
+  mapboxStyle: z.string().trim().max(120).default('mapbox/streets-v12'),
+  maptilerApiKey: z.string().trim().max(160).default(''),
+  maptilerStyle: z.string().trim().max(80).default('streets-v2'),
+  stadiaApiKey: z.string().trim().max(160).default(''),
+  customTileUrlTemplate: z.string().trim().max(600).default(''),
+  customDarkTileUrlTemplate: z.string().trim().max(600).default(''),
+  customAttribution: z.string().trim().max(240).default(''),
+  privacyBannerText: z
+    .string()
+    .trim()
+    .max(240)
+    .default(
+      'Coarse neighborhood zones & verified public venues only — private residential addresses are never exposed.'
+    ),
+});
+
 export const AdminBroadcastNotificationSchema = z.object({
   type: NotificationTypeEnum.default('admin_broadcast'),
   title: z.string().trim().min(2).max(140),

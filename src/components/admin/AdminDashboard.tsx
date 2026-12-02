@@ -17,6 +17,7 @@ import { getSemanticStatusStyle } from '../../utils/statusIndicators';
 import { Icon } from '../common/Icon';
 import { BrandLogo, SathiInlineLoader } from '../common/BrandLogo';
 import { AdminCompanionsPanel } from './AdminCompanionsPanel';
+import { AdminMapPanel } from './AdminMapPanel';
 import { AdminNotificationsPanel } from './AdminNotificationsPanel';
 import { AdminPaymentsPanel } from './AdminPaymentsPanel';
 import { AdminPlansPanel } from './AdminPlansPanel';
@@ -387,6 +388,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             { id: 'companions' as AdminSubTab, label: 'Profiles Studio', icon: 'sparkles', iconClass: 'text-amber-600 dark:text-amber-400' },
             { id: 'bookings' as AdminSubTab, label: 'Bookings & Payments', icon: 'calendar_today', iconClass: 'text-tertiary-ink' },
             { id: 'payments' as AdminSubTab, label: 'Payment QR', icon: 'qr_code_2', iconClass: 'text-sky-600 dark:text-sky-400' },
+            { id: 'map' as AdminSubTab, label: 'Map Control', icon: 'map', iconClass: 'text-tertiary-ink' },
             { id: 'popups' as AdminSubTab, label: 'Custom Popups', icon: 'campaign', iconClass: 'text-rose-600 dark:text-rose-400' },
             { id: 'plans' as AdminSubTab, label: 'Pricing Plans', icon: 'gem', iconClass: 'text-amber-600 dark:text-amber-400' },
             { id: 'notifications' as AdminSubTab, label: 'Notifications & WA', icon: 'notifications_active', iconClass: 'text-emerald-600 dark:text-emerald-400' },
@@ -953,6 +955,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {subTab === 'payments' && (
         <AdminPaymentsPanel
+          onConfigSaved={async () => {
+            await loadAdminOverview();
+            await onConfigUpdated?.();
+          }}
+          onToast={onToast}
+        />
+      )}
+
+      {subTab === 'map' && (
+        <AdminMapPanel
+          companions={companions}
           onConfigSaved={async () => {
             await loadAdminOverview();
             await onConfigUpdated?.();

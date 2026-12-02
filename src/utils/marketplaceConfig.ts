@@ -2,6 +2,8 @@ import {
   AdminPopup,
   AppRoute,
   CityHub,
+  MapConfig,
+  MapServiceProvider,
   NotificationConfig,
   NotificationRule,
   PaymentConfig,
@@ -138,6 +140,356 @@ export const DEFAULT_NOTIFICATION_CONFIG: NotificationConfig = {
   whatsappDefaultCountryCode: '+91',
   rules: DEFAULT_NOTIFICATION_RULES,
 };
+
+export interface MapProviderMeta {
+  id: MapServiceProvider;
+  label: string;
+  engine: 'leaflet' | 'google' | 'svg';
+  requiresKey: boolean;
+  pricingTier: 'Free / Open' | 'Freemium Key' | 'Custom Endpoint' | 'Built-In Offline';
+  description: string;
+  supportsDark: boolean;
+}
+
+export const MAP_PROVIDER_CATALOG: MapProviderMeta[] = [
+  {
+    id: 'carto_voyager',
+    label: 'CARTO Voyager (Modern Streets)',
+    engine: 'leaflet',
+    requiresKey: false,
+    pricingTier: 'Free / Open',
+    description: 'Clean, modern street styling with clear transit & cafe labels. Zero API key needed.',
+    supportsDark: false,
+  },
+  {
+    id: 'carto_dark_matter',
+    label: 'CARTO Dark Matter (Obsidian Night)',
+    engine: 'leaflet',
+    requiresKey: false,
+    pricingTier: 'Free / Open',
+    description: 'High-contrast dark cartography matched to SathiSarthi Warm Obsidian theme.',
+    supportsDark: true,
+  },
+  {
+    id: 'carto_positron',
+    label: 'CARTO Positron (Minimal Editorial)',
+    engine: 'leaflet',
+    requiresKey: false,
+    pricingTier: 'Free / Open',
+    description: 'Soft muted monochrome streets so companion & venue pins pop effortlessly.',
+    supportsDark: false,
+  },
+  {
+    id: 'osm_standard',
+    label: 'OpenStreetMap Standard',
+    engine: 'leaflet',
+    requiresKey: false,
+    pricingTier: 'Free / Open',
+    description: 'Classic detailed community map of Indian streets, metro gates, malls & parks.',
+    supportsDark: false,
+  },
+  {
+    id: 'esri_world_street',
+    label: 'Esri ArcGIS World StreetMap',
+    engine: 'leaflet',
+    requiresKey: false,
+    pricingTier: 'Free / Open',
+    description: 'Detailed urban street atlas & transit corridor labels with no key required.',
+    supportsDark: false,
+  },
+  {
+    id: 'esri_satellite',
+    label: 'Esri World Imagery (Satellite)',
+    engine: 'leaflet',
+    requiresKey: false,
+    pricingTier: 'Free / Open',
+    description: 'High-resolution aerial & satellite imagery to inspect public courtyards & landmarks.',
+    supportsDark: true,
+  },
+  {
+    id: 'opentopomap',
+    label: 'OpenTopoMap (Terrain & Parks)',
+    engine: 'leaflet',
+    requiresKey: false,
+    pricingTier: 'Free / Open',
+    description: 'Topographic contours, heritage gardens & walking trails.',
+    supportsDark: false,
+  },
+  {
+    id: 'mapbox',
+    label: 'Mapbox Styles API (Custom Style / Streets)',
+    engine: 'leaflet',
+    requiresKey: true,
+    pricingTier: 'Freemium Key',
+    description: '512px Retina vector-raster Mapbox tiles using your pk.* access token & style ID.',
+    supportsDark: true,
+  },
+  {
+    id: 'maptiler',
+    label: 'MapTiler Cloud (High-DPI Streets)',
+    engine: 'leaflet',
+    requiresKey: true,
+    pricingTier: 'Freemium Key',
+    description: 'Fast 512px crisp MapTiler Cloud tiles with custom style support.',
+    supportsDark: true,
+  },
+  {
+    id: 'stadia_maps',
+    label: 'Stadia Maps / Alidade Smooth',
+    engine: 'leaflet',
+    requiresKey: true,
+    pricingTier: 'Freemium Key',
+    description: 'Retina Alidade Smooth & Dark tiles powered by your Stadia API key.',
+    supportsDark: true,
+  },
+  {
+    id: 'google_maps',
+    label: 'Google Maps (JS API / Live Embed)',
+    engine: 'google',
+    requiresKey: true,
+    pricingTier: 'Freemium Key',
+    description: 'Interactive Google Maps engine (JS API v3 with key or zero-key centered embed fallback).',
+    supportsDark: true,
+  },
+  {
+    id: 'custom_xyz',
+    label: 'Custom Tile Server ({z}/{x}/{y})',
+    engine: 'leaflet',
+    requiresKey: false,
+    pricingTier: 'Custom Endpoint',
+    description: 'Connect Ola Maps, MapmyIndia, Geoapify, Jawg, Thunderforest or self-hosted XYZ tiles.',
+    supportsDark: true,
+  },
+  {
+    id: 'svg_offline',
+    label: 'Offline Privacy Vector Schematic',
+    engine: 'svg',
+    requiresKey: false,
+    pricingTier: 'Built-In Offline',
+    description: 'Zero-external-request interactive vector map when network tiles are disabled.',
+    supportsDark: true,
+  },
+];
+
+export const DEFAULT_MAP_CONFIG: MapConfig = {
+  enabled: true,
+  provider: 'carto_voyager',
+  darkProvider: 'carto_dark_matter',
+  autoMatchTheme: true,
+  defaultZoom: 13,
+  minZoom: 4,
+  maxZoom: 19,
+  privacyRadiusMeters: 550,
+  showCompanionsLayer: true,
+  showSafeVenuesLayer: true,
+  showGeofenceRings: true,
+  showDistanceEstimator: true,
+  enableUserLocation: true,
+  enableExternalDirections: true,
+  allowUserLayerSwitch: true,
+  googleMapsApiKey: '',
+  googleMapsMapId: '',
+  mapboxAccessToken: '',
+  mapboxStyle: 'mapbox/streets-v12',
+  maptilerApiKey: '',
+  maptilerStyle: 'streets-v2',
+  stadiaApiKey: '',
+  customTileUrlTemplate: '',
+  customDarkTileUrlTemplate: '',
+  customAttribution: '',
+  privacyBannerText:
+    'Coarse neighborhood zones & verified public venues only — private residential addresses are never exposed.',
+};
+
+export interface ResolvedTileLayerSpec {
+  engine: 'leaflet' | 'google' | 'svg';
+  provider: MapServiceProvider;
+  tileUrl: string;
+  attribution: string;
+  maxZoom: number;
+  subdomains?: string;
+  tileSize?: number;
+  zoomOffset?: number;
+  notice?: string;
+}
+
+export function resolveMapTileSpec(
+  config: MapConfig,
+  isDark: boolean,
+  overrideProvider?: MapServiceProvider
+): ResolvedTileLayerSpec {
+  const chosenProvider =
+    overrideProvider ||
+    (config.autoMatchTheme && isDark ? config.darkProvider || 'carto_dark_matter' : config.provider);
+
+  switch (chosenProvider) {
+    case 'carto_voyager':
+      return {
+        engine: 'leaflet',
+        provider: chosenProvider,
+        tileUrl: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        maxZoom: Math.min(config.maxZoom || 19, 20),
+        subdomains: 'abcd',
+      };
+    case 'carto_positron':
+      return {
+        engine: 'leaflet',
+        provider: chosenProvider,
+        tileUrl: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        maxZoom: Math.min(config.maxZoom || 19, 20),
+        subdomains: 'abcd',
+      };
+    case 'carto_dark_matter':
+      return {
+        engine: 'leaflet',
+        provider: chosenProvider,
+        tileUrl: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        maxZoom: Math.min(config.maxZoom || 19, 20),
+        subdomains: 'abcd',
+      };
+    case 'osm_standard':
+      return {
+        engine: 'leaflet',
+        provider: chosenProvider,
+        tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: Math.min(config.maxZoom || 19, 19),
+      };
+    case 'esri_world_street':
+      return {
+        engine: 'leaflet',
+        provider: chosenProvider,
+        tileUrl:
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        attribution: 'Tiles &copy; Esri &mdash; DeLorme, NAVTEQ, TomTom, Intermap',
+        maxZoom: Math.min(config.maxZoom || 19, 19),
+      };
+    case 'esri_satellite':
+      return {
+        engine: 'leaflet',
+        provider: chosenProvider,
+        tileUrl:
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
+        maxZoom: Math.min(config.maxZoom || 19, 19),
+      };
+    case 'opentopomap':
+      return {
+        engine: 'leaflet',
+        provider: chosenProvider,
+        tileUrl: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+        attribution: '&copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap',
+        maxZoom: Math.min(config.maxZoom || 17, 17),
+        subdomains: 'abc',
+      };
+    case 'mapbox': {
+      const token = (config.mapboxAccessToken || '').trim();
+      if (!token) {
+        return {
+          ...resolveMapTileSpec(config, isDark, isDark ? 'carto_dark_matter' : 'carto_voyager'),
+          notice: 'Mapbox selected without access token — showing CARTO fallback.',
+        };
+      }
+      const styleId =
+        (isDark && !overrideProvider && config.autoMatchTheme
+          ? 'mapbox/dark-v11'
+          : config.mapboxStyle?.trim()) || 'mapbox/streets-v12';
+      return {
+        engine: 'leaflet',
+        provider: chosenProvider,
+        tileUrl: `https://api.mapbox.com/styles/v1/${styleId}/tiles/512/{z}/{x}/{y}@2x?access_token=${encodeURIComponent(token)}`,
+        attribution: '&copy; Mapbox &copy; OpenStreetMap',
+        maxZoom: Math.min(config.maxZoom || 19, 20),
+        tileSize: 512,
+        zoomOffset: -1,
+      };
+    }
+    case 'maptiler': {
+      const key = (config.maptilerApiKey || '').trim();
+      if (!key) {
+        return {
+          ...resolveMapTileSpec(config, isDark, isDark ? 'carto_dark_matter' : 'carto_voyager'),
+          notice: 'MapTiler selected without API key — showing CARTO fallback.',
+        };
+      }
+      const style =
+        (isDark && !overrideProvider && config.autoMatchTheme
+          ? 'streets-v2-dark'
+          : config.maptilerStyle?.trim()) || 'streets-v2';
+      return {
+        engine: 'leaflet',
+        provider: chosenProvider,
+        tileUrl: `https://api.maptiler.com/maps/${style}/256/{z}/{x}/{y}@2x.png?key=${encodeURIComponent(key)}`,
+        attribution: '&copy; MapTiler &copy; OpenStreetMap contributors',
+        maxZoom: Math.min(config.maxZoom || 19, 20),
+      };
+    }
+    case 'stadia_maps': {
+      const key = (config.stadiaApiKey || '').trim();
+      const variant = isDark && !overrideProvider && config.autoMatchTheme ? 'alidade_smooth_dark' : 'alidade_smooth';
+      const suffix = key ? `?api_key=${encodeURIComponent(key)}` : '';
+      return {
+        engine: 'leaflet',
+        provider: chosenProvider,
+        tileUrl: `https://tiles.stadiamaps.com/tiles/${variant}/{z}/{x}/{y}{r}.png${suffix}`,
+        attribution: '&copy; Stadia Maps &copy; OpenMapTiles &copy; OpenStreetMap',
+        maxZoom: Math.min(config.maxZoom || 19, 20),
+      };
+    }
+    case 'google_maps':
+      return {
+        engine: 'google',
+        provider: 'google_maps',
+        tileUrl: '',
+        attribution: 'Google Maps',
+        maxZoom: Math.min(config.maxZoom || 19, 21),
+      };
+    case 'custom_xyz': {
+      const template =
+        (isDark && !overrideProvider && config.autoMatchTheme && config.customDarkTileUrlTemplate?.trim()) ||
+        config.customTileUrlTemplate?.trim() ||
+        '';
+      const validTemplate = /^https?:\/\/.+\{z\}.+\{x\}.+\{y\}/i.test(template) ? template : '';
+      if (!validTemplate) {
+        return {
+          ...resolveMapTileSpec(config, isDark, isDark ? 'carto_dark_matter' : 'carto_voyager'),
+          notice: 'Custom XYZ URL template missing valid {z}/{x}/{y} placeholders — using CARTO fallback.',
+        };
+      }
+      return {
+        engine: 'leaflet',
+        provider: 'custom_xyz',
+        tileUrl: validTemplate,
+        attribution: config.customAttribution?.trim() || 'Custom Map Service',
+        maxZoom: Math.min(config.maxZoom || 19, 20),
+      };
+    }
+    case 'svg_offline':
+    default:
+      return {
+        engine: 'svg',
+        provider: 'svg_offline',
+        tileUrl: '',
+        attribution: 'SathiSarthi Privacy Vector Overlay',
+        maxZoom: 18,
+      };
+  }
+}
+
+export function sanitizePublicMapConfig(config: MapConfig): MapConfig {
+  return {
+    ...DEFAULT_MAP_CONFIG,
+    ...config,
+    // Expose only the key/token needed by the active client map engine
+    googleMapsApiKey: config.provider === 'google_maps' ? config.googleMapsApiKey : '',
+    mapboxAccessToken: config.provider === 'mapbox' ? config.mapboxAccessToken : '',
+    maptilerApiKey: config.provider === 'maptiler' ? config.maptilerApiKey : '',
+    stadiaApiKey: config.provider === 'stadia_maps' ? config.stadiaApiKey : '',
+  };
+}
 
 export function safeHttpOrRelativeUrl(rawUrl: string | undefined, allowSafeImageData = false): string {
   const val = String(rawUrl || '').trim();

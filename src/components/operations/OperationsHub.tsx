@@ -10,6 +10,7 @@ import {
   ChatMessage,
   Companion,
   IncomingCompanionRequest,
+  MapConfig,
   OperationsSubTab,
   UserNotificationRecord,
   UserSession,
@@ -19,6 +20,8 @@ import { getSemanticStatusStyle } from '../../utils/statusIndicators';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
+import { SathiInteractiveMap } from '../map/SathiInteractiveMap';
+import { CITY_CENTER_COORDS, haversineKm, parseCoordinatesString } from '../../data/geoCoordinates';
 import { UserProfileStudio } from './UserProfileStudio';
 
 interface OperationsHubProps {
@@ -29,6 +32,7 @@ interface OperationsHubProps {
   chatMessages: ChatMessage[];
   incomingRequest: IncomingCompanionRequest;
   userSession: UserSession;
+  mapConfig?: MapConfig;
   onSessionUpdated?: (session: UserSession) => void;
   notifications?: UserNotificationRecord[];
   unreadCount?: number;
@@ -58,6 +62,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   chatMessages,
   incomingRequest,
   userSession,
+  mapConfig,
   onSessionUpdated,
   notifications = [],
   unreadCount = 0,
@@ -87,6 +92,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   const [chatInput, setChatInput] = useState('');
   const [moderationWarning, setModerationWarning] = useState('');
   const [exportedDataJson, setExportedDataJson] = useState<string | null>(null);
+  const [liveCheckinMeters, setLiveCheckinMeters] = useState<number | null>(null);
 
   // Companion dashboard state
   const [acceptingBookings, setAcceptingBookings] = useState(true);
@@ -341,20 +347,37 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                       </div>
                     </div>
 
-                    {/* Map Preview Card */}
-                    <div className="md:col-span-5 relative rounded-2xl overflow-hidden border border-outline-variant/40 h-28">
-                      <SafeImage
-                        src={STEPWELL_MAP_URL}
-                        alt="The Stepwell Cafe Live Geofence Map"
-                        fallbackText="Amer Geofence"
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end justify-between p-2.5 text-white">
-                        <span className="text-[10px] font-bold tabular-nums">
+                    {/* Live Geofence Map Preview */}
+                    <div className="md:col-span-5 space-y-2">
+                      {(() => {
+                        const targetPt =
+                          parseCoordinatesString(liveBooking.coordinates) ||
+                          CITY_CENTER_COORDS.Jaipur;
+                        return (
+                          <SathiInteractiveMap
+                            mode="checkin"
+                            city={userSession.city || 'Jaipur'}
+                            mapConfig={mapConfig}
+                            focusedPoint={{ ...targetPt, label: liveBooking.venueName }}
+                            focusedLabel={liveBooking.venueName}
+                            heightClassName="h-44 sm:h-48"
+                            onUserLocationResolved={(gps) => {
+                              const km = haversineKm(gps, targetPt);
+                              setLiveCheckinMeters(Math.round(km * 1000));
+                            }}
+                          />
+                        );
+                      })()}
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-bold px-1">
+                        <span className="text-on-surface-variant tabular-nums">
                           {liveBooking.coordinates || '26.9248° N, 75.8246° E'}
                         </span>
-                        <span className="px-2 py-0.5 rounded bg-tertiary text-[10px] font-bold">
-                          Inside Zone
+                        <span className="px-2 py-0.5 rounded bg-tertiary text-white">
+                          {liveCheckinMeters !== null
+                            ? liveCheckinMeters <= (mapConfig?.privacyRadiusMeters || 550)
+                              ? `Inside Zone (${liveCheckinMeters}m)`
+                              : `${(liveCheckinMeters / 1000).toFixed(1)} km away`
+                            : 'Geofenced Public Zone'}
                         </span>
                       </div>
                     </div>

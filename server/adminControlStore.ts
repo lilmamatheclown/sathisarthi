@@ -7,6 +7,7 @@ import {
   AdminPopup,
   CityHub,
   Companion,
+  MapConfig,
   MarketplacePublicConfig,
   NotificationConfig,
   NotificationPriority,
@@ -18,10 +19,12 @@ import {
   WhatsAppDispatchLog,
 } from '../src/types/sathi';
 import {
+  DEFAULT_MAP_CONFIG,
   DEFAULT_NOTIFICATION_CONFIG,
   DEFAULT_PAYMENT_CONFIG,
   renderNotificationTemplate,
   safeHttpOrRelativeUrl,
+  sanitizePublicMapConfig,
 } from '../src/utils/marketplaceConfig';
 import { db, isSqliteAvailable, normalizePhone } from './db';
 import { getSupabaseAdmin } from './store';
@@ -32,6 +35,7 @@ import {
 
 // Safe memory fallback when neither SQLite nor migration 0003 tables exist yet
 let memPaymentConfig: PaymentConfig = { ...DEFAULT_PAYMENT_CONFIG };
+let memMapConfig: MapConfig = { ...DEFAULT_MAP_CONFIG };
 let memNotificationConfig: NotificationConfig = {
   ...DEFAULT_NOTIFICATION_CONFIG,
   rules: DEFAULT_NOTIFICATION_CONFIG.rules.map((r) => ({ ...r })),
@@ -259,6 +263,93 @@ export const adminControlStore = {
         'payment_config',
         'payment_config',
         `UPI=${sanitized.upiMerchantId}, QR=${sanitized.qrEnabled}, Fee=₹${sanitized.platformFeeInr}`
+      );
+    }
+    return sanitized;
+  },
+
+  // ---------------- MAP SERVICE CONFIG ----------------
+  async getMapConfig(): Promise<MapConfig> {
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      const { data, error } = await sb
+        .from('platform_settings')
+        .select('value_json, updated_at')
+        .eq('key', 'map_config')
+        .maybeSingle();
+      if (!error && data) {
+        const parsed = parseJson<Partial<MapConfig>>(data.value_json, {});
+        return {
+          ...DEFAULT_MAP_CONFIG,
+          ...parsed,
+          updatedAt: data.updated_at ? String(data.updated_at) : undefined,
+        };
+      }
+      return memMapConfig;
+    }
+    if (!isSqliteAvailable()) return memMapConfig;
+
+    const row = db
+      .prepare('SELECT value_json, updated_at FROM platform_settings WHERE key = ?')
+      .get('map_config') as { value_json: string; updated_at: string } | undefined;
+    if (!row) return DEFAULT_MAP_CONFIG;
+    return {
+      ...DEFAULT_MAP_CONFIG,
+      ...parseJson<Partial<MapConfig>>(row.value_json, {}),
+      updatedAt: row.updated_at,
+    };
+  },
+
+  async saveMapConfig(
+    input: Omit<MapConfig, 'updatedAt'>,
+    actorName: string
+  ): Promise<MapConfig> {
+    const now = new Date().toISOString();
+    const sanitized: MapConfig = {
+      ...DEFAULT_MAP_CONFIG,
+      ...input,
+      customTileUrlTemplate: safeHttpOrRelativeUrl(input.customTileUrlTemplate, false) || input.customTileUrlTemplate.trim(),
+      customDarkTileUrlTemplate:
+        safeHttpOrRelativeUrl(input.customDarkTileUrlTemplate, false) || input.customDarkTileUrlTemplate.trim(),
+      updatedAt: now,
+    };
+    memMapConfig = sanitized;
+
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      const { error } = await sb.from('platform_settings').upsert(
+        {
+          key: 'map_config',
+          value_json: sanitized,
+          updated_by: actorName,
+          updated_at: now,
+        },
+        { onConflict: 'key' }
+      );
+      if (error) {
+        console.warn('[AdminControlStore] platform_settings map_config upsert fallback:', error.message);
+      }
+      await appendAuditLog(
+        actorName,
+        'MAP_CONFIG_UPDATED',
+        'map_config',
+        'map_config',
+        `Provider=${sanitized.provider}, Dark=${sanitized.darkProvider}, Enabled=${sanitized.enabled}, Radius=${sanitized.privacyRadiusMeters}m`
+      );
+      return sanitized;
+    }
+
+    if (isSqliteAvailable()) {
+      db.prepare(
+        `INSERT OR REPLACE INTO platform_settings (key, value_json, updated_by, updated_at)
+         VALUES ('map_config', ?, ?, ?)`
+      ).run(JSON.stringify(sanitized), actorName, now);
+      await appendAuditLog(
+        actorName,
+        'MAP_CONFIG_UPDATED',
+        'map_config',
+        'map_config',
+        `Provider=${sanitized.provider}, Dark=${sanitized.darkProvider}, Enabled=${sanitized.enabled}, Radius=${sanitized.privacyRadiusMeters}m`
       );
     }
     return sanitized;
@@ -624,13 +715,15 @@ export const adminControlStore = {
   },
 
   async getPublicMarketplaceConfig(): Promise<MarketplacePublicConfig> {
-    const [paymentConfig, activePopups, notifConfig] = await Promise.all([
+    const [paymentConfig, mapConfig, activePopups, notifConfig] = await Promise.all([
       this.getPaymentConfig(),
+      this.getMapConfig(),
       this.listPopups(true),
       this.getNotificationConfig(),
     ]);
     const versionStamps = [
       paymentConfig.updatedAt || '',
+      mapConfig.updatedAt || '',
       notifConfig.updatedAt || '',
       ...activePopups.map((p) => p.updatedAt || ''),
     ]
@@ -639,6 +732,7 @@ export const adminControlStore = {
       .reverse();
     return {
       paymentConfig,
+      mapConfig: sanitizePublicMapConfig(mapConfig),
       activePopups,
       whatsappBusinessNumber: notifConfig.whatsappBusinessNumber,
       whatsappAlertsEnabled: notifConfig.whatsappEnabled,

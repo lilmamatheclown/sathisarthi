@@ -7,13 +7,16 @@ import {
   VenueCategoryFilter,
 } from '../../data/venuesData';
 import { SATHI_VECTORS } from '../../data/vectorIllustrations';
-import { CityHub, Companion } from '../../types/sathi';
+import { CityHub, Companion, MapConfig } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
+import { SathiInteractiveMap } from '../map/SathiInteractiveMap';
+import { buildDirectionsUrl, resolveVenueCoords } from '../../data/geoCoordinates';
 
 interface SafeVenuesDirectoryProps {
   companions: Companion[];
   initialCity?: CityHub | 'All';
+  mapConfig?: MapConfig;
   onBookInCityAndActivity: (city: CityHub, activity: string) => void;
   onOpenProfile: (companion: Companion) => void;
 }
@@ -21,12 +24,14 @@ interface SafeVenuesDirectoryProps {
 export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
   companions,
   initialCity = 'All',
+  mapConfig,
   onBookInCityAndActivity,
   onOpenProfile,
 }) => {
   const [cityFilter, setCityFilter] = useState<CityHub | 'All'>(initialCity);
   const [categoryFilter, setCategoryFilter] = useState<VenueCategoryFilter>('All');
   const [query, setQuery] = useState('');
+  const [selectedVenueId, setSelectedVenueId] = useState<string>('');
 
   const visibleVenues = useMemo(
     () =>
@@ -128,6 +133,41 @@ export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
         </div>
       </section>
 
+      {/* Interactive Safe Public Venues Map */}
+      {visibleVenues.length > 0 && (
+        <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-4 sm:p-5 space-y-3 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm sm:text-base font-extrabold text-on-surface flex items-center gap-2">
+                <Icon name="map" className="text-tertiary-ink text-[18px]" />
+                Interactive Verified Public Venues Map
+              </h2>
+              <p className="text-[11px] text-on-surface-variant">
+                Tap any venue pin or card below to inspect metro distance, CCTV security perimeter, and live directions.
+              </p>
+            </div>
+            {selectedVenueId && (
+              <button
+                type="button"
+                onClick={() => setSelectedVenueId('')}
+                className="px-2.5 py-1 rounded-lg bg-surface-container-low border border-outline-variant/40 text-[11px] font-bold text-on-surface"
+              >
+                Show All Pins
+              </button>
+            )}
+          </div>
+          <SathiInteractiveMap
+            mode="venues"
+            city={cityFilter}
+            mapConfig={mapConfig}
+            venues={visibleVenues}
+            selectedVenueId={selectedVenueId || visibleVenues[0]?.id}
+            onSelectVenue={(v) => setSelectedVenueId(v.id)}
+            heightClassName="h-[340px] sm:h-[400px]"
+          />
+        </section>
+      )}
+
       {/* Venues Grid */}
       {visibleVenues.length === 0 ? (
         <div className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-10 text-center space-y-3">
@@ -153,10 +193,17 @@ export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {visibleVenues.map((venue) => {
             const matchedHost = companions.find((c) => c.city === venue.city);
+            const coords = resolveVenueCoords(venue);
+            const isSelected = selectedVenueId === venue.id;
             return (
               <article
                 key={venue.id}
-                className="sathi-card-interactive rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-5 flex flex-col justify-between gap-4 shadow-xs"
+                onClick={() => setSelectedVenueId(venue.id)}
+                className={`sathi-card-interactive cursor-pointer rounded-3xl bg-surface-container-lowest border p-5 flex flex-col justify-between gap-4 shadow-xs ${
+                  isSelected
+                    ? 'border-tertiary ring-2 ring-tertiary/25'
+                    : 'border-outline-variant/45 hover:border-primary/45'
+                }`}
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
@@ -206,13 +253,28 @@ export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
                     <span className="text-[11px] text-on-surface-variant">Open for bookings</span>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => onBookInCityAndActivity(venue.city, venue.activityMatch)}
-                    className="sathi-press px-3 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold whitespace-nowrap shrink-0"
-                  >
-                    Plan Hangout →
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <a
+                      href={buildDirectionsUrl(coords, venue.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="px-2.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-bold text-on-surface whitespace-nowrap inline-flex items-center gap-1"
+                    >
+                      <Icon name="location_on" className="text-tertiary-ink text-[14px]" />
+                      Directions
+                    </a>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onBookInCityAndActivity(venue.city, venue.activityMatch);
+                      }}
+                      className="sathi-press px-3 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold whitespace-nowrap"
+                    >
+                      Plan Hangout →
+                    </button>
+                  </div>
                 </div>
               </article>
             );

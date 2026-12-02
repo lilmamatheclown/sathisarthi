@@ -40,6 +40,7 @@ export type AdminSubTab =
   | 'companions'
   | 'bookings'
   | 'payments'
+  | 'map'
   | 'popups'
   | 'plans'
   | 'notifications'
@@ -412,8 +413,54 @@ export interface WhatsAppDispatchLog {
   createdAt: string;
 }
 
+export type MapServiceProvider =
+  | 'carto_voyager'
+  | 'carto_positron'
+  | 'carto_dark_matter'
+  | 'osm_standard'
+  | 'esri_world_street'
+  | 'esri_satellite'
+  | 'opentopomap'
+  | 'mapbox'
+  | 'maptiler'
+  | 'stadia_maps'
+  | 'google_maps'
+  | 'custom_xyz'
+  | 'svg_offline';
+
+export interface MapConfig {
+  enabled: boolean;
+  provider: MapServiceProvider;
+  darkProvider: MapServiceProvider;
+  autoMatchTheme: boolean;
+  defaultZoom: number;
+  minZoom: number;
+  maxZoom: number;
+  privacyRadiusMeters: number;
+  showCompanionsLayer: boolean;
+  showSafeVenuesLayer: boolean;
+  showGeofenceRings: boolean;
+  showDistanceEstimator: boolean;
+  enableUserLocation: boolean;
+  enableExternalDirections: boolean;
+  allowUserLayerSwitch: boolean;
+  googleMapsApiKey: string;
+  googleMapsMapId: string;
+  mapboxAccessToken: string;
+  mapboxStyle: string;
+  maptilerApiKey: string;
+  maptilerStyle: string;
+  stadiaApiKey: string;
+  customTileUrlTemplate: string;
+  customDarkTileUrlTemplate: string;
+  customAttribution: string;
+  privacyBannerText: string;
+  updatedAt?: string;
+}
+
 export interface MarketplacePublicConfig {
   paymentConfig: PaymentConfig;
+  mapConfig?: MapConfig;
   activePopups: AdminPopup[];
   whatsappBusinessNumber: string;
   whatsappAlertsEnabled: boolean;

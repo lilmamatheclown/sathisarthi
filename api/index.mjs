@@ -258,6 +258,51 @@ var NotificationConfigSchema = z.object({
   whatsappDefaultCountryCode: z.string().trim().min(1).max(6).default("+91"),
   rules: z.array(NotificationRuleSchema).min(1)
 });
+var MapServiceProviderEnum = z.enum([
+  "carto_voyager",
+  "carto_positron",
+  "carto_dark_matter",
+  "osm_standard",
+  "esri_world_street",
+  "esri_satellite",
+  "opentopomap",
+  "mapbox",
+  "maptiler",
+  "stadia_maps",
+  "google_maps",
+  "custom_xyz",
+  "svg_offline"
+]);
+var MapConfigSchema = z.object({
+  enabled: z.boolean().default(true),
+  provider: MapServiceProviderEnum.default("carto_voyager"),
+  darkProvider: MapServiceProviderEnum.default("carto_dark_matter"),
+  autoMatchTheme: z.boolean().default(true),
+  defaultZoom: z.number().int().min(4).max(18).default(13),
+  minZoom: z.number().int().min(2).max(12).default(4),
+  maxZoom: z.number().int().min(10).max(20).default(19),
+  privacyRadiusMeters: z.number().int().min(150).max(2500).default(550),
+  showCompanionsLayer: z.boolean().default(true),
+  showSafeVenuesLayer: z.boolean().default(true),
+  showGeofenceRings: z.boolean().default(true),
+  showDistanceEstimator: z.boolean().default(true),
+  enableUserLocation: z.boolean().default(true),
+  enableExternalDirections: z.boolean().default(true),
+  allowUserLayerSwitch: z.boolean().default(true),
+  googleMapsApiKey: z.string().trim().max(240).default(""),
+  googleMapsMapId: z.string().trim().max(120).default(""),
+  mapboxAccessToken: z.string().trim().max(260).default(""),
+  mapboxStyle: z.string().trim().max(120).default("mapbox/streets-v12"),
+  maptilerApiKey: z.string().trim().max(160).default(""),
+  maptilerStyle: z.string().trim().max(80).default("streets-v2"),
+  stadiaApiKey: z.string().trim().max(160).default(""),
+  customTileUrlTemplate: z.string().trim().max(600).default(""),
+  customDarkTileUrlTemplate: z.string().trim().max(600).default(""),
+  customAttribution: z.string().trim().max(240).default(""),
+  privacyBannerText: z.string().trim().max(240).default(
+    "Coarse neighborhood zones & verified public venues only \u2014 private residential addresses are never exposed."
+  )
+});
 var AdminBroadcastNotificationSchema = z.object({
   type: NotificationTypeEnum.default("admin_broadcast"),
   title: z.string().trim().min(2).max(140),
@@ -1911,6 +1956,45 @@ var DEFAULT_NOTIFICATION_CONFIG = {
   whatsappDefaultCountryCode: "+91",
   rules: DEFAULT_NOTIFICATION_RULES
 };
+var DEFAULT_MAP_CONFIG = {
+  enabled: true,
+  provider: "carto_voyager",
+  darkProvider: "carto_dark_matter",
+  autoMatchTheme: true,
+  defaultZoom: 13,
+  minZoom: 4,
+  maxZoom: 19,
+  privacyRadiusMeters: 550,
+  showCompanionsLayer: true,
+  showSafeVenuesLayer: true,
+  showGeofenceRings: true,
+  showDistanceEstimator: true,
+  enableUserLocation: true,
+  enableExternalDirections: true,
+  allowUserLayerSwitch: true,
+  googleMapsApiKey: "",
+  googleMapsMapId: "",
+  mapboxAccessToken: "",
+  mapboxStyle: "mapbox/streets-v12",
+  maptilerApiKey: "",
+  maptilerStyle: "streets-v2",
+  stadiaApiKey: "",
+  customTileUrlTemplate: "",
+  customDarkTileUrlTemplate: "",
+  customAttribution: "",
+  privacyBannerText: "Coarse neighborhood zones & verified public venues only \u2014 private residential addresses are never exposed."
+};
+function sanitizePublicMapConfig(config) {
+  return {
+    ...DEFAULT_MAP_CONFIG,
+    ...config,
+    // Expose only the key/token needed by the active client map engine
+    googleMapsApiKey: config.provider === "google_maps" ? config.googleMapsApiKey : "",
+    mapboxAccessToken: config.provider === "mapbox" ? config.mapboxAccessToken : "",
+    maptilerApiKey: config.provider === "maptiler" ? config.maptilerApiKey : "",
+    stadiaApiKey: config.provider === "stadia_maps" ? config.stadiaApiKey : ""
+  };
+}
 function safeHttpOrRelativeUrl(rawUrl, allowSafeImageData = false) {
   const val = String(rawUrl || "").trim();
   if (!val) return "";
@@ -6576,6 +6660,7 @@ var store = {
 
 // server/adminControlStore.ts
 var memPaymentConfig = { ...DEFAULT_PAYMENT_CONFIG };
+var memMapConfig = { ...DEFAULT_MAP_CONFIG };
 var memNotificationConfig = {
   ...DEFAULT_NOTIFICATION_CONFIG,
   rules: DEFAULT_NOTIFICATION_CONFIG.rules.map((r) => ({ ...r }))
@@ -6749,6 +6834,78 @@ var adminControlStore = {
         "payment_config",
         "payment_config",
         `UPI=${sanitized.upiMerchantId}, QR=${sanitized.qrEnabled}, Fee=\u20B9${sanitized.platformFeeInr}`
+      );
+    }
+    return sanitized;
+  },
+  // ---------------- MAP SERVICE CONFIG ----------------
+  async getMapConfig() {
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      const { data, error } = await sb.from("platform_settings").select("value_json, updated_at").eq("key", "map_config").maybeSingle();
+      if (!error && data) {
+        const parsed = parseJson(data.value_json, {});
+        return {
+          ...DEFAULT_MAP_CONFIG,
+          ...parsed,
+          updatedAt: data.updated_at ? String(data.updated_at) : void 0
+        };
+      }
+      return memMapConfig;
+    }
+    if (!isSqliteAvailable()) return memMapConfig;
+    const row = db.prepare("SELECT value_json, updated_at FROM platform_settings WHERE key = ?").get("map_config");
+    if (!row) return DEFAULT_MAP_CONFIG;
+    return {
+      ...DEFAULT_MAP_CONFIG,
+      ...parseJson(row.value_json, {}),
+      updatedAt: row.updated_at
+    };
+  },
+  async saveMapConfig(input, actorName) {
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const sanitized = {
+      ...DEFAULT_MAP_CONFIG,
+      ...input,
+      customTileUrlTemplate: safeHttpOrRelativeUrl(input.customTileUrlTemplate, false) || input.customTileUrlTemplate.trim(),
+      customDarkTileUrlTemplate: safeHttpOrRelativeUrl(input.customDarkTileUrlTemplate, false) || input.customDarkTileUrlTemplate.trim(),
+      updatedAt: now
+    };
+    memMapConfig = sanitized;
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      const { error } = await sb.from("platform_settings").upsert(
+        {
+          key: "map_config",
+          value_json: sanitized,
+          updated_by: actorName,
+          updated_at: now
+        },
+        { onConflict: "key" }
+      );
+      if (error) {
+        console.warn("[AdminControlStore] platform_settings map_config upsert fallback:", error.message);
+      }
+      await appendAuditLog(
+        actorName,
+        "MAP_CONFIG_UPDATED",
+        "map_config",
+        "map_config",
+        `Provider=${sanitized.provider}, Dark=${sanitized.darkProvider}, Enabled=${sanitized.enabled}, Radius=${sanitized.privacyRadiusMeters}m`
+      );
+      return sanitized;
+    }
+    if (isSqliteAvailable()) {
+      db.prepare(
+        `INSERT OR REPLACE INTO platform_settings (key, value_json, updated_by, updated_at)
+         VALUES ('map_config', ?, ?, ?)`
+      ).run(JSON.stringify(sanitized), actorName, now);
+      await appendAuditLog(
+        actorName,
+        "MAP_CONFIG_UPDATED",
+        "map_config",
+        "map_config",
+        `Provider=${sanitized.provider}, Dark=${sanitized.darkProvider}, Enabled=${sanitized.enabled}, Radius=${sanitized.privacyRadiusMeters}m`
       );
     }
     return sanitized;
@@ -7059,18 +7216,21 @@ var adminControlStore = {
     }
   },
   async getPublicMarketplaceConfig() {
-    const [paymentConfig, activePopups, notifConfig] = await Promise.all([
+    const [paymentConfig, mapConfig, activePopups, notifConfig] = await Promise.all([
       this.getPaymentConfig(),
+      this.getMapConfig(),
       this.listPopups(true),
       this.getNotificationConfig()
     ]);
     const versionStamps = [
       paymentConfig.updatedAt || "",
+      mapConfig.updatedAt || "",
       notifConfig.updatedAt || "",
       ...activePopups.map((p) => p.updatedAt || "")
     ].filter(Boolean).sort().reverse();
     return {
       paymentConfig,
+      mapConfig: sanitizePublicMapConfig(mapConfig),
       activePopups,
       whatsappBusinessNumber: notifConfig.whatsappBusinessNumber,
       whatsappAlertsEnabled: notifConfig.whatsappEnabled,
@@ -9781,6 +9941,33 @@ function createApp() {
         }).catch((err) => console.warn("[Notify] payment_qr_update skipped:", err));
       }
       res.json({ paymentConfig: saved });
+    })
+  );
+  app.get(
+    "/api/admin/map-config",
+    requireAuth,
+    requireStrictAdmin,
+    asyncHandler(async (_req, res) => {
+      res.json({ mapConfig: await adminControlStore.getMapConfig() });
+    })
+  );
+  app.put(
+    "/api/admin/map-config",
+    requireAuth,
+    requireStrictAdmin,
+    asyncHandler(async (req, res) => {
+      const parsed = MapConfigSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: "VALIDATION_ERROR",
+            message: parsed.error.issues[0]?.message || "Invalid map configuration."
+          }
+        });
+        return;
+      }
+      const saved = await adminControlStore.saveMapConfig(parsed.data, req.user.displayName);
+      res.json({ mapConfig: saved });
     })
   );
   app.get(
