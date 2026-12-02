@@ -4,6 +4,7 @@ import { calculateBookingQuote, inferCompanionStyle } from '../../domain/marketp
 import { BookingDraft, Companion, PaymentConfig } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
+import { SathiSelect } from '../common/SathiSelect';
 
 interface CompanionProfileProps {
   companion: Companion;
@@ -101,21 +102,21 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
         <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
           Permitted Public Activity
         </label>
-        <select
+        <SathiSelect
+          ariaLabel="Permitted Public Activity"
           value={selectedActivityTitle}
-          onChange={(e) => setSelectedActivityTitle(e.target.value)}
-          className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2.5 text-xs font-semibold text-on-surface"
-        >
-          {companion.permittedActivities.length > 0 ? (
-            companion.permittedActivities.map((act) => (
-              <option key={act.id} value={act.title}>
-                {act.title}
-              </option>
-            ))
-          ) : (
-            <option value={selectedActivityTitle}>{selectedActivityTitle}</option>
-          )}
-        </select>
+          onChange={setSelectedActivityTitle}
+          options={
+            companion.permittedActivities.length > 0
+              ? companion.permittedActivities.map((act) => ({
+                  value: act.title,
+                  label: act.title,
+                  sublabel: `${act.duration} · ${act.pace}`,
+                  emoji: '✨',
+                }))
+              : [{ value: selectedActivityTitle, label: selectedActivityTitle, emoji: '✨' }]
+          }
+        />
       </div>
 
       {/* Date & Start Time */}
@@ -124,32 +125,35 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
           <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
             Selected Date
           </label>
-          <select
+          <SathiSelect
+            ariaLabel="Selected Date"
             value={selectedDate}
-            onChange={(e) => setSelectedDate(e.target.value)}
-            className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-2.5 py-2.5 text-xs font-semibold text-on-surface"
-          >
-            <option value="Fri, Dec 05, 2026">Fri, Dec 05</option>
-            <option value="Sat, Dec 06, 2026">Sat, Dec 06</option>
-            <option value="Sun, Dec 07, 2026">Sun, Dec 07</option>
-            <option value="Thu, Dec 04, 2026">Thu, Dec 04</option>
-          </select>
+            onChange={setSelectedDate}
+            options={[
+              { value: 'Fri, Dec 05, 2026', label: 'Fri, Dec 05', emoji: '📅' },
+              { value: 'Sat, Dec 06, 2026', label: 'Sat, Dec 06', emoji: '📅' },
+              { value: 'Sun, Dec 07, 2026', label: 'Sun, Dec 07', emoji: '📅' },
+              { value: 'Thu, Dec 04, 2026', label: 'Thu, Dec 04', emoji: '📅' },
+            ]}
+          />
         </div>
 
         <div>
           <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
             Start Time
           </label>
-          <select
+          <SathiSelect
+            ariaLabel="Start Time"
+            align="right"
             value={selectedStartTime}
-            onChange={(e) => setSelectedStartTime(e.target.value)}
-            className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-2.5 py-2.5 text-xs font-semibold text-on-surface tabular-nums"
-          >
-            <option value="09:30 AM">09:30 AM</option>
-            <option value="01:30 PM">01:30 PM</option>
-            <option value="03:30 PM">03:30 PM</option>
-            <option value="04:30 PM">04:30 PM</option>
-          </select>
+            onChange={setSelectedStartTime}
+            options={[
+              { value: '09:30 AM', label: '09:30 AM', sublabel: 'Morning walk / brunch', emoji: '🌅' },
+              { value: '01:30 PM', label: '01:30 PM', sublabel: 'Afternoon café slot', emoji: '☕' },
+              { value: '03:30 PM', label: '03:30 PM', sublabel: 'Evening hangout', emoji: '🌇' },
+              { value: '04:30 PM', label: '04:30 PM', sublabel: 'Twilight / cinema', emoji: '🎬' },
+            ]}
+          />
         </div>
       </div>
 
@@ -181,17 +185,17 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
         <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1.5">
           Pre-Approved Public Venue
         </label>
-        <select
+        <SathiSelect
+          ariaLabel="Pre-Approved Public Venue"
           value={selectedVenue}
-          onChange={(e) => setSelectedVenue(e.target.value)}
-          className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2.5 text-xs font-semibold text-on-surface"
-        >
-          {cityVenues.map((spot) => (
-            <option key={spot.id} value={spot.name}>
-              {spot.name} ({spot.area})
-            </option>
-          ))}
-        </select>
+          onChange={setSelectedVenue}
+          options={cityVenues.map((spot) => ({
+            value: spot.name,
+            label: spot.name,
+            sublabel: spot.area,
+            emoji: '📍',
+          }))}
+        />
       </div>
 
       {/* Itemized Escrow Breakdown */}

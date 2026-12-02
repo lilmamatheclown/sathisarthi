@@ -18,6 +18,7 @@ import { sathiApi } from '../../api/client';
 import { getSemanticStatusStyle } from '../../utils/statusIndicators';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
+import { SathiSelect } from '../common/SathiSelect';
 import { UserProfileStudio } from './UserProfileStudio';
 
 interface OperationsHubProps {
@@ -1605,17 +1606,18 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                 <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                   Reason
                 </label>
-                <select
+                <SathiSelect
+                  ariaLabel="Report Reason"
                   value={reportReason}
-                  onChange={(e) => setReportReason(e.target.value)}
-                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 font-semibold"
-                >
-                  <option value="Boundary Violation">Boundary Violation</option>
-                  <option value="Harassment or Disrespect">Harassment or Disrespect</option>
-                  <option value="Off-Platform Cash Solicitation">Off-Platform Cash Solicitation</option>
-                  <option value="Fake Profile or Misrepresentation">Fake Profile or Misrepresentation</option>
-                  <option value="No-Show / Unsafe Venue Request">No-Show / Unsafe Venue Request</option>
-                </select>
+                  onChange={setReportReason}
+                  options={[
+                    { value: 'Boundary Violation', label: 'Boundary Violation', emoji: '🚫' },
+                    { value: 'Harassment or Disrespect', label: 'Harassment or Disrespect', emoji: '🚩' },
+                    { value: 'Off-Platform Cash Solicitation', label: 'Off-Platform Cash Solicitation', emoji: '💵' },
+                    { value: 'Fake Profile or Misrepresentation', label: 'Fake Profile or Misrepresentation', emoji: '🎭' },
+                    { value: 'No-Show / Unsafe Venue Request', label: 'No-Show / Unsafe Venue Request', emoji: '📍' },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">

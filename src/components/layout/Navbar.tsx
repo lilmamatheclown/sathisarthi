@@ -157,44 +157,52 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <span aria-hidden="true" className="text-xs leading-none">📍</span>
                 <span className="truncate max-w-[72px] sm:max-w-none">{selectedCity}</span>
-                <Icon name="expand_more" className="text-on-surface-variant text-[15px]" />
+                <Icon
+                  name="expand_more"
+                  className={`text-on-surface-variant text-[15px] transition-transform duration-200 ${
+                    cityMenuOpen ? 'rotate-180 text-primary-ink' : ''
+                  }`}
+                />
               </button>
 
               {cityMenuOpen && (
-                <div className="absolute left-0 mt-2 w-60 bg-surface-container-lowest rounded-2xl border border-outline-variant/50 shadow-xl dark:shadow-[0_16px_40px_rgba(0,0,0,0.65)] py-2 z-50">
-                  <div className="px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">
-                    Select Active Metro Hub
+                <div className="sathi-dropdown-pop absolute left-0 mt-2 w-64 bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 z-50">
+                  <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant flex items-center justify-between">
+                    <span>Active Metro Hub</span>
+                    <span>6 Cities</span>
                   </div>
-                  {CITY_HUBS.map((hub) => {
-                    const active = hub.id === selectedCity;
-                    return (
-                      <button
-                        key={hub.id}
-                        type="button"
-                        onClick={() => {
-                          onSelectCity(hub.id);
-                          setCityMenuOpen(false);
-                        }}
-                        className={`w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold transition-colors ${
-                          active
-                            ? 'bg-primary-fixed/50 text-primary-ink'
-                            : 'text-on-surface hover:bg-surface-container-low'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2">
-                          <Icon
-                            name={active ? 'check_circle' : 'location_city'}
-                            filled={active}
-                            className="text-[16px]"
-                          />
-                          {hub.label}
-                        </span>
-                        <span className="tabular-nums text-[11px] text-on-surface-variant">
-                          {hub.count}
-                        </span>
-                      </button>
-                    );
-                  })}
+                  <div className="space-y-0.5 max-h-72 overflow-y-auto sathi-scrollbar">
+                    {CITY_HUBS.map((hub) => {
+                      const active = hub.id === selectedCity;
+                      return (
+                        <button
+                          key={hub.id}
+                          type="button"
+                          onClick={() => {
+                            onSelectCity(hub.id);
+                            setCityMenuOpen(false);
+                          }}
+                          className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-all duration-150 ${
+                            active
+                              ? 'bg-primary-fixed/60 text-primary-ink font-extrabold'
+                              : 'text-on-surface hover:bg-surface-container-low hover:translate-x-0.5'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <Icon
+                              name={active ? 'check_circle' : 'location_city'}
+                              filled={active}
+                              className="text-[16px]"
+                            />
+                            {hub.label}
+                          </span>
+                          <span className="tabular-nums text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant">
+                            {hub.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
@@ -322,7 +330,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-[340px] max-w-[calc(100vw-1.5rem)] bg-surface-container-lowest rounded-2xl border border-outline-variant/50 shadow-xl dark:shadow-[0_16px_40px_rgba(0,0,0,0.65)] p-3.5 z-50 space-y-2.5">
+                <div className="sathi-dropdown-pop absolute right-0 mt-2 w-[348px] max-w-[calc(100vw-1.5rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-3.5 z-50 space-y-2.5">
                   <div className="flex items-center justify-between pb-2 border-b border-outline-variant/30">
                     <div>
                       <span className="text-xs font-extrabold text-on-surface block">
@@ -370,7 +378,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                   )}
 
-                  <div className="max-h-72 overflow-y-auto divide-y divide-outline-variant/25">
+                  <div className="max-h-72 overflow-y-auto sathi-scrollbar divide-y divide-outline-variant/25">
                     {notifications.length > 0 ? (
                       notifications.map((n) => (
                         <div

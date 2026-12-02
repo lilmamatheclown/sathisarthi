@@ -29,6 +29,7 @@ import {
 import { DEFAULT_PAYMENT_CONFIG } from '../../utils/marketplaceConfig';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
+import { SathiSelect } from '../common/SathiSelect';
 import { PWAInstallButton } from '../pwa/PWAControls';
 
 interface HomePageProps {
@@ -619,18 +620,20 @@ export const HomePage: React.FC<HomePageProps> = ({
                 >
                   2. City Hub
                 </label>
-                <select
+                <SathiSelect
                   id="estimator-city"
+                  ariaLabel="Select City Hub"
+                  variant="lowest"
+                  leadingEmoji="📍"
                   value={estCity}
-                  onChange={(e) => setEstCity(e.target.value as CityHub)}
-                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-2.5 text-xs font-bold text-on-surface"
-                >
-                  {CITY_HUBS.map((hub) => (
-                    <option key={hub.id} value={hub.id}>
-                      {hub.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setEstCity(val as CityHub)}
+                  options={CITY_HUBS.map((hub) => ({
+                    value: hub.id,
+                    label: hub.label,
+                    badge: `${hub.count} hubs`,
+                    emoji: '🏙️',
+                  }))}
+                />
               </div>
 
               <div>

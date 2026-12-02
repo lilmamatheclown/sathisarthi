@@ -6,6 +6,7 @@ import { SATHI_VECTORS } from '../../data/vectorIllustrations';
 import { CityHub, Companion } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
+import { SathiSelect } from '../common/SathiSelect';
 
 interface CompanionOnboardingWizardProps {
   selectedCity: CityHub;
@@ -248,17 +249,18 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
                   <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                     Primary Metro City
                   </label>
-                  <select
+                  <SathiSelect
                     value={city}
-                    onChange={(e) => setCity(e.target.value as CityHub)}
-                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
-                  >
-                    {CITY_HUBS.map((h) => (
-                      <option key={h.id} value={h.id}>
-                        {h.label}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setCity(val as CityHub)}
+                    ariaLabel="Primary Metro City"
+                    size="sm"
+                    variant="surface"
+                    leadingEmoji="📍"
+                    options={CITY_HUBS.map((h) => ({
+                      value: h.id,
+                      label: h.label,
+                    }))}
+                  />
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">

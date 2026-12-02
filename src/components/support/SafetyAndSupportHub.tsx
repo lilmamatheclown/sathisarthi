@@ -5,6 +5,7 @@ import { SATHI_VECTORS } from '../../data/vectorIllustrations';
 import { AppRoute, OperationsSubTab } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
+import { SathiSelect } from '../common/SathiSelect';
 
 interface SafetyAndSupportHubProps {
   mode: 'how-it-works' | 'safety-support' | 'faq' | 'delete-account';
@@ -416,16 +417,17 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
               <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                 Category
               </label>
-              <select
+              <SathiSelect
+                ariaLabel="Ticket Category"
                 value={ticketCategory}
-                onChange={(e) => setTicketCategory(e.target.value)}
-                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2.5 text-xs font-semibold"
-              >
-                <option value="Escrow & Refund Query">Escrow & Refund Query</option>
-                <option value="Boundary Violation Report">Boundary Violation Report</option>
-                <option value="DigiLocker KYC Help">DigiLocker KYC Help</option>
-                <option value="Venue Safety Escalation">Venue Safety Escalation</option>
-              </select>
+                onChange={setTicketCategory}
+                options={[
+                  { value: 'Escrow & Refund Query', label: 'Escrow & Refund Query', emoji: '💸' },
+                  { value: 'Boundary Violation Report', label: 'Boundary Violation Report', emoji: '🚩' },
+                  { value: 'DigiLocker KYC Help', label: 'Identity KYC Verification Help', emoji: '🪪' },
+                  { value: 'Venue Safety Escalation', label: 'Venue Safety Escalation', emoji: '🛡️' },
+                ]}
+              />
             </div>
 
             <div>

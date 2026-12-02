@@ -4,6 +4,7 @@ import { CITY_HUBS } from '../../data/sathiData';
 import { CityHub, UserGender, UserSession } from '../../types/sathi';
 import { compressImageFileToDataUrl } from '../../utils/imageUpload';
 import { Icon } from '../common/Icon';
+import { SathiSelect } from '../common/SathiSelect';
 
 interface UserProfileStudioProps {
   userSession: UserSession;
@@ -370,17 +371,19 @@ export const UserProfileStudio: React.FC<UserProfileStudioProps> = ({
             <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
               Gender
             </label>
-            <select
+            <SathiSelect
+              ariaLabel="Gender"
+              placeholder="Select gender"
               value={gender}
-              onChange={(e) => setGender(e.target.value as UserGender)}
-              className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 font-semibold"
-            >
-              <option value="">Select gender</option>
-              <option value="Woman">Woman</option>
-              <option value="Man">Man</option>
-              <option value="Non-binary">Non-binary</option>
-              <option value="Prefer not to say">Prefer not to say</option>
-            </select>
+              onChange={(val) => setGender(val as UserGender)}
+              options={[
+                { value: '', label: 'Select gender', emoji: '👤' },
+                { value: 'Woman', label: 'Woman', emoji: '👩' },
+                { value: 'Man', label: 'Man', emoji: '👨' },
+                { value: 'Non-binary', label: 'Non-binary', emoji: '🧑' },
+                { value: 'Prefer not to say', label: 'Prefer not to say', emoji: '🔒' },
+              ]}
+            />
           </div>
           <div>
             <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
@@ -449,18 +452,20 @@ export const UserProfileStudio: React.FC<UserProfileStudioProps> = ({
             <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
               Ideal Hangout / Looking For
             </label>
-            <select
+            <SathiSelect
+              ariaLabel="Ideal Hangout Style"
+              placeholder="Choose hangout style..."
               value={lookingFor}
-              onChange={(e) => setLookingFor(e.target.value)}
-              className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 font-semibold"
-            >
-              <option value="">Choose hangout style...</option>
-              {LOOKING_FOR_OPTIONS.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
+              onChange={setLookingFor}
+              options={[
+                { value: '', label: 'Choose hangout style...', emoji: '✨' },
+                ...LOOKING_FOR_OPTIONS.map((opt) => ({
+                  value: opt,
+                  label: opt,
+                  emoji: '🤝',
+                })),
+              ]}
+            />
           </div>
         </div>
 
@@ -564,17 +569,17 @@ export const UserProfileStudio: React.FC<UserProfileStudioProps> = ({
               <label className="block text-[10px] font-bold uppercase text-on-surface-variant mb-1">
                 City Hub
               </label>
-              <select
+              <SathiSelect
+                ariaLabel="City Hub"
+                variant="lowest"
                 value={city}
-                onChange={(e) => setCity(e.target.value as CityHub)}
-                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-2 font-semibold"
-              >
-                {CITY_HUBS.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setCity(val as CityHub)}
+                options={CITY_HUBS.map((h) => ({
+                  value: h.id,
+                  label: h.label,
+                  emoji: '🏙️',
+                }))}
+              />
             </div>
             <div>
               <label className="block text-[10px] font-bold uppercase text-on-surface-variant mb-1">

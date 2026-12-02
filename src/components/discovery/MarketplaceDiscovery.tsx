@@ -12,6 +12,7 @@ import {
 import { CityHub, Companion } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
+import { SathiSelect } from '../common/SathiSelect';
 
 interface MarketplaceDiscoveryProps {
   companions: Companion[];
@@ -390,23 +391,23 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
 
         {/* Search & City Bar */}
         <div className="bg-surface-container-low/70 rounded-2xl border border-outline-variant/50 p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2">
-          <div className="flex items-center gap-2 px-3 py-2 bg-surface-container-lowest rounded-xl md:w-56 border border-outline-variant/30">
-            <Icon name="location_city" className="text-primary-ink text-[18px]" />
-            <select
-              aria-label="Select City Hub"
+          <div className="md:w-60 shrink-0">
+            <SathiSelect
+              ariaLabel="Select City Hub"
+              variant="lowest"
+              leadingEmoji="📍"
               value={selectedCity}
-              onChange={(e) => {
-                onSelectCity(e.target.value as CityHub);
+              onChange={(val) => {
+                onSelectCity(val as CityHub);
                 setSelectedNeighborhoods([]);
               }}
-              className="w-full bg-transparent text-xs font-bold text-on-surface focus:outline-none cursor-pointer"
-            >
-              {CITY_HUBS.map((hub) => (
-                <option key={hub.id} value={hub.id}>
-                  {hub.label}
-                </option>
-              ))}
-            </select>
+              options={CITY_HUBS.map((hub) => ({
+                value: hub.id,
+                label: hub.label,
+                badge: `${hub.count} hubs`,
+                emoji: '🏙️',
+              }))}
+            />
           </div>
 
           <div className="flex-1 flex items-center gap-2 px-3 py-2">
@@ -524,17 +525,21 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               <label htmlFor="sort-companions" className="text-xs font-semibold text-on-surface-variant">
                 Sort:
               </label>
-              <select
+              <SathiSelect
                 id="sort-companions"
+                ariaLabel="Sort companions"
+                size="sm"
+                align="right"
+                className="w-48"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="bg-surface-container-low border border-outline-variant/40 rounded-xl px-3 py-1.5 text-xs font-bold text-on-surface"
-              >
-                <option value="recommended">Recommended</option>
-                <option value="rating">Highest Rated</option>
-                <option value="rate-low">Honorarium: Low to High</option>
-                <option value="rate-high">Honorarium: High to Low</option>
-              </select>
+                onChange={(val) => setSortBy(val as typeof sortBy)}
+                options={[
+                  { value: 'recommended', label: 'Recommended', emoji: '✨' },
+                  { value: 'rating', label: 'Highest Rated', emoji: '⭐' },
+                  { value: 'rate-low', label: 'Honorarium: Low to High', emoji: '💸' },
+                  { value: 'rate-high', label: 'Honorarium: High to Low', emoji: '💎' },
+                ]}
+              />
             </div>
           </div>
 
@@ -874,17 +879,16 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">
                   Topic / Public Activity
                 </label>
-                <select
+                <SathiSelect
+                  ariaLabel="Topic or Public Activity"
                   value={enquiryActivity}
-                  onChange={(e) => setEnquiryActivity(e.target.value)}
-                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2.5 text-xs font-semibold"
-                >
-                  {quickEnquiryTarget.activities.map((act) => (
-                    <option key={act} value={act}>
-                      {act}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setEnquiryActivity}
+                  options={quickEnquiryTarget.activities.map((act) => ({
+                    value: act,
+                    label: act,
+                    emoji: '🤝',
+                  }))}
+                />
               </div>
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">

@@ -222,6 +222,27 @@
     color: var(--md-on-surface);
   }
 
+  /* Consistent modern theme styling for any native <select> (admin tables, filters, inline pickers) */
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 2.15rem !important;
+    cursor: pointer;
+    background-repeat: no-repeat;
+    background-position: right 0.65rem center;
+    background-size: 1rem 1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a83223' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  .dark select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff9b8d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  select:hover:not(:disabled) {
+    border-color: var(--md-primary-ink);
+  }
+
   button,
   a,
   select,
@@ -270,6 +291,41 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.sathi-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 50, 35, 0.35) transparent;
+}
+.sathi-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.sathi-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sathi-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(168, 50, 35, 0.32);
+  border-radius: 9999px;
+}
+.dark .sathi-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 155, 141, 0.34);
+}
+
+@keyframes sathi-dropdown-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.sathi-dropdown-pop {
+  transform-origin: top center;
+  animation: sathi-dropdown-pop 175ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .pb-safe {

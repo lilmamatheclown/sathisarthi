@@ -12,6 +12,7 @@ import { compressImageFileToDataUrl } from '../../utils/imageUpload';
 import { Icon } from '../common/Icon';
 import { BrandLogo } from '../common/BrandLogo';
 import { SafeImage } from '../common/SafeImage';
+import { SathiSelect } from '../common/SathiSelect';
 
 interface AuthEligibilityModalProps {
   open: boolean;
@@ -585,17 +586,17 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                     <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                       City Hub
                     </label>
-                    <select
+                    <SathiSelect
+                      ariaLabel="City Hub"
+                      align="right"
                       value={city}
-                      onChange={(e) => setCity(e.target.value as CityHub)}
-                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
-                    >
-                      {CITY_HUBS.map((h) => (
-                        <option key={h.id} value={h.id}>
-                          {h.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setCity(val as CityHub)}
+                      options={CITY_HUBS.map((h) => ({
+                        value: h.id,
+                        label: h.label,
+                        emoji: '🏙️',
+                      }))}
+                    />
                   </div>
                 </div>
 
@@ -604,17 +605,19 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                     <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                       Gender
                     </label>
-                    <select
+                    <SathiSelect
+                      ariaLabel="Gender"
+                      placeholder="Select (Optional)"
                       value={gender}
-                      onChange={(e) => setGender(e.target.value as UserGender)}
-                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 text-xs font-semibold"
-                    >
-                      <option value="">Select (Optional)</option>
-                      <option value="Woman">Woman</option>
-                      <option value="Man">Man</option>
-                      <option value="Non-binary">Non-binary</option>
-                      <option value="Prefer not to say">Prefer not to say</option>
-                    </select>
+                      onChange={(val) => setGender(val as UserGender)}
+                      options={[
+                        { value: '', label: 'Select (Optional)', emoji: '👤' },
+                        { value: 'Woman', label: 'Woman', emoji: '👩' },
+                        { value: 'Man', label: 'Man', emoji: '👨' },
+                        { value: 'Non-binary', label: 'Non-binary', emoji: '🧑' },
+                        { value: 'Prefer not to say', label: 'Prefer not to say', emoji: '🔒' },
+                      ]}
+                    />
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
@@ -859,19 +862,20 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                     )}
                   </div>
                   <div className="flex gap-2">
-                    <select
-                      aria-label="Country code"
+                    <SathiSelect
+                      ariaLabel="Country code"
+                      className="w-28 shrink-0"
                       value={countryCode}
-                      onChange={(e) => setCountryCode(e.target.value)}
-                      className="w-24 rounded-xl border border-outline-variant/50 bg-surface-container-low px-2 py-2 text-xs font-bold tabular-nums"
-                    >
-                      <option value="+91">🇮🇳 +91</option>
-                      <option value="+971">🇦🇪 +971</option>
-                      <option value="+44">🇬🇧 +44</option>
-                      <option value="+1">🇺🇸 +1</option>
-                      <option value="+65">🇸🇬 +65</option>
-                      <option value="+61">🇦🇺 +61</option>
-                    </select>
+                      onChange={setCountryCode}
+                      options={[
+                        { value: '+91', label: '+91', sublabel: 'India', emoji: '🇮🇳' },
+                        { value: '+971', label: '+971', sublabel: 'UAE', emoji: '🇦🇪' },
+                        { value: '+44', label: '+44', sublabel: 'UK', emoji: '🇬🇧' },
+                        { value: '+1', label: '+1', sublabel: 'USA / Canada', emoji: '🇺🇸' },
+                        { value: '+65', label: '+65', sublabel: 'Singapore', emoji: '🇸🇬' },
+                        { value: '+61', label: '+61', sublabel: 'Australia', emoji: '🇦🇺' },
+                      ]}
+                    />
                     <input
                       type="tel"
                       required
