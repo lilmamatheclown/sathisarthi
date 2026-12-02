@@ -4,9 +4,11 @@ import {
   CityHub,
   Companion,
   LegalDocKey,
+  OperationsSubTab,
 } from '../types/sathi';
 import {
   ACTIVITY_SEO_GUIDES,
+  BLOG_ARTICLES,
   CITY_SEO_GUIDES,
   LEGAL_DOCUMENTS,
 } from '../data/cmsContent';
@@ -19,6 +21,83 @@ export interface RouteSeoState {
   activitySlug?: string;
   blogArticle?: BlogArticle;
   legalKey?: LegalDocKey;
+}
+
+export interface ParsedRouteLocation {
+  route: AppRoute;
+  opsTab?: OperationsSubTab;
+  city?: CityHub;
+  activitySlug?: string;
+  companionSlug?: string;
+  blogSlug?: string;
+  legalKey?: LegalDocKey;
+  searchQuery?: string;
+}
+
+export function parseLocationToRoute(
+  pathnameOrUrl: string,
+  allCompanions: Pick<Companion, 'id' | 'slug'>[] = [],
+  search = ''
+): ParsedRouteLocation {
+  let rawPath = pathnameOrUrl || '/';
+  let rawSearch = search || '';
+  if (rawPath.includes('?')) {
+    const idx = rawPath.indexOf('?');
+    if (!rawSearch) rawSearch = rawPath.slice(idx);
+    rawPath = rawPath.slice(0, idx);
+  }
+  const clean = rawPath.trim().replace(/\/+$/, '').toLowerCase() || '/';
+  const params = new URLSearchParams(rawSearch.startsWith('?') ? rawSearch.slice(1) : rawSearch);
+  const searchQuery = params.get('q')?.trim() || undefined;
+
+  if (clean === '/') return { route: 'home' };
+  if (clean === '/companions') return { route: 'explore', searchQuery };
+  if (clean === '/checkout') return { route: 'checkout' };
+  if (clean === '/dashboard') return { route: 'operations' };
+  if (clean === '/notifications' || clean === '/dashboard/notifications') {
+    return { route: 'operations', opsTab: 'notifications' };
+  }
+  if (clean === '/become-a-companion') return { route: 'onboarding' };
+  if (clean === '/pricing') return { route: 'pricing' };
+  if (clean === '/how-it-works') return { route: 'how-it-works' };
+  if (clean === '/about') return { route: 'about' };
+  if (clean === '/venues') return { route: 'venues' };
+  if (clean === '/safety') return { route: 'safety-support' };
+  if (clean === '/faq') return { route: 'faq' };
+  if (clean === '/delete-account') return { route: 'delete-account' };
+  if (clean === '/admin' || clean === '/__ops-portal') return { route: 'admin' };
+  if (clean === '/review') return { route: 'review' };
+  if (clean === '/blog') return { route: 'blog' };
+  if (clean.startsWith('/blog/')) {
+    return { route: 'blog', blogSlug: rawPath.trim().replace(/\/+$/, '').slice('/blog/'.length) };
+  }
+  if (
+    clean === '/privacy' ||
+    clean === '/terms' ||
+    clean === '/community-guidelines' ||
+    clean === '/cancellation-refund-policy'
+  ) {
+    return { route: 'legal', legalKey: clean.slice(1) as LegalDocKey };
+  }
+  if (clean === '/cities' || clean.startsWith('/cities/')) {
+    const slug = clean === '/cities' ? 'jaipur' : clean.slice('/cities/'.length);
+    const guide = CITY_SEO_GUIDES.find((g) => g.slug.toLowerCase() === slug);
+    return { route: 'city', city: guide?.city || 'Jaipur' };
+  }
+  if (clean === '/activities' || clean.startsWith('/activities/')) {
+    const slug = clean === '/activities' ? 'heritage-walks' : clean.slice('/activities/'.length);
+    const found = ACTIVITY_SEO_GUIDES.find((a) => a.slug.toLowerCase() === slug);
+    return { route: 'activity', activitySlug: found?.slug || 'heritage-walks' };
+  }
+  if (clean.startsWith('/companions/')) {
+    const rawSlug = rawPath.trim().replace(/\/+$/, '').slice('/companions/'.length);
+    const lowerSlug = rawSlug.toLowerCase();
+    const matched = allCompanions.find(
+      (c) => c.slug.toLowerCase() === lowerSlug || c.id.toLowerCase() === lowerSlug
+    );
+    return { route: 'profile', companionSlug: matched?.slug || rawSlug };
+  }
+  return { route: 'home' };
 }
 
 export function buildRoutePath(state: RouteSeoState): string {

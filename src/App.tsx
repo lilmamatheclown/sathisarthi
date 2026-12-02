@@ -97,70 +97,20 @@ import {
   UserSession,
 } from './types/sathi';
 import { DEFAULT_MAP_CONFIG, DEFAULT_PAYMENT_CONFIG } from './utils/marketplaceConfig';
-import { applySeoMetadata, buildRoutePath } from './utils/seoManager';
+import { applySeoMetadata, buildRoutePath, parseLocationToRoute } from './utils/seoManager';
 import { ensureSupabaseClient, getSupabaseClient } from './lib/supabase';
 
-function parseLocationToRoute(
-  pathname: string,
-  allCompanions: Companion[]
-): {
-  route: AppRoute;
-  city?: CityHub;
-  activitySlug?: string;
-  companionSlug?: string;
-  blogSlug?: string;
-  legalKey?: LegalDocKey;
-} {
-  const clean = pathname.replace(/\/+$/, '') || '/';
-  if (clean === '/') return { route: 'home' };
-  if (clean === '/companions') return { route: 'explore' };
-  if (clean === '/checkout') return { route: 'checkout' };
-  if (clean === '/dashboard') return { route: 'operations' };
-  if (clean === '/become-a-companion') return { route: 'onboarding' };
-  if (clean === '/pricing') return { route: 'pricing' };
-  if (clean === '/how-it-works') return { route: 'how-it-works' };
-  if (clean === '/about') return { route: 'about' };
-  if (clean === '/venues') return { route: 'venues' };
-  if (clean === '/safety') return { route: 'safety-support' };
-  if (clean === '/faq') return { route: 'faq' };
-  if (clean === '/delete-account') return { route: 'delete-account' };
-  if (clean === '/admin' || clean === '/__ops-portal') return { route: 'admin' };
-  if (clean === '/review') return { route: 'review' };
-  if (clean === '/blog') return { route: 'blog' };
-  if (clean.startsWith('/blog/')) {
-    return { route: 'blog', blogSlug: clean.slice('/blog/'.length) };
-  }
-  if (
-    clean === '/privacy' ||
-    clean === '/terms' ||
-    clean === '/community-guidelines' ||
-    clean === '/cancellation-refund-policy'
-  ) {
-    return { route: 'legal', legalKey: clean.slice(1) as LegalDocKey };
-  }
-  if (clean.startsWith('/cities/')) {
-    const slug = clean.slice('/cities/'.length);
-    const guide = CITY_SEO_GUIDES.find((g) => g.slug === slug);
-    return { route: 'city', city: guide?.city || 'Jaipur' };
-  }
-  if (clean.startsWith('/activities/')) {
-    const slug = clean.slice('/activities/'.length);
-    const found = ACTIVITY_SEO_GUIDES.find((a) => a.slug === slug);
-    return { route: 'activity', activitySlug: found?.slug || 'heritage-walks' };
-  }
-  if (clean.startsWith('/companions/')) {
-    const slug = clean.slice('/companions/'.length);
-    const matched = allCompanions.find((c) => c.slug === slug || c.id === slug);
-    return { route: 'profile', companionSlug: matched?.slug || slug };
-  }
-  return { route: 'home' };
-}
-
 export default function App() {
-  const initialParsed = parseLocationToRoute(window.location.pathname, INITIAL_COMPANIONS);
+  const initialParsed = parseLocationToRoute(
+    window.location.pathname,
+    INITIAL_COMPANIONS,
+    window.location.search
+  );
 
   const [activeRoute, setActiveRoute] = useState<AppRoute>(initialParsed.route);
-  const [activeOpsTab, setActiveOpsTab] = useState<OperationsSubTab>('live-meetups');
+  const [activeOpsTab, setActiveOpsTab] = useState<OperationsSubTab>(
+    initialParsed.opsTab || 'live-meetups'
+  );
   const [selectedCity, setSelectedCity] = useState<CityHub>(initialParsed.city || 'Jaipur');
   const [selectedActivitySlug, setSelectedActivitySlug] = useState<string>(
     initialParsed.activitySlug || 'heritage-walks'
@@ -173,7 +123,7 @@ export default function App() {
   const [selectedLegalKey, setSelectedLegalKey] = useState<LegalDocKey>(
     initialParsed.legalKey || 'privacy'
   );
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(initialParsed.searchQuery || '');
   const [discoveryStyle, setDiscoveryStyle] = useState<CompanionStylePreference>('all');
   const [discoveryActivity, setDiscoveryActivity] = useState<string>('All');
 
@@ -415,8 +365,14 @@ export default function App() {
       if (clean === '/__ops-portal') {
         setAdminGateUnlocked(true);
       }
-      const parsed = parseLocationToRoute(window.location.pathname, companions);
+      const parsed = parseLocationToRoute(
+        window.location.pathname,
+        companions,
+        window.location.search
+      );
       setActiveRoute(parsed.route);
+      if (parsed.opsTab) setActiveOpsTab(parsed.opsTab);
+      if (parsed.searchQuery !== undefined) setSearchQuery(parsed.searchQuery);
       if (parsed.city) setSelectedCity(parsed.city);
       if (parsed.activitySlug) setSelectedActivitySlug(parsed.activitySlug);
       if (parsed.legalKey) setSelectedLegalKey(parsed.legalKey);
@@ -1131,12 +1087,39 @@ export default function App() {
           />
         )}
 
-        {activeRoute === 'review' && (reviewTarget || bookings[0]) && (
-          <PostMeetupReview
-            booking={reviewTarget || bookings[0]}
-            onCancel={() => navigate('operations', 'live-meetups')}
-            onSubmitReview={handleSubmitReview}
-          />
+        {activeRoute === 'review' && (
+          (reviewTarget || bookings[0]) ? (
+            <PostMeetupReview
+              booking={reviewTarget || bookings[0]}
+              onCancel={() => navigate('operations', 'live-meetups')}
+              onSubmitReview={handleSubmitReview}
+            />
+          ) : (
+            <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
+              <h1 className="text-xl font-extrabold text-on-surface">
+                Select a Completed Meetup to Review
+              </h1>
+              <p className="text-xs text-on-surface-variant">
+                Sign in and open your Meetup Dashboard to submit verified post-meetup feedback.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => navigate('operations', 'live-meetups')}
+                  className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold"
+                >
+                  Open Dashboard
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('explore')}
+                  className="px-5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-xs font-extrabold text-on-surface"
+                >
+                  Explore Companions
+                </button>
+              </div>
+            </div>
+          )
         )}
         </Suspense>
         </div>

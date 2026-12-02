@@ -402,10 +402,13 @@ export function createApp() {
       const staticPaths = [
         '/',
         '/companions',
+        '/venues',
+        '/about',
         '/how-it-works',
         '/pricing',
         '/safety',
         '/faq',
+        '/delete-account',
         '/blog',
         '/become-a-companion',
         '/privacy',

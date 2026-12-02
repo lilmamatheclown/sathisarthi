@@ -534,3 +534,29 @@ test('Supabase key sanitizer rejects publishable, CLI, anon, and wrong-project k
     else process.env.SUPABASE_PUBLISHABLE_KEY = prevPub;
   }
 });
+
+test('All public SEO, health, config, and catalog HTTP endpoints return valid 200 responses', async () => {
+  const routes = [
+    '/api/health',
+    '/api/config/public',
+    '/api/public/marketplace-config',
+    '/api/companions',
+    '/api/plans',
+    '/api/auth/admin-status',
+    '/robots.txt',
+    '/sitemap.xml',
+    '/llms.txt',
+  ];
+
+  for (const route of routes) {
+    const res = await api(route);
+    assert.equal(res.status, 200, `Expected 200 on ${route}, got ${res.status}`);
+  }
+
+  const sitemapRes = await api('/sitemap.xml');
+  const sitemapXml = String(sitemapRes.body.raw || '');
+  assert.ok(sitemapXml.includes('/companions'));
+  assert.ok(sitemapXml.includes('/venues'));
+  assert.ok(sitemapXml.includes('/about'));
+  assert.ok(sitemapXml.includes('/delete-account'));
+});

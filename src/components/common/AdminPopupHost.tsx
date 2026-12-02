@@ -7,6 +7,7 @@ import {
 } from '../../utils/marketplaceConfig';
 import { Icon } from './Icon';
 import { SafeImage } from './SafeImage';
+import { parseLocationToRoute } from '../../utils/seoManager';
 
 interface AdminPopupHostProps {
   popups: AdminPopup[];
@@ -99,17 +100,7 @@ function getToneClasses(tone: PopupThemeTone) {
 }
 
 function routePathToAppRoute(target: string): AppRoute {
-  const clean = target.trim().replace(/\/+$/, '') || '/';
-  if (clean === '/companions') return 'explore';
-  if (clean === '/pricing') return 'pricing';
-  if (clean === '/how-it-works') return 'how-it-works';
-  if (clean === '/safety') return 'safety-support';
-  if (clean === '/become-a-companion') return 'onboarding';
-  if (clean === '/dashboard') return 'operations';
-  if (clean === '/admin') return 'admin';
-  if (clean === '/faq') return 'faq';
-  if (clean === '/blog') return 'blog';
-  return 'home';
+  return parseLocationToRoute(target).route;
 }
 
 export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
