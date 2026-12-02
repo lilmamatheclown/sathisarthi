@@ -153,11 +153,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-label={`Active city hub: ${selectedCity}`}
                 aria-expanded={cityMenuOpen}
                 onClick={() => setCityMenuOpen((prev) => !prev)}
-                className="flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant/40 text-[11px] sm:text-xs font-semibold text-on-surface transition-colors min-h-[34px] sm:min-h-[40px]"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant/40 text-xs font-bold text-on-surface transition-colors min-h-[36px] sm:min-h-[40px]"
               >
-                <Icon name="location_on" className="text-primary-ink text-[15px] sm:text-[16px]" />
-                <span className="truncate max-w-[56px] sm:max-w-none">{selectedCity}</span>
-                <Icon name="expand_more" className="text-on-surface-variant text-[14px] sm:text-[15px]" />
+                <span aria-hidden="true" className="text-xs leading-none">📍</span>
+                <span className="truncate max-w-[72px] sm:max-w-none">{selectedCity}</span>
+                <Icon name="expand_more" className="text-on-surface-variant text-[15px]" />
               </button>
 
               {cityMenuOpen && (
@@ -203,15 +203,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Center Nav Links */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden xl:flex items-center gap-0.5 bg-surface-container-low/70 p-1 rounded-2xl border border-outline-variant/25 shrink-0"
+            className="hidden lg:flex items-center gap-1 bg-surface-container-low/75 p-1.5 rounded-2xl border border-outline-variant/30 shrink-0"
           >
             {[
-              { id: 'explore' as AppRoute, label: 'Explore Companions' },
-              { id: 'how-it-works' as AppRoute, label: 'How It Works' },
-              { id: 'safety-support' as AppRoute, label: 'Safety & Support' },
-              { id: 'pricing' as AppRoute, label: 'Pricing' },
-              { id: 'onboarding' as AppRoute, label: 'Become a Companion' },
-              { id: 'admin' as AppRoute, label: 'Admin' },
+              { id: 'explore' as AppRoute, label: '✨ Explore Companions' },
+              { id: 'how-it-works' as AppRoute, label: '🧭 How It Works' },
+              { id: 'safety-support' as AppRoute, label: '🛡️ Safety & Support' },
+              { id: 'pricing' as AppRoute, label: '💎 Pricing' },
+              { id: 'onboarding' as AppRoute, label: '🤝 Become a Host' },
             ].map((item) => {
               const isActive =
                 activeRoute === item.id ||
@@ -222,9 +221,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className={`px-2.5 py-2 rounded-xl text-[12px] font-semibold transition-all whitespace-nowrap ${
+                  className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                     isActive
-                      ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
+                      ? 'bg-surface-container-lowest text-primary-ink shadow-sm border border-outline-variant/30'
                       : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                   }`}
                 >
@@ -235,7 +234,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Right Controls */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <div className="hidden 2xl:flex items-center relative w-44">
               <Icon
                 name="search"
@@ -456,20 +455,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                           type="button"
                           onClick={() => {
                             setNotifOpen(false);
-                            onNavigate('admin');
+                            onNavigate('operations', 'verification');
                           }}
                           className="w-full text-left py-2.5 flex items-start gap-2.5 hover:bg-surface-container-low rounded-lg px-1.5 transition-colors"
                         >
                           <Icon
-                            name="admin_panel_settings"
+                            name="shield_lock"
                             className="text-primary-ink text-[18px] mt-0.5 shrink-0"
                           />
                           <div>
                             <p className="text-xs font-semibold text-on-surface">
-                              Admin Control Center
+                              Trust &amp; KYC Verification
                             </p>
                             <p className="text-[11px] text-on-surface-variant mt-0.5">
-                              Manage profiles, payment QR, popups, plans & alerts.
+                              Manage profile verification, privacy export &amp; preferences.
                             </p>
                           </div>
                         </button>
@@ -505,15 +504,14 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Tablet quick nav */}
-        <div className="hidden md:flex xl:hidden items-center justify-center gap-2 px-4 py-1.5 bg-surface-container-low/95 border-b border-outline-variant/30 overflow-x-auto no-scrollbar">
+        <div className="hidden md:flex lg:hidden items-center justify-center gap-2 px-4 py-1.5 bg-surface-container-low/95 border-b border-outline-variant/30 overflow-x-auto no-scrollbar">
           {[
             { id: 'home' as AppRoute, label: 'Home' },
             { id: 'explore' as AppRoute, label: 'Explore' },
             { id: 'operations' as AppRoute, label: 'Dashboard', sub: 'live-meetups' as OperationsSubTab },
-            { id: 'onboarding' as AppRoute, label: 'Become a Companion' },
+            { id: 'onboarding' as AppRoute, label: 'Become a Host' },
             { id: 'pricing' as AppRoute, label: 'Pricing' },
             { id: 'safety-support' as AppRoute, label: 'Safety' },
-            { id: 'admin' as AppRoute, label: 'Admin' },
           ].map((item) => (
             <button
               key={item.id}
@@ -694,12 +692,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               {[
                 { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: '17+ verified spots', icon: 'storefront' },
                 { route: 'how-it-works' as AppRoute, label: 'How Sathi Works', desc: '4 simple steps', icon: 'compass' },
-                { route: 'about' as AppRoute, label: 'About Sathi', desc: 'Our story & vetting', icon: 'verified_user' },
+                { route: 'about' as AppRoute, label: 'About SathiSarthi', desc: 'Our story & vetting', icon: 'verified_user' },
                 { route: 'pricing' as AppRoute, label: 'Membership Plans', desc: 'INR plans & zero fees', icon: 'payments' },
                 { route: 'safety-support' as AppRoute, label: 'Safety & Support', desc: '24/7 SOS & grievance', icon: 'support_agent' },
-                { route: 'blog' as AppRoute, label: 'Sathi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
+                { route: 'blog' as AppRoute, label: 'SathiSarthi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
                 { route: 'legal' as AppRoute, label: 'Policies & Legal', desc: 'DPDP & refund rules', icon: 'policy' },
-                { route: 'admin' as AppRoute, label: 'Admin Center', desc: 'Moderation & setup', icon: 'admin_panel_settings' },
+                { route: 'delete-account' as AppRoute, label: 'Delete Account', desc: 'DPDP data erasure', icon: 'delete_forever' },
               ].map((item) => (
                 <button
                   key={item.route}

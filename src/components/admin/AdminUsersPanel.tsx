@@ -10,6 +10,7 @@ import {
   UserRole,
 } from '../../types/sathi';
 import { compressImageFileToDataUrl } from '../../utils/imageUpload';
+import { getSemanticStatusStyle } from '../../utils/statusIndicators';
 import { Icon } from '../common/Icon';
 
 interface AdminUsersPanelProps {
@@ -1267,18 +1268,19 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                       </span>
                     )}
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        u.kycStatus === 'KYC Verified'
-                          ? 'bg-tertiary-fixed/50 text-on-tertiary-fixed'
-                          : 'bg-surface-container text-on-surface-variant'
+                      className={`px-2 py-0.5 rounded-full border text-[10px] font-bold inline-flex items-center gap-1 ${
+                        getSemanticStatusStyle(u.kycStatus).badgeClass
                       }`}
                     >
-                      {u.kycStatus}
-                      {u.livenessCompleted ? ' + Liveness' : ''}
+                      <span aria-hidden="true">{getSemanticStatusStyle(u.kycStatus).emoji}</span>
+                      <span>
+                        {u.kycStatus}
+                        {u.livenessCompleted ? ' + Selfie' : ''}
+                      </span>
                     </span>
                     {u.restrictedBooking && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-100 text-amber-900">
-                        Booking Restricted
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-100 text-amber-900 dark:bg-amber-950/65 dark:text-amber-200">
+                        🚫 Booking Restricted
                       </span>
                     )}
                     {u.isDeleted && (

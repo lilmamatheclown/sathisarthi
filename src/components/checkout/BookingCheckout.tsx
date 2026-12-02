@@ -172,7 +172,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-14 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pb-16 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <button
           type="button"
@@ -213,22 +213,19 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
               </p>
             </div>
 
-            <div
-              className="grid gap-2 bg-surface-container-low p-1.5 rounded-2xl"
-              style={{ gridTemplateColumns: `repeat(${availableTabs.length}, minmax(0, 1fr))` }}
-            >
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 bg-surface-container-low p-1.5 rounded-2xl">
               {availableTabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setPaymentTab(tab.id)}
-                  className={`py-2.5 px-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  className={`flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
                     paymentTab === tab.id
-                      ? 'bg-surface-container-lowest text-primary-ink shadow-sm'
+                      ? 'bg-surface-container-lowest text-primary-ink shadow-sm border border-outline-variant/35'
                       : 'text-on-surface-variant hover:text-on-surface'
                   }`}
                 >
-                  <Icon name={tab.icon} className="text-[17px]" />
+                  <Icon name={tab.icon} className="text-[17px] shrink-0" />
                   <span className="truncate">{tab.label}</span>
                 </button>
               ))}
@@ -504,7 +501,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
           </section>
         </div>
 
-        <aside className="lg:col-span-5 bg-surface-container-lowest rounded-3xl border border-outline-variant/50 p-6 shadow-md space-y-5 sticky top-24">
+        <aside className="lg:col-span-5 bg-surface-container-lowest rounded-3xl border border-outline-variant/50 p-6 shadow-md space-y-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
           <div className="flex items-center gap-3.5 pb-4 border-b border-outline-variant/30">
             <SafeImage
               src={draft.companion.avatar}

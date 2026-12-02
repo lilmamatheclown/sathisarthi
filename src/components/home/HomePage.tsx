@@ -266,7 +266,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-4 md:pt-6 pb-24 md:pb-16 space-y-12 md:space-y-14">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 md:pt-8 pb-24 md:pb-16 space-y-12 lg:space-y-16">
       {/* Mobile Native Quick-Action Snap Rail */}
       <div className="md:hidden -mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar sathi-snap-rail">
         {[
@@ -289,17 +289,17 @@ export const HomePage: React.FC<HomePageProps> = ({
       </div>
 
       {/* 1. Asymmetric Editorial Hero Split */}
-      <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch shadow-xs">
+      <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch shadow-xs">
         <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-tertiary-ink flex items-center gap-2">
-              <Icon name="verified_user" filled className="text-[15px]" />
-              <span>18+ KYC Verified · 100% Platonic · Public Venues Only</span>
+            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-emerald-800 dark:text-emerald-200 bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-700/50 px-3.5 py-1.5 rounded-full inline-flex items-center gap-2 w-fit">
+              <span aria-hidden="true">🛡️</span>
+              <span>18+ KYC Vetted · 🤝 100% Platonic · 📍 Public Venues Only</span>
             </p>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[46px] font-extrabold leading-[1.1] tracking-tight text-on-surface">
-              Rent a Verified{' '}
-              <span className="text-primary-ink">Boyfriend or Girlfriend</span> for
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] font-extrabold leading-[1.12] tracking-tight text-on-surface">
+              Book a Verified{' '}
+              <span className="text-primary-ink">Social Companion</span> for
               Coffee, Movies &amp; Events
             </h1>
 
@@ -386,9 +386,9 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 flex flex-col">
-          <div className="flex-1 rounded-3xl overflow-hidden border border-outline-variant/45 bg-surface-container-low flex flex-col justify-between">
-            <div className="relative aspect-[16/9] lg:aspect-auto lg:flex-1 bg-surface-container overflow-hidden">
+        <div className="lg:col-span-5 flex flex-col min-h-[280px] lg:min-h-[380px]">
+          <div className="flex-1 rounded-3xl overflow-hidden border border-outline-variant/45 bg-surface-container-low flex flex-col justify-between shadow-xs">
+            <div className="relative aspect-[16/9] lg:aspect-auto lg:min-h-[290px] lg:flex-1 bg-surface-container overflow-hidden">
               <SafeImage
                 src={SATHI_VECTORS.heroHangout}
                 alt="Editorial vector illustration of two friendly companions talking happily over coffee at a public outdoor Indian cafe"

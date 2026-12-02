@@ -15,6 +15,7 @@ import {
   UserSession,
 } from '../../types/sathi';
 import { sathiApi } from '../../api/client';
+import { getSemanticStatusStyle } from '../../utils/statusIndicators';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { UserProfileStudio } from './UserProfileStudio';
@@ -160,41 +161,51 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-6 pb-24 md:pb-14 space-y-6">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 md:pb-16 space-y-6">
       {/* Sub-Navigation Pills Row */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-3 md:p-4 shadow-xs">
-        <div>
-          <h1 className="text-lg md:text-xl font-extrabold text-on-surface">
-            Operations, Safety & Live Meetup Hub
-          </h1>
-          <p className="text-xs text-on-surface-variant">
-            Manage active geofenced meetups, companion earnings, moderated chat & KYC tiers
-          </p>
+      <div className="flex flex-col gap-4 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-4 sm:p-5 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-lg sm:text-xl font-extrabold text-on-surface">
+              Operations, Safety &amp; Live Meetup Hub
+            </h1>
+            <p className="text-xs sm:text-sm text-on-surface-variant mt-0.5">
+              Manage active geofenced meetups, companion earnings, moderated chat &amp; KYC status
+            </p>
+          </div>
+          <span
+            className={`px-3 py-1 rounded-full border text-xs font-extrabold inline-flex items-center gap-1.5 ${
+              getSemanticStatusStyle(userSession.kycStatus).badgeClass
+            }`}
+          >
+            <span aria-hidden="true">{getSemanticStatusStyle(userSession.kycStatus).emoji}</span>
+            <span>KYC: {userSession.kycStatus}</span>
+          </span>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-surface-container-low p-1.5 rounded-2xl">
+        <div className="flex flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/25">
           {[
-            { id: 'live-meetups' as OperationsSubTab, label: 'Live Meetup Hub', icon: 'radar' },
+            { id: 'live-meetups' as OperationsSubTab, label: '📡 Live Meetup Hub', icon: 'radar' },
             {
               id: 'profile' as OperationsSubTab,
-              label: 'My Profile & Pics',
+              label: '👤 My Profile & Pics',
               icon: 'account_circle',
             },
             {
               id: 'saved-profiles' as OperationsSubTab,
-              label: `Saved (${userSession.savedCompanionIds.length})`,
+              label: `❤️ Saved (${userSession.savedCompanionIds.length})`,
               icon: 'favorite',
             },
             {
               id: 'companion-dashboard' as OperationsSubTab,
-              label: 'Companion Earnings',
+              label: '💼 Companion Earnings',
               icon: 'account_balance_wallet',
             },
-            { id: 'safety-chat' as OperationsSubTab, label: 'Safety Chat', icon: 'shield_lock' },
-            { id: 'verification' as OperationsSubTab, label: 'Trust & KYC Tiers', icon: 'verified_user' },
+            { id: 'safety-chat' as OperationsSubTab, label: '🛡️ Safety Chat', icon: 'shield_lock' },
+            { id: 'verification' as OperationsSubTab, label: '✅ Trust & KYC Tiers', icon: 'verified_user' },
             {
               id: 'notifications' as OperationsSubTab,
-              label: `Alerts${unreadCount > 0 ? ` (${unreadCount})` : ''}`,
+              label: `🔔 Alerts${unreadCount > 0 ? ` (${unreadCount})` : ''}`,
               icon: 'notifications_active',
             },
           ].map((tab) => {
@@ -210,7 +221,6 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                 }`}
               >
-                <Icon name={tab.icon} className="text-[16px]" />
                 {tab.label}
               </button>
             );
@@ -450,6 +460,14 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                             </span>
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-surface-container text-on-surface-variant tabular-nums">
                               {bk.id}
+                            </span>
+                            <span
+                              className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full border inline-flex items-center gap-1 uppercase ${
+                                getSemanticStatusStyle(bk.status).badgeClass
+                              }`}
+                            >
+                              <span aria-hidden="true">{getSemanticStatusStyle(bk.status).emoji}</span>
+                              <span>{bk.status}</span>
                             </span>
                           </div>
                           <p className="text-xs font-semibold text-primary-ink">

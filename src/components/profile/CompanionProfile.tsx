@@ -242,7 +242,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
   );
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 md:px-8 pt-5 pb-28 md:pb-14 space-y-6">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-28 md:pb-16 space-y-6">
       {/* Breadcrumb Back Bar */}
       <div className="flex items-center justify-between gap-3">
         <button
@@ -665,7 +665,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
         </div>
 
         {/* Right 4 Cols: Sticky Desktop Escrow Calculator */}
-        <aside className="hidden lg:block lg:col-span-4 sticky top-24 bg-surface-container-lowest rounded-3xl border border-outline-variant/50 p-6 shadow-md">
+        <aside className="hidden lg:block lg:col-span-4 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto bg-surface-container-lowest rounded-3xl border border-outline-variant/50 p-6 shadow-md">
           {renderCalculatorBody()}
         </aside>
       </div>

@@ -504,8 +504,8 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
       </section>
 
       {/* Main Split */}
-      <div className="flex flex-col lg:flex-row gap-6 items-start">
-        <aside className="hidden lg:block w-[320px] shrink-0 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 sticky top-24 shadow-xs">
+      <div className="flex flex-col lg:flex-row gap-6 xl:gap-8 items-start">
+        <aside className="hidden lg:block w-[290px] xl:w-[320px] shrink-0 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto shadow-xs">
           {renderFiltersContent()}
         </aside>
 
@@ -669,27 +669,27 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
               {filteredCompanions.map((comp) => {
                 const isSaved = savedIds.includes(comp.id);
                 return (
                   <article
                     key={comp.id}
-                    className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 transition-all flex flex-col justify-between"
+                    className="sathi-card-interactive bg-surface-container-lowest rounded-3xl border border-outline-variant/45 overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 transition-all flex flex-col justify-between"
                   >
                     <div>
-                      <div className="relative h-60 bg-surface-container-high overflow-hidden">
+                      <div className="relative h-64 bg-surface-container-high overflow-hidden">
                         <SafeImage
                           src={comp.avatar}
                           alt={comp.avatarAlt}
                           fallbackText={comp.name}
                           className="w-full h-full object-cover object-top"
                         />
-                        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 via-black/25 to-transparent" />
+                        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
-                        <div className="absolute top-3 left-3 right-14 flex items-center gap-1.5">
-                          <span className="px-2.5 py-1 rounded-lg bg-tertiary text-white text-[11px] font-bold flex items-center gap-1 shadow-sm truncate">
-                            <Icon name="verified_user" filled className="text-[13px] shrink-0" />
+                        <div className="absolute top-3 left-3 right-14 flex items-center gap-1.5 flex-wrap">
+                          <span className="px-2.5 py-1 rounded-lg bg-emerald-700/95 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm truncate">
+                            <span aria-hidden="true">✅</span>
                             <span className="truncate">
                               Tier {comp.vettingTier} ·{' '}
                               {comp.verificationLabel
@@ -697,44 +697,51 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                                 .trim() || 'Verified'}
                             </span>
                           </span>
+                          {comp.availableToday && (
+                            <span className="px-2 py-0.5 rounded-lg bg-black/60 backdrop-blur-sm text-emerald-200 text-[10px] font-extrabold">
+                              🟢 Today
+                            </span>
+                          )}
                         </div>
 
                         <button
                           type="button"
                           aria-label={isSaved ? `Unsave ${comp.name}` : `Save ${comp.name}`}
                           onClick={() => onToggleSave(comp.id)}
-                          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 dark:bg-surface-container/90 text-primary-ink flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
+                          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 dark:bg-surface-container/95 text-primary-ink flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
                         >
                           <Icon name="favorite" filled={isSaved} className="text-[18px]" />
                         </button>
 
-                        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between text-white">
-                          <div>
-                            <h2 className="text-lg font-extrabold leading-tight">
+                        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 text-white">
+                          <div className="min-w-0">
+                            <h2 className="text-lg font-extrabold leading-tight truncate">
                               {comp.name}, {comp.age}
                             </h2>
-                            <p className="text-[11px] font-medium text-white/90 flex items-center gap-1 mt-0.5">
-                              <Icon name="location_on" className="text-[13px]" />
-                              {comp.neighborhood}
+                            <p className="text-[11px] font-medium text-white/90 flex items-center gap-1 mt-0.5 truncate">
+                              <span aria-hidden="true">📍</span>
+                              <span className="truncate">{comp.neighborhood}</span>
                             </p>
                           </div>
-                          <div className="px-2 py-1 rounded-lg bg-black/55 backdrop-blur-sm text-xs font-extrabold tabular-nums flex items-center gap-1">
-                            <Icon name="star" filled className="text-amber-300 text-[14px]" />
+                          <div className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-sm text-xs font-extrabold tabular-nums flex items-center gap-1 shrink-0">
+                            <span aria-hidden="true" className="text-amber-300">★</span>
                             {comp.rating.toFixed(2)}
                           </div>
                         </div>
                       </div>
 
-                      <div className="p-4 space-y-2.5">
+                      <div className="p-4 sm:p-5 space-y-2.5">
                         <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-tertiary-ink">
                           <span>
                             {inferCompanionStyle(comp) === 'girlfriend'
-                              ? 'Girlfriend / Female Companion'
-                              : 'Boyfriend / Male Companion'}
-                            {comp.isSponsored ? ' · Sponsored' : ''}
+                              ? '🌸 Girlfriend / Female Companion'
+                              : '🤝 Boyfriend / Male Companion'}
+                            {comp.isSponsored ? ' · Featured' : ''}
                           </span>
                           {comp.isDemo && (
-                            <span className="text-on-surface-variant font-medium">Sample</span>
+                            <span className="px-1.5 py-0.5 rounded bg-secondary-fixed/70 text-on-secondary-fixed text-[10px] font-bold">
+                              Sample
+                            </span>
                           )}
                         </div>
                         <p className="text-xs font-bold text-primary-ink line-clamp-1">
