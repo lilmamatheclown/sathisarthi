@@ -114,45 +114,70 @@ export interface AuthedUser {
   isAnonymous?: boolean;
 }
 
-export function getSupabaseUrl(): string {
+function cleanEnvValue(raw: string | undefined): string {
+  return String(raw || '')
+    .trim()
+    .replace(/^["']+|["']+$/g, '')
+    .trim();
+}
+
+function isPlaceholderSecret(val: string): boolean {
+  const lower = val.toLowerCase();
   return (
+    !val ||
+    lower.startsWith('your_') ||
+    lower.startsWith('replace_with_') ||
+    lower.startsWith('<') ||
+    lower.includes('placeholder')
+  );
+}
+
+export function getSupabaseUrl(): string {
+  return cleanEnvValue(
     process.env.SUPABASE_URL ||
-    process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    process.env.VITE_SUPABASE_URL ||
-    ''
-  ).trim();
+      process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      process.env.VITE_SUPABASE_URL
+  );
 }
 
 export function getSupabaseSecretKey(): string {
   const candidates = [
-    (process.env.SUPABASE_SECRET_KEY || '').trim(),
-    (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim(),
+    cleanEnvValue(process.env.SUPABASE_SECRET_KEY),
+    cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY),
   ].filter(Boolean);
-  const validSecret = candidates.find((k) => !k.startsWith('sb_publishable_') && !k.startsWith('your_'));
+  const validSecret = candidates.find(
+    (k) => !k.startsWith('sb_publishable_') && !isPlaceholderSecret(k)
+  );
   if (validSecret) return validSecret;
   return candidates[0] || '';
 }
 
 export function getSupabaseAnonKey(): string {
-  return (
+  return cleanEnvValue(
     process.env.SUPABASE_PUBLISHABLE_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
-    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-    process.env.VITE_SUPABASE_ANON_KEY ||
-    ''
-  ).trim();
+      process.env.SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY ||
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+      process.env.VITE_SUPABASE_ANON_KEY
+  );
 }
 
 export function getSupabaseJwksUrl(): string {
-  return resolveJwksUrl(getSupabaseUrl(), process.env.SUPABASE_JWKS_URL);
+  return resolveJwksUrl(getSupabaseUrl(), cleanEnvValue(process.env.SUPABASE_JWKS_URL));
 }
 
 export function isSupabaseBackendConfigured(): boolean {
+  const url = getSupabaseUrl();
   const secret = getSupabaseSecretKey();
-  return Boolean(getSupabaseUrl() && secret && !secret.startsWith('sb_publishable_'));
+  return Boolean(
+    url &&
+      !isPlaceholderSecret(url) &&
+      secret &&
+      !secret.startsWith('sb_publishable_') &&
+      !isPlaceholderSecret(secret)
+  );
 }
 
 export function getPublicSupabaseConfig() {
@@ -221,7 +246,13 @@ export async function getRuntimeDiagnostics() {
     const schema0006Ready = supabaseReachable && !hardeningCheck.error;
     let supabaseDiagnostic = 'ok';
     if (usersCheck.error) {
-      supabaseDiagnostic = `${usersCheck.error.code || 'SUPABASE_ERROR'}: ${usersCheck.error.message}`;
+      const rawMsg = String(usersCheck.error.message || '');
+      if (rawMsg.toLowerCase().includes('unregistered api key') || rawMsg.toLowerCase().includes('invalid api key')) {
+        supabaseDiagnostic =
+          'SUPABASE_AUTH_KEY_INVALID: Supabase rejected SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY (Unregistered API key). Re-copy your Secret Key (sb_secret_... or service_role JWT) from Supabase Project Settings -> API for this exact project without quotes.';
+      } else {
+        supabaseDiagnostic = `${usersCheck.error.code || 'SUPABASE_ERROR'}: ${rawMsg}`;
+      }
     } else if (adminCheck.error || sessionsCheck.error) {
       const errObj = adminCheck.error || sessionsCheck.error;
       supabaseDiagnostic = `Migration 0002 / grant pending (${errObj?.code || 'CHECK'}: ${errObj?.message || 'run 0002 SQL migration'})`;

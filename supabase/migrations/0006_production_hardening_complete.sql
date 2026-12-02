@@ -294,3 +294,23 @@ GRANT ALL PRIVILEGES ON TABLE
   public.device_tokens,
   public.account_deletion_requests
 TO postgres, service_role;
+
+-- Explicit least-privilege public catalog grants (protected by RLS policies above)
+GRANT SELECT ON TABLE
+  public.companions,
+  public.reviews,
+  public.subscription_plans,
+  public.payment_config,
+  public.admin_popups
+TO anon, authenticated;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.user_blocks,
+  public.device_tokens
+TO authenticated;
+
+GRANT SELECT ON TABLE
+  public.bookings,
+  public.payment_orders,
+  public.user_reports
+TO authenticated;

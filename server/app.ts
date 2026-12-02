@@ -2268,6 +2268,9 @@ export function createApp() {
     const requestId = req.requestId || crypto.randomBytes(6).toString('hex');
     console.error(`[SathiSarthi Server Error] [reqId=${requestId}] ${req.method} ${req.path}:`, err);
 
+    const errMsg = err instanceof Error ? err.message : String(err || '');
+    const lowerErr = errMsg.toLowerCase();
+
     if (err instanceof Error && err.message === 'STORAGE_UNAVAILABLE') {
       res.status(503).json({
         error: {
@@ -2276,6 +2279,28 @@ export function createApp() {
             'Database configuration is missing on the server. Configure SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY).',
         },
         errorCode: 'STORAGE_NOT_CONFIGURED',
+        requestId,
+      });
+      return;
+    }
+
+    if (
+      lowerErr.includes('unregistered api key') ||
+      lowerErr.includes('invalid api key') ||
+      lowerErr.includes('supabase admin_credentials error') ||
+      lowerErr.includes('supabase admin user check error') ||
+      lowerErr.includes('permission denied') ||
+      lowerErr.includes('schema cache') ||
+      lowerErr.includes('pgrst')
+    ) {
+      res.status(503).json({
+        error: {
+          code: 'SUPABASE_CONFIGURATION_ERROR',
+          message: lowerErr.includes('api key')
+            ? 'Supabase rejected the server API key. Update SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY in Vercel and redeploy.'
+            : 'Database service unavailable or migration pending in Supabase.',
+        },
+        errorCode: 'SUPABASE_CONFIGURATION_ERROR',
         requestId,
       });
       return;

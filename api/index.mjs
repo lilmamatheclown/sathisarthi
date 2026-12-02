@@ -3070,27 +3070,43 @@ function isMissingTableOrColumnError(err) {
   const msg = String(err.message || "").toLowerCase();
   return code === "42P01" || code === "42703" || code === "42501" || code === "PGRST204" || code === "PGRST205" || msg.includes("permission denied") || msg.includes("schema cache") || msg.includes("does not exist") || msg.includes("could not find the table") || msg.includes("could not find the");
 }
+function cleanEnvValue(raw) {
+  return String(raw || "").trim().replace(/^["']+|["']+$/g, "").trim();
+}
+function isPlaceholderSecret(val) {
+  const lower = val.toLowerCase();
+  return !val || lower.startsWith("your_") || lower.startsWith("replace_with_") || lower.startsWith("<") || lower.includes("placeholder");
+}
 function getSupabaseUrl() {
-  return (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").trim();
+  return cleanEnvValue(
+    process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.VITE_SUPABASE_URL
+  );
 }
 function getSupabaseSecretKey() {
   const candidates = [
-    (process.env.SUPABASE_SECRET_KEY || "").trim(),
-    (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim()
+    cleanEnvValue(process.env.SUPABASE_SECRET_KEY),
+    cleanEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY)
   ].filter(Boolean);
-  const validSecret = candidates.find((k) => !k.startsWith("sb_publishable_") && !k.startsWith("your_"));
+  const validSecret = candidates.find(
+    (k) => !k.startsWith("sb_publishable_") && !isPlaceholderSecret(k)
+  );
   if (validSecret) return validSecret;
   return candidates[0] || "";
 }
 function getSupabaseAnonKey() {
-  return (process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY || "").trim();
+  return cleanEnvValue(
+    process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_DEFAULT_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY
+  );
 }
 function getSupabaseJwksUrl() {
-  return resolveJwksUrl(getSupabaseUrl(), process.env.SUPABASE_JWKS_URL);
+  return resolveJwksUrl(getSupabaseUrl(), cleanEnvValue(process.env.SUPABASE_JWKS_URL));
 }
 function isSupabaseBackendConfigured() {
+  const url = getSupabaseUrl();
   const secret = getSupabaseSecretKey();
-  return Boolean(getSupabaseUrl() && secret && !secret.startsWith("sb_publishable_"));
+  return Boolean(
+    url && !isPlaceholderSecret(url) && secret && !secret.startsWith("sb_publishable_") && !isPlaceholderSecret(secret)
+  );
 }
 function getPublicSupabaseConfig() {
   return {
@@ -3147,7 +3163,12 @@ async function getRuntimeDiagnostics() {
     const schema0006Ready = supabaseReachable && !hardeningCheck.error;
     let supabaseDiagnostic = "ok";
     if (usersCheck.error) {
-      supabaseDiagnostic = `${usersCheck.error.code || "SUPABASE_ERROR"}: ${usersCheck.error.message}`;
+      const rawMsg = String(usersCheck.error.message || "");
+      if (rawMsg.toLowerCase().includes("unregistered api key") || rawMsg.toLowerCase().includes("invalid api key")) {
+        supabaseDiagnostic = "SUPABASE_AUTH_KEY_INVALID: Supabase rejected SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY (Unregistered API key). Re-copy your Secret Key (sb_secret_... or service_role JWT) from Supabase Project Settings -> API for this exact project without quotes.";
+      } else {
+        supabaseDiagnostic = `${usersCheck.error.code || "SUPABASE_ERROR"}: ${rawMsg}`;
+      }
     } else if (adminCheck.error || sessionsCheck.error) {
       const errObj = adminCheck.error || sessionsCheck.error;
       supabaseDiagnostic = `Migration 0002 / grant pending (${errObj?.code || "CHECK"}: ${errObj?.message || "run 0002 SQL migration"})`;
@@ -10054,6 +10075,8 @@ function createApp() {
   app.use((err, req, res, _next) => {
     const requestId = req.requestId || crypto7.randomBytes(6).toString("hex");
     console.error(`[SathiSarthi Server Error] [reqId=${requestId}] ${req.method} ${req.path}:`, err);
+    const errMsg = err instanceof Error ? err.message : String(err || "");
+    const lowerErr = errMsg.toLowerCase();
     if (err instanceof Error && err.message === "STORAGE_UNAVAILABLE") {
       res.status(503).json({
         error: {
@@ -10061,6 +10084,17 @@ function createApp() {
           message: "Database configuration is missing on the server. Configure SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY)."
         },
         errorCode: "STORAGE_NOT_CONFIGURED",
+        requestId
+      });
+      return;
+    }
+    if (lowerErr.includes("unregistered api key") || lowerErr.includes("invalid api key") || lowerErr.includes("supabase admin_credentials error") || lowerErr.includes("supabase admin user check error") || lowerErr.includes("permission denied") || lowerErr.includes("schema cache") || lowerErr.includes("pgrst")) {
+      res.status(503).json({
+        error: {
+          code: "SUPABASE_CONFIGURATION_ERROR",
+          message: lowerErr.includes("api key") ? "Supabase rejected the server API key. Update SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY in Vercel and redeploy." : "Database service unavailable or migration pending in Supabase."
+        },
+        errorCode: "SUPABASE_CONFIGURATION_ERROR",
         requestId
       });
       return;
