@@ -522,6 +522,12 @@ test('Supabase key sanitizer rejects publishable, CLI, anon, and wrong-project k
 
     assert.equal(getSupabaseSecretKey(), validSvcJwt);
     assert.equal(getSupabaseAnonKey(), '');
+
+    // If only an anon JWT is provided, getSupabaseSecretKey must return empty rather than leaking anon role
+    resetSupabaseAdminKeyCache();
+    process.env.SUPABASE_SECRET_KEY = anonJwt;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    assert.equal(getSupabaseSecretKey(), '');
   } finally {
     resetSupabaseAdminKeyCache();
     if (prevUrl === undefined) delete process.env.SUPABASE_URL;

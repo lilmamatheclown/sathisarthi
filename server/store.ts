@@ -293,8 +293,7 @@ export function getSupabaseSecretCandidates(): { value: string; info: SafeKeyIns
 export function getSupabaseSecretKey(): string {
   const candidates = getSupabaseSecretCandidates();
   const preferred = candidates.find((c) => c.info.usable);
-  if (preferred) return preferred.value;
-  return candidates[0]?.value || '';
+  return preferred?.value || '';
 }
 
 export function getSupabaseAnonKey(): string {
@@ -472,6 +471,25 @@ export async function getRuntimeDiagnostics() {
     : 'manual_wa_link';
 
   if (!isSupabaseBackendConfigured()) {
+    const urlProjectRef = extractSupabaseProjectRef(getSupabaseUrl()) || undefined;
+    const rejectedKeySummary = candidates
+      .filter((c) => !c.info.usable)
+      .map((c) => {
+        if (c.info.format === 'jwt_anon_WRONG') {
+          return `${c.info.source} holds the public ANON JWT (role="anon") — replace it with your Secret Key (sb_secret_... or service_role JWT)`;
+        }
+        if (c.info.format === 'sb_publishable_WRONG') {
+          return `${c.info.source} starts with sb_publishable_ — replace it with your Secret Key (sb_secret_... or service_role JWT)`;
+        }
+        if (c.info.format === 'jwt_project_mismatch') {
+          return `${c.info.source} belongs to project "${c.info.jwtRef}" instead of "${urlProjectRef || 'your Supabase project'}"`;
+        }
+        if (c.info.format === 'sbp_cli_token_WRONG') {
+          return `${c.info.source} holds a Supabase CLI token (sbp_...) instead of your project Secret Key`;
+        }
+        return `${c.info.source} has invalid/unrecognized secret key format (${c.info.format})`;
+      })
+      .join(' | ');
     return {
       ...base,
       secretKeyLooksPublishable,
@@ -480,15 +498,17 @@ export async function getRuntimeDiagnostics() {
       schema0005Ready: isSqliteAvailable(),
       schema0006Ready: isSqliteAvailable(),
       whatsappMode,
+      supabaseProjectRef: urlProjectRef,
       keyDiagnostics: candidates.map((c) => ({
         source: c.info.source,
         format: c.info.format,
         jwtRole: c.info.jwtRole,
         jwtRef: c.info.jwtRef,
         refMatch: c.info.refMatch,
+        authResult: c.info.usable ? 'unchecked' : `skipped_${c.info.format}`,
       })),
-      supabaseDiagnostic: secretKeyLooksPublishable
-        ? 'SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEY starts with sb_publishable_ — replace it with your secret key (sb_secret_... or service_role JWT).'
+      supabaseDiagnostic: rejectedKeySummary
+        ? `SUPABASE_AUTH_KEY_INVALID: ${rejectedKeySummary}.`
         : isSqliteAvailable()
           ? 'Using local SQLite storage (development only)'
           : 'Production requires Supabase PostgreSQL (SUPABASE_URL + SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY)',
@@ -496,7 +516,7 @@ export async function getRuntimeDiagnostics() {
   }
 
   const probe = await probeAndSelectWorkingSupabaseAdmin();
-  const sb = probe.client || getSupabaseAdmin();
+  const sb = probe.client;
   if (!sb) {
     const mismatchMsg = probe.candidateResults
       .map(

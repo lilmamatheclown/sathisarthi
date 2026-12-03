@@ -286,21 +286,14 @@ VALUES
   ('sathi-private-kyc', 'sathi-private-kyc', FALSE)
 ON CONFLICT (id) DO NOTHING;
 
-GRANT ALL PRIVILEGES ON TABLE
-  public.payment_orders,
-  public.refund_records,
-  public.user_reports,
-  public.user_blocks,
-  public.device_tokens,
-  public.account_deletion_requests
-TO postgres, service_role;
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO postgres, service_role;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO postgres, service_role;
 
 -- Explicit least-privilege public catalog grants (protected by RLS policies above)
 GRANT SELECT ON TABLE
   public.companions,
   public.reviews,
   public.subscription_plans,
-  public.payment_config,
   public.admin_popups
 TO anon, authenticated;
 
