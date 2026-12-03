@@ -320,7 +320,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     body: [
       'Searching for a trusted rent a girlfriend website, rent a boyfriend app, or hire a friend service in India? SathiSarthi connects 18+ adults with Govt-ID verified social companions across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune, and Ahmedabad—purely for respectful, public-venue company.',
       'Whether you want to book a rent a gf hangout for coffee chats, hire a girlfriend companion for a weekend movie, hire a boyfriend friend for a wedding plus-one, or connect inside our judgement-free LGBTQ+ Safe Circle (Gay, Lesbian, Queer & Ally hosts), every booking happens online with transparent ₹500–₹2,500/hr pricing.',
-      'Unlike unverified classified sites, a genuine rental girlfriend website or hire a friend app must protect both sides: DigiLocker KYC & 3D Liveness checks, masked phone numbers inside moderated chat, locked escrow settlement, and strict no-dating, no-matrimony, public-places-only rules.',
+      'Unlike unverified classified sites, a genuine rental girlfriend website or hire a friend app must protect both sides: DigiLocker KYC & 3D Liveness checks, masked phone numbers inside moderated chat, platform-tracked digital booking payments, and strict no-dating, no-matrimony, public-places-only rules.',
     ],
   },
   {
@@ -367,7 +367,7 @@ export const LEGAL_DOCUMENTS: Record<
       },
       {
         heading: '2. Your Rights (Access, Correction, Erasure)',
-        body: 'Signed-in members may inspect, update, export, or request deletion of their account data via Dashboard or by contacting our Resident Grievance Officer at grievance@sathi.in.',
+        body: 'Signed-in members may inspect, update, export, or request deletion of their account data via Dashboard, /delete-account, or the Contact & Grievance Portal (/contact).',
       },
       {
         heading: '3. Safety & Offline Storage Rules',
@@ -426,6 +426,36 @@ export const LEGAL_DOCUMENTS: Record<
       {
         heading: '3. Subscription Cancellation',
         body: 'Active memberships can be cancelled in 1 click without hidden lock-ins or deceptive retention hurdles.',
+      },
+    ],
+  },
+  disclaimer: {
+    title: 'Platform & Safety Disclaimer',
+    updated: '04 December 2026',
+    sections: [
+      {
+        heading: '1. Marketplace Intermediary & Independent Hosts',
+        body: 'SathiSarthi operates strictly as a technology marketplace for verified public-venue social companionship and does not guarantee personal conduct or real-world safety.',
+      },
+    ],
+  },
+  contact: {
+    title: 'Contact & Statutory Grievance Redressal',
+    updated: '04 December 2026',
+    sections: [
+      {
+        heading: '1. Verified Operator Channels',
+        body: 'Support, Privacy, Refund, and Grievance channels follow environment-configured operator details and in-app ticket queues.',
+      },
+    ],
+  },
+  'companion-terms': {
+    title: 'Companion / Service Provider Terms',
+    updated: '04 December 2026',
+    sections: [
+      {
+        heading: '1. Independent Social Host Relationship',
+        body: 'Companions act as independent 18+ social hosts and must comply strictly with public-venue, non-romantic, and non-cash policies.',
       },
     ],
   },

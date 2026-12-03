@@ -1,15 +1,18 @@
 import React from 'react';
+import { DEFAULT_LEGAL_IDENTITY, type LegalIdentityConfig } from '../../../shared/legalConfig';
 import { AppRoute, CityHub, LegalDocKey, OperationsSubTab } from '../../types/sathi';
 import { Icon } from '../common/Icon';
 import { BrandLogo } from '../common/BrandLogo';
 
 interface FooterProps {
+  legalIdentity?: LegalIdentityConfig;
   onNavigate: (route: AppRoute, opsTab?: OperationsSubTab) => void;
   onSelectCityPage: (city: CityHub) => void;
   onSelectLegal: (doc: LegalDocKey) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
+  legalIdentity = DEFAULT_LEGAL_IDENTITY,
   onNavigate,
   onSelectCityPage,
   onSelectLegal,
@@ -129,15 +132,42 @@ export const Footer: React.FC<FooterProps> = ({
                   Sathi Journal (Blog)
                 </button>
               </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('docs')}
+                  className="hover:text-primary-ink transition-colors"
+                >
+                  Role Handbook &amp; Diagrams
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('sitemap')}
+                  className="hover:text-primary-ink transition-colors"
+                >
+                  Visual Platform Sitemap
+                </button>
+              </li>
             </ul>
           </div>
 
           {/* Col 3: Legal & Policies */}
           <div>
             <h4 className="text-xs font-extrabold uppercase tracking-wider text-on-surface mb-3">
-              Legal & Policies
+              Legal & Trust Center
             </h4>
             <ul className="space-y-2 text-xs font-medium text-on-surface-variant">
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onSelectLegal('terms')}
+                  className="hover:text-primary-ink transition-colors"
+                >
+                  Terms &amp; Conditions
+                </button>
+              </li>
               <li>
                 <button
                   type="button"
@@ -150,10 +180,19 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <button
                   type="button"
-                  onClick={() => onSelectLegal('terms')}
+                  onClick={() => onSelectLegal('cancellation-refund-policy')}
                   className="hover:text-primary-ink transition-colors"
                 >
-                  Terms of Service
+                  Cancellation &amp; Refunds
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onSelectLegal('disclaimer')}
+                  className="hover:text-primary-ink transition-colors"
+                >
+                  Platform Disclaimer
                 </button>
               </li>
               <li>
@@ -162,16 +201,25 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onSelectLegal('community-guidelines')}
                   className="hover:text-primary-ink transition-colors"
                 >
-                  Community Charter
+                  Community Guidelines
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => onSelectLegal('cancellation-refund-policy')}
+                  onClick={() => onSelectLegal('companion-terms')}
                   className="hover:text-primary-ink transition-colors"
                 >
-                  Cancellation & Refunds
+                  Companion / Host Terms
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onSelectLegal('contact')}
+                  className="hover:text-primary-ink transition-colors"
+                >
+                  Contact &amp; Grievance Desk
                 </button>
               </li>
               <li>
@@ -180,7 +228,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigate('delete-account')}
                   className="hover:text-error-ink transition-colors"
                 >
-                  Delete Account &amp; Data (DPDP)
+                  Delete Account &amp; Data
                 </button>
               </li>
             </ul>
@@ -189,34 +237,55 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Col 4: National Helplines & Officer */}
           <div>
             <h4 className="text-xs font-extrabold uppercase tracking-wider text-on-surface mb-3">
-              Safety & Grievance Desk
+              Safety &amp; Grievance Desk
             </h4>
             <div className="space-y-2 text-xs text-on-surface-variant">
               <p className="tabular-nums font-semibold text-on-surface">
-                Police: 112 • Women: 1091
+                Police: 112 • Women: 1091 • Cyber: 1930
               </p>
               <p className="tabular-nums">
-                Sathi Support: +91 (080) 4122-7788
+                Support Phone:{' '}
+                <span className="font-semibold text-on-surface">
+                  {legalIdentity.supportPhone || 'Not yet published'}
+                </span>
               </p>
               <p className="text-[11px] leading-relaxed">
-                Grievance Officer: Ms. Radhika Menon •{' '}
-                <span className="font-semibold">grievance@sathi.in</span>
+                Grievance Officer:{' '}
+                <span className="font-semibold text-on-surface">
+                  {legalIdentity.grievanceOfficerName || 'Pending Operator Configuration'}
+                </span>
+                {legalIdentity.grievanceOfficerEmail ? (
+                  <>
+                    {' '}•{' '}
+                    <span className="font-semibold">{legalIdentity.grievanceOfficerEmail}</span>
+                  </>
+                ) : null}
               </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('safety-support')}
-                className="text-xs font-bold text-primary-ink hover:underline"
-              >
-                Open Grievance & FAQ Center →
-              </button>
+              <div className="flex flex-col items-start gap-1">
+                <button
+                  type="button"
+                  onClick={() => onSelectLegal('contact')}
+                  className="text-xs font-bold text-primary-ink hover:underline"
+                >
+                  Contact &amp; Grievance Portal →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('safety-support')}
+                  className="text-xs font-bold text-tertiary-ink hover:underline"
+                >
+                  Safety Charter &amp; FAQ →
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[11px] text-on-surface-variant">
           <p>
-            © 2026 Sathi Technologies Pvt. Ltd. • Strictly Platonic Social Companionship
-            Only • Public Venues Mandatory
+            © 2026{' '}
+            {legalIdentity.legalEntityName || `${legalIdentity.brandName} Platform (Operator Details Pending)`}{' '}
+            • Strictly Platonic Social Companionship Only • Public Venues Mandatory
           </p>
           <p className="font-medium">
             Verification badges describe checks performed; no platform badge guarantees personal safety.

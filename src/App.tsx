@@ -28,6 +28,12 @@ const AdminDashboard = lazy(() =>
 const LgbtqCommunityPage = lazy(() =>
   import('./components/lgbtq/LgbtqCommunityPage').then((m) => ({ default: m.LgbtqCommunityPage }))
 );
+const RoleGuideAndSitemap = lazy(() =>
+  import('./components/docs/RoleGuideAndSitemap').then((m) => ({ default: m.RoleGuideAndSitemap }))
+);
+const LegalTrustCenter = lazy(() =>
+  import('./components/legal/LegalTrustCenter').then((m) => ({ default: m.LegalTrustCenter }))
+);
 const BookingCheckout = lazy(() =>
   import('./components/checkout/BookingCheckout').then((m) => ({ default: m.BookingCheckout }))
 );
@@ -1038,19 +1044,32 @@ export default function App() {
           activeRoute === 'delete-account') && (
           <SafetyAndSupportHub
             mode={activeRoute}
+            legalIdentity={marketplaceConfig.legalIdentity}
             onNavigate={(route, opsTab) => navigate(route, opsTab)}
             onToast={showToast}
           />
         )}
 
-        {(activeRoute === 'blog' || activeRoute === 'legal') && (
+        {activeRoute === 'blog' && (
           <BlogAndLegalView
-            mode={activeRoute === 'blog' ? 'blog' : 'legal'}
+            mode="blog"
             article={selectedBlogArticle}
             legalKey={selectedLegalKey}
             onSelectArticle={(art) => navigate('blog', undefined, { blogArticle: art })}
             onSelectLegal={(key) => navigate('legal', undefined, { legalKey: key })}
             onNavigate={(route) => navigate(route)}
+          />
+        )}
+
+        {activeRoute === 'legal' && (
+          <LegalTrustCenter
+            activeDoc={selectedLegalKey}
+            legalIdentity={marketplaceConfig.legalIdentity}
+            paymentConfig={marketplaceConfig.paymentConfig}
+            paymentMode={marketplaceConfig.paymentMode}
+            onSelectDoc={(key) => navigate('legal', undefined, { legalKey: key })}
+            onNavigate={(route) => navigate(route)}
+            onToast={showToast}
           />
         )}
 
@@ -1066,11 +1085,28 @@ export default function App() {
           />
         )}
 
+        {(activeRoute === 'docs' || activeRoute === 'sitemap') && (
+          <RoleGuideAndSitemap
+            mode="page"
+            initialTab={activeRoute === 'sitemap' ? 'sitemap' : 'guide'}
+            activeRole={userSession.role}
+            isAnonymous={userSession.isAnonymous}
+            includeOperatorDocs={userSession.role === 'admin' || userSession.role === 'moderator'}
+            onBackHome={() => navigate('home')}
+            onNavigate={(route, opsTab) => navigate(route, opsTab)}
+            onSelectCityPage={(city) => navigate('city', undefined, { city })}
+            onSelectActivityPage={(slug) => navigate('activity', undefined, { activitySlug: slug })}
+            onSelectBlog={(art) => navigate('blog', undefined, { blogArticle: art })}
+            onSelectLegal={(key) => navigate('legal', undefined, { legalKey: key })}
+          />
+        )}
+
         {activeRoute === 'admin' && (
           <AdminDashboard
             userSession={userSession}
             gateUnlocked={adminGateUnlocked}
             onReturnHome={() => navigate('home')}
+            onNavigate={(route, opsTab) => navigate(route, opsTab)}
             onAdminAuthenticated={async (session) => {
               if (session.token) setAuthToken(session.token);
               setUserSession(session);
@@ -1150,6 +1186,7 @@ export default function App() {
       </main>
 
       <Footer
+        legalIdentity={marketplaceConfig.legalIdentity}
         onNavigate={(route, opsTab) => navigate(route, opsTab)}
         onSelectCityPage={(city) => navigate('city', undefined, { city })}
         onSelectLegal={(legalKey) => navigate('legal', undefined, { legalKey })}

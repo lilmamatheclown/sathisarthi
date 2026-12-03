@@ -168,8 +168,8 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
           </label>
           {privateBoundaryReport && (
             <p className="text-[11px] text-primary-ink leading-relaxed">
-              Your review will trigger an immediate confidential Trust Desk investigation
-              and place escrow settlement on temporary hold pending review.
+              Your review will trigger a confidential Trust Desk investigation
+              and place booking settlement on temporary hold pending Admin review.
             </p>
           )}
         </div>

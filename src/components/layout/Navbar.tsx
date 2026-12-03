@@ -65,6 +65,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     about: 'About SathiSarthi',
     venues: 'Safe Public Venues',
     lgbtq: 'LGBTQ+ Safe Circle',
+    docs: 'Role Handbook',
+    sitemap: 'Visual Sitemap',
     profile: 'Companion Profile',
     checkout: 'Escrow Checkout',
     operations: 'My Bookings & Safety',
@@ -762,6 +764,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 { route: 'pricing' as AppRoute, label: 'Membership Plans', desc: 'INR plans & zero fees', icon: 'payments' },
                 { route: 'safety-support' as AppRoute, label: 'Safety & Support', desc: '24/7 SOS & grievance', icon: 'support_agent' },
                 { route: 'blog' as AppRoute, label: 'SathiSarthi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
+                { route: 'sitemap' as AppRoute, label: 'Visual Sitemap & Docs', desc: 'Role flowcharts & all routes', icon: 'apps' },
                 { route: 'legal' as AppRoute, label: 'Policies & Legal', desc: 'DPDP & refund rules', icon: 'policy' },
                 { route: 'delete-account' as AppRoute, label: 'Delete Account', desc: 'DPDP data erasure', icon: 'delete_forever' },
               ].map((item) => (

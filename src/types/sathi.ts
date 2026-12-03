@@ -15,6 +15,8 @@ export type AppRoute =
   | 'faq'
   | 'blog'
   | 'lgbtq'
+  | 'docs'
+  | 'sitemap'
   | 'legal'
   | 'delete-account'
   | 'admin'
@@ -23,8 +25,11 @@ export type AppRoute =
 export type LegalDocKey =
   | 'privacy'
   | 'terms'
+  | 'cancellation-refund-policy'
+  | 'disclaimer'
   | 'community-guidelines'
-  | 'cancellation-refund-policy';
+  | 'contact'
+  | 'companion-terms';
 
 export type OperationsSubTab =
   | 'live-meetups'
@@ -33,7 +38,8 @@ export type OperationsSubTab =
   | 'companion-dashboard'
   | 'safety-chat'
   | 'verification'
-  | 'notifications';
+  | 'notifications'
+  | 'guide';
 
 export type AdminSubTab =
   | 'analytics'
@@ -47,7 +53,8 @@ export type AdminSubTab =
   | 'plans'
   | 'notifications'
   | 'reports'
-  | 'audit';
+  | 'audit'
+  | 'docs';
 
 export type UserRole = 'customer' | 'companion' | 'moderator' | 'admin';
 
@@ -461,12 +468,16 @@ export interface MapConfig {
   updatedAt?: string;
 }
 
+import type { LegalIdentityConfig } from '../../shared/legalConfig';
+
 export interface MarketplacePublicConfig {
   paymentConfig: PaymentConfig;
   mapConfig?: MapConfig;
   activePopups: AdminPopup[];
   whatsappBusinessNumber: string;
   whatsappAlertsEnabled: boolean;
+  legalIdentity?: LegalIdentityConfig;
+  paymentMode?: 'sandbox' | 'live';
   version: string;
 }
 
@@ -600,6 +611,8 @@ export interface RuntimeHealthDiagnostics {
   supabaseDiagnostic: string;
   paymentMode?: 'live' | 'sandbox';
   whatsappMode?: 'cloud_api' | 'webhook' | 'manual_wa_link';
+  legalIdentityConfigured?: boolean;
+  missingLegalFields?: string[];
   timestamp?: string;
 }
 

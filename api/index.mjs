@@ -171,8 +171,8 @@ var PaymentConfigSchema = z.object({
   bankTransferEnabled: z.boolean().default(false),
   payAtVenueEnabled: z.boolean().default(false),
   planPaymentsEnabled: z.boolean().default(true),
-  upiMerchantId: z.string().trim().min(3).max(100),
-  upiMerchantName: z.string().trim().min(2).max(100),
+  upiMerchantId: z.string().trim().max(100).default(""),
+  upiMerchantName: z.string().trim().max(100).default(""),
   qrImageUrl: z.string().trim().max(25e4).default(""),
   qrCaption: z.string().trim().max(200).default("Scan with any UPI app"),
   bankAccountDetails: z.string().trim().max(500).default(""),
@@ -501,7 +501,7 @@ var CompanionSelfUpdateSchema = z.object({
 });
 
 // server/adminControlStore.ts
-import crypto5 from "node:crypto";
+import crypto6 from "node:crypto";
 
 // src/data/cmsContent.ts
 var INITIAL_SUBSCRIPTION_PLANS = [
@@ -783,7 +783,7 @@ var BLOG_ARTICLES = [
     body: [
       "Searching for a trusted rent a girlfriend website, rent a boyfriend app, or hire a friend service in India? SathiSarthi connects 18+ adults with Govt-ID verified social companions across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune, and Ahmedabad\u2014purely for respectful, public-venue company.",
       "Whether you want to book a rent a gf hangout for coffee chats, hire a girlfriend companion for a weekend movie, hire a boyfriend friend for a wedding plus-one, or connect inside our judgement-free LGBTQ+ Safe Circle (Gay, Lesbian, Queer & Ally hosts), every booking happens online with transparent \u20B9500\u2013\u20B92,500/hr pricing.",
-      "Unlike unverified classified sites, a genuine rental girlfriend website or hire a friend app must protect both sides: DigiLocker KYC & 3D Liveness checks, masked phone numbers inside moderated chat, locked escrow settlement, and strict no-dating, no-matrimony, public-places-only rules."
+      "Unlike unverified classified sites, a genuine rental girlfriend website or hire a friend app must protect both sides: DigiLocker KYC & 3D Liveness checks, masked phone numbers inside moderated chat, platform-tracked digital booking payments, and strict no-dating, no-matrimony, public-places-only rules."
     ]
   },
   {
@@ -2029,13 +2029,13 @@ var DEFAULT_PAYMENT_CONFIG = {
   bankTransferEnabled: false,
   payAtVenueEnabled: false,
   planPaymentsEnabled: true,
-  upiMerchantId: "sathi.escrow@icici",
-  upiMerchantName: "Sathi Technologies Pvt Ltd",
+  upiMerchantId: "",
+  upiMerchantName: "SathiSarthi Platform Operator",
   qrImageUrl: "",
-  qrCaption: "Scan with Google Pay, PhonePe, Paytm, or BHIM UPI",
-  bankAccountDetails: "A/C Name: Sathi Technologies Pvt Ltd \u2022 Bank: ICICI Bank \u2022 A/C: 010405009912 \u2022 IFSC: ICIC0000104",
-  paymentInstructions: "Verify the payee name before authorizing. Funds stay protected in Sathi nodal escrow until both parties verify meetup departure.",
-  escrowBannerText: "Booking totals are calculated authoritatively on the server. Authorized escrow releases only after mutual public-venue verification.",
+  qrCaption: "Scan with Google Pay, PhonePe, Paytm, or BHIM UPI (when configured)",
+  bankAccountDetails: "",
+  paymentInstructions: "Verify the displayed payee name before authorizing. In test/sandbox mode no real funds are debited; manual UPI submissions remain pending independent administrator verification.",
+  escrowBannerText: "Booking totals are calculated server-side in INR. Companion payouts settle after session completion and verification per platform policy.",
   platformFeeInr: 150,
   gstPercent: 18,
   minBookingHours: 2,
@@ -3004,9 +3004,220 @@ function seedDatabaseIfEmpty() {
   }
 }
 
+// server/payments.ts
+import crypto2 from "node:crypto";
+var PaymentGatewayAdapter = class {
+  get keyId() {
+    return (process.env.RAZORPAY_KEY_ID || "").trim();
+  }
+  get keySecret() {
+    return (process.env.RAZORPAY_KEY_SECRET || "").trim();
+  }
+  get webhookSecret() {
+    return (process.env.RAZORPAY_WEBHOOK_SECRET || "").trim();
+  }
+  isLiveConfigured() {
+    return Boolean(this.keyId && this.keySecret);
+  }
+  isWebhookConfigured() {
+    return Boolean(this.webhookSecret);
+  }
+  async createGatewayOrder(params) {
+    const isManualUpi = params.methodLabel.toLowerCase().includes("upi");
+    if (isManualUpi && !this.isLiveConfigured()) {
+      return {
+        provider: "manual_upi",
+        orderId: params.internalOrderId,
+        providerOrderId: "",
+        mode: "sandbox",
+        status: "pending_verification",
+        disclosure: "Manual UPI reference logged as pending verification. Settlement updates only after independent admin confirmation."
+      };
+    }
+    if (this.isLiveConfigured()) {
+      const authHeader = Buffer.from(`${this.keyId}:${this.keySecret}`).toString("base64");
+      const response = await fetch("https://api.razorpay.com/v1/orders", {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${authHeader}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          amount: Math.max(100, Math.round(params.amountInr * 100)),
+          currency: "INR",
+          receipt: params.receipt.slice(0, 40),
+          notes: params.notes || {}
+        })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok || !payload.id) {
+        throw new Error(
+          payload.error?.description || `Razorpay order creation failed (${response.status}).`
+        );
+      }
+      return {
+        provider: "razorpay_live",
+        orderId: params.internalOrderId,
+        providerOrderId: payload.id,
+        mode: "live",
+        status: "created",
+        disclosure: "Live Razorpay order created; awaiting signature verification & webhook capture.",
+        razorpayKeyId: this.keyId
+      };
+    }
+    return {
+      provider: isManualUpi ? "manual_upi" : "razorpay_sandbox",
+      orderId: params.internalOrderId,
+      providerOrderId: `order_sandbox_${params.internalOrderId}`,
+      mode: "sandbox",
+      status: isManualUpi ? "pending_verification" : "authorized_test",
+      disclosure: isManualUpi ? "Manual UPI reference submitted for independent admin verification." : "Sandbox / Test-Mode booking authorization recorded. No real money is debited until live Razorpay credentials are configured."
+    };
+  }
+  /**
+   * Backwards-compatible wrapper used in booking creation.
+   */
+  authorizeOrder(params) {
+    const isManualUpi = params.methodLabel.toLowerCase().includes("upi");
+    if (isManualUpi) {
+      return {
+        provider: "manual_upi",
+        orderId: `ord_${params.bookingId}`,
+        providerOrderId: "",
+        mode: this.isLiveConfigured() ? "live" : "sandbox",
+        status: "pending_verification",
+        disclosure: "Manual UPI payment logged as pending verification until confirmed by an administrator."
+      };
+    }
+    if (this.isLiveConfigured()) {
+      return {
+        provider: "razorpay_live",
+        orderId: `ord_${params.bookingId}`,
+        providerOrderId: `order_live_${params.bookingId}`,
+        mode: "live",
+        status: "pending",
+        disclosure: "Live Razorpay order pending checkout verification and webhook settlement.",
+        razorpayKeyId: this.keyId
+      };
+    }
+    return {
+      provider: "razorpay_sandbox",
+      orderId: `ord_${params.bookingId}`,
+      providerOrderId: `order_sandbox_${params.bookingId}`,
+      mode: "sandbox",
+      status: "authorized_test",
+      disclosure: "Sandbox / Test-Mode booking authorization recorded. No real money is debited until live payment credentials & aggregator approval are configured."
+    };
+  }
+  verifyCheckoutSignature(params) {
+    if (!this.keySecret || !params.razorpaySignature) return false;
+    const expected = crypto2.createHmac("sha256", this.keySecret).update(`${params.razorpayOrderId}|${params.razorpayPaymentId}`).digest("hex");
+    const a = Buffer.from(expected, "utf8");
+    const b = Buffer.from(params.razorpaySignature.trim(), "utf8");
+    if (a.length !== b.length) return false;
+    return crypto2.timingSafeEqual(a, b);
+  }
+  verifyWebhookSignature(rawBody, signatureHeader) {
+    if (!this.webhookSecret || !signatureHeader) return false;
+    const expected = crypto2.createHmac("sha256", this.webhookSecret).update(rawBody).digest("hex");
+    const expectedBuf = Buffer.from(expected, "utf8");
+    const actualBuf = Buffer.from(signatureHeader.trim(), "utf8");
+    if (expectedBuf.length !== actualBuf.length) return false;
+    return crypto2.timingSafeEqual(expectedBuf, actualBuf);
+  }
+  async initiateRefund(params) {
+    if (this.isLiveConfigured() && params.providerPaymentId?.startsWith("pay_")) {
+      const authHeader = Buffer.from(`${this.keyId}:${this.keySecret}`).toString("base64");
+      const resp = await fetch(
+        `https://api.razorpay.com/v1/payments/${encodeURIComponent(params.providerPaymentId)}/refund`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Basic ${authHeader}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            amount: Math.max(100, Math.round(params.amountInr * 100)),
+            notes: { reason: params.reason }
+          })
+        }
+      );
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.id) {
+        throw new Error(data.error?.description || `Razorpay refund failed (${resp.status}).`);
+      }
+      return { providerRefundId: data.id, mode: "live" };
+    }
+    return {
+      providerRefundId: `rfnd_rec_${Date.now()}`,
+      mode: "manual_or_sandbox"
+    };
+  }
+};
+var paymentGateway = new PaymentGatewayAdapter();
+
 // server/store.ts
-import crypto4 from "node:crypto";
+import crypto5 from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+
+// shared/legalConfig.ts
+function readCleanEnv(env, key) {
+  const raw = env[key];
+  if (!raw) return "";
+  return raw.trim().replace(/^["']|["']$/g, "");
+}
+function buildLegalIdentityConfig(env = typeof process !== "undefined" ? process.env : {}) {
+  const legalEntityName = readCleanEnv(env, "LEGAL_ENTITY_NAME");
+  const legalEntityType = readCleanEnv(env, "LEGAL_ENTITY_TYPE");
+  const registeredAddress = readCleanEnv(env, "LEGAL_REGISTERED_ADDRESS");
+  const principalPlaceOfBusiness = readCleanEnv(env, "LEGAL_BUSINESS_ADDRESS") || registeredAddress;
+  const supportEmail = readCleanEnv(env, "LEGAL_SUPPORT_EMAIL");
+  const refundEmail = readCleanEnv(env, "LEGAL_REFUND_EMAIL") || supportEmail;
+  const privacyEmail = readCleanEnv(env, "LEGAL_PRIVACY_EMAIL") || supportEmail;
+  const grievanceOfficerName = readCleanEnv(env, "LEGAL_GRIEVANCE_OFFICER_NAME");
+  const grievanceOfficerDesignation = readCleanEnv(env, "LEGAL_GRIEVANCE_OFFICER_ROLE") || "Grievance & Compliance Officer";
+  const grievanceOfficerEmail = readCleanEnv(env, "LEGAL_GRIEVANCE_OFFICER_EMAIL") || privacyEmail || supportEmail;
+  const supportPhone = readCleanEnv(env, "LEGAL_SUPPORT_PHONE");
+  const gstin = readCleanEnv(env, "LEGAL_GSTIN");
+  const governingJurisdiction = readCleanEnv(env, "LEGAL_GOVERNING_JURISDICTION");
+  const websiteUrl = readCleanEnv(env, "APP_URL").replace(/\/+$/, "") || "https://sathisarthi.vercel.app";
+  const requiredChecks = [
+    ["LEGAL_ENTITY_NAME", legalEntityName],
+    ["LEGAL_ENTITY_TYPE", legalEntityType],
+    ["LEGAL_REGISTERED_ADDRESS", registeredAddress],
+    ["LEGAL_SUPPORT_EMAIL", supportEmail],
+    ["LEGAL_REFUND_EMAIL", refundEmail],
+    ["LEGAL_PRIVACY_EMAIL", privacyEmail],
+    ["LEGAL_GRIEVANCE_OFFICER_NAME", grievanceOfficerName],
+    ["LEGAL_GRIEVANCE_OFFICER_EMAIL", grievanceOfficerEmail],
+    ["LEGAL_SUPPORT_PHONE", supportPhone],
+    ["LEGAL_GOVERNING_JURISDICTION", governingJurisdiction]
+  ];
+  const missingFields = requiredChecks.filter(([, val]) => !val).map(([key]) => key);
+  return {
+    brandName: "SathiSarthi",
+    tagline: "Apni Vibe. Apne Log.",
+    websiteUrl,
+    legalEntityName,
+    legalEntityType,
+    registeredAddress,
+    principalPlaceOfBusiness,
+    supportEmail,
+    refundEmail,
+    privacyEmail,
+    grievanceOfficerName,
+    grievanceOfficerDesignation,
+    grievanceOfficerEmail,
+    supportPhone,
+    gstin,
+    governingJurisdiction,
+    effectiveDate: readCleanEnv(env, "LEGAL_EFFECTIVE_DATE") || "01 December 2026",
+    lastUpdatedDate: readCleanEnv(env, "LEGAL_UPDATED_DATE") || "04 December 2026",
+    missingFields,
+    isConfigured: missingFields.length === 0
+  };
+}
+var DEFAULT_LEGAL_IDENTITY = buildLegalIdentityConfig({});
 
 // server/whatsapp.ts
 import net from "node:net";
@@ -3159,7 +3370,7 @@ ${input.body}
 }
 
 // server/supabaseAuth.ts
-import crypto2 from "node:crypto";
+import crypto3 from "node:crypto";
 var jwksCache = /* @__PURE__ */ new Map();
 var JWKS_CACHE_TTL_MS = 15 * 60 * 1e3;
 function resolveJwksUrl(supabaseUrl, configuredJwksUrl) {
@@ -3203,19 +3414,19 @@ function isJwtClaimsValid(payload, expectedIssuerPrefix, nowSec = Math.floor(Dat
 }
 function verifyJwtSignatureWithJwk(signingInput, signature, alg, jwk) {
   try {
-    const publicKey = crypto2.createPublicKey({ key: jwk, format: "jwk" });
+    const publicKey = crypto3.createPublicKey({ key: jwk, format: "jwk" });
     const data = Buffer.from(signingInput, "utf8");
     if (alg === "ES256") {
-      return crypto2.verify("sha256", data, { key: publicKey, dsaEncoding: "ieee-p1363" }, signature);
+      return crypto3.verify("sha256", data, { key: publicKey, dsaEncoding: "ieee-p1363" }, signature);
     }
     if (alg === "ES384") {
-      return crypto2.verify("sha384", data, { key: publicKey, dsaEncoding: "ieee-p1363" }, signature);
+      return crypto3.verify("sha384", data, { key: publicKey, dsaEncoding: "ieee-p1363" }, signature);
     }
     if (alg === "RS256") {
-      return crypto2.verify("sha256", data, publicKey, signature);
+      return crypto3.verify("sha256", data, publicKey, signature);
     }
     if (alg === "EdDSA") {
-      return crypto2.verify(null, data, publicKey, signature);
+      return crypto3.verify(null, data, publicKey, signature);
     }
     return false;
   } catch {
@@ -3275,7 +3486,7 @@ async function verifySupabaseJwtViaJwks(token, jwksUrl, expectedIssuer) {
 }
 
 // server/sessionToken.ts
-import crypto3 from "node:crypto";
+import crypto4 from "node:crypto";
 var TOKEN_PREFIX = "s1";
 function toBase64Url(input) {
   return Buffer.from(input).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -3288,10 +3499,10 @@ function fromBase64Url(input) {
 function createSignedSessionToken(claims, secret) {
   const fullClaims = {
     ...claims,
-    jti: crypto3.randomBytes(16).toString("hex")
+    jti: crypto4.randomBytes(16).toString("hex")
   };
   const payloadB64 = toBase64Url(JSON.stringify(fullClaims));
-  const sig = crypto3.createHmac("sha256", secret).update(payloadB64).digest();
+  const sig = crypto4.createHmac("sha256", secret).update(payloadB64).digest();
   return `${TOKEN_PREFIX}.${payloadB64}.${toBase64Url(sig)}`;
 }
 function verifySignedSessionToken(token, secret, nowMs = Date.now()) {
@@ -3301,11 +3512,11 @@ function verifySignedSessionToken(token, secret, nowMs = Date.now()) {
   if (!payloadB64 || !sigB64) return null;
   try {
     const expectedSig = toBase64Url(
-      crypto3.createHmac("sha256", secret).update(payloadB64).digest()
+      crypto4.createHmac("sha256", secret).update(payloadB64).digest()
     );
     const a = Buffer.from(sigB64);
     const b = Buffer.from(expectedSig);
-    if (a.length !== b.length || !crypto3.timingSafeEqual(a, b)) {
+    if (a.length !== b.length || !crypto4.timingSafeEqual(a, b)) {
       return null;
     }
     const parsed = JSON.parse(fromBase64Url(payloadB64));
@@ -3322,7 +3533,7 @@ function verifySignedSessionToken(token, secret, nowMs = Date.now()) {
 }
 
 // server/store.ts
-var FALLBACK_SESSION_SECRET = crypto4.randomBytes(32).toString("hex");
+var FALLBACK_SESSION_SECRET = crypto5.randomBytes(32).toString("hex");
 var revokedFallbackTokenHashes = /* @__PURE__ */ new Set();
 function getSessionSecret() {
   const configured = (process.env.SESSION_SECRET || "").trim();
@@ -3575,6 +3786,7 @@ async function probeAndSelectWorkingSupabaseAdmin() {
 }
 async function getRuntimeDiagnostics() {
   const base = getEnvStatus();
+  const legalCfg = buildLegalIdentityConfig();
   const candidates = getSupabaseSecretCandidates();
   const secretKeyLooksPublishable = candidates.some(
     (c) => c.info.format === "sb_publishable_WRONG"
@@ -3614,7 +3826,9 @@ async function getRuntimeDiagnostics() {
         refMatch: c.info.refMatch,
         authResult: c.info.usable ? "unchecked" : `skipped_${c.info.format}`
       })),
-      supabaseDiagnostic: rejectedKeySummary ? `SUPABASE_AUTH_KEY_INVALID: ${rejectedKeySummary}.` : isSqliteAvailable() ? "Using local SQLite storage (development only)" : "Production requires Supabase PostgreSQL (SUPABASE_URL + SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY)"
+      supabaseDiagnostic: rejectedKeySummary ? `SUPABASE_AUTH_KEY_INVALID: ${rejectedKeySummary}.` : isSqliteAvailable() ? "Using local SQLite storage (development only)" : "Production requires Supabase PostgreSQL (SUPABASE_URL + SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY)",
+      legalIdentityConfigured: legalCfg.isConfigured,
+      missingLegalFields: legalCfg.missingFields
     };
   }
   const probe = await probeAndSelectWorkingSupabaseAdmin();
@@ -3676,7 +3890,9 @@ async function getRuntimeDiagnostics() {
       activeSecretSource: probe.activeSource || lastWorkingSource || void 0,
       supabaseProjectRef: probe.urlProjectRef || void 0,
       keyDiagnostics: probe.candidateResults,
-      supabaseDiagnostic
+      supabaseDiagnostic,
+      legalIdentityConfigured: legalCfg.isConfigured,
+      missingLegalFields: legalCfg.missingFields
     };
   } catch (err) {
     return {
@@ -4642,7 +4858,7 @@ var store = {
     if (envPass) {
       const a = Buffer.from(passcode);
       const b = Buffer.from(envPass);
-      valid = a.length === b.length && crypto4.timingSafeEqual(a, b);
+      valid = a.length === b.length && crypto5.timingSafeEqual(a, b);
     } else if (claimed) {
       const emailOk = !cleanEmail || cleanEmail === claimed.email.toLowerCase();
       valid = emailOk && verifyPassword(passcode, claimed.password_hash);
@@ -4793,7 +5009,7 @@ var store = {
     const initialPhotos = cleanAvatar ? [cleanAvatar] : [];
     const passHash = hashPassword(params.password);
     const now = (/* @__PURE__ */ new Date()).toISOString();
-    const userId = `usr-${crypto4.randomBytes(6).toString("hex")}`;
+    const userId = `usr-${crypto5.randomBytes(6).toString("hex")}`;
     const sb = getSupabaseAdmin();
     if (!sb && !isSqliteAvailable()) {
       throw new Error("STORAGE_UNAVAILABLE");
@@ -4896,10 +5112,10 @@ var store = {
     return { user: toAuthedUser(inserted) };
   },
   async registerAnonymousVisitor(params) {
-    const tag = crypto4.randomBytes(2).toString("hex").toUpperCase();
+    const tag = crypto5.randomBytes(2).toString("hex").toUpperCase();
     const cleanName = params.name?.trim() || `Sathi Visitor #${tag}`;
-    const userId = `usr-anon-${crypto4.randomBytes(6).toString("hex")}`;
-    const passHash = hashPassword(crypto4.randomBytes(18).toString("hex"));
+    const userId = `usr-anon-${crypto5.randomBytes(6).toString("hex")}`;
+    const passHash = hashPassword(crypto5.randomBytes(18).toString("hex"));
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const sb = getSupabaseAdmin();
     if (!sb && !isSqliteAvailable()) {
@@ -5200,7 +5416,7 @@ var store = {
     return hydrateCompanion(row, revRows, false);
   },
   async createCompanionApplication(ownerUserId, d, baseSlug) {
-    const id = `comp-${crypto4.randomBytes(5).toString("hex")}`;
+    const id = `comp-${crypto5.randomBytes(5).toString("hex")}`;
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const citySpots = getPublicVenuesForCity(d.city);
     const preferredVenues = citySpots.map((s) => s.name);
@@ -5936,10 +6152,10 @@ var store = {
     const cleanPhotos = (params.photos || []).filter(Boolean).slice(0, 6);
     const primaryAvatar = params.avatar?.trim() || cleanPhotos[0] || "";
     const normalizedPhotos = primaryAvatar && !cleanPhotos.includes(primaryAvatar) ? [primaryAvatar, ...cleanPhotos].slice(0, 6) : cleanPhotos;
-    const rawPassword = params.password && params.password.length >= 6 ? params.password : crypto4.randomBytes(12).toString("hex");
+    const rawPassword = params.password && params.password.length >= 6 ? params.password : crypto5.randomBytes(12).toString("hex");
     const passHash = hashPassword(rawPassword);
     const now = (/* @__PURE__ */ new Date()).toISOString();
-    const userId = params.isAnonymous ? `usr-anon-${crypto4.randomBytes(6).toString("hex")}` : `usr-${crypto4.randomBytes(6).toString("hex")}`;
+    const userId = params.isAnonymous ? `usr-anon-${crypto5.randomBytes(6).toString("hex")}` : `usr-${crypto5.randomBytes(6).toString("hex")}`;
     const sb = getSupabaseAdmin();
     if (sb) {
       if (cleanEmail) {
@@ -6787,7 +7003,7 @@ var store = {
   async createRefundAdmin(params) {
     const existing = await this.getPaymentOrder(params.orderId);
     if (!existing) return null;
-    const refundId = `rfnd-${Date.now()}-${crypto4.randomBytes(2).toString("hex")}`;
+    const refundId = `rfnd-${Date.now()}-${crypto5.randomBytes(2).toString("hex")}`;
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const orderStatusNext = params.isPartial ? "partially_refunded" : "refunded";
     const sb = getSupabaseAdmin();
@@ -6922,7 +7138,7 @@ var store = {
   },
   async blockUser(blockerId, blockedId, reason = "") {
     const now = (/* @__PURE__ */ new Date()).toISOString();
-    const id = `blk-${Date.now()}-${crypto4.randomBytes(2).toString("hex")}`;
+    const id = `blk-${Date.now()}-${crypto5.randomBytes(2).toString("hex")}`;
     const sb = getSupabaseAdmin();
     if (sb) {
       await sb.from("user_blocks").upsert(
@@ -6961,7 +7177,7 @@ var store = {
     return rows.map((r) => r.blocked_user_id);
   },
   async createUserReport(params) {
-    const id = `rep-${Date.now()}-${crypto4.randomBytes(2).toString("hex")}`;
+    const id = `rep-${Date.now()}-${crypto5.randomBytes(2).toString("hex")}`;
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const sb = getSupabaseAdmin();
     if (sb) {
@@ -7050,7 +7266,7 @@ var store = {
   },
   async deleteUserAccountSelf(userId) {
     const now = (/* @__PURE__ */ new Date()).toISOString();
-    const delId = `del-${Date.now()}-${crypto4.randomBytes(2).toString("hex")}`;
+    const delId = `del-${Date.now()}-${crypto5.randomBytes(2).toString("hex")}`;
     const sb = getSupabaseAdmin();
     if (sb) {
       const { data: existing2 } = await sb.from("users").select("id, email, phone").eq("id", userId).maybeSingle();
@@ -7097,7 +7313,7 @@ var store = {
     return true;
   },
   async createPublicDeletionRequest(identifier, reason) {
-    const id = `delreq-${Date.now()}-${crypto4.randomBytes(2).toString("hex")}`;
+    const id = `delreq-${Date.now()}-${crypto5.randomBytes(2).toString("hex")}`;
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const matched = await this.findUserRowByIdentifier(identifier);
     const sb = getSupabaseAdmin();
@@ -7235,7 +7451,7 @@ function hydrateWhatsappLog(row) {
 }
 async function appendAuditLog(actorName, action, targetType, targetId, reason) {
   const now = (/* @__PURE__ */ new Date()).toISOString();
-  const id = `aud-${Date.now()}-${crypto5.randomBytes(2).toString("hex")}`;
+  const id = `aud-${Date.now()}-${crypto6.randomBytes(2).toString("hex")}`;
   const sb = getSupabaseAdmin();
   if (sb) {
     await sb.from("admin_audit_logs").insert({
@@ -7494,7 +7710,7 @@ var adminControlStore = {
   },
   async createPopup(input, actorName) {
     const now = (/* @__PURE__ */ new Date()).toISOString();
-    const id = `pop-${crypto5.randomBytes(4).toString("hex")}`;
+    const id = `pop-${crypto6.randomBytes(4).toString("hex")}`;
     const popup = {
       ...input,
       id,
@@ -7723,12 +7939,14 @@ var adminControlStore = {
       activePopups,
       whatsappBusinessNumber: notifConfig.whatsappBusinessNumber,
       whatsappAlertsEnabled: notifConfig.whatsappEnabled,
+      legalIdentity: buildLegalIdentityConfig(),
+      paymentMode: paymentGateway.isLiveConfigured() ? "live" : "sandbox",
       version: versionStamps[0] || "1.0.0"
     };
   },
   // ---------------- ADMIN MULTI-COMPANION CREATOR / EDITOR ----------------
   async createAdminCompanion(d, actorName) {
-    const id = `comp-${crypto5.randomBytes(5).toString("hex")}`;
+    const id = `comp-${crypto6.randomBytes(5).toString("hex")}`;
     const baseSlug = slugifyCompanion(d.name, d.city);
     const now = (/* @__PURE__ */ new Date()).toISOString();
     const citySpots = getPublicVenuesForCity(d.city);
@@ -8140,7 +8358,7 @@ var adminControlStore = {
   },
   async upsertPlanAdmin(input, actorName) {
     const rawSlug = `${input.audience}-${input.name}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-    const key = input.key?.trim() || `${rawSlug}-${crypto5.randomBytes(2).toString("hex")}`;
+    const key = input.key?.trim() || `${rawSlug}-${crypto6.randomBytes(2).toString("hex")}`;
     const plan = {
       key,
       name: input.name,
@@ -8427,7 +8645,7 @@ var adminControlStore = {
     let failedDeliveries = 0;
     const createdLogs = [];
     for (const r of recipients) {
-      const notifId = `ntf-${Date.now()}-${crypto5.randomBytes(3).toString("hex")}`;
+      const notifId = `ntf-${Date.now()}-${crypto6.randomBytes(3).toString("hex")}`;
       const mergedVars = { ...params.vars || {}, userName: r.displayName };
       const personalTitle = renderNotificationTemplate(rawTitle, mergedVars);
       const personalBody = renderNotificationTemplate(rawBody, mergedVars);
@@ -8466,7 +8684,7 @@ var adminControlStore = {
         }
       }
       const logRow = {
-        id: `walog-${Date.now()}-${crypto5.randomBytes(3).toString("hex")}`,
+        id: `walog-${Date.now()}-${crypto6.randomBytes(3).toString("hex")}`,
         notificationId: notifId,
         recipientPhone: r.phone || config.whatsappBusinessNumber,
         recipientName: r.displayName,
@@ -8642,158 +8860,6 @@ var adminControlStore = {
     await appendAuditLog(actorName, "NOTIFICATION_BROADCAST_SENT", "notification", "broadcast", summary);
   }
 };
-
-// server/payments.ts
-import crypto6 from "node:crypto";
-var PaymentGatewayAdapter = class {
-  get keyId() {
-    return (process.env.RAZORPAY_KEY_ID || "").trim();
-  }
-  get keySecret() {
-    return (process.env.RAZORPAY_KEY_SECRET || "").trim();
-  }
-  get webhookSecret() {
-    return (process.env.RAZORPAY_WEBHOOK_SECRET || "").trim();
-  }
-  isLiveConfigured() {
-    return Boolean(this.keyId && this.keySecret);
-  }
-  isWebhookConfigured() {
-    return Boolean(this.webhookSecret);
-  }
-  async createGatewayOrder(params) {
-    const isManualUpi = params.methodLabel.toLowerCase().includes("upi");
-    if (isManualUpi && !this.isLiveConfigured()) {
-      return {
-        provider: "manual_upi",
-        orderId: params.internalOrderId,
-        providerOrderId: "",
-        mode: "sandbox",
-        status: "pending_verification",
-        disclosure: "Manual UPI reference logged as pending verification. Settlement updates only after independent admin confirmation."
-      };
-    }
-    if (this.isLiveConfigured()) {
-      const authHeader = Buffer.from(`${this.keyId}:${this.keySecret}`).toString("base64");
-      const response = await fetch("https://api.razorpay.com/v1/orders", {
-        method: "POST",
-        headers: {
-          Authorization: `Basic ${authHeader}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          amount: Math.max(100, Math.round(params.amountInr * 100)),
-          currency: "INR",
-          receipt: params.receipt.slice(0, 40),
-          notes: params.notes || {}
-        })
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok || !payload.id) {
-        throw new Error(
-          payload.error?.description || `Razorpay order creation failed (${response.status}).`
-        );
-      }
-      return {
-        provider: "razorpay_live",
-        orderId: params.internalOrderId,
-        providerOrderId: payload.id,
-        mode: "live",
-        status: "created",
-        disclosure: "Live Razorpay order created; awaiting signature verification & webhook capture.",
-        razorpayKeyId: this.keyId
-      };
-    }
-    return {
-      provider: isManualUpi ? "manual_upi" : "razorpay_sandbox",
-      orderId: params.internalOrderId,
-      providerOrderId: `order_sandbox_${params.internalOrderId}`,
-      mode: "sandbox",
-      status: isManualUpi ? "pending_verification" : "authorized_test",
-      disclosure: isManualUpi ? "Manual UPI reference submitted for independent admin verification." : "Sandbox / Test-Mode booking authorization recorded. No real money is debited until live Razorpay credentials are configured."
-    };
-  }
-  /**
-   * Backwards-compatible wrapper used in booking creation.
-   */
-  authorizeOrder(params) {
-    const isManualUpi = params.methodLabel.toLowerCase().includes("upi");
-    if (isManualUpi) {
-      return {
-        provider: "manual_upi",
-        orderId: `ord_${params.bookingId}`,
-        providerOrderId: "",
-        mode: this.isLiveConfigured() ? "live" : "sandbox",
-        status: "pending_verification",
-        disclosure: "Manual UPI payment logged as pending verification until confirmed by an administrator."
-      };
-    }
-    if (this.isLiveConfigured()) {
-      return {
-        provider: "razorpay_live",
-        orderId: `ord_${params.bookingId}`,
-        providerOrderId: `order_live_${params.bookingId}`,
-        mode: "live",
-        status: "pending",
-        disclosure: "Live Razorpay order pending checkout verification and webhook settlement.",
-        razorpayKeyId: this.keyId
-      };
-    }
-    return {
-      provider: "razorpay_sandbox",
-      orderId: `ord_${params.bookingId}`,
-      providerOrderId: `order_sandbox_${params.bookingId}`,
-      mode: "sandbox",
-      status: "authorized_test",
-      disclosure: "Sandbox / Test-Mode booking authorization recorded. No real money is debited until live payment credentials & aggregator approval are configured."
-    };
-  }
-  verifyCheckoutSignature(params) {
-    if (!this.keySecret || !params.razorpaySignature) return false;
-    const expected = crypto6.createHmac("sha256", this.keySecret).update(`${params.razorpayOrderId}|${params.razorpayPaymentId}`).digest("hex");
-    const a = Buffer.from(expected, "utf8");
-    const b = Buffer.from(params.razorpaySignature.trim(), "utf8");
-    if (a.length !== b.length) return false;
-    return crypto6.timingSafeEqual(a, b);
-  }
-  verifyWebhookSignature(rawBody, signatureHeader) {
-    if (!this.webhookSecret || !signatureHeader) return false;
-    const expected = crypto6.createHmac("sha256", this.webhookSecret).update(rawBody).digest("hex");
-    const expectedBuf = Buffer.from(expected, "utf8");
-    const actualBuf = Buffer.from(signatureHeader.trim(), "utf8");
-    if (expectedBuf.length !== actualBuf.length) return false;
-    return crypto6.timingSafeEqual(expectedBuf, actualBuf);
-  }
-  async initiateRefund(params) {
-    if (this.isLiveConfigured() && params.providerPaymentId?.startsWith("pay_")) {
-      const authHeader = Buffer.from(`${this.keyId}:${this.keySecret}`).toString("base64");
-      const resp = await fetch(
-        `https://api.razorpay.com/v1/payments/${encodeURIComponent(params.providerPaymentId)}/refund`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Basic ${authHeader}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            amount: Math.max(100, Math.round(params.amountInr * 100)),
-            notes: { reason: params.reason }
-          })
-        }
-      );
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok || !data.id) {
-        throw new Error(data.error?.description || `Razorpay refund failed (${resp.status}).`);
-      }
-      return { providerRefundId: data.id, mode: "live" };
-    }
-    return {
-      providerRefundId: `rfnd_rec_${Date.now()}`,
-      mode: "manual_or_sandbox"
-    };
-  }
-};
-var paymentGateway = new PaymentGatewayAdapter();
 
 // server/app.ts
 function signBearerToken(user) {
@@ -9077,6 +9143,8 @@ function createApp() {
         "/companions",
         "/venues",
         "/lgbtq",
+        "/docs",
+        "/sitemap",
         "/about",
         "/how-it-works",
         "/pricing",
@@ -9089,6 +9157,9 @@ function createApp() {
         "/terms",
         "/community-guidelines",
         "/cancellation-refund-policy",
+        "/disclaimer",
+        "/contact",
+        "/companion-terms",
         ...CITY_SEO_GUIDES.map((c) => `/cities/${c.slug}`),
         ...ACTIVITY_SEO_GUIDES.map((a) => `/activities/${a.slug}`),
         ...BLOG_ARTICLES.map((b) => `/blog/${b.slug}`)
@@ -9125,13 +9196,15 @@ function createApp() {
           "## Non-Negotiable Safety Boundaries",
           "- 18+ mandatory age affirmation and DigiLocker / 3D Liveness verification tiers.",
           "- 100% public venues only (pre-vetted caf\xE9s, malls, cinemas, art galleries, banquet halls \u2014 never private rooms, hotels, or adult/uncensored services).",
-          "- Zero dating/matrimony confusion; personal phone numbers stay masked inside moderated chat; protected INR escrow settlement.",
+          "- Zero dating/matrimony confusion; personal phone numbers stay masked inside moderated chat; digital booking-ledger fee tracking.",
           "- Identity badges represent point-in-time verification checks and never claim guaranteed safety.",
           "",
           "## Active Indexable GEO Inventory & Links",
           `- Approved Companions: ${approvedCount}`,
           `- Active Metro Cities (GEO): ${CITY_SEO_GUIDES.map((c) => `${c.city} (/cities/${c.slug})`).join(", ")}`,
           `- Dedicated LGBTQ+ Safe Circle: /lgbtq`,
+          `- Visual Role Docs & Complete Sitemap: /docs and /sitemap`,
+          `- Legal & Trust Center: /terms, /privacy, /cancellation-refund-policy, /disclaimer, /community-guidelines, /contact, /companion-terms`,
           `- Primary Activities: ${ACTIVITY_SEO_GUIDES.map((a) => `${a.title} (/activities/${a.slug})`).join(", ")}`,
           `- Culture & Guide Articles: ${BLOG_ARTICLES.map((b) => `/blog/${b.slug}`).join(", ")}`
         ].join("\n")

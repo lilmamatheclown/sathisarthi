@@ -55,6 +55,7 @@ The Admin portal link is intentionally hidden from public navigation bars:
 | `/companions/:slug` | Companion profile, availability matrix, pre-approved geofenced venues map & booking builder |
 | `/venues` | Safe Public Venues Directory with interactive map & directions |
 | `/lgbtq` | Dedicated LGBTQ+ Safe Circle (Gay, Lesbian, Queer & Ally verified public hangouts) |
+| `/docs` & `/sitemap` | Graphical Role Handbook, SVG Workflow & Escrow Diagrams, and Interactive Visual Sitemap |
 | `/checkout` | Server-authoritative escrow & UPI QR / Razorpay / NetBanking checkout |
 | `/dashboard` | Live Meetup Hub (GPS geofence check-in), Profile & Pics Studio, Saved Profiles, Companion Earnings, Safety Chat, Trust & KYC Tiers, Notifications |
 | `/become-a-companion` | 3-step Companion Onboarding Application Wizard |
@@ -64,7 +65,7 @@ The Admin portal link is intentionally hidden from public navigation bars:
 | `/safety` & `/faq` | Trust & safety escalation, 112/1091 helplines, grievance ticket form |
 | `/delete-account` | Self-service DPDP Act 2023 account & personal data deletion request |
 | `/blog` & `/blog/:slug` | City safety guides & editorial articles |
-| `/privacy`, `/terms`, `/community-guidelines`, `/cancellation-refund-policy` | Platform legal & DPDP documentation |
+| `/terms`, `/privacy`, `/cancellation-refund-policy`, `/disclaimer`, `/community-guidelines`, `/contact`, `/companion-terms` | Legal & Trust Center (DPDP, Consumer Protection, Disclaimer, Community Charter, Grievance Desk & Companion Terms; identity populated from `LEGAL_*` env vars) |
 | `/__ops-portal` | Admin & Moderator Operations Center (Approvals, Users & Visitors, Profiles Studio, Bookings & Payments, Payment QR, **Map Control**, Custom Popups, Pricing Plans, Notifications & WA, Reports & Tickets, Audit Logs) |
 
 ---

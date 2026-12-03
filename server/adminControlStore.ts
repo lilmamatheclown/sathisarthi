@@ -27,7 +27,9 @@ import {
   sanitizePublicMapConfig,
 } from '../src/utils/marketplaceConfig';
 import { db, isSqliteAvailable, normalizePhone } from './db';
+import { paymentGateway } from './payments';
 import { getSupabaseAdmin } from './store';
+import { buildLegalIdentityConfig } from '../shared/legalConfig';
 import {
   dispatchWhatsAppMessage,
   isWhatsAppCloudApiConfigured,
@@ -736,6 +738,8 @@ export const adminControlStore = {
       activePopups,
       whatsappBusinessNumber: notifConfig.whatsappBusinessNumber,
       whatsappAlertsEnabled: notifConfig.whatsappEnabled,
+      legalIdentity: buildLegalIdentityConfig(),
+      paymentMode: paymentGateway.isLiveConfigured() ? 'live' : 'sandbox',
       version: versionStamps[0] || '1.0.0',
     };
   },

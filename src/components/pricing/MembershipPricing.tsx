@@ -218,11 +218,11 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
           </div>
           <div>
             <h3 className="text-sm font-extrabold text-on-surface">
-              1-Click Cancellation & RBI Nodal Guarantee
+              Clear Cancellation &amp; Refund Protection
             </h3>
             <p className="text-xs text-on-surface-variant">
-              Subscriptions never auto-lock escrow balances. Cancel anytime from Account
-              Settings with zero exit fees.
+              Subscriptions never auto-lock active booking balances. Cancel anytime from Account
+              Settings with zero hidden exit fees.
             </p>
           </div>
         </div>

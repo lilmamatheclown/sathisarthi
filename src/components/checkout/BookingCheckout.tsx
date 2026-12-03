@@ -190,13 +190,13 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
         </div>
       </div>
 
-      {/* Admin-Configured Escrow & Payment Disclosure */}
+      {/* Admin-Configured Booking Settlement Disclosure */}
       <div className="rounded-2xl bg-[#fff8eb] dark:bg-amber-950/45 border border-amber-300 dark:border-amber-700/50 px-4 py-3 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
         <Icon name="info" className="text-amber-700 dark:text-amber-300 text-[18px] shrink-0 mt-0.5" />
         <div>
-          <strong>Safe Escrow Guarantee:</strong>{' '}
+          <strong>Protected Booking Settlement:</strong>{' '}
           {paymentConfig.escrowBannerText ||
-            'Your payment stays safely inside Sathi until the public hangout is completed.'}
+            'Booking amounts are tracked digitally in platform ledgers (Sandbox, Manual UPI Verification, or Razorpay when enabled) until hangout completion. Direct cash exchange is prohibited.'}
         </div>
       </div>
 
@@ -233,7 +233,9 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
 
             {paymentTab === 'upi' && (
               <div className="space-y-4">
-                {paymentConfig.qrEnabled && (
+                {paymentConfig.qrEnabled &&
+                (paymentConfig.upiMerchantId.trim().length > 0 ||
+                  paymentConfig.qrImageUrl.trim().length > 0) ? (
                   <div
                     data-testid="checkout-payment-qr-card"
                     className="rounded-2xl border border-primary/30 bg-primary-fixed/20 dark:bg-[#231816] p-4 flex flex-col sm:flex-row items-center gap-5"
@@ -243,7 +245,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
                         value={upiUri}
                         customImageUrl={paymentConfig.qrImageUrl}
                         size={168}
-                        alt={`Scan to pay ${paymentConfig.upiMerchantName}`}
+                        alt={`Scan to pay ${paymentConfig.upiMerchantName || 'SathiSarthi'}`}
                       />
                       <span className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary-ink">
                         ₹{draft.totalEscrow.toLocaleString('en-IN')} Exact Amount
@@ -253,45 +255,53 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
                     <div className="flex-1 space-y-2.5 text-center sm:text-left">
                       <div>
                         <span className="px-2 py-0.5 rounded bg-tertiary text-white text-[10px] font-extrabold uppercase">
-                          Official Merchant QR
+                          Merchant QR (Manual Verification)
                         </span>
                         <h3 className="text-sm font-extrabold text-on-surface mt-1.5">
-                          {paymentConfig.upiMerchantName}
+                          {paymentConfig.upiMerchantName || 'SathiSarthi Platform Payment'}
                         </h3>
                         <p className="text-xs text-on-surface-variant mt-0.5">
                           {paymentConfig.qrCaption}
                         </p>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                        <code
-                          data-testid="checkout-merchant-vpa"
-                          className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-xs font-bold text-primary-ink select-all"
-                        >
-                          {paymentConfig.upiMerchantId}
-                        </code>
-                        <button
-                          type="button"
-                          onClick={handleCopyMerchantVpa}
-                          className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/50 text-[11px] font-bold text-on-surface inline-flex items-center gap-1"
-                        >
-                          <Icon name={vpaCopied ? 'check' : 'content_copy'} className="text-[14px]" />
-                          {vpaCopied ? 'Copied' : 'Copy UPI ID'}
-                        </button>
-                      </div>
+                      {paymentConfig.upiMerchantId.trim().length > 0 && (
+                        <>
+                          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                            <code
+                              data-testid="checkout-merchant-vpa"
+                              className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/50 text-xs font-bold text-primary-ink select-all"
+                            >
+                              {paymentConfig.upiMerchantId}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={handleCopyMerchantVpa}
+                              className="px-2.5 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/50 text-[11px] font-bold text-on-surface inline-flex items-center gap-1"
+                            >
+                              <Icon name={vpaCopied ? 'check' : 'content_copy'} className="text-[14px]" />
+                              {vpaCopied ? 'Copied' : 'Copy UPI ID'}
+                            </button>
+                          </div>
 
-                      <div className="pt-1">
-                        <a
-                          href={upiUri}
-                          className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-tertiary-ink hover:underline"
-                        >
-                          <Icon name="open_in_new" className="text-[14px]" />
-                          Open directly in GPay / PhonePe / Paytm app
-                        </a>
-                      </div>
+                          <div className="pt-1">
+                            <a
+                              href={upiUri}
+                              className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-tertiary-ink hover:underline"
+                            >
+                              <Icon name="open_in_new" className="text-[14px]" />
+                              Open directly in GPay / PhonePe / Paytm app
+                            </a>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
-                )}
+                ) : paymentConfig.qrEnabled ? (
+                  <div className="rounded-2xl border border-amber-300/60 bg-amber-50/70 dark:bg-amber-950/30 p-4 text-xs text-on-surface-variant">
+                    Merchant UPI VPA / QR has not yet been published by the platform operator. You may submit a Sandbox booking order or use Razorpay Checkout when enabled.
+                  </div>
+                ) : null}
 
                 {paymentConfig.upiEnabled && (
                   <>
@@ -428,10 +438,10 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
             {paymentTab === 'bank_transfer' && (
               <div className="space-y-3 rounded-2xl border border-outline-variant/50 bg-surface-container-low p-4">
                 <div className="text-xs font-extrabold text-on-surface">
-                  Direct IMPS / NEFT Escrow Transfer Details
+                  Direct IMPS / NEFT Booking Transfer Details
                 </div>
                 <p className="text-xs text-primary-ink font-bold select-all">
-                  {paymentConfig.bankAccountDetails || 'Account details configured in Sathi Trust Desk.'}
+                  {paymentConfig.bankAccountDetails || 'Manual bank transfer details are currently unconfigured by the platform operator.'}
                 </p>
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-on-surface-variant mb-1">

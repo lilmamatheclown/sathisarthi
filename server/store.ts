@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { createClient, SupabaseClient, User as SupabaseAuthUser } from '@supabase/supabase-js';
+import { buildLegalIdentityConfig } from '../shared/legalConfig';
 import { INITIAL_SUBSCRIPTION_PLANS } from '../src/data/cmsContent';
 import {
   INITIAL_BOOKINGS,
@@ -462,6 +463,7 @@ export async function probeAndSelectWorkingSupabaseAdmin(): Promise<{
 
 export async function getRuntimeDiagnostics() {
   const base = getEnvStatus();
+  const legalCfg = buildLegalIdentityConfig();
   const candidates = getSupabaseSecretCandidates();
   const secretKeyLooksPublishable = candidates.some(
     (c) => c.info.format === 'sb_publishable_WRONG'
@@ -512,6 +514,8 @@ export async function getRuntimeDiagnostics() {
         : isSqliteAvailable()
           ? 'Using local SQLite storage (development only)'
           : 'Production requires Supabase PostgreSQL (SUPABASE_URL + SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY)',
+      legalIdentityConfigured: legalCfg.isConfigured,
+      missingLegalFields: legalCfg.missingFields,
     };
   }
 
@@ -586,6 +590,8 @@ export async function getRuntimeDiagnostics() {
       supabaseProjectRef: probe.urlProjectRef || undefined,
       keyDiagnostics: probe.candidateResults,
       supabaseDiagnostic,
+      legalIdentityConfigured: legalCfg.isConfigured,
+      missingLegalFields: legalCfg.missingFields,
     };
   } catch (err) {
     return {

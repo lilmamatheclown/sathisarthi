@@ -4,7 +4,9 @@ import {
   AdminAuditLog,
   AdminSubTab,
   AdminUserRecord,
+  AppRoute,
   Companion,
+  OperationsSubTab,
   PaymentOrderRecord,
   RefundRecord,
   RuntimeHealthDiagnostics,
@@ -25,11 +27,13 @@ import { AdminPaymentsPanel } from './AdminPaymentsPanel';
 import { AdminPlansPanel } from './AdminPlansPanel';
 import { AdminPopupsPanel } from './AdminPopupsPanel';
 import { AdminUsersPanel } from './AdminUsersPanel';
+import { RoleGuideAndSitemap } from '../docs/RoleGuideAndSitemap';
 
 interface AdminDashboardProps {
   userSession: UserSession;
   gateUnlocked?: boolean;
   onReturnHome?: () => void;
+  onNavigate?: (route: AppRoute, opsTab?: OperationsSubTab) => void;
   onAdminAuthenticated: (session: UserSession) => void;
   onSignOut: () => Promise<void> | void;
   onModerationUpdated: () => void;
@@ -42,6 +46,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   userSession,
   gateUnlocked = false,
   onReturnHome,
+  onNavigate,
   onAdminAuthenticated,
   onSignOut,
   onModerationUpdated,
@@ -397,6 +402,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             { id: 'notifications' as AdminSubTab, label: 'Notifications & WA', icon: 'notifications_active', iconClass: 'text-emerald-600 dark:text-emerald-400', ownerOnly: true },
             { id: 'reports' as AdminSubTab, label: 'Reports & Tickets', icon: 'flag', iconClass: 'text-error-ink', ownerOnly: false },
             { id: 'audit' as AdminSubTab, label: 'Audit Logs', icon: 'scroll', iconClass: 'text-on-surface-variant', ownerOnly: false },
+            { id: 'docs' as AdminSubTab, label: 'Docs & Sitemap', icon: 'menu_book', iconClass: 'text-primary-ink', ownerOnly: false },
           ]
             .filter((tab) => !tab.ownerOnly || isStrictAdmin)
             .map((tab) => {
@@ -496,6 +502,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <span className="text-[11px] font-semibold opacity-90">
             {healthDiag.supabaseDiagnostic}
           </span>
+        </div>
+      )}
+
+      {healthDiag && healthDiag.legalIdentityConfigured === false && (
+        <div
+          data-testid="admin-legal-identity-warning"
+          className="rounded-2xl border border-amber-400/50 bg-amber-50/90 dark:bg-amber-950/35 px-4 py-3 text-xs text-amber-950 dark:text-amber-100 space-y-1.5"
+        >
+          <div className="flex items-center gap-2 font-extrabold">
+            <Icon name="policy" className="text-[17px] text-amber-700 dark:text-amber-300" />
+            <span>
+              Legal &amp; Business Identity Configuration Incomplete ({healthDiag.missingLegalFields?.length || 0} fields missing)
+            </span>
+          </div>
+          <p className="text-[11px] leading-relaxed opacity-90">
+            Set the following environment variables in Vercel / <code className="font-mono font-bold">.env</code> before commercial launch so Terms, Privacy, Refund, and Contact pages display verified operator details instead of pending-configuration notices:{' '}
+            <code className="font-mono font-bold">
+              {(healthDiag.missingLegalFields || []).join(', ')}
+            </code>
+          </p>
         </div>
       )}
 
@@ -1052,6 +1078,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </div>
           )}
         </section>
+      )}
+
+      {subTab === 'docs' && (
+        <RoleGuideAndSitemap
+          mode="embedded"
+          activeRole={userSession.role}
+          includeOperatorDocs={true}
+          onNavigate={onNavigate}
+          onJumpAdminTab={setSubTab}
+        />
       )}
     </div>
   );

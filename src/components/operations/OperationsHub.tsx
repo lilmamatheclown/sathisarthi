@@ -24,6 +24,7 @@ import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
 import { SathiInteractiveMap } from '../map/SathiInteractiveMap';
+import { RoleGuideAndSitemap } from '../docs/RoleGuideAndSitemap';
 import { CITY_CENTER_COORDS, haversineKm, parseCoordinatesString } from '../../data/geoCoordinates';
 import { UserProfileStudio } from './UserProfileStudio';
 
@@ -398,6 +399,13 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               label: `Alerts${unreadCount > 0 ? ` (${unreadCount})` : ''}`,
               icon: 'notifications_active',
               iconClass: 'text-tertiary-ink',
+              hostOnly: false,
+            },
+            {
+              id: 'guide' as OperationsSubTab,
+              label: 'Guide & Sitemap',
+              icon: 'menu_book',
+              iconClass: 'text-primary-ink',
               hostOnly: false,
             },
           ]
@@ -788,11 +796,11 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 space-y-3 shadow-xs">
               <h3 className="text-sm font-extrabold text-on-surface flex items-center gap-2">
                 <Icon name="lock" className="text-tertiary-ink text-[18px]" />
-                RBI Nodal Escrow Guarantee
+                Protected Booking Settlement
               </h3>
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                Every rupee is held in a segregated nodal account. Zero direct cash or UPI
-                transfers are allowed at the meetup venue.
+                Every booking fee is logged digitally in platform payment ledgers prior to
+                confirmation. Direct cash exchanges at the meetup venue are prohibited.
               </p>
             </div>
 
@@ -913,7 +921,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                   </span>
                 </div>
                 <p className="text-xs text-on-surface-variant mt-0.5">
-                  Hourly Honorarium: ₹{myCompanion?.hourlyRate ?? Number(hostRateDraft || 850)}/hr • Escrow Settlement (T+1 day)
+                  Hourly Honorarium: ₹{myCompanion?.hourlyRate ?? Number(hostRateDraft || 850)}/hr • Verified Booking Settlement Ledger
                 </p>
               </div>
             </div>
@@ -1716,6 +1724,18 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
         </div>
       )}
 
+      {/* TAB 7: VISUAL ROLE GUIDE, FLOWCHARTS & INTERACTIVE SITEMAP */}
+      {activeSubTab === 'guide' && (
+        <RoleGuideAndSitemap
+          mode="embedded"
+          activeRole={userSession.role}
+          isAnonymous={userSession.isAnonymous}
+          includeOperatorDocs={userSession.role === 'admin' || userSession.role === 'moderator'}
+          onNavigate={onNavigate}
+          onJumpOpsTab={onSelectSubTab}
+        />
+      )}
+
       {/* Platonic Agreement Modal */}
       {agreementModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1739,7 +1759,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               <p>
                 Both <strong>Aarav S.</strong> and <strong>Aanya S.</strong> affirm that this
                 session at <strong>The Stepwell Cafe</strong> is 100% platonic, in open
-                public view, and governed by RBI nodal escrow release rules.
+                public view, and governed by SathiSarthi Terms &amp; Cancellation Rules.
               </p>
             </div>
             <button
@@ -1766,9 +1786,9 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
             {!sosDispatched ? (
               <>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
-                  Triggering Priority SOS shares your live GPS coordinates with the Sathi
-                  24/7 Safety Desk (+91 080 4122-7788) and your designated emergency contact,
-                  and pauses escrow settlement immediately.
+                  Triggering Priority SOS records an urgent safety ticket with our Support Desk
+                  and freezes booking settlement pending Safety Team review. In any immediate
+                  physical threat, always call <strong>112</strong> directly.
                 </p>
                 <div className="flex gap-2">
                   <button

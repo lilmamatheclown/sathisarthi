@@ -10,8 +10,10 @@ import {
   ACTIVITY_SEO_GUIDES,
   BLOG_ARTICLES,
   CITY_SEO_GUIDES,
-  LEGAL_DOCUMENTS,
 } from '../data/cmsContent';
+import { buildAllLegalDocuments } from '../data/legalDocuments';
+import { DEFAULT_LEGAL_IDENTITY } from '../../shared/legalConfig';
+import { DEFAULT_PAYMENT_CONFIG } from './marketplaceConfig';
 import { SUPPORT_FAQS } from '../data/sathiData';
 
 export interface RouteSeoState {
@@ -63,6 +65,8 @@ export function parseLocationToRoute(
   if (clean === '/about') return { route: 'about' };
   if (clean === '/venues') return { route: 'venues' };
   if (clean === '/lgbtq' || clean === '/pride' || clean === '/community/lgbtq') return { route: 'lgbtq' };
+  if (clean === '/docs' || clean === '/guide' || clean === '/help') return { route: 'docs' };
+  if (clean === '/sitemap') return { route: 'sitemap' };
   if (clean === '/safety') return { route: 'safety-support' };
   if (clean === '/faq') return { route: 'faq' };
   if (clean === '/delete-account') return { route: 'delete-account' };
@@ -76,9 +80,15 @@ export function parseLocationToRoute(
     clean === '/privacy' ||
     clean === '/terms' ||
     clean === '/community-guidelines' ||
-    clean === '/cancellation-refund-policy'
+    clean === '/cancellation-refund-policy' ||
+    clean === '/disclaimer' ||
+    clean === '/contact' ||
+    clean === '/companion-terms'
   ) {
     return { route: 'legal', legalKey: clean.slice(1) as LegalDocKey };
+  }
+  if (clean === '/refund-policy') {
+    return { route: 'legal', legalKey: 'cancellation-refund-policy' };
   }
   if (clean === '/cities' || clean.startsWith('/cities/')) {
     const slug = clean === '/cities' ? 'jaipur' : clean.slice('/cities/'.length);
@@ -119,6 +129,10 @@ export function buildRoutePath(state: RouteSeoState): string {
       return '/venues';
     case 'lgbtq':
       return '/lgbtq';
+    case 'docs':
+      return '/docs';
+    case 'sitemap':
+      return '/sitemap';
     case 'profile':
       return state.companion ? `/companions/${state.companion.slug}` : '/companions';
     case 'checkout':
@@ -237,6 +251,15 @@ export function applySeoMetadata(state: RouteSeoState): void {
       'Dedicated judgement-free, 18+ KYC-verified platonic hangouts for the LGBTQ+ community across India in safe public cafés, cinemas & events.';
     keywords =
       'lgbtq companion india, gay friendly hangout india, lesbian social companion india, queer safe friend app, pride event plus one india';
+  } else if (state.route === 'docs' || state.route === 'sitemap') {
+    title =
+      state.route === 'sitemap'
+        ? 'Visual Platform Sitemap & Role Directory | SathiSarthi'
+        : 'Role Handbook, Workflow Diagrams & Visual Platform Guide | SathiSarthi';
+    description =
+      'Interactive visual workflow diagrams, role-by-role guides (Visitor, Customer, Companion Host, Moderator, Owner/Admin), and complete SathiSarthi HTML sitemap.';
+    keywords =
+      'sathisarthi guide, sathisarthi sitemap, companion handbook, rent a boyfriend guide, rent a girlfriend guide india';
   } else if (state.route === 'safety-support' || state.route === 'faq') {
     title = 'Safety Center, FAQs & Grievance Redressal | SathiSarthi';
     description =
@@ -271,9 +294,22 @@ export function applySeoMetadata(state: RouteSeoState): void {
         'Guides on platonic social companionship, public-venue safety checklists, and DPDP privacy practices in India.';
     }
   } else if (state.route === 'legal') {
-    const doc = LEGAL_DOCUMENTS[state.legalKey || 'privacy'];
+    const legalDocs = buildAllLegalDocuments({
+      identity: DEFAULT_LEGAL_IDENTITY,
+      paymentConfig: DEFAULT_PAYMENT_CONFIG,
+    });
+    const activeKey: LegalDocKey = state.legalKey && legalDocs[state.legalKey] ? state.legalKey : 'privacy';
+    const doc = legalDocs[activeKey];
     title = `${doc.title} | SathiSarthi`;
-    description = `${doc.title} updated ${doc.updated}. Transparent policies for India's strictly platonic companionship marketplace.`;
+    description = `${doc.subtitle} Transparent policies for India's strictly platonic companionship marketplace.`;
+    if (activeKey === 'contact') {
+      extraSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'ContactPage',
+        name: 'Contact & Grievance Redressal — SathiSarthi',
+        description,
+      };
+    }
   } else if (
     state.route === 'operations' ||
     state.route === 'checkout' ||

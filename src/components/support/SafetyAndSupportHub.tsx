@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { DEFAULT_LEGAL_IDENTITY, type LegalIdentityConfig } from '../../../shared/legalConfig';
 import { sathiApi } from '../../api/client';
 import { SUPPORT_FAQS } from '../../data/sathiData';
 import { SATHI_VECTORS } from '../../data/vectorIllustrations';
@@ -9,12 +10,14 @@ import { SathiSelect } from '../common/SathiSelect';
 
 interface SafetyAndSupportHubProps {
   mode: 'how-it-works' | 'safety-support' | 'faq' | 'delete-account';
+  legalIdentity?: LegalIdentityConfig;
   onNavigate: (route: AppRoute, opsTab?: OperationsSubTab) => void;
   onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
 }
 
 export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
   mode,
+  legalIdentity = DEFAULT_LEGAL_IDENTITY,
   onNavigate,
   onToast,
 }) => {
@@ -124,7 +127,10 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
                 Deletion Request Recorded ({deleteRequestId})
               </div>
               <p className="font-medium">
-                Our Data Protection Officer (grievance@sathisarthi.in) will verify ownership and purge personal profile photos, addresses, and credentials within 7 business days. Financial escrow ledgers required under statutory tax rules are anonymized.
+                {legalIdentity.privacyEmail || legalIdentity.grievanceOfficerEmail
+                  ? `Our Privacy & Data Team (${legalIdentity.privacyEmail || legalIdentity.grievanceOfficerEmail}) will review ownership verification and purge non-statutory personal profile records.`
+                  : 'Your deletion request has been logged in our database for Admin review and non-statutory personal record removal.'}{' '}
+                Booking and payment records required under applicable tax/accounting laws are retained securely or anonymized as required.
               </p>
             </div>
           ) : (
@@ -369,25 +375,27 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="bg-surface-container-low rounded-2xl p-4 space-y-1">
                 <div className="font-extrabold text-on-surface">
-                  Ms. Radhika Menon
+                  {legalIdentity.grievanceOfficerName || 'Pending Operator Configuration'}
                 </div>
                 <div className="text-primary-ink font-semibold">
-                  Resident Grievance Officer
+                  {legalIdentity.grievanceOfficerDesignation || 'Grievance Officer'}
                 </div>
                 <p className="text-on-surface-variant">
-                  Acknowledges complaints within 24 hours; resolves within 15 days.
-                  Email: grievance@sathi.in
+                  {legalIdentity.grievanceOfficerEmail
+                    ? `Grievance Email: ${legalIdentity.grievanceOfficerEmail}`
+                    : 'Grievance Officer email is pending configuration by the platform operator.'}
                 </p>
               </div>
               <div className="bg-surface-container-low rounded-2xl p-4 space-y-1">
                 <div className="font-extrabold text-on-surface">
-                  Mr. Rajeshwar Meena
+                  {legalIdentity.legalEntityName || 'Operator Identity Pending'}
                 </div>
                 <div className="text-tertiary-ink font-semibold">
-                  Nodal Law Enforcement & Data Officer
+                  Registered Address &amp; Support Desk
                 </div>
                 <p className="text-on-surface-variant">
-                  Indiranagar 100ft Rd, Bengaluru 560038 • nodal@sathi.in
+                  {legalIdentity.registeredAddress || 'Registered business address pending operator configuration.'}
+                  {legalIdentity.supportEmail ? ` • ${legalIdentity.supportEmail}` : ''}
                 </p>
               </div>
             </div>
@@ -407,7 +415,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
                 Ticket {submittedTicketId} Logged
               </div>
               <p className="font-medium">
-                Assigned to our Bengaluru Trust & Safety desk. Average response: 15 minutes.
+                Your ticket has been recorded in the platform support queue for Admin review. See Contact &amp; Grievance Desk for escalation channels.
               </p>
             </div>
           )}

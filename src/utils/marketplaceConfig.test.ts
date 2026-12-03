@@ -15,6 +15,7 @@ import {
   UserCredentialsUpdateSchema,
   MapConfigSchema,
 } from '../../shared/schemas';
+import { buildLegalIdentityConfig } from '../../shared/legalConfig';
 import { store } from '../../server/store';
 import {
   buildUpiPaymentUri,
@@ -466,4 +467,28 @@ test('MapConfigSchema, tile resolution, auto-dark theme switching, and geo helpe
   assert.ok(formatDistanceAndEta(dist).etaLabel.includes('min'));
   assert.ok(getVenueMapEntries('Jaipur').length >= 4);
   assert.ok(buildDirectionsUrl(pt!, 'Palladio').includes('google.com/maps/dir'));
+});
+
+test('buildLegalIdentityConfig accurately detects missing operator fields without fabricating defaults', () => {
+  const empty = buildLegalIdentityConfig({});
+  assert.equal(empty.isConfigured, false);
+  assert.equal(empty.legalEntityName, '');
+  assert.equal(empty.grievanceOfficerName, '');
+  assert.ok(empty.missingFields.includes('LEGAL_ENTITY_NAME'));
+  assert.ok(empty.missingFields.includes('LEGAL_GRIEVANCE_OFFICER_EMAIL'));
+
+  const populated = buildLegalIdentityConfig({
+    LEGAL_ENTITY_NAME: 'Sarthi Social Tech OPC Pvt Ltd',
+    LEGAL_ENTITY_TYPE: 'One Person Company (Pvt Ltd)',
+    LEGAL_REGISTERED_ADDRESS: 'Jaipur, Rajasthan 302001',
+    LEGAL_SUPPORT_EMAIL: 'support@example.in',
+    LEGAL_REFUND_EMAIL: 'refunds@example.in',
+    LEGAL_PRIVACY_EMAIL: 'privacy@example.in',
+    LEGAL_GRIEVANCE_OFFICER_NAME: 'Ananya Verma',
+    LEGAL_GRIEVANCE_OFFICER_EMAIL: 'grievance@example.in',
+    LEGAL_SUPPORT_PHONE: '+91-141-0000000',
+    LEGAL_GOVERNING_JURISDICTION: 'Jaipur, Rajasthan',
+  });
+  assert.equal(populated.isConfigured, true);
+  assert.deepEqual(populated.missingFields, []);
 });
