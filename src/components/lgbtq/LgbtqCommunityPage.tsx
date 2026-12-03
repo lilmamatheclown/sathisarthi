@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { CITY_HUBS } from '../../data/sathiData';
+import { matchesLanguagePreference } from '../../../shared/indiaCatalog';
+import { ALL_INDIAN_LANGUAGES, CITY_HUBS } from '../../data/sathiData';
 import { inferCompanionStyle, isLgbtqCompanion } from '../../domain/marketplaceRules';
 import { AppRoute, CityHub, Companion } from '../../types/sathi';
 import { Icon } from '../common/Icon';
@@ -222,12 +223,12 @@ export const LgbtqCommunityBanner: React.FC<LgbtqCommunityBannerProps> = ({
                 >
                   <div>
                     <div className={`h-1 w-full bg-gradient-to-r ${topBarGrad}`} />
-                    <div className="relative h-44 bg-surface-container-high overflow-hidden">
+                    <div className="relative aspect-[5/4] w-full bg-surface-container-high overflow-hidden">
                       <SafeImage
                         src={comp.avatar}
                         alt={comp.avatarAlt}
                         fallbackText={comp.name}
-                        className="w-full h-full object-cover object-top"
+                        className="w-full h-full object-cover object-[50%_38%]"
                       />
                       <button
                         type="button"
@@ -359,12 +360,16 @@ export const LgbtqCommunityPage: React.FC<LgbtqCommunityPageProps> = ({
   onToggleSave,
 }) => {
   const [cityFilter, setCityFilter] = useState<'All' | CityHub>('All');
+  const [languageFilter, setLanguageFilter] = useState<string>('All');
   const [communityFilter, setCommunityFilter] = useState<LgbtqSubFilter>('all');
 
   const filteredHosts = useMemo(() => {
     const base = companions.filter((c) => c.status === 'approved' && isLgbtqCompanion(c));
     return base.filter((c) => {
       if (cityFilter !== 'All' && c.city !== cityFilter) return false;
+      if (languageFilter !== 'All' && !matchesLanguagePreference(c.languages, languageFilter)) {
+        return false;
+      }
       if (communityFilter === 'all') return true;
       if (communityFilter === 'event') {
         return c.activityCategories.some((cat) => cat.toLowerCase().includes('wedding'));
@@ -372,7 +377,7 @@ export const LgbtqCommunityPage: React.FC<LgbtqCommunityPageProps> = ({
       const text = `${c.tagline} ${c.bio} ${c.interests.join(' ')} ${(c.communityTags || []).join(' ')}`.toLowerCase();
       return text.includes(communityFilter);
     });
-  }, [companions, cityFilter, communityFilter]);
+  }, [companions, cityFilter, languageFilter, communityFilter]);
 
   return (
     <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-16 space-y-6">
@@ -487,18 +492,51 @@ export const LgbtqCommunityPage: React.FC<LgbtqCommunityPageProps> = ({
                 })}
               </div>
 
-              <div className="w-full md:w-56 shrink-0">
-                <SathiSelect
-                  ariaLabel="Filter LGBTQ+ companions by city"
-                  variant="lowest"
-                  leadingIcon="location_on"
-                  value={cityFilter}
-                  onChange={(val) => setCityFilter(val as 'All' | CityHub)}
-                  options={[
-                    { value: 'All', label: 'All 6 India Hubs' },
-                    ...CITY_HUBS.map((h) => ({ value: h.id, label: h.label })),
-                  ]}
-                />
+              <div className="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto shrink-0">
+                <div className="w-full sm:w-52 shrink-0">
+                  <SathiSelect
+                    ariaLabel="Filter LGBTQ+ companions by city"
+                    variant="lowest"
+                    leadingIcon="location_on"
+                    value={cityFilter}
+                    onChange={(val) => setCityFilter(val as 'All' | CityHub)}
+                    options={[
+                      { value: 'All', label: `All ${CITY_HUBS.length} Indian Cities`, icon: 'apps' },
+                      ...CITY_HUBS.map((h) => ({
+                        value: h.id,
+                        label: h.label,
+                        sublabel: h.state,
+                        icon: 'location_city',
+                        iconClassName: 'text-tertiary-ink',
+                      })),
+                    ]}
+                  />
+                </div>
+                <div className="w-full sm:w-56 shrink-0">
+                  <SathiSelect
+                    ariaLabel="Filter LGBTQ+ companions by Indian language preference"
+                    variant="lowest"
+                    leadingIcon="translate"
+                    value={languageFilter}
+                    onChange={setLanguageFilter}
+                    options={[
+                      {
+                        value: 'All',
+                        label: 'All Indian Languages',
+                        sublabel: 'Any spoken language',
+                        icon: 'translate',
+                      },
+                      ...ALL_INDIAN_LANGUAGES.map((l) => ({
+                        value: l.value,
+                        label: l.label,
+                        sublabel: l.nativeName,
+                        badge: l.group.includes('Constitutional') ? '8th Sched.' : 'Regional',
+                        icon: 'translate',
+                        iconClassName: 'text-violet-600 dark:text-violet-400',
+                      })),
+                    ]}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -519,6 +557,7 @@ export const LgbtqCommunityPage: React.FC<LgbtqCommunityPageProps> = ({
             type="button"
             onClick={() => {
               setCityFilter('All');
+              setLanguageFilter('All');
               setCommunityFilter('all');
             }}
             className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-extrabold"
@@ -539,12 +578,12 @@ export const LgbtqCommunityPage: React.FC<LgbtqCommunityPageProps> = ({
               >
                 <div>
                   <div className={`h-1.5 w-full bg-gradient-to-r ${topBarGrad}`} />
-                  <div className="relative h-56 bg-surface-container-high overflow-hidden">
+                  <div className="relative aspect-[5/4] w-full bg-surface-container-high overflow-hidden">
                     <SafeImage
                       src={comp.avatar}
                       alt={comp.avatarAlt}
                       fallbackText={comp.name}
-                      className="w-full h-full object-cover object-top"
+                      className="w-full h-full object-cover object-[50%_38%]"
                     />
                     <button
                       type="button"

@@ -517,7 +517,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
               src={draft.companion.avatar}
               alt={draft.companion.name}
               fallbackText={draft.companion.name}
-              className="w-16 h-16 rounded-2xl object-cover object-top border border-outline-variant/40"
+              className="w-16 h-16 rounded-2xl object-cover object-[50%_38%] border border-outline-variant/40"
             />
             <div>
               <div className="text-xs font-bold text-tertiary-ink uppercase tracking-wider">

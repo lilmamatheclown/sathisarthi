@@ -29,7 +29,7 @@ export const Footer: React.FC<FooterProps> = ({
           alt=""
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover object-[50%_76%] sm:object-[50%_68%] md:object-[54%_62%] lg:object-[50%_58%] scale-[1.03] sm:scale-100 opacity-[0.075] dark:opacity-[0.09] transition-opacity duration-300"
+          className="w-full h-full object-cover object-center opacity-[0.075] dark:opacity-[0.09] transition-opacity duration-300"
         />
         {/* Gentle ambient tint */}
         <div className="absolute inset-0 bg-surface-container-low/45 dark:bg-[#141312]/65" />

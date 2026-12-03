@@ -101,13 +101,15 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
           </div>
         </div>
 
-        <div className="md:col-span-5 h-52 md:h-auto overflow-hidden bg-surface-container-low">
-          <SafeImage
-            src={SATHI_VECTORS.heroHangout}
-            alt="Friends sharing conversation over coffee at a public sunlit cafe"
-            fallbackText="Sathi Membership"
-            className="w-full h-full object-cover"
-          />
+        <div className="md:col-span-5 flex items-center justify-center p-4 md:p-5 bg-surface-container-low">
+          <div className="w-full aspect-[16/9] rounded-2xl overflow-hidden border border-outline-variant/30 bg-surface-container">
+            <SafeImage
+              src={SATHI_VECTORS.heroHangout}
+              alt="Friends sharing conversation over coffee at a public sunlit cafe"
+              fallbackText="Sathi Membership"
+              className="w-full h-full object-cover object-center"
+            />
+          </div>
         </div>
       </section>
 

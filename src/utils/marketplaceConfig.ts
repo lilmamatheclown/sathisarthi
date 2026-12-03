@@ -134,7 +134,7 @@ export const DEFAULT_NOTIFICATION_RULES: NotificationRule[] = [
 export const DEFAULT_NOTIFICATION_CONFIG: NotificationConfig = {
   whatsappEnabled: true,
   whatsappProvider: 'click_to_whatsapp',
-  whatsappBusinessNumber: '+918041227788',
+  whatsappBusinessNumber: '',
   whatsappWebhookUrl: '',
   whatsappWebhookAuth: '',
   whatsappDefaultCountryCode: '+91',

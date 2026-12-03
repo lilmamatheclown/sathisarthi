@@ -1,3 +1,4 @@
+import { ALL_INDIAN_CITIES } from '../../shared/indiaCatalog';
 import { CityHub, Companion } from '../types/sathi';
 import { CURATED_SAFE_VENUES, CuratedSafeVenue } from './venuesData';
 
@@ -7,44 +8,18 @@ export interface GeoPoint {
   label?: string;
 }
 
-export const CITY_CENTER_COORDS: Record<CityHub, { lat: number; lng: number; zoom: number; transitHub: string }> = {
-  Jaipur: {
-    lat: 26.9045,
-    lng: 75.8068,
-    zoom: 13,
-    transitHub: 'Badi Chaupar / Civil Lines Metro Corridor',
+export const CITY_CENTER_COORDS = ALL_INDIAN_CITIES.reduce(
+  (acc, city) => {
+    acc[city.id] = {
+      lat: city.lat,
+      lng: city.lng,
+      zoom: city.zoom,
+      transitHub: city.transitHub,
+    };
+    return acc;
   },
-  'Delhi NCR': {
-    lat: 28.5921,
-    lng: 77.2248,
-    zoom: 12,
-    transitHub: 'Khan Market / India Habitat Metro Zone',
-  },
-  Bengaluru: {
-    lat: 12.9746,
-    lng: 77.6112,
-    zoom: 13,
-    transitHub: 'Cubbon Park / Indiranagar Purple Line',
-  },
-  Mumbai: {
-    lat: 19.0176,
-    lng: 72.8384,
-    zoom: 12,
-    transitHub: 'Kala Ghoda Fort · Bandra · Juhu Promenade',
-  },
-  Pune: {
-    lat: 18.5326,
-    lng: 73.8768,
-    zoom: 13,
-    transitHub: 'Koregaon Park & Deccan Gymkhana Metro',
-  },
-  Ahmedabad: {
-    lat: 23.0338,
-    lng: 72.5562,
-    zoom: 13,
-    transitHub: 'CEPT University & Sabarmati Riverfront',
-  },
-};
+  {} as Record<CityHub, { lat: number; lng: number; zoom: number; transitHub: string }>
+);
 
 export const NEIGHBORHOOD_COORDS: Record<string, GeoPoint> = {
   // Jaipur

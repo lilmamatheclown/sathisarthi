@@ -70,7 +70,7 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
             src={booking.companionAvatar}
             alt={booking.companionName}
             fallbackText={booking.companionName}
-            className="w-16 h-16 rounded-2xl object-cover object-top border border-outline-variant/40"
+            className="w-16 h-16 rounded-2xl object-cover object-[50%_38%] border border-outline-variant/40"
           />
           <div>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">

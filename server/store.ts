@@ -8,6 +8,7 @@ import {
   INITIAL_COMPANIONS,
   INITIAL_INCOMING_REQUEST,
   JAIPUR_VENUES,
+  STEPWELL_LANDMARK_URL,
 } from '../src/data/sathiData';
 import { getPublicVenuesForCity } from '../src/data/venuesData';
 import { hasBookingOverlap } from '../src/domain/marketplaceRules';
@@ -775,17 +776,55 @@ function toAdminUserRecord(row: Record<string, unknown>): AdminUserRecord {
   };
 }
 
+const SEEDED_COMPANION_BY_ID = new Map(INITIAL_COMPANIONS.map((c) => [c.id, c]));
+const SEEDED_BOOKING_AVATAR_BY_ID = new Map(
+  INITIAL_BOOKINGS.map((b) => [b.id, b.companionAvatar])
+);
+
+function isLegacyGoogleImageUrl(url: unknown): boolean {
+  return typeof url === 'string' && url.includes('lh3.googleusercontent.com');
+}
+
+function resolveCleanMediaUrl(rawUrl: unknown, fallbackUrl: string, forceSeeded = false): string {
+  const s = typeof rawUrl === 'string' ? rawUrl.trim() : '';
+  if (!s || forceSeeded || isLegacyGoogleImageUrl(s)) {
+    return fallbackUrl;
+  }
+  return s;
+}
+
+function sanitizePublicSpots(rawSpots: unknown, seedComp?: Companion): typeof JAIPUR_VENUES {
+  const spots = parseJsonField(rawSpots, seedComp?.publicSpots || JAIPUR_VENUES);
+  if (!Array.isArray(spots) || spots.length === 0) return seedComp?.publicSpots || JAIPUR_VENUES;
+  return spots.map((spot, idx) => {
+    const fallbackImg =
+      seedComp?.publicSpots?.[idx]?.image || JAIPUR_VENUES[idx]?.image || JAIPUR_VENUES[0].image;
+    return {
+      ...spot,
+      image: resolveCleanMediaUrl(spot?.image, fallbackImg),
+    };
+  });
+}
+
 function hydrateCompanion(
   row: Record<string, unknown>,
   reviewRows: Record<string, unknown>[],
   usePostgresColumns: boolean
 ): Companion {
+  const id = String(row.id);
+  const seedComp = SEEDED_COMPANION_BY_ID.get(id);
+  const isDemoRow = Boolean(row.is_demo);
+  const cleanAvatar = resolveCleanMediaUrl(
+    row.avatar,
+    seedComp?.avatar || JAIPUR_VENUES[0].image,
+    Boolean(isDemoRow && seedComp)
+  );
   return {
-    id: String(row.id),
+    id,
     slug: String(row.slug),
     ownerUserId: row.owner_user_id ? String(row.owner_user_id) : undefined,
     status: row.status as Companion['status'],
-    isDemo: Boolean(row.is_demo),
+    isDemo: isDemoRow,
     isSponsored: Boolean(row.is_sponsored),
     acceptingBookings: Boolean(row.accepting_bookings),
     name: String(row.name),
@@ -809,14 +848,17 @@ function hydrateCompanion(
     activities: parseJsonField<string[]>(row.activities_json, []),
     activityCategories: parseJsonField<string[]>(row.activity_categories_json, []),
     preferredVenues: parseJsonField<string[]>(row.preferred_venues_json, []),
-    avatar: String(row.avatar || JAIPUR_VENUES[0].image),
-    avatarAlt: String(row.avatar_alt || `Portrait of ${String(row.name)}`),
+    avatar: cleanAvatar,
+    avatarAlt:
+      isDemoRow && seedComp
+        ? seedComp.avatarAlt
+        : String(row.avatar_alt || `Portrait of ${String(row.name)}`),
     availableToday: Boolean(row.available_today),
     weekendOnly: Boolean(row.weekend_only),
     memberSince: String(row.member_since || 'Nov 2026'),
     completionRate: String(row.completion_rate || '100%'),
     avgResponse: String(row.avg_response || '~15 Minutes'),
-    publicSpots: parseJsonField(row.public_spots_json, JAIPUR_VENUES),
+    publicSpots: sanitizePublicSpots(row.public_spots_json, seedComp),
     permittedActivities: parseJsonField(row.permitted_activities_json, []),
     reviews: reviewRows.map((r) => ({
       id: String(r.id),
@@ -833,13 +875,19 @@ function hydrateCompanion(
 }
 
 function hydrateBooking(row: Record<string, unknown>, usePostgresColumns: boolean): BookingRecord {
+  const id = String(row.id);
+  const companionId = String(row.companion_id);
+  const seededAvatar =
+    SEEDED_BOOKING_AVATAR_BY_ID.get(id) ||
+    SEEDED_COMPANION_BY_ID.get(companionId)?.avatar ||
+    JAIPUR_VENUES[0].image;
   return {
-    id: String(row.id),
+    id,
     customerId: String(row.customer_id),
-    companionId: String(row.companion_id),
+    companionId,
     companionName: String(row.companion_name || 'Verified Companion'),
     companionRole: String(row.companion_role || 'Social Companion'),
-    companionAvatar: String(row.companion_avatar || JAIPUR_VENUES[0].image),
+    companionAvatar: resolveCleanMediaUrl(row.companion_avatar, seededAvatar),
     companionRating: Number(row.companion_rating ?? 5.0),
     companionWalks: Number(row.companion_walks ?? 0),
     activityTitle: String(row.activity_title),
@@ -1003,14 +1051,36 @@ export async function ensureStoreSeeded(): Promise<void> {
 
     const { data: existingCompRows, error } = await sb
       .from('companions')
-      .select('id');
+      .select('id, is_demo, avatar');
     if (error) {
       console.warn('[Sathi Store] Supabase companions seed check skipped:', error.message);
       return;
     }
 
-    const existingIds = new Set((existingCompRows || []).map((r: { id: string }) => r.id));
-    const missingSeeds = INITIAL_COMPANIONS.filter((c) => !existingIds.has(c.id));
+    const existingMap = new Map(
+      (existingCompRows || []).map((r: { id: string; is_demo?: boolean; avatar?: string }) => [r.id, r])
+    );
+    const missingSeeds = INITIAL_COMPANIONS.filter((c) => !existingMap.has(c.id));
+
+    // Automatically heal legacy/mismatched demo companion avatars & spots in Supabase
+    for (const c of INITIAL_COMPANIONS) {
+      const existing = existingMap.get(c.id);
+      if (
+        existing &&
+        existing.is_demo !== false &&
+        (isLegacyGoogleImageUrl(existing.avatar) || existing.avatar !== c.avatar)
+      ) {
+        await sb
+          .from('companions')
+          .update({
+            avatar: c.avatar,
+            avatar_alt: c.avatarAlt,
+            public_spots_json: c.publicSpots,
+          })
+          .eq('id', c.id);
+      }
+    }
+
     if (missingSeeds.length > 0) {
       for (const c of missingSeeds) {
         const coreRow = {
@@ -1064,7 +1134,7 @@ export async function ensureStoreSeeded(): Promise<void> {
       }
     }
 
-    if (existingIds.size === 0) {
+    if (existingMap.size === 0) {
 
       await sb.from('saved_profiles').upsert(
         { user_id: 'usr-aarav-demo', companion_id: 'aanya-s', created_at: now },
@@ -1146,6 +1216,29 @@ export async function ensureStoreSeeded(): Promise<void> {
         },
         { onConflict: 'id' }
       );
+    } else {
+      // Heal legacy Google image URLs in seeded bookings, messages & incoming requests
+      for (const b of INITIAL_BOOKINGS) {
+        await sb
+          .from('bookings')
+          .update({ companion_avatar: b.companionAvatar })
+          .eq('id', b.id)
+          .ilike('companion_avatar', '%lh3.googleusercontent.com%');
+      }
+      for (const m of INITIAL_CHAT_MESSAGES) {
+        if (m.landmarkImage) {
+          await sb
+            .from('messages')
+            .update({ landmark_image: m.landmarkImage })
+            .eq('id', m.id)
+            .ilike('landmark_image', '%lh3.googleusercontent.com%');
+        }
+      }
+      await sb
+        .from('incoming_requests')
+        .update({ client_avatar: INITIAL_INCOMING_REQUEST.clientAvatar })
+        .eq('id', INITIAL_INCOMING_REQUEST.id)
+        .ilike('client_avatar', '%lh3.googleusercontent.com%');
     }
 
     seededOnce = true;
@@ -1293,9 +1386,7 @@ export const store = {
 
     const row = db
       .prepare(
-        `SELECT u.id, s.role, u.display_name, u.email, u.phone, u.city,
-                u.kyc_status, u.liveness_completed, u.active_plan_key,
-                u.enquiries_remaining, u.enquiries_total, s.expires_at
+        `SELECT u.*, s.role AS session_role, s.expires_at
          FROM sessions s
          JOIN users u ON u.id = s.user_id
          WHERE s.token_hash = ? AND u.is_deleted = 0`
@@ -1307,7 +1398,7 @@ export const store = {
       db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
       return undefined;
     }
-    return toAuthedUser(row);
+    return toAuthedUser({ ...row, role: row.session_role || row.role });
   },
 
   async syncSupabaseAuthUser(
@@ -1662,7 +1753,7 @@ export const store = {
               role: 'admin',
               display_name: 'Trust Administrator',
               email: cleanEmail,
-              phone: '+918041227788',
+              phone: '',
               password_hash: passHash,
               city: 'Bengaluru',
               kyc_status: 'KYC Verified',
@@ -1848,7 +1939,7 @@ export const store = {
           role: 'admin',
           display_name: 'Trust Administrator',
           email: adminEmail,
-          phone: '+918041227788',
+          phone: '',
           password_hash: claimed?.password_hash || hashPassword(passcode),
           city: 'Bengaluru',
           kyc_status: 'KYC Verified',
@@ -1867,7 +1958,7 @@ export const store = {
           role: 'admin',
           displayName: 'Trust Administrator',
           email: adminEmail,
-          phone: '+918041227788',
+          phone: '',
           city: 'Bengaluru',
           kycStatus: 'KYC Verified',
           livenessCompleted: true,
@@ -2586,16 +2677,27 @@ export const store = {
   },
 
   async getApprovedCompanionBySlugOrId(slugOrId: string): Promise<Companion | null> {
+    const cleanTarget = slugOrId.trim();
+    if (!cleanTarget) return null;
     const sb = getSupabaseAdmin();
     if (sb) {
-      const { data: row } = await sb
+      let { data: row } = await sb
         .from('companions')
         .select('*')
         .eq('status', 'approved')
-        .or(`slug.eq.${slugOrId},id.eq.${slugOrId}`)
+        .eq('slug', cleanTarget)
         .maybeSingle();
       if (!row) {
-        return INITIAL_COMPANIONS.find((c) => c.slug === slugOrId || c.id === slugOrId) || null;
+        const byId = await sb
+          .from('companions')
+          .select('*')
+          .eq('status', 'approved')
+          .eq('id', cleanTarget)
+          .maybeSingle();
+        row = byId.data;
+      }
+      if (!row) {
+        return INITIAL_COMPANIONS.find((c) => c.slug === cleanTarget || c.id === cleanTarget) || null;
       }
       const { data: revRows } = await sb
         .from('reviews')
@@ -2820,23 +2922,51 @@ export const store = {
     return allSaved.map((r) => r.companion_id);
   },
 
+  async getOwnedCompanionIds(userId: string): Promise<string[]> {
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      const { data } = await sb
+        .from('companions')
+        .select('id')
+        .eq('owner_user_id', userId);
+      return (data || []).map((r) => String(r.id)).filter(Boolean);
+    }
+    if (!isSqliteAvailable()) return [];
+    const rows = db
+      .prepare('SELECT id FROM companions WHERE owner_user_id = ?')
+      .all(userId) as { id: string }[];
+    return rows.map((r) => String(r.id)).filter(Boolean);
+  },
+
   async listBookingsForUser(user: AuthedUser): Promise<BookingRecord[]> {
+    const ownedCompIds = await this.getOwnedCompanionIds(user.id);
+    const compMatchIds = Array.from(new Set([user.id, ...ownedCompIds])).filter((id) =>
+      /^[A-Za-z0-9_-]+$/.test(id)
+    );
     const sb = getSupabaseAdmin();
     if (sb) {
       const query = sb.from('bookings').select('*').order('created_at', { ascending: false });
       const { data: rows } =
-        user.role === 'admin'
+        user.role === 'admin' || user.role === 'moderator'
           ? await query
-          : await query.or(`customer_id.eq.${user.id},companion_id.eq.${user.id}`);
+          : compMatchIds.length > 0
+            ? await query.or(
+                `customer_id.eq.${user.id},companion_id.in.(${compMatchIds.join(',')})`
+              )
+            : await query.eq('customer_id', user.id);
       return (rows || []).map((r) => hydrateBooking(r, true));
     }
 
     const rows =
-      user.role === 'admin'
+      user.role === 'admin' || user.role === 'moderator'
         ? (db.prepare('SELECT * FROM bookings ORDER BY created_at DESC').all() as Record<string, unknown>[])
         : (db
-            .prepare('SELECT * FROM bookings WHERE customer_id = ? OR companion_id = ? ORDER BY rowid DESC')
-            .all(user.id, user.id) as Record<string, unknown>[]);
+            .prepare(
+              `SELECT * FROM bookings WHERE customer_id = ? OR companion_id IN (${compMatchIds
+                .map(() => '?')
+                .join(',')}) ORDER BY rowid DESC`
+            )
+            .all(user.id, ...compMatchIds) as Record<string, unknown>[]);
     return rows.map((r) => hydrateBooking(r, false));
   },
 
@@ -3156,16 +3286,28 @@ export const store = {
     actorId: string
   ) {
     const now = new Date().toISOString();
+    const cancelPatch = nextStatus === 'cancelled' ? { cancelled_at: now } : {};
     const sb = getSupabaseAdmin();
     if (sb) {
-      await sb
+      const { error: upErr } = await sb
         .from('bookings')
         .update({
           status: nextStatus,
           payment_status: paymentNext,
           remaining_minutes: remainingMinutes,
+          ...cancelPatch,
         })
         .eq('id', bookingId);
+      if (upErr && isMissingTableOrColumnError(upErr)) {
+        await sb
+          .from('bookings')
+          .update({
+            status: nextStatus,
+            payment_status: paymentNext,
+            remaining_minutes: remainingMinutes,
+          })
+          .eq('id', bookingId);
+      }
       await sb.from('booking_events').insert({
         id: `bev-${Date.now()}`,
         booking_id: bookingId,
@@ -3178,8 +3320,14 @@ export const store = {
     }
 
     db.prepare(
-      'UPDATE bookings SET status = ?, payment_status = ?, remaining_minutes = ? WHERE id = ?'
-    ).run(nextStatus, paymentNext, remainingMinutes, bookingId);
+      'UPDATE bookings SET status = ?, payment_status = ?, remaining_minutes = ?, cancelled_at = COALESCE(cancelled_at, ?) WHERE id = ?'
+    ).run(
+      nextStatus,
+      paymentNext,
+      remainingMinutes,
+      nextStatus === 'cancelled' ? now : null,
+      bookingId
+    );
     db.prepare(
       `INSERT INTO booking_events (id, booking_id, actor_user_id, event_type, note, created_at)
        VALUES (?, ?, ?, ?, ?, ?)`
@@ -3207,7 +3355,9 @@ export const store = {
         text: String(m.text),
         time: String(m.time_label),
         status: m.status ? (String(m.status) as ChatMessage['status']) : undefined,
-        landmarkImage: m.landmark_image ? String(m.landmark_image) : undefined,
+        landmarkImage: m.landmark_image
+          ? resolveCleanMediaUrl(m.landmark_image, STEPWELL_LANDMARK_URL)
+          : undefined,
         landmarkLabel: m.landmark_label ? String(m.landmark_label) : undefined,
         systemTitle: m.system_title ? String(m.system_title) : undefined,
       }));
@@ -3224,7 +3374,9 @@ export const store = {
       text: String(m.text),
       time: String(m.time_label),
       status: m.status ? (String(m.status) as ChatMessage['status']) : undefined,
-      landmarkImage: m.landmark_image ? String(m.landmark_image) : undefined,
+      landmarkImage: m.landmark_image
+        ? resolveCleanMediaUrl(m.landmark_image, STEPWELL_LANDMARK_URL)
+        : undefined,
       landmarkLabel: m.landmark_label ? String(m.landmark_label) : undefined,
       systemTitle: m.system_title ? String(m.system_title) : undefined,
     }));
@@ -3398,7 +3550,10 @@ export const store = {
       return {
         id: String(row.id),
         clientName: String(row.client_name),
-        clientAvatar: String(row.client_avatar),
+        clientAvatar: resolveCleanMediaUrl(
+          row.client_avatar,
+          INITIAL_INCOMING_REQUEST.clientAvatar
+        ),
         verificationNote: String(row.verification_note),
         escrowAmount: Number(row.escrow_amount),
         activityTitle: String(row.activity_title),
@@ -3417,7 +3572,10 @@ export const store = {
     return {
       id: String(row.id),
       clientName: String(row.client_name),
-      clientAvatar: String(row.client_avatar),
+      clientAvatar: resolveCleanMediaUrl(
+        row.client_avatar,
+        INITIAL_INCOMING_REQUEST.clientAvatar
+      ),
       verificationNote: String(row.verification_note),
       escrowAmount: Number(row.escrow_amount),
       activityTitle: String(row.activity_title),

@@ -524,7 +524,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                         src={liveBooking.companionAvatar}
                         alt={liveBooking.companionName}
                         fallbackText={liveBooking.companionName}
-                        className="w-16 h-16 rounded-2xl object-cover object-top border border-outline-variant/40 shrink-0"
+                        className="w-16 h-16 rounded-2xl object-cover object-[50%_38%] border border-outline-variant/40 shrink-0"
                       />
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -719,7 +719,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                           src={bk.companionAvatar}
                           alt={bk.companionName}
                           fallbackText={bk.companionName}
-                          className="w-12 h-12 rounded-xl object-cover object-top shrink-0"
+                          className="w-12 h-12 rounded-xl object-cover object-[50%_38%] shrink-0"
                         />
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -900,12 +900,12 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                   key={comp.id}
                   className="bg-surface-container-low/60 rounded-3xl border border-outline-variant/40 overflow-hidden flex flex-col justify-between"
                 >
-                  <div className="h-44 relative overflow-hidden">
+                  <div className="aspect-[5/4] w-full bg-surface-container-high relative overflow-hidden">
                     <SafeImage
                       src={comp.avatar}
                       alt={comp.avatarAlt}
                       fallbackText={comp.name}
-                      className="w-full h-full object-cover object-top"
+                      className="w-full h-full object-cover object-[50%_38%]"
                     />
                     <button
                       type="button"
@@ -952,7 +952,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                 src={myCompanion?.avatar || USER_AVATAR_URL}
                 alt={myCompanion?.name || userSession.name}
                 fallbackText={(myCompanion?.name || userSession.name).slice(0, 2)}
-                className="w-14 h-14 rounded-2xl object-cover object-top border border-outline-variant/40"
+                className="w-14 h-14 rounded-2xl object-cover object-[50%_38%] border border-outline-variant/40"
               />
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -1156,7 +1156,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                   src={incomingRequest.clientAvatar}
                   alt={incomingRequest.clientName}
                   fallbackText={incomingRequest.clientName}
-                  className="w-14 h-14 rounded-2xl object-cover object-top shrink-0"
+                  className="w-14 h-14 rounded-2xl object-cover object-[50%_38%] shrink-0"
                 />
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -1395,7 +1395,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                           src={msg.landmarkImage || STEPWELL_LANDMARK_URL}
                           alt={msg.landmarkLabel || 'Venue landmark photo'}
                           fallbackText="Table 4"
-                          className="w-56 h-32 object-cover"
+                          className="w-56 aspect-[16/10] object-cover object-center"
                         />
                         <div className="px-2.5 py-1 bg-surface-container-low text-[10px] font-bold text-on-surface">
                           {msg.landmarkLabel}
@@ -1581,12 +1581,12 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
 
           {/* Strict Dignity Contract Card + DPDP Data Export */}
           <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-            <div className="md:col-span-4 rounded-2xl overflow-hidden h-44">
+            <div className="md:col-span-4 rounded-2xl overflow-hidden aspect-[16/9] bg-surface-container-low">
               <SafeImage
                 src={TRUST_CAFE_URL}
                 alt="Public cafe platonic meetup atmosphere"
                 fallbackText="Public Venues"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
             </div>
             <div className="md:col-span-8 space-y-3">

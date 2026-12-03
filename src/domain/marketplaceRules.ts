@@ -1,3 +1,4 @@
+import { matchesLanguagePreference } from '../../shared/indiaCatalog';
 import {
   BookingRecord,
   BookingStatus,
@@ -313,7 +314,7 @@ export function filterAndSortCompanions(
     if (params.weekendOnly && !c.weekendOnly) return false;
 
     if (params.language && params.language !== 'All') {
-      if (!c.languages.includes(params.language)) return false;
+      if (!matchesLanguagePreference(c.languages, params.language)) return false;
     }
 
     if (q.length > 0) {

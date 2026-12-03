@@ -1619,6 +1619,7 @@ export const adminControlStore = {
         whatsappLink: '',
       };
 
+      const targetPhone = (r.phone || config.whatsappBusinessNumber || '').trim();
       if (sendWhatsapp) {
         if (!r.whatsappOptIn) {
           waResult = {
@@ -1627,9 +1628,16 @@ export const adminControlStore = {
             detail: 'User opted out of WhatsApp notifications.',
             whatsappLink: '',
           };
+        } else if (!targetPhone) {
+          waResult = {
+            status: 'skipped_opt_out',
+            provider: config.whatsappProvider,
+            detail: 'No WhatsApp/mobile number configured on member profile or operator settings.',
+            whatsappLink: '',
+          };
         } else {
           waResult = await dispatchWhatsAppMessage({
-            recipientPhone: r.phone || config.whatsappBusinessNumber,
+            recipientPhone: targetPhone,
             recipientName: r.displayName,
             title: personalTitle,
             body: personalBody,
@@ -1651,7 +1659,7 @@ export const adminControlStore = {
       const logRow: WhatsAppDispatchLog = {
         id: `walog-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
         notificationId: notifId,
-        recipientPhone: r.phone || config.whatsappBusinessNumber,
+        recipientPhone: targetPhone,
         recipientName: r.displayName,
         type: params.type,
         messageText: `${personalTitle}: ${personalBody}`,

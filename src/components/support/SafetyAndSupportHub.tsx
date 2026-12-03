@@ -249,12 +249,12 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
               </div>
             </div>
 
-            <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3]">
+            <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3] flex items-center justify-center">
               <SafeImage
                 src={SATHI_VECTORS.platonicPromise}
                 alt="Editorial vector illustration of two friendly companions walking side by side past a bookstore and outdoor cafe"
                 fallbackText="How Sathi Works"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
             </div>
           </div>

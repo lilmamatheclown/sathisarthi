@@ -58,6 +58,11 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     );
   }
 
+  const hasObjectPosition = /\bobject-(top|bottom|left|right|center|\[)/.test(className);
+  const resolvedClassName = hasObjectPosition
+    ? className
+    : `${className} object-center`.trim();
+
   return (
     <img
       src={src}
@@ -66,7 +71,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
-      className={className}
+      className={resolvedClassName}
     />
   );
 };

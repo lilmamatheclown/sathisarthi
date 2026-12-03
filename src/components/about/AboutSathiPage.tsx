@@ -77,12 +77,12 @@ export const AboutSathiPage: React.FC<AboutSathiPageProps> = ({ onNavigate }) =>
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3]">
+        <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3] flex items-center justify-center">
           <SafeImage
             src={SATHI_VECTORS.platonicPromise}
             alt="Editorial illustration of two smiling companions walking comfortably past an outdoor bookstore and cafe"
             fallbackText="Sathi Strictly Platonic Charter"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-center"
           />
         </div>
       </section>

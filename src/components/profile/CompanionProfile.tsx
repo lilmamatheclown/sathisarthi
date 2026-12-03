@@ -302,7 +302,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                 alt={companion.avatarAlt}
                 fallbackText={companion.name}
                 loading="eager"
-                className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover object-top border-2 border-primary-fixed shrink-0 shadow-sm"
+                className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover object-[50%_38%] border-2 border-primary-fixed shrink-0 shadow-sm"
               />
               <div className="flex-1 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold">
@@ -616,12 +616,12 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                         : 'border-outline-variant/40 bg-surface-container-low/50 hover:border-primary/40'
                     }`}
                   >
-                    <div className="h-28 overflow-hidden relative">
+                    <div className="aspect-[16/10] w-full bg-surface-container overflow-hidden relative">
                       <SafeImage
                         src={spot.image}
                         alt={spot.imageAlt}
                         fallbackText={spot.name}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover object-center"
                       />
                       {chosen && (
                         <span className="absolute top-2 right-2 px-2 py-0.5 rounded bg-primary text-white text-[10px] font-bold">

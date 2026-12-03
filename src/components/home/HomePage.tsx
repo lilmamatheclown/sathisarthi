@@ -4,7 +4,7 @@ import {
   BLOG_ARTICLES,
   CITY_SEO_GUIDES,
 } from '../../data/cmsContent';
-import { CITY_HUBS, SUPPORT_FAQS } from '../../data/sathiData';
+import { ALL_INDIAN_LANGUAGES, CITY_HUBS, SUPPORT_FAQS } from '../../data/sathiData';
 import { SATHI_VECTORS } from '../../data/vectorIllustrations';
 import { VERIFIED_MEMBER_STORIES } from '../../data/venuesData';
 import {
@@ -48,6 +48,7 @@ interface HomePageProps {
     city?: CityHub;
     companionStyle?: CompanionStylePreference;
     activity?: string;
+    language?: string;
   }) => void;
   onSelectCityPage: (city: CityHub) => void;
   onSelectActivityPage: (slug: string) => void;
@@ -181,6 +182,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const [spinIndex, setSpinIndex] = useState<number>(0);
   const [estStyle, setEstStyle] = useState<CompanionStylePreference>('girlfriend');
   const [estCity, setEstCity] = useState<CityHub>('Jaipur');
+  const [estLanguage, setEstLanguage] = useState<string>('All');
   const [estHours, setEstHours] = useState<number>(2);
   const [estMood, setEstMood] = useState<string>('All');
   const [openFaqIndex, setOpenFaqIndex] = useState<number>(0);
@@ -239,6 +241,14 @@ export const HomePage: React.FC<HomePageProps> = ({
   }, [companions, heroStyle]);
 
   const estimatorMatches = useMemo(() => {
+    const exactMatch = filterAndSortCompanions(companions, {
+      city: estCity,
+      companionStyle: estStyle,
+      activity: estMood === 'All' ? undefined : estMood,
+      language: estLanguage,
+      sortBy: 'recommended',
+    });
+    if (exactMatch.length > 0) return exactMatch.slice(0, 3);
     const cityAndMood = filterAndSortCompanions(companions, {
       city: estCity,
       companionStyle: estStyle,
@@ -254,9 +264,10 @@ export const HomePage: React.FC<HomePageProps> = ({
     if (cityFiltered.length > 0) return cityFiltered.slice(0, 3);
     return filterAndSortCompanions(companions, {
       companionStyle: estStyle,
+      language: estLanguage,
       sortBy: 'recommended',
     }).slice(0, 3);
-  }, [companions, estCity, estStyle, estMood]);
+  }, [companions, estCity, estStyle, estMood, estLanguage]);
 
   const primaryEstimateCompanion = estimatorMatches[0] || companions[0];
   const estimateQuote = useMemo(() => {
@@ -277,6 +288,7 @@ export const HomePage: React.FC<HomePageProps> = ({
     city?: CityHub;
     companionStyle?: CompanionStylePreference;
     activity?: string;
+    language?: string;
   }) => {
     if (onExploreWithFilters) {
       onExploreWithFilters(opts);
@@ -495,15 +507,15 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 flex flex-col gap-4 min-h-[280px] lg:min-h-[380px]">
-          <div className="flex-1 rounded-3xl overflow-hidden border border-outline-variant/45 bg-surface-container-low flex flex-col justify-between shadow-xs">
-            <div className="relative aspect-[16/9] lg:aspect-auto lg:min-h-[220px] lg:flex-1 bg-surface-container overflow-hidden">
+        <div className="lg:col-span-5 flex flex-col justify-center gap-4">
+          <div className="rounded-3xl overflow-hidden border border-outline-variant/45 bg-surface-container-low flex flex-col justify-between shadow-xs">
+            <div className="relative aspect-[16/9] w-full bg-surface-container flex items-center justify-center overflow-hidden">
               <SafeImage
                 src={SATHI_VECTORS.heroHangout}
                 alt="Editorial vector illustration of two friendly companions talking happily over coffee at a public outdoor Indian cafe"
                 fallbackText="Sathi Public Cafe Hangout"
                 loading="eager"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
             </div>
             <div className="p-4 bg-surface-container-lowest border-t border-outline-variant/35 flex items-center justify-between gap-3">
@@ -555,7 +567,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     src={luckyCompanion.avatar}
                     alt={luckyCompanion.avatarAlt}
                     fallbackText={luckyCompanion.name}
-                    className="w-12 h-12 rounded-2xl object-cover object-top shrink-0 border border-outline-variant/40"
+                    className="w-12 h-12 rounded-2xl object-cover object-[50%_38%] shrink-0 border border-outline-variant/40"
                   />
                   <div className="min-w-0">
                     <div className="text-sm font-extrabold text-on-surface truncate">
@@ -724,12 +736,12 @@ export const HomePage: React.FC<HomePageProps> = ({
               className="sathi-card-interactive group text-left rounded-3xl bg-surface-container-lowest border border-outline-variant/45 hover:border-primary/60 overflow-hidden shadow-xs hover:shadow-md flex flex-col justify-between"
             >
               <div>
-                <div className="aspect-[4/3] w-full overflow-hidden bg-surface-container-low border-b border-outline-variant/30">
+                <div className="aspect-[4/3] w-full overflow-hidden bg-surface-container-low border-b border-outline-variant/30 flex items-center justify-center">
                   <SafeImage
                     src={card.image}
                     alt={card.alt}
                     fallbackText={card.title}
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
                   />
                 </div>
                 <div className="p-4 space-y-1.5">
@@ -893,13 +905,13 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label
                   htmlFor="estimator-city"
                   className="block text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-1.5"
                 >
-                  2. City Hub
+                  2. City Hub ({CITY_HUBS.length} Cities)
                 </label>
                 <SathiSelect
                   id="estimator-city"
@@ -912,7 +924,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                   options={CITY_HUBS.map((hub) => ({
                     value: hub.id,
                     label: hub.label,
-                    badge: `${hub.count} hubs`,
+                    sublabel: hub.state,
+                    badge: `${hub.count}`,
                     icon: 'location_city',
                     iconClassName: 'text-tertiary-ink',
                   }))}
@@ -920,8 +933,42 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               <div>
+                <label
+                  htmlFor="estimator-language"
+                  className="block text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-1.5"
+                >
+                  3. Partner Language
+                </label>
+                <SathiSelect
+                  id="estimator-language"
+                  ariaLabel="Preferred Indian language"
+                  variant="lowest"
+                  leadingIcon="translate"
+                  leadingIconClassName="text-tertiary-ink"
+                  value={estLanguage}
+                  onChange={setEstLanguage}
+                  options={[
+                    {
+                      value: 'All',
+                      label: 'All Indian Languages',
+                      sublabel: 'Any spoken language',
+                      icon: 'translate',
+                    },
+                    ...ALL_INDIAN_LANGUAGES.map((l) => ({
+                      value: l.value,
+                      label: l.label,
+                      sublabel: l.nativeName,
+                      badge: l.group.includes('Constitutional') ? '8th Sched.' : 'Regional',
+                      icon: 'translate',
+                      iconClassName: 'text-tertiary-ink',
+                    })),
+                  ]}
+                />
+              </div>
+
+              <div>
                 <label className="block text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-1.5">
-                  3. Hangout Time
+                  4. Hangout Time
                 </label>
                 <div className="grid grid-cols-3 gap-1">
                   {[2, 3, 4].map((hrs) => (
@@ -976,6 +1023,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   city: estCity,
                   companionStyle: estStyle,
                   activity: estMood === 'All' ? undefined : estMood,
+                  language: estLanguage === 'All' ? undefined : estLanguage,
                 })
               }
               className="w-full py-3 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-2"
@@ -1018,12 +1066,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                     className="rounded-2xl bg-surface-container-low/75 border border-outline-variant/40 overflow-hidden flex flex-col justify-between"
                   >
                     <div>
-                      <div className="h-36 bg-surface-container-high overflow-hidden">
+                      <div className="aspect-[5/4] w-full bg-surface-container-high overflow-hidden">
                         <SafeImage
                           src={comp.avatar}
                           alt={comp.avatarAlt}
                           fallbackText={comp.name}
-                          className="w-full h-full object-cover object-top"
+                          className="w-full h-full object-cover object-[50%_38%]"
                         />
                       </div>
                       <div className="p-3.5 space-y-1">
@@ -1180,12 +1228,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="sathi-card-interactive bg-surface-container-lowest rounded-3xl border border-outline-variant/45 overflow-hidden shadow-xs hover:shadow-md flex flex-col justify-between"
               >
                 <div>
-                  <div className="relative h-56 bg-surface-container-high overflow-hidden">
+                  <div className="relative aspect-[5/4] w-full bg-surface-container-high overflow-hidden">
                     <SafeImage
                       src={comp.avatar}
                       alt={comp.avatarAlt}
                       fallbackText={comp.name}
-                      className="w-full h-full object-cover object-top"
+                      className="w-full h-full object-cover object-[50%_38%]"
                     />
                     <button
                       type="button"
@@ -1252,12 +1300,12 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* 6. Visual Trust Strip + 4 Simple Steps */}
       <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-xs">
         <div className="lg:col-span-5">
-          <div className="rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3]">
+          <div className="rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3] flex items-center justify-center">
             <SafeImage
               src={SATHI_VECTORS.safetyShield}
               alt="Flat vector illustration of verified safety shield, public cafe location pin, and secure booking lock"
               fallbackText="Sathi Safety Protocol"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-center"
             />
           </div>
         </div>

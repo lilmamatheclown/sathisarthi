@@ -734,3 +734,99 @@ test('SSR HTML injects route-specific Open Graph, Twitter Card, and Canonical me
   assert.equal(healthRes.status, 200);
   assert.equal(healthRes.body.ok, true);
 });
+
+test('All seeded companions use verified local media, auth/me restores full profile, and companion bookings + chat scoping enforce ownership', async () => {
+  // 1. Companion catalog returns all 13 companions with zero legacy Google URLs
+  const compList = await api('/api/companions');
+  assert.equal(compList.status, 200);
+  const items = compList.body.companions as Array<{ id: string; avatar: string; publicSpots: Array<{ image: string }> }>;
+  assert.equal(items.length, 13);
+  for (const item of items) {
+    assert.ok(item.avatar.startsWith('/assets/images/'), `Expected local avatar for ${item.id}, got ${item.avatar}`);
+    assert.ok(!item.avatar.includes('lh3.googleusercontent.com'));
+    for (const spot of item.publicSpots || []) {
+      assert.ok(!String(spot.image || '').includes('lh3.googleusercontent.com'));
+    }
+  }
+
+  // 2. Register email user, update rich profile, confirm /api/auth/me retains rich fields cleanly
+  const email = `fullflow-${Date.now()}@example.in`;
+  const reg = await api('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'Naina Kapoor',
+      email,
+      password: 'Password@2026',
+      city: 'Jaipur',
+      gender: 'Woman',
+      age: 26,
+      bio: 'Coffee lover & heritage walks',
+      ageConfirmed: true,
+      platonicConfirmed: true,
+    },
+  });
+  assert.equal(reg.status, 201);
+  const custToken = reg.body.session.token as string;
+  assert.ok(custToken);
+
+  const meRes = await api('/api/auth/me', { token: custToken });
+  assert.equal(meRes.status, 200);
+  assert.equal(meRes.body.session.gender, 'Woman');
+  assert.equal(meRes.body.session.age, 26);
+  assert.equal(meRes.body.session.bio, 'Coffee lover & heritage walks');
+
+  // 3. Phone signup + phone login round-trip
+  const randSuffix = String(Math.floor(10000000 + Math.random() * 89999999));
+  const rawPhone = `98${randSuffix}`;
+  const phoneReg = await api('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'Kabir Phone Test',
+      phone: `+91${rawPhone}`,
+      password: 'PhonePass@123',
+      city: 'Mumbai',
+      ageConfirmed: true,
+      platonicConfirmed: true,
+    },
+  });
+  assert.equal(phoneReg.status, 201);
+
+  const phoneLogin = await api('/api/auth/login', {
+    method: 'POST',
+    body: { identifier: rawPhone, password: 'PhonePass@123' },
+  });
+  assert.equal(phoneLogin.status, 200);
+  assert.equal(phoneLogin.body.session.name, 'Kabir Phone Test');
+
+  // 4. Customer cannot read another user's messages or decide incoming companion requests
+  const custMessages = await api('/api/messages', { token: custToken });
+  assert.equal(custMessages.status, 200);
+  assert.equal((custMessages.body.messages as unknown[]).length, 0);
+
+  const deniedIncoming = await api('/api/companion/incoming/req-demo-1/decision', {
+    method: 'POST',
+    token: custToken,
+    body: { status: 'accepted' },
+  });
+  assert.equal(deniedIncoming.status, 403);
+
+  const deniedPostMsg = await api('/api/messages', {
+    method: 'POST',
+    token: custToken,
+    body: { bookingId: 'STH-JP-8842', text: 'Trying to inject into other user thread' },
+  });
+  assert.equal(deniedPostMsg.status, 403);
+
+  // 5. Companion host demo receives assigned companion bookings via owned companion profile
+  const compDemo = await api('/api/auth/demo-session', {
+    method: 'POST',
+    body: { preset: 'companion' },
+  });
+  assert.equal(compDemo.status, 200);
+  const compToken = compDemo.body.session.token as string;
+
+  const compBookings = await api('/api/bookings', { token: compToken });
+  assert.equal(compBookings.status, 200);
+  const bks = compBookings.body.bookings as Array<{ id: string; companionId: string }>;
+  assert.ok(bks.some((b) => b.companionId === 'aanya-s'), 'Companion host must see bookings assigned to their companion ID');
+});

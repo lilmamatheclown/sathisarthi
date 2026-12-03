@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ACTIVITY_FORMATS, CITY_HUBS } from '../../data/sathiData';
+import { ACTIVITY_FORMATS, ALL_INDIAN_LANGUAGES, CITY_HUBS } from '../../data/sathiData';
 import { getPublicVenuesForCity } from '../../data/venuesData';
 import { SERVICE_RATE_BENCHMARKS } from '../../domain/pincodeLookup';
 import { SATHI_VECTORS } from '../../data/vectorIllustrations';
@@ -56,6 +56,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
     'Cafe Chats',
     'Art Galleries',
   ]);
+  const [selectedLanguages, setSelectedLanguages] = useState<string[]>(['English', 'Hindi']);
   const [bio, setBio] = useState(
     'Museum educator & bookshop regular. Always happy to walk through quiet galleries, decode local craft markets, and share pour-over coffee.'
   );
@@ -98,7 +99,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
         bio: bio.trim(),
         activities:
           selectedInterests.length > 0 ? selectedInterests : ['Cafe Chats', 'Heritage Walks'],
-        languages: ['English', 'Hindi'],
+        languages: selectedLanguages.length > 0 ? selectedLanguages : ['English', 'Hindi'],
         availableToday,
         zeroRomanceOath: true,
         publicVenuesOath: true,
@@ -209,12 +210,12 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
             </p>
           </div>
           <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-between gap-3">
-            <div className="rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low w-full max-w-[260px] aspect-[4/3]">
+            <div className="rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low w-full max-w-[260px] aspect-[4/3] flex items-center justify-center">
               <SafeImage
                 src={SATHI_VECTORS.companionHost}
                 alt="Editorial vector illustration of a friendly verified Sathi companion host at a sunlit cafe table"
                 fallbackText="Earn on Sathi"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
             </div>
             <button
@@ -374,6 +375,54 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
                       </button>
                     );
                   })}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1.5">
+                  Languages You Speak ({selectedLanguages.length}/10 — All Indian Languages Supported)
+                </label>
+                <div className="mb-2">
+                  <SathiSelect
+                    ariaLabel="Add spoken Indian language"
+                    size="sm"
+                    leadingIcon="translate"
+                    placeholder="Search & add any Indian language..."
+                    value=""
+                    onChange={(val) => {
+                      if (val && !selectedLanguages.includes(val) && selectedLanguages.length < 10) {
+                        setSelectedLanguages((prev) => [...prev, val]);
+                      }
+                    }}
+                    options={ALL_INDIAN_LANGUAGES.map((l) => ({
+                      value: l.value,
+                      label: l.label,
+                      sublabel: l.nativeName,
+                      badge: selectedLanguages.includes(l.value)
+                        ? 'Added'
+                        : l.group.includes('Constitutional')
+                          ? '8th Sched.'
+                          : 'Regional',
+                      icon: 'translate',
+                      iconClassName: 'text-tertiary-ink',
+                    }))}
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5 mb-1.5">
+                  {selectedLanguages.map((lang) => (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() =>
+                        selectedLanguages.length > 1 &&
+                        setSelectedLanguages((prev) => prev.filter((item) => item !== lang))
+                      }
+                      className="px-2.5 py-1 rounded-full bg-tertiary text-white text-[11px] font-bold inline-flex items-center gap-1"
+                    >
+                      <span>{lang}</span>
+                      {selectedLanguages.length > 1 && <Icon name="close" className="text-[12px]" />}
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -615,12 +664,12 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
           </div>
 
           <article className="bg-surface-container-lowest rounded-3xl border border-outline-variant/50 overflow-hidden shadow-md">
-            <div className="relative h-56 bg-surface-container-high overflow-hidden">
+            <div className="relative aspect-[5/4] w-full bg-surface-container-high overflow-hidden">
               <SafeImage
                 src={SAMPLE_AVATAR}
                 alt={fullName}
                 fallbackText={fullName}
-                className="w-full h-full object-cover object-top"
+                className="w-full h-full object-cover object-[50%_38%]"
               />
               <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/70 to-transparent" />
               <span className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-tertiary text-white text-[11px] font-bold">

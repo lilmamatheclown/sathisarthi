@@ -65,6 +65,8 @@ export type CompanionListingStatus =
   | 'changes_requested'
   | 'suspended';
 
+import type { IndiaCityHubId } from '../../shared/indiaCatalog';
+
 export type BookingStatus =
   | 'requested'
   | 'live'
@@ -73,13 +75,7 @@ export type BookingStatus =
   | 'cancelled'
   | 'declined';
 
-export type CityHub =
-  | 'Jaipur'
-  | 'Delhi NCR'
-  | 'Bengaluru'
-  | 'Mumbai'
-  | 'Pune'
-  | 'Ahmedabad';
+export type CityHub = IndiaCityHubId;
 
 export interface PublicVenue {
   id: string;

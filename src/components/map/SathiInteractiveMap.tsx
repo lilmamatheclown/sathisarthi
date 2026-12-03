@@ -465,7 +465,7 @@ export const SathiInteractiveMap: React.FC<SathiInteractiveMapProps> = ({
         const html = `
           <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border-radius:9999px;background:${bg};color:${fg};border:2px solid ${border};box-shadow:0 8px 20px rgba(0,0,0,0.28);white-space:nowrap;cursor:pointer;transform:translate(-50%,-100%) ${isSelected ? 'scale(1.08)' : 'scale(1)'};transition:transform 150ms ease;">
             <span style="width:22px;height:22px;border-radius:9999px;overflow:hidden;background:#f5f3ef;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#a83223;flex-shrink:0;border:1px solid rgba(255,255,255,0.7);">
-              <img src="${escapeHtml(companion.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:top center;" onerror="this.style.display='none'" />
+              <img src="${escapeHtml(companion.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 38%;" onerror="this.style.display='none'" />
             </span>
             <span style="font-size:11px;font-weight:800;">${escapeHtml(companion.name.split(' ')[0])}</span>
             <span style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:9999px;background:${badgeBg};color:${badgeFg};">₹${companion.hourlyRate}</span>

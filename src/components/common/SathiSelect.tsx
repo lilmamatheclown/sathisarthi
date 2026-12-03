@@ -1,4 +1,13 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 
 export interface SathiSelectOption {
@@ -30,6 +39,15 @@ interface SathiSelectProps {
   buttonClassName?: string;
 }
 
+interface MenuPosition {
+  top: number;
+  left: number;
+  width: number;
+  maxWidth: number;
+  maxListHeight: number;
+  placement: 'bottom' | 'top';
+}
+
 export const SathiSelect: React.FC<SathiSelectProps> = ({
   value,
   onChange,
@@ -51,7 +69,10 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [activeIndex, setActiveIndex] = useState<number>(-1);
+  const [menuPos, setMenuPos] = useState<MenuPosition | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const listId = useId();
 
   const selectedOption = useMemo(
@@ -72,6 +93,59 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
     );
   }, [options, search]);
 
+  const updateMenuPosition = useCallback(() => {
+    const btn = buttonRef.current;
+    if (!btn || typeof window === 'undefined') return;
+    const rect = btn.getBoundingClientRect();
+    const margin = 12;
+    const gap = 6;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const maxViewportWidth = Math.max(200, vw - margin * 2);
+    const maxWidth = Math.min(maxViewportWidth, 360);
+    const desiredWidth = Math.max(rect.width, Math.min(maxWidth, rect.width));
+
+    const spaceBelow = Math.max(0, vh - rect.bottom - margin - gap);
+    const spaceAbove = Math.max(0, rect.top - margin - gap);
+    const estimatedMenuHeight = Math.min(
+      320,
+      filteredOptions.length * 46 + (shouldShowSearch ? 52 : 16)
+    );
+
+    const openUpward = spaceBelow < Math.min(estimatedMenuHeight, 210) && spaceAbove > spaceBelow;
+    const availableVertical = openUpward ? spaceAbove : spaceBelow;
+    const chromeHeight = shouldShowSearch ? 56 : 16;
+    const maxListHeight = Math.max(120, Math.min(264, availableVertical - chromeHeight));
+
+    const measuredHeight = menuRef.current?.offsetHeight || Math.min(estimatedMenuHeight, availableVertical);
+    const top = openUpward
+      ? Math.max(margin, rect.top - gap - measuredHeight)
+      : Math.min(vh - margin - Math.min(measuredHeight, 140), rect.bottom + gap);
+
+    const unclampedLeft =
+      align === 'right' ? rect.right - desiredWidth : rect.left;
+    const left = Math.max(margin, Math.min(unclampedLeft, vw - margin - desiredWidth));
+
+    setMenuPos({
+      top,
+      left,
+      width: desiredWidth,
+      maxWidth,
+      maxListHeight,
+      placement: openUpward ? 'top' : 'bottom',
+    });
+  }, [align, filteredOptions.length, shouldShowSearch]);
+
+  useLayoutEffect(() => {
+    if (!open) {
+      setMenuPos(null);
+      return;
+    }
+    updateMenuPosition();
+    const raf = window.requestAnimationFrame(updateMenuPosition);
+    return () => window.cancelAnimationFrame(raf);
+  }, [open, updateMenuPosition]);
+
   useEffect(() => {
     if (!open) {
       setSearch('');
@@ -83,7 +157,12 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
     setActiveIndex(idx >= 0 ? idx : 0);
 
     const handleOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(target) &&
+        (!menuRef.current || !menuRef.current.contains(target))
+      ) {
         setOpen(false);
       }
     };
@@ -92,14 +171,19 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
         setOpen(false);
       }
     };
+    const handleReposition = () => updateMenuPosition();
 
     document.addEventListener('mousedown', handleOutside);
     window.addEventListener('keydown', handleEsc);
+    window.addEventListener('resize', handleReposition);
+    window.addEventListener('scroll', handleReposition, true);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
       window.removeEventListener('keydown', handleEsc);
+      window.removeEventListener('resize', handleReposition);
+      window.removeEventListener('scroll', handleReposition, true);
     };
-  }, [open, filteredOptions, value]);
+  }, [open, filteredOptions, value, updateMenuPosition]);
 
   const variantClasses =
     variant === 'lowest'
@@ -139,9 +223,133 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
     }
   };
 
+  const menuPortal =
+    open && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            ref={menuRef}
+            id={listId}
+            role="listbox"
+            style={{
+              position: 'fixed',
+              top: menuPos ? `${menuPos.top}px` : '-9999px',
+              left: menuPos ? `${menuPos.left}px` : '-9999px',
+              minWidth: menuPos ? `${menuPos.width}px` : undefined,
+              maxWidth: menuPos ? `${menuPos.maxWidth}px` : 'calc(100vw - 24px)',
+              zIndex: 9999,
+            }}
+            className="sathi-dropdown-pop bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 overflow-x-hidden"
+          >
+            {shouldShowSearch && (
+              <div className="px-1.5 pt-1 pb-1.5">
+                <div className="relative flex items-center">
+                  <Icon
+                    name="search"
+                    className="absolute left-2.5 text-outline text-[15px] pointer-events-none"
+                  />
+                  <input
+                    type="text"
+                    autoFocus
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    onKeyDown={handleKeyDown}
+                    placeholder="Quick filter..."
+                    className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/45 text-xs font-semibold text-on-surface placeholder:text-outline focus:outline-none focus:border-primary"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div
+              style={{ maxHeight: menuPos ? `${menuPos.maxListHeight}px` : '256px' }}
+              className="overflow-y-auto overflow-x-hidden sathi-scrollbar space-y-0.5 py-0.5 pr-0.5"
+            >
+              {filteredOptions.length === 0 ? (
+                <div className="px-3 py-3 text-center text-xs text-on-surface-variant">
+                  No matching options
+                </div>
+              ) : (
+                filteredOptions.map((opt, idx) => {
+                  const isSelected = opt.value === value;
+                  const isActive = idx === activeIndex;
+                  return (
+                    <button
+                      key={`${opt.value}-${idx}`}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      onClick={() => {
+                        onChange(opt.value);
+                        setOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2.5 transition-colors duration-150 ${
+                        isSelected
+                          ? 'bg-primary-fixed/60 dark:bg-primary-fixed/75 text-primary-ink font-extrabold'
+                          : isActive
+                            ? 'bg-surface-container-low text-on-surface'
+                            : 'text-on-surface hover:bg-surface-container-low'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        {opt.icon ? (
+                          <span
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                              isSelected
+                                ? 'bg-surface-container-lowest/85 dark:bg-surface-container-highest/90'
+                                : 'bg-surface-container-low dark:bg-surface-container'
+                            }`}
+                          >
+                            <Icon
+                              name={opt.icon}
+                              className={`text-[15px] ${opt.iconClassName || 'text-primary-ink'}`}
+                            />
+                          </span>
+                        ) : opt.emoji ? (
+                          <span aria-hidden="true" className="text-sm shrink-0 leading-none">
+                            {opt.emoji}
+                          </span>
+                        ) : null}
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-bold leading-snug truncate">
+                            {opt.label}
+                          </div>
+                          {opt.sublabel && (
+                            <div className="text-[10px] text-on-surface-variant font-medium truncate">
+                              {opt.sublabel}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {opt.badge && (
+                          <span className="px-1.5 py-0.5 rounded-md bg-tertiary-fixed/70 text-on-tertiary-fixed text-[10px] font-bold whitespace-nowrap">
+                            {opt.badge}
+                          </span>
+                        )}
+                        {isSelected && (
+                          <Icon
+                            name="check_circle"
+                            filled
+                            className="text-[16px] text-primary-ink"
+                          />
+                        )}
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
     <div ref={containerRef} className={`relative ${open ? 'z-40' : ''} ${className}`}>
       <button
+        ref={buttonRef}
         id={id}
         type="button"
         disabled={disabled}
@@ -178,114 +386,7 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
         />
       </button>
 
-      {open && (
-        <div
-          id={listId}
-          role="listbox"
-          className={`sathi-dropdown-pop absolute top-full mt-1.5 min-w-full w-max max-w-[min(92vw,340px)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 z-50 ${
-            align === 'right' ? 'right-0' : 'left-0'
-          }`}
-        >
-          {shouldShowSearch && (
-            <div className="px-1.5 pt-1 pb-1.5">
-              <div className="relative flex items-center">
-                <Icon
-                  name="search"
-                  className="absolute left-2.5 text-outline text-[15px] pointer-events-none"
-                />
-                <input
-                  type="text"
-                  autoFocus
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  placeholder="Quick filter..."
-                  className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-surface-container-low border border-outline-variant/45 text-xs font-semibold text-on-surface placeholder:text-outline focus:outline-none focus:border-primary"
-                />
-              </div>
-            </div>
-          )}
-
-          <div className="max-h-64 overflow-y-auto sathi-scrollbar space-y-0.5 py-0.5">
-            {filteredOptions.length === 0 ? (
-              <div className="px-3 py-3 text-center text-xs text-on-surface-variant">
-                No matching options
-              </div>
-            ) : (
-              filteredOptions.map((opt, idx) => {
-                const isSelected = opt.value === value;
-                const isActive = idx === activeIndex;
-                return (
-                  <button
-                    key={`${opt.value}-${idx}`}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onMouseEnter={() => setActiveIndex(idx)}
-                    onClick={() => {
-                      onChange(opt.value);
-                      setOpen(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2.5 transition-all duration-150 ${
-                      isSelected
-                        ? 'bg-primary-fixed/60 dark:bg-primary-fixed/75 text-primary-ink font-extrabold'
-                        : isActive
-                          ? 'bg-surface-container-low text-on-surface translate-x-0.5'
-                          : 'text-on-surface hover:bg-surface-container-low hover:translate-x-0.5'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      {opt.icon ? (
-                        <span
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                            isSelected
-                              ? 'bg-surface-container-lowest/85 dark:bg-surface-container-highest/90'
-                              : 'bg-surface-container-low dark:bg-surface-container'
-                          }`}
-                        >
-                          <Icon
-                            name={opt.icon}
-                            className={`text-[15px] ${opt.iconClassName || 'text-primary-ink'}`}
-                          />
-                        </span>
-                      ) : opt.emoji ? (
-                        <span aria-hidden="true" className="text-sm shrink-0 leading-none">
-                          {opt.emoji}
-                        </span>
-                      ) : null}
-                      <div className="min-w-0 flex-1">
-                        <div className="text-xs font-bold leading-snug truncate">
-                          {opt.label}
-                        </div>
-                        {opt.sublabel && (
-                          <div className="text-[10px] text-on-surface-variant font-medium truncate">
-                            {opt.sublabel}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {opt.badge && (
-                        <span className="px-1.5 py-0.5 rounded-md bg-tertiary-fixed/70 text-on-tertiary-fixed text-[10px] font-bold">
-                          {opt.badge}
-                        </span>
-                      )}
-                      {isSelected && (
-                        <Icon
-                          name="check_circle"
-                          filled
-                          className="text-[16px] text-primary-ink"
-                        />
-                      )}
-                    </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
-        </div>
-      )}
+      {menuPortal}
     </div>
   );
 };

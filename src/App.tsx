@@ -137,6 +137,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState(initialParsed.searchQuery || '');
   const [discoveryStyle, setDiscoveryStyle] = useState<CompanionStylePreference>('all');
   const [discoveryActivity, setDiscoveryActivity] = useState<string>('All');
+  const [discoveryLanguage, setDiscoveryLanguage] = useState<string>('All');
 
   const [companions, setCompanions] = useState<Companion[]>(INITIAL_COMPANIONS);
   const [plans, setPlans] = useState<SubscriptionPlan[]>(INITIAL_SUBSCRIPTION_PLANS);
@@ -263,9 +264,10 @@ export default function App() {
     }
   };
 
-  // Boot initial public catalog & restore existing session (Bearer token, Supabase Auth, or sandbox preview)
+  // Boot initial public catalog & restore existing session (Bearer token, Supabase Auth, or guest mode)
   useEffect(() => {
     let cancelled = false;
+    let authUnsubscribe: (() => void) | undefined;
     (async () => {
       try {
         let activeSession: UserSession | undefined;
@@ -295,6 +297,29 @@ export default function App() {
               // ignore stale Supabase token and fall back
             }
           }
+        }
+
+        if (sb) {
+          const { data: authSub } = sb.auth.onAuthStateChange(async (event, sbSession) => {
+            if (cancelled) return;
+            if ((event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') && sbSession?.access_token) {
+              try {
+                const exchanged = await sathiApi.exchangeSupabaseSession({
+                  accessToken: sbSession.access_token,
+                });
+                if (exchanged.session.token) setAuthToken(exchanged.session.token);
+                setUserSession(exchanged.session);
+                await hydrateProtectedData();
+                if (event === 'PASSWORD_RECOVERY') {
+                  navigate('operations', 'profile');
+                  showToast('Password recovery verified. Set a new password in Security settings.', 'teal');
+                }
+              } catch {
+                // ignore if backend token already supersedes
+              }
+            }
+          });
+          authUnsubscribe = () => authSub.subscription.unsubscribe();
         }
 
         const [compRes, plansRes, marketCfgRes] = await Promise.all([
@@ -334,6 +359,7 @@ export default function App() {
     })();
     return () => {
       cancelled = true;
+      authUnsubscribe?.();
     };
   }, []);
 
@@ -805,6 +831,7 @@ export default function App() {
               if (opts.companionStyle) setDiscoveryStyle(opts.companionStyle);
               if (opts.activity) setDiscoveryActivity(opts.activity);
               else setDiscoveryActivity('All');
+              setDiscoveryLanguage(opts.language || 'All');
               navigate('explore', undefined, opts.city ? { city: opts.city } : undefined);
             }}
             onSelectCityPage={(city) => navigate('city', undefined, { city })}
@@ -824,6 +851,7 @@ export default function App() {
             mapConfig={marketplaceConfig.mapConfig}
             initialCompanionStyle={discoveryStyle}
             initialActivity={discoveryActivity}
+            initialLanguage={discoveryLanguage}
             onSelectCity={setSelectedCity}
             onSearchChange={setSearchQuery}
             onOpenProfile={handleOpenProfile}

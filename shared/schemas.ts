@@ -1,13 +1,12 @@
 import { z } from 'zod';
+import { ALL_INDIAN_CITIES, IndiaCityHubId } from './indiaCatalog';
 
-export const CityHubEnum = z.enum([
-  'Jaipur',
-  'Delhi NCR',
-  'Bengaluru',
-  'Mumbai',
-  'Pune',
-  'Ahmedabad',
-]);
+const CITY_HUB_TUPLE = ALL_INDIAN_CITIES.map((c) => c.id) as [
+  IndiaCityHubId,
+  ...IndiaCityHubId[],
+];
+
+export const CityHubEnum = z.enum(CITY_HUB_TUPLE);
 
 export const GenderEnum = z.enum(['Woman', 'Man', 'Non-binary', 'Prefer not to say', '']);
 
@@ -145,7 +144,7 @@ export const AdminCompanionProfileInputSchema = z.object({
   extendedBio: z.string().trim().max(3000).optional(),
   activities: z.array(z.string().trim().min(2).max(60)).min(1).max(10),
   interests: z.array(z.string().trim().min(2).max(80)).max(12).optional(),
-  languages: z.array(z.string().trim().min(2).max(30)).min(1).max(8).default(['English', 'Hindi']),
+  languages: z.array(z.string().trim().min(2).max(40)).min(1).max(10).default(['English', 'Hindi']),
   preferredVenues: z.array(z.string().trim().min(2).max(100)).max(8).optional(),
   avatar: z.string().trim().max(250000).optional(),
   memberSince: z.string().trim().max(40).optional(),
@@ -409,7 +408,7 @@ export const AdminUserCreateSchema = z
     bio: z.string().trim().max(600).optional().default(''),
     profession: z.string().trim().max(100).optional().default(''),
     interests: z.array(z.string().trim().min(1).max(40)).max(12).optional().default([]),
-    languages: z.array(z.string().trim().min(1).max(30)).max(8).optional().default([]),
+    languages: z.array(z.string().trim().min(1).max(40)).max(10).optional().default([]),
     lookingFor: z.string().trim().max(100).optional().default(''),
     emergencyContactName: z.string().trim().max(60).optional().default(''),
     emergencyContactPhone: z.string().trim().max(25).optional().default(''),
@@ -453,7 +452,7 @@ export const AdminUserUpdateSchema = z.object({
   bio: z.string().trim().max(600).optional(),
   profession: z.string().trim().max(100).optional(),
   interests: z.array(z.string().trim().min(1).max(40)).max(12).optional(),
-  languages: z.array(z.string().trim().min(1).max(30)).max(8).optional(),
+  languages: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
   lookingFor: z.string().trim().max(100).optional(),
   emergencyContactName: z.string().trim().max(60).optional(),
   emergencyContactPhone: z.string().trim().max(25).optional(),

@@ -20,14 +20,711 @@ import express from "express";
 
 // shared/schemas.ts
 import { z } from "zod";
-var CityHubEnum = z.enum([
-  "Jaipur",
-  "Delhi NCR",
-  "Bengaluru",
-  "Mumbai",
-  "Pune",
-  "Ahmedabad"
-]);
+
+// shared/indiaCatalog.ts
+var ALL_INDIAN_CITIES = [
+  // Primary Live Flagship Hubs
+  {
+    id: "Jaipur",
+    label: "Jaipur (Pink City)",
+    state: "Rajasthan",
+    count: 24,
+    lat: 26.9045,
+    lng: 75.8068,
+    zoom: 13,
+    transitHub: "Badi Chaupar / Civil Lines Metro Corridor",
+    neighborhoods: [
+      { key: "c-scheme", label: "C-Scheme & Ashok Nagar", count: 11 },
+      { key: "civil-lines", label: "Civil Lines & MI Road", count: 7 },
+      { key: "malviya-nagar", label: "Malviya Nagar & JLN Marg", count: 6 },
+      { key: "old-city", label: "Walled Old City (Bazaars)", count: 4 }
+    ]
+  },
+  {
+    id: "Delhi NCR",
+    label: "Delhi NCR (New Delhi \xB7 Gurugram \xB7 Noida)",
+    state: "Delhi / NCR",
+    count: 38,
+    lat: 28.5921,
+    lng: 77.2248,
+    zoom: 12,
+    transitHub: "Khan Market / India Habitat Metro Zone",
+    neighborhoods: [
+      { key: "hauz-khas", label: "Hauz Khas & Lodhi Colony", count: 14 },
+      { key: "connaught", label: "Connaught Place & Mandi House", count: 11 },
+      { key: "khan-market", label: "Khan Market & India Habitat", count: 8 },
+      { key: "gurugram", label: "CyberHub & Galleria DLF", count: 5 }
+    ]
+  },
+  {
+    id: "Bengaluru",
+    label: "Bengaluru",
+    state: "Karnataka",
+    count: 42,
+    lat: 12.9746,
+    lng: 77.6112,
+    zoom: 13,
+    transitHub: "Cubbon Park / Indiranagar Purple Line",
+    neighborhoods: [
+      { key: "indiranagar", label: "Indiranagar 100ft Rd", count: 16 },
+      { key: "koramangala", label: "Koramangala 4th Block", count: 12 },
+      { key: "church-street", label: "Church Street & Cubbon Park", count: 9 },
+      { key: "jayanagar", label: "Jayanagar & Basavanagudi", count: 5 }
+    ]
+  },
+  {
+    id: "Mumbai",
+    label: "Mumbai",
+    state: "Maharashtra",
+    count: 35,
+    lat: 19.0176,
+    lng: 72.8384,
+    zoom: 12,
+    transitHub: "Kala Ghoda Fort \xB7 Bandra \xB7 Juhu Promenade",
+    neighborhoods: [
+      { key: "bandra", label: "Bandra West & Pali Hill", count: 15 },
+      { key: "fort", label: "Fort & Kala Ghoda", count: 11 },
+      { key: "bkc", label: "BKC Cultural Plaza", count: 5 },
+      { key: "juhu", label: "Juhu & Versova", count: 4 }
+    ]
+  },
+  {
+    id: "Pune",
+    label: "Pune",
+    state: "Maharashtra",
+    count: 19,
+    lat: 18.5326,
+    lng: 73.8768,
+    zoom: 13,
+    transitHub: "Koregaon Park & Deccan Gymkhana Metro",
+    neighborhoods: [
+      { key: "koregaon", label: "Koregaon Park & Kalyani Nagar", count: 9 },
+      { key: "deccan", label: "Deccan Gymkhana & FC Road", count: 6 },
+      { key: "baner", label: "Baner High Street", count: 4 }
+    ]
+  },
+  {
+    id: "Ahmedabad",
+    label: "Ahmedabad",
+    state: "Gujarat",
+    count: 14,
+    lat: 23.0338,
+    lng: 72.5562,
+    zoom: 13,
+    transitHub: "CEPT University & Sabarmati Riverfront",
+    neighborhoods: [
+      { key: "navrangpura", label: "Navrangpura & CEPT Campus", count: 7 },
+      { key: "sindhu-bhavan", label: "Sindhu Bhavan Road", count: 4 },
+      { key: "old-pols", label: "Heritage Pols & Sabarmati", count: 3 }
+    ]
+  },
+  // All Major Pan-India Metro, Tier-2 & Cultural Cities Across States & UTs
+  {
+    id: "Hyderabad",
+    label: "Hyderabad",
+    state: "Telangana",
+    count: 16,
+    lat: 17.4239,
+    lng: 78.4738,
+    zoom: 12,
+    transitHub: "Jubilee Hills / Banjara Hills / Tank Bund",
+    neighborhoods: [
+      { key: "jubilee-hills", label: "Jubilee Hills & Film Nagar", count: 6 },
+      { key: "banjara-hills", label: "Banjara Hills Road No. 12", count: 5 },
+      { key: "gachibowli", label: "Hitech City & Knowledge City", count: 5 }
+    ]
+  },
+  {
+    id: "Chennai",
+    label: "Chennai",
+    state: "Tamil Nadu",
+    count: 15,
+    lat: 13.0827,
+    lng: 80.2707,
+    zoom: 12,
+    transitHub: "Mylapore \xB7 Adyar \xB7 Besant Nagar",
+    neighborhoods: [
+      { key: "mylapore", label: "Mylapore & Alwarpet", count: 6 },
+      { key: "besant-nagar", label: "Besant Nagar Elliot Promenade", count: 5 },
+      { key: "anna-nagar", label: "Anna Nagar Tower District", count: 4 }
+    ]
+  },
+  {
+    id: "Kolkata",
+    label: "Kolkata",
+    state: "West Bengal",
+    count: 18,
+    lat: 22.5726,
+    lng: 88.3639,
+    zoom: 12,
+    transitHub: "Park Street \xB7 College Street \xB7 Salt Lake",
+    neighborhoods: [
+      { key: "park-street", label: "Park Street & Maidan", count: 7 },
+      { key: "south-kolkata", label: "Ballygunge & Hindustan Park", count: 6 },
+      { key: "salt-lake", label: "Salt Lake City Centre", count: 5 }
+    ]
+  },
+  {
+    id: "Chandigarh",
+    label: "Chandigarh (Tricity)",
+    state: "Chandigarh / Punjab / Haryana",
+    count: 11,
+    lat: 30.7333,
+    lng: 76.7794,
+    zoom: 13,
+    transitHub: "Sector 17 Plaza & Sukhna Lake Promenade",
+    neighborhoods: [
+      { key: "sector-17", label: "Sector 17 Plaza & Rose Garden", count: 5 },
+      { key: "sector-35", label: "Sector 35 & Elante", count: 4 },
+      { key: "sukhna", label: "Sukhna Lakefront", count: 2 }
+    ]
+  },
+  {
+    id: "Lucknow",
+    label: "Lucknow",
+    state: "Uttar Pradesh",
+    count: 10,
+    lat: 26.8467,
+    lng: 80.9462,
+    zoom: 13,
+    transitHub: "Hazratganj & Gomti Nagar Marine Drive",
+    neighborhoods: [
+      { key: "hazratganj", label: "Hazratganj & Imambara Quarter", count: 5 },
+      { key: "gomti-nagar", label: "Gomti Nagar & Janeshwar Park", count: 5 }
+    ]
+  },
+  {
+    id: "Kochi",
+    label: "Kochi",
+    state: "Kerala",
+    count: 9,
+    lat: 9.9312,
+    lng: 76.2673,
+    zoom: 13,
+    transitHub: "Fort Kochi Waterfront & MG Road Metro",
+    neighborhoods: [
+      { key: "fort-kochi", label: "Fort Kochi Art Cafes", count: 5 },
+      { key: "panampilly", label: "Panampilly Nagar Boulevard", count: 4 }
+    ]
+  },
+  {
+    id: "Goa",
+    label: "Goa (Panaji \xB7 Assagao \xB7 Margao)",
+    state: "Goa",
+    count: 12,
+    lat: 15.4909,
+    lng: 73.8278,
+    zoom: 12,
+    transitHub: "Fontainhas Latin Quarter & Assagao Cafes",
+    neighborhoods: [
+      { key: "panaji", label: "Panaji & Fontainhas Heritage", count: 6 },
+      { key: "assagao", label: "Assagao & Anjuna Daylight Hubs", count: 6 }
+    ]
+  },
+  {
+    id: "Surat",
+    label: "Surat",
+    state: "Gujarat",
+    count: 8,
+    lat: 21.1702,
+    lng: 72.8311,
+    zoom: 13,
+    transitHub: "Vesu & Dumas Road Cafe Strip",
+    neighborhoods: [
+      { key: "vesu", label: "Vesu & Piplod Galleries", count: 5 },
+      { key: "adajan", label: "Adajan Riverfront", count: 3 }
+    ]
+  },
+  {
+    id: "Indore",
+    label: "Indore",
+    state: "Madhya Pradesh",
+    count: 9,
+    lat: 22.7196,
+    lng: 75.8577,
+    zoom: 13,
+    transitHub: "Vijay Nagar & 56 Dukan Walkway",
+    neighborhoods: [
+      { key: "vijay-nagar", label: "Vijay Nagar & Chhappan", count: 5 },
+      { key: "palasia", label: "New Palasia & Rajwada", count: 4 }
+    ]
+  },
+  {
+    id: "Bhopal",
+    label: "Bhopal",
+    state: "Madhya Pradesh",
+    count: 7,
+    lat: 23.2599,
+    lng: 77.4126,
+    zoom: 13,
+    transitHub: "Arera Colony & Upper Lakefront",
+    neighborhoods: [
+      { key: "arera-colony", label: "Arera Colony & Bharat Bhavan", count: 4 },
+      { key: "mp-nagar", label: "DB City & Boat Club Promenade", count: 3 }
+    ]
+  },
+  {
+    id: "Nagpur",
+    label: "Nagpur",
+    state: "Maharashtra",
+    count: 7,
+    lat: 21.1458,
+    lng: 79.0882,
+    zoom: 13,
+    transitHub: "Civil Lines & Dharampeth",
+    neighborhoods: [
+      { key: "dharampeth", label: "Dharampeth & Futala Lakefront", count: 4 },
+      { key: "civil-lines-ngp", label: "Civil Lines & Sadar", count: 3 }
+    ]
+  },
+  {
+    id: "Coimbatore",
+    label: "Coimbatore",
+    state: "Tamil Nadu",
+    count: 6,
+    lat: 11.0168,
+    lng: 76.9558,
+    zoom: 13,
+    transitHub: "RS Puram & Race Course Road",
+    neighborhoods: [
+      { key: "rs-puram", label: "RS Puram & Brookefields", count: 4 },
+      { key: "race-course", label: "Race Course Morning Promenade", count: 2 }
+    ]
+  },
+  {
+    id: "Visakhapatnam",
+    label: "Visakhapatnam",
+    state: "Andhra Pradesh",
+    count: 6,
+    lat: 17.6868,
+    lng: 83.2185,
+    zoom: 13,
+    transitHub: "RK Beach Road & MVP Colony",
+    neighborhoods: [
+      { key: "beach-road", label: "Beach Road & Kailasagiri", count: 4 },
+      { key: "siripuram", label: "Siripuram Cultural Hub", count: 2 }
+    ]
+  },
+  {
+    id: "Bhubaneswar",
+    label: "Bhubaneswar",
+    state: "Odisha",
+    count: 6,
+    lat: 20.2961,
+    lng: 85.8245,
+    zoom: 13,
+    transitHub: "Saheed Nagar & Ekamra Haat",
+    neighborhoods: [
+      { key: "saheed-nagar", label: "Saheed Nagar & Patia", count: 4 },
+      { key: "old-temple-town", label: "Ekamra Heritage Corridor", count: 2 }
+    ]
+  },
+  {
+    id: "Patna",
+    label: "Patna",
+    state: "Bihar",
+    count: 6,
+    lat: 25.5941,
+    lng: 85.1376,
+    zoom: 13,
+    transitHub: "Boring Road & Bihar Museum Corridor",
+    neighborhoods: [
+      { key: "boring-road", label: "Boring Road & P&M Mall", count: 4 },
+      { key: "gandhi-maidan", label: "Gandhi Maidan & Bihar Museum", count: 2 }
+    ]
+  },
+  {
+    id: "Guwahati",
+    label: "Guwahati",
+    state: "Assam",
+    count: 6,
+    lat: 26.1445,
+    lng: 91.7362,
+    zoom: 13,
+    transitHub: "GS Road \xB7 Uzan Bazar \xB7 Brahmaputra Bank",
+    neighborhoods: [
+      { key: "uzan-bazar", label: "Uzan Bazar & Dighalipukhuri", count: 3 },
+      { key: "gs-road", label: "GS Road & City Center", count: 3 }
+    ]
+  },
+  {
+    id: "Thiruvananthapuram",
+    label: "Thiruvananthapuram",
+    state: "Kerala",
+    count: 5,
+    lat: 8.5241,
+    lng: 76.9366,
+    zoom: 13,
+    transitHub: "Kowdiar \xB7 Museum \xB7 Technopark",
+    neighborhoods: [
+      { key: "kowdiar", label: "Kowdiar & Napier Museum Park", count: 3 },
+      { key: "technopark", label: "Kazhakkoottam & Lulu Mall", count: 2 }
+    ]
+  },
+  {
+    id: "Vadodara",
+    label: "Vadodara",
+    state: "Gujarat",
+    count: 6,
+    lat: 22.3072,
+    lng: 73.1812,
+    zoom: 13,
+    transitHub: "Alkapuri & Sayaji Bagh Heritage Mile",
+    neighborhoods: [
+      { key: "alkapuri", label: "Alkapuri & Fatehgunj", count: 4 },
+      { key: "sayaji-bagh", label: "Sayaji Bagh & MS University", count: 2 }
+    ]
+  },
+  {
+    id: "Mysuru",
+    label: "Mysuru",
+    state: "Karnataka",
+    count: 5,
+    lat: 12.2958,
+    lng: 76.6394,
+    zoom: 13,
+    transitHub: "Gokulam & Palace Cultural Precinct",
+    neighborhoods: [
+      { key: "gokulam", label: "Gokulam Artisan Cafes", count: 3 },
+      { key: "saraswathipuram", label: "Saraswathipuram & Kukkarahalli", count: 2 }
+    ]
+  },
+  {
+    id: "Udaipur",
+    label: "Udaipur",
+    state: "Rajasthan",
+    count: 7,
+    lat: 24.5854,
+    lng: 73.7125,
+    zoom: 13,
+    transitHub: "Fateh Sagar & Pichola Heritage Promenade",
+    neighborhoods: [
+      { key: "fateh-sagar", label: "Fateh Sagar & Sahelion Ki Bari", count: 4 },
+      { key: "old-udaipur", label: "Gangaur Ghat & Jagdish Chowk", count: 3 }
+    ]
+  },
+  {
+    id: "Jodhpur",
+    label: "Jodhpur",
+    state: "Rajasthan",
+    count: 5,
+    lat: 26.2389,
+    lng: 73.0243,
+    zoom: 13,
+    transitHub: "Sardarpura & Stepwell Heritage Square",
+    neighborhoods: [
+      { key: "sardarpura", label: "Sardarpura & Ratanada", count: 3 },
+      { key: "toorji-ka-jhalra", label: "Clock Tower & Stepwell Quarter", count: 2 }
+    ]
+  },
+  {
+    id: "Varanasi",
+    label: "Varanasi",
+    state: "Uttar Pradesh",
+    count: 6,
+    lat: 25.3176,
+    lng: 82.9739,
+    zoom: 13,
+    transitHub: "Assi Ghat \xB7 Sigra \xB7 BHU Lanka Walk",
+    neighborhoods: [
+      { key: "assi-ghat", label: "Assi Ghat & Lanka Book Cafes", count: 4 },
+      { key: "sigra", label: "Sigra & Cantonment", count: 2 }
+    ]
+  },
+  {
+    id: "Agra",
+    label: "Agra",
+    state: "Uttar Pradesh",
+    count: 5,
+    lat: 27.1767,
+    lng: 78.0081,
+    zoom: 13,
+    transitHub: "Taj East Gate & Fatehabad Road Cafes",
+    neighborhoods: [
+      { key: "taj-east", label: "Taj Nature Walk & Shilpgram", count: 3 },
+      { key: "sanjay-place", label: "Sanjay Place & Civil Lines", count: 2 }
+    ]
+  },
+  {
+    id: "Amritsar",
+    label: "Amritsar",
+    state: "Punjab",
+    count: 5,
+    lat: 31.634,
+    lng: 74.8723,
+    zoom: 13,
+    transitHub: "Ranjit Avenue & Heritage Street",
+    neighborhoods: [
+      { key: "ranjit-avenue", label: "Ranjit Avenue Cafes", count: 3 },
+      { key: "heritage-street", label: "Town Hall Heritage Walk", count: 2 }
+    ]
+  },
+  {
+    id: "Dehradun",
+    label: "Dehradun",
+    state: "Uttarakhand",
+    count: 6,
+    lat: 30.3165,
+    lng: 78.0322,
+    zoom: 13,
+    transitHub: "Rajpur Road & Jakhan Promenade",
+    neighborhoods: [
+      { key: "rajpur-road", label: "Rajpur Road & Pacific Mall", count: 4 },
+      { key: "vasant-vihar", label: "FRI Campus & Vasant Vihar", count: 2 }
+    ]
+  },
+  {
+    id: "Shimla",
+    label: "Shimla",
+    state: "Himachal Pradesh",
+    count: 4,
+    lat: 31.1048,
+    lng: 77.1734,
+    zoom: 14,
+    transitHub: "Mall Road \xB7 Scandal Point \xB7 The Ridge",
+    neighborhoods: [
+      { key: "mall-road-sml", label: "The Ridge & Gaiety Theatre", count: 4 }
+    ]
+  },
+  {
+    id: "Srinagar",
+    label: "Srinagar",
+    state: "Jammu & Kashmir",
+    count: 4,
+    lat: 34.0837,
+    lng: 74.7973,
+    zoom: 13,
+    transitHub: "Boulevard Road & Residency Bookshops",
+    neighborhoods: [
+      { key: "boulevard-sgr", label: "Boulevard Lake Promenade", count: 4 }
+    ]
+  },
+  {
+    id: "Jammu",
+    label: "Jammu",
+    state: "Jammu & Kashmir",
+    count: 4,
+    lat: 32.7266,
+    lng: 74.857,
+    zoom: 13,
+    transitHub: "Gandhi Nagar & Bahu Plaza",
+    neighborhoods: [
+      { key: "gandhi-nagar-jmu", label: "Gandhi Nagar & Bahu Fort", count: 4 }
+    ]
+  },
+  {
+    id: "Raipur",
+    label: "Raipur",
+    state: "Chhattisgarh",
+    count: 4,
+    lat: 21.2514,
+    lng: 81.6296,
+    zoom: 13,
+    transitHub: "Marine Drive Telibandha & Civil Lines",
+    neighborhoods: [
+      { key: "telibandha", label: "Telibandha Lake Promenade", count: 4 }
+    ]
+  },
+  {
+    id: "Ranchi",
+    label: "Ranchi",
+    state: "Jharkhand",
+    count: 4,
+    lat: 23.3441,
+    lng: 85.3096,
+    zoom: 13,
+    transitHub: "Lalpur \xB7 Kanke Dam \xB7 Main Road",
+    neighborhoods: [
+      { key: "lalpur", label: "Lalpur & Kanke Promenade", count: 4 }
+    ]
+  },
+  {
+    id: "Gangtok",
+    label: "Gangtok",
+    state: "Sikkim",
+    count: 4,
+    lat: 27.3314,
+    lng: 88.6138,
+    zoom: 14,
+    transitHub: "MG Marg Pedestrian Plaza",
+    neighborhoods: [
+      { key: "mg-marg-gtk", label: "MG Marg Heritage Promenade", count: 4 }
+    ]
+  },
+  {
+    id: "Shillong",
+    label: "Shillong",
+    state: "Meghalaya",
+    count: 4,
+    lat: 25.5788,
+    lng: 91.8933,
+    zoom: 13,
+    transitHub: "Laitumkhrah & Police Bazar Cafes",
+    neighborhoods: [
+      { key: "laitumkhrah", label: "Laitumkhrah Indie Music Cafes", count: 4 }
+    ]
+  },
+  {
+    id: "Imphal",
+    label: "Imphal",
+    state: "Manipur",
+    count: 3,
+    lat: 24.817,
+    lng: 93.9368,
+    zoom: 13,
+    transitHub: "Kangla Gate & Thangal Bazar",
+    neighborhoods: [
+      { key: "kangla-zone", label: "Kangla Cultural Corridor", count: 3 }
+    ]
+  },
+  {
+    id: "Mangaluru",
+    label: "Mangaluru",
+    state: "Karnataka",
+    count: 4,
+    lat: 12.9141,
+    lng: 74.856,
+    zoom: 13,
+    transitHub: "Hampankatta & Kadri Park",
+    neighborhoods: [
+      { key: "kadri-mlr", label: "Kadri & City Centre Mall", count: 4 }
+    ]
+  },
+  {
+    id: "Madurai",
+    label: "Madurai",
+    state: "Tamil Nadu",
+    count: 4,
+    lat: 9.9252,
+    lng: 78.1198,
+    zoom: 13,
+    transitHub: "KK Nagar & Gandhi Memorial Precinct",
+    neighborhoods: [
+      { key: "kk-nagar-mdu", label: "KK Nagar & Eco Park", count: 4 }
+    ]
+  },
+  {
+    id: "Nashik",
+    label: "Nashik",
+    state: "Maharashtra",
+    count: 4,
+    lat: 19.9975,
+    lng: 73.7898,
+    zoom: 13,
+    transitHub: "College Road & Gangapur Road",
+    neighborhoods: [
+      { key: "college-road-nsk", label: "College Road Cafes", count: 4 }
+    ]
+  },
+  {
+    id: "Rajkot",
+    label: "Rajkot",
+    state: "Gujarat",
+    count: 4,
+    lat: 22.3039,
+    lng: 70.8022,
+    zoom: 13,
+    transitHub: "Race Course & Kalawad Road",
+    neighborhoods: [
+      { key: "race-course-raj", label: "Race Course Garden Ring", count: 4 }
+    ]
+  },
+  {
+    id: "Vijayawada",
+    label: "Vijayawada",
+    state: "Andhra Pradesh",
+    count: 4,
+    lat: 16.5062,
+    lng: 80.648,
+    zoom: 13,
+    transitHub: "Benz Circle & MG Road",
+    neighborhoods: [
+      { key: "benz-circle", label: "Benz Circle & PVP Square", count: 4 }
+    ]
+  },
+  {
+    id: "Kanpur",
+    label: "Kanpur",
+    state: "Uttar Pradesh",
+    count: 4,
+    lat: 26.4499,
+    lng: 80.3319,
+    zoom: 13,
+    transitHub: "Swaroop Nagar & Civil Lines",
+    neighborhoods: [
+      { key: "swaroop-nagar", label: "Swaroop Nagar & Z Square", count: 4 }
+    ]
+  },
+  {
+    id: "Prayagraj",
+    label: "Prayagraj",
+    state: "Uttar Pradesh",
+    count: 4,
+    lat: 25.4358,
+    lng: 81.8463,
+    zoom: 13,
+    transitHub: "Civil Lines Mahatma Gandhi Marg",
+    neighborhoods: [
+      { key: "civil-lines-prg", label: "Civil Lines & Company Bagh", count: 4 }
+    ]
+  },
+  {
+    id: "Kota",
+    label: "Kota",
+    state: "Rajasthan",
+    count: 4,
+    lat: 25.2138,
+    lng: 75.8648,
+    zoom: 13,
+    transitHub: "Chambal Riverfront & Talwandi",
+    neighborhoods: [
+      { key: "chambal-front", label: "Chambal Heritage Riverfront", count: 4 }
+    ]
+  },
+  {
+    id: "Siliguri",
+    label: "Siliguri",
+    state: "West Bengal",
+    count: 4,
+    lat: 26.7271,
+    lng: 88.3953,
+    zoom: 13,
+    transitHub: "Sevoke Road & City Centre",
+    neighborhoods: [
+      { key: "sevoke-road", label: "Sevoke Road & Cosmos Strip", count: 4 }
+    ]
+  },
+  {
+    id: "Ludhiana",
+    label: "Ludhiana",
+    state: "Punjab",
+    count: 4,
+    lat: 30.901,
+    lng: 75.8573,
+    zoom: 13,
+    transitHub: "Sarabha Nagar & Model Town",
+    neighborhoods: [
+      { key: "sarabha-nagar", label: "Sarabha Nagar Kipps Market", count: 4 }
+    ]
+  },
+  {
+    id: "Puducherry",
+    label: "Puducherry",
+    state: "Puducherry UT",
+    count: 5,
+    lat: 11.9416,
+    lng: 79.8083,
+    zoom: 14,
+    transitHub: "White Town Boulevard & Rock Beach",
+    neighborhoods: [
+      { key: "white-town", label: "White Town Heritage Cafes", count: 5 }
+    ]
+  }
+];
+
+// shared/schemas.ts
+var CITY_HUB_TUPLE = ALL_INDIAN_CITIES.map((c) => c.id);
+var CityHubEnum = z.enum(CITY_HUB_TUPLE);
 var GenderEnum = z.enum(["Woman", "Man", "Non-binary", "Prefer not to say", ""]);
 var KycStatusEnum = z.enum([
   "Not Submitted",
@@ -148,7 +845,7 @@ var AdminCompanionProfileInputSchema = z.object({
   extendedBio: z.string().trim().max(3e3).optional(),
   activities: z.array(z.string().trim().min(2).max(60)).min(1).max(10),
   interests: z.array(z.string().trim().min(2).max(80)).max(12).optional(),
-  languages: z.array(z.string().trim().min(2).max(30)).min(1).max(8).default(["English", "Hindi"]),
+  languages: z.array(z.string().trim().min(2).max(40)).min(1).max(10).default(["English", "Hindi"]),
   preferredVenues: z.array(z.string().trim().min(2).max(100)).max(8).optional(),
   avatar: z.string().trim().max(25e4).optional(),
   memberSince: z.string().trim().max(40).optional(),
@@ -375,7 +1072,7 @@ var AdminUserCreateSchema = z.object({
   bio: z.string().trim().max(600).optional().default(""),
   profession: z.string().trim().max(100).optional().default(""),
   interests: z.array(z.string().trim().min(1).max(40)).max(12).optional().default([]),
-  languages: z.array(z.string().trim().min(1).max(30)).max(8).optional().default([]),
+  languages: z.array(z.string().trim().min(1).max(40)).max(10).optional().default([]),
   lookingFor: z.string().trim().max(100).optional().default(""),
   emergencyContactName: z.string().trim().max(60).optional().default(""),
   emergencyContactPhone: z.string().trim().max(25).optional().default(""),
@@ -415,7 +1112,7 @@ var AdminUserUpdateSchema = z.object({
   bio: z.string().trim().max(600).optional(),
   profession: z.string().trim().max(100).optional(),
   interests: z.array(z.string().trim().min(1).max(40)).max(12).optional(),
-  languages: z.array(z.string().trim().min(1).max(30)).max(8).optional(),
+  languages: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
   lookingFor: z.string().trim().max(100).optional(),
   emergencyContactName: z.string().trim().max(60).optional(),
   emergencyContactPhone: z.string().trim().max(25).optional(),
@@ -816,6 +1513,19 @@ var BLOG_ARTICLES = [
 
 // src/data/sathiData.ts
 var STEPWELL_LANDMARK_URL = "/assets/images/sathi-footer-bg.jpg";
+var CITY_HUBS = ALL_INDIAN_CITIES.map((c) => ({
+  id: c.id,
+  label: c.label,
+  state: c.state,
+  count: c.count
+}));
+var CITY_NEIGHBORHOODS = ALL_INDIAN_CITIES.reduce(
+  (acc, c) => {
+    acc[c.id] = [...c.neighborhoods];
+    return acc;
+  },
+  {}
+);
 var JAIPUR_VENUES = [
   {
     id: "cafe-palladio",
@@ -1235,7 +1945,7 @@ var RAW_COMPANIONS = [
     minHours: 2,
     vettingTier: 3,
     verificationLabel: "3D Liveness",
-    languages: ["English", "Hindi"],
+    languages: ["English", "Malayalam", "Kannada", "Hindi"],
     bio: "Weekend Cubbon Park sketching walks, Blossoms Book House browsing, and filter coffee conversations in Indiranagar.",
     extendedBio: "Trained botanical illustrator and museum docent at MAP Bengaluru. I host relaxed, strictly platonic gallery walks, bookstore outings, and specialty coffee meetups.",
     interests: ["\u{1F33F} Cubbon Park Walks", "\u{1F3A8} MAP Gallery", "\u2615 Third-Wave Coffee"],
@@ -1323,7 +2033,7 @@ var RAW_COMPANIONS = [
     minHours: 2,
     vettingTier: 3,
     verificationLabel: "3D Liveness",
-    languages: ["English", "Hindi"],
+    languages: ["English", "Marathi", "Konkani", "Hindi"],
     bio: "Jehangir Art Gallery walks, Prithvi Theatre evenings, and quiet heritage cafes in South Mumbai.",
     extendedBio: "Contemporary art curator specializing in Bombay modernist architecture and independent theatre circles.",
     interests: ["\u{1F5BC}\uFE0F Kala Ghoda Galleries", "\u{1F3AD} Prithvi Cafe", "\u{1F3DB}\uFE0F Art Deco Walk"],
@@ -1367,7 +2077,7 @@ var RAW_COMPANIONS = [
     minHours: 2,
     vettingTier: 3,
     verificationLabel: "3D Liveness",
-    languages: ["English", "Hindi"],
+    languages: ["English", "Marathi", "Hindi"],
     bio: "Always up for board games on FC Road, filter coffee in Koregaon Park, multiplex movies, or helping Pune newcomers settle in.",
     extendedBio: "Product designer living in Koregaon Park who loves welcoming new students, tech hires, and solo visitors to Pune with honest local recs and relaxed public cafe conversations.",
     interests: ["\u2615 Koregaon Cafes", "\u{1F3B2} Board Games", "\u{1F3AC} Indie Cinema", "\u{1F6CD}\uFE0F FC Road Strolls"],
@@ -1411,7 +2121,7 @@ var RAW_COMPANIONS = [
     minHours: 2,
     vettingTier: 3,
     verificationLabel: "3D Liveness",
-    languages: ["English", "Hindi"],
+    languages: ["English", "Gujarati", "Hindi"],
     bio: "CEPT architecture alumnus for Sabarmati Riverfront evening walks, Sindhu Bhavan coffee pitches, and old pol heritage trails.",
     extendedBio: "Independent urban researcher offering calm, conversational company around Navrangpura cafes, book fairs, and Ahmedabad heritage walkways.",
     interests: ["\u{1F3DB}\uFE0F Old Pol Architecture", "\u2615 SBR Specialty Coffee", "\u{1F4BC} Startup Ideas"],
@@ -1500,7 +2210,7 @@ var RAW_COMPANIONS = [
     minHours: 2,
     vettingTier: 3,
     verificationLabel: "3D Liveness",
-    languages: ["English", "Hindi"],
+    languages: ["English", "Tamil", "Kannada", "Hindi"],
     communityTags: ["lgbtq", "gay", "queer", "ally"],
     bio: "Friendly, vetted social companion for Gay men, Queer community newcomers & Pride allies in Bengaluru \u2014 coffee, comedy nights & dignified event plus-ones.",
     extendedBio: "Product designer & Pride volunteer welcoming newcomers and LGBTQ+ members for safe, zero-awkwardness public caf\xE9 talks, Church Street book trails, and comedy evenings.",
@@ -1545,7 +2255,7 @@ var RAW_COMPANIONS = [
     minHours: 2,
     vettingTier: 4,
     verificationLabel: "Tier 4 Legal Oath",
-    languages: ["English", "Hindi"],
+    languages: ["English", "Urdu", "Bengali", "Hindi"],
     communityTags: ["lgbtq", "lesbian", "gay", "queer", "ally"],
     bio: "Welcoming LGBTQ+, Queer & Non-Binary platonic host in Delhi NCR \u2014 gallery openings, Pride events, safe public caf\xE9s & dignified family/office event plus-one.",
     extendedBio: "Visual researcher & queer arts facilitator offering confidential, strictly platonic company at Mandi House plays, Hauz Khas cafes, and social celebrations where you want a trusted ally.",
@@ -1959,21 +2669,49 @@ var CURATED_SAFE_VENUES = [
 ];
 function getPublicVenuesForCity(city) {
   const matched = CURATED_SAFE_VENUES.filter((v) => v.city === city);
-  if (matched.length === 0) return JAIPUR_VENUES;
-  return matched.map((v, idx) => {
-    const templateVenue = JAIPUR_VENUES[idx % JAIPUR_VENUES.length];
-    return {
-      id: v.id,
-      name: v.name,
-      area: v.area,
-      city: v.city,
-      description: `${v.safetyHighlights} (${v.crowdLevel} \xB7 ${v.bestHours})`,
-      image: templateVenue.image,
-      imageAlt: `${v.name} public meetup spot in ${v.city}`,
-      safetyNote: `${v.metroOrLandmark} \xB7 ${v.crowdLevel}`,
-      coordinates: templateVenue.coordinates
-    };
-  });
+  if (matched.length > 0) {
+    return matched.map((v, idx) => {
+      const templateVenue = JAIPUR_VENUES[idx % JAIPUR_VENUES.length];
+      return {
+        id: v.id,
+        name: v.name,
+        area: v.area,
+        city: v.city,
+        description: `${v.safetyHighlights} (${v.crowdLevel} \xB7 ${v.bestHours})`,
+        image: templateVenue.image,
+        imageAlt: `${v.name} public meetup spot in ${v.city}`,
+        safetyNote: `${v.metroOrLandmark} \xB7 ${v.crowdLevel}`,
+        coordinates: templateVenue.coordinates
+      };
+    });
+  }
+  const cityMeta = ALL_INDIAN_CITIES.find((c) => c.id === city);
+  if (!cityMeta) return JAIPUR_VENUES;
+  const primaryArea = cityMeta.neighborhoods[0]?.label || cityMeta.transitHub;
+  return [
+    {
+      id: `ven-${cityMeta.id.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-central`,
+      name: `${cityMeta.id} Central Book Cafe & Cultural Plaza`,
+      area: primaryArea,
+      city: cityMeta.id,
+      description: `Open-seating public coffee house & book corner near ${cityMeta.transitHub}. High footfall and daylight visibility.`,
+      image: JAIPUR_VENUES[0].image,
+      imageAlt: `Public cafe courtyard meetup spot in ${cityMeta.id}`,
+      safetyNote: `Public CCTV zone near ${cityMeta.transitHub}`,
+      coordinates: `${cityMeta.lat.toFixed(4)}\xB0 N, ${cityMeta.lng.toFixed(4)}\xB0 E`
+    },
+    {
+      id: `ven-${cityMeta.id.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-mall`,
+      name: `${cityMeta.id} Civic Promenade & Exhibition Atrium`,
+      area: cityMeta.neighborhoods[1]?.label || cityMeta.state,
+      city: cityMeta.id,
+      description: `Verified high-footfall public mall, cinema & open promenade suitable for movies, coffee chats & walks.`,
+      image: JAIPUR_VENUES[2].image,
+      imageAlt: `Public exhibition and cinema promenade in ${cityMeta.id}`,
+      safetyNote: `24x7 venue security \xB7 ${cityMeta.state}`,
+      coordinates: `${(cityMeta.lat + 4e-3).toFixed(4)}\xB0 N, ${(cityMeta.lng + 4e-3).toFixed(4)}\xB0 E`
+    }
+  ];
 }
 
 // src/domain/marketplaceRules.ts
@@ -2176,7 +2914,7 @@ var DEFAULT_NOTIFICATION_RULES = [
 var DEFAULT_NOTIFICATION_CONFIG = {
   whatsappEnabled: true,
   whatsappProvider: "click_to_whatsapp",
-  whatsappBusinessNumber: "+918041227788",
+  whatsappBusinessNumber: "",
   whatsappWebhookUrl: "",
   whatsappWebhookAuth: "",
   whatsappDefaultCountryCode: "+91",
@@ -3040,7 +3778,7 @@ function seedDatabaseIfEmpty() {
       "important",
       "Open Live Hub",
       "/dashboard",
-      "https://wa.me/918041227788?text=Sathi%20Active%20Meetup%20Check-In%20STH-JP-8842",
+      "https://wa.me/?text=SathiSarthi%20Active%20Meetup%20Check-In%20STH-JP-8842",
       now
     );
   }
@@ -4095,13 +4833,46 @@ function toAdminUserRecord(row) {
     createdAt: String(row.created_at || (/* @__PURE__ */ new Date()).toISOString())
   };
 }
+var SEEDED_COMPANION_BY_ID = new Map(INITIAL_COMPANIONS.map((c) => [c.id, c]));
+var SEEDED_BOOKING_AVATAR_BY_ID = new Map(
+  INITIAL_BOOKINGS.map((b) => [b.id, b.companionAvatar])
+);
+function isLegacyGoogleImageUrl(url) {
+  return typeof url === "string" && url.includes("lh3.googleusercontent.com");
+}
+function resolveCleanMediaUrl(rawUrl, fallbackUrl, forceSeeded = false) {
+  const s = typeof rawUrl === "string" ? rawUrl.trim() : "";
+  if (!s || forceSeeded || isLegacyGoogleImageUrl(s)) {
+    return fallbackUrl;
+  }
+  return s;
+}
+function sanitizePublicSpots(rawSpots, seedComp) {
+  const spots = parseJsonField(rawSpots, seedComp?.publicSpots || JAIPUR_VENUES);
+  if (!Array.isArray(spots) || spots.length === 0) return seedComp?.publicSpots || JAIPUR_VENUES;
+  return spots.map((spot, idx) => {
+    const fallbackImg = seedComp?.publicSpots?.[idx]?.image || JAIPUR_VENUES[idx]?.image || JAIPUR_VENUES[0].image;
+    return {
+      ...spot,
+      image: resolveCleanMediaUrl(spot?.image, fallbackImg)
+    };
+  });
+}
 function hydrateCompanion(row, reviewRows, usePostgresColumns) {
+  const id = String(row.id);
+  const seedComp = SEEDED_COMPANION_BY_ID.get(id);
+  const isDemoRow = Boolean(row.is_demo);
+  const cleanAvatar = resolveCleanMediaUrl(
+    row.avatar,
+    seedComp?.avatar || JAIPUR_VENUES[0].image,
+    Boolean(isDemoRow && seedComp)
+  );
   return {
-    id: String(row.id),
+    id,
     slug: String(row.slug),
     ownerUserId: row.owner_user_id ? String(row.owner_user_id) : void 0,
     status: row.status,
-    isDemo: Boolean(row.is_demo),
+    isDemo: isDemoRow,
     isSponsored: Boolean(row.is_sponsored),
     acceptingBookings: Boolean(row.accepting_bookings),
     name: String(row.name),
@@ -4123,14 +4894,14 @@ function hydrateCompanion(row, reviewRows, usePostgresColumns) {
     activities: parseJsonField(row.activities_json, []),
     activityCategories: parseJsonField(row.activity_categories_json, []),
     preferredVenues: parseJsonField(row.preferred_venues_json, []),
-    avatar: String(row.avatar || JAIPUR_VENUES[0].image),
-    avatarAlt: String(row.avatar_alt || `Portrait of ${String(row.name)}`),
+    avatar: cleanAvatar,
+    avatarAlt: isDemoRow && seedComp ? seedComp.avatarAlt : String(row.avatar_alt || `Portrait of ${String(row.name)}`),
     availableToday: Boolean(row.available_today),
     weekendOnly: Boolean(row.weekend_only),
     memberSince: String(row.member_since || "Nov 2026"),
     completionRate: String(row.completion_rate || "100%"),
     avgResponse: String(row.avg_response || "~15 Minutes"),
-    publicSpots: parseJsonField(row.public_spots_json, JAIPUR_VENUES),
+    publicSpots: sanitizePublicSpots(row.public_spots_json, seedComp),
     permittedActivities: parseJsonField(row.permitted_activities_json, []),
     reviews: reviewRows.map((r) => ({
       id: String(r.id),
@@ -4146,13 +4917,16 @@ function hydrateCompanion(row, reviewRows, usePostgresColumns) {
   };
 }
 function hydrateBooking(row, usePostgresColumns) {
+  const id = String(row.id);
+  const companionId = String(row.companion_id);
+  const seededAvatar = SEEDED_BOOKING_AVATAR_BY_ID.get(id) || SEEDED_COMPANION_BY_ID.get(companionId)?.avatar || JAIPUR_VENUES[0].image;
   return {
-    id: String(row.id),
+    id,
     customerId: String(row.customer_id),
-    companionId: String(row.companion_id),
+    companionId,
     companionName: String(row.companion_name || "Verified Companion"),
     companionRole: String(row.companion_role || "Social Companion"),
-    companionAvatar: String(row.companion_avatar || JAIPUR_VENUES[0].image),
+    companionAvatar: resolveCleanMediaUrl(row.companion_avatar, seededAvatar),
     companionRating: Number(row.companion_rating ?? 5),
     companionWalks: Number(row.companion_walks ?? 0),
     activityTitle: String(row.activity_title),
@@ -4291,13 +5065,25 @@ async function ensureStoreSeeded() {
         console.warn("[Sathi Store] Demo user seed notice:", userSeedErr.message);
       }
     }
-    const { data: existingCompRows, error } = await sb.from("companions").select("id");
+    const { data: existingCompRows, error } = await sb.from("companions").select("id, is_demo, avatar");
     if (error) {
       console.warn("[Sathi Store] Supabase companions seed check skipped:", error.message);
       return;
     }
-    const existingIds = new Set((existingCompRows || []).map((r) => r.id));
-    const missingSeeds = INITIAL_COMPANIONS.filter((c) => !existingIds.has(c.id));
+    const existingMap = new Map(
+      (existingCompRows || []).map((r) => [r.id, r])
+    );
+    const missingSeeds = INITIAL_COMPANIONS.filter((c) => !existingMap.has(c.id));
+    for (const c of INITIAL_COMPANIONS) {
+      const existing = existingMap.get(c.id);
+      if (existing && existing.is_demo !== false && (isLegacyGoogleImageUrl(existing.avatar) || existing.avatar !== c.avatar)) {
+        await sb.from("companions").update({
+          avatar: c.avatar,
+          avatar_alt: c.avatarAlt,
+          public_spots_json: c.publicSpots
+        }).eq("id", c.id);
+      }
+    }
     if (missingSeeds.length > 0) {
       for (const c of missingSeeds) {
         const coreRow = {
@@ -4348,7 +5134,7 @@ async function ensureStoreSeeded() {
         }
       }
     }
-    if (existingIds.size === 0) {
+    if (existingMap.size === 0) {
       await sb.from("saved_profiles").upsert(
         { user_id: "usr-aarav-demo", companion_id: "aanya-s", created_at: now },
         { onConflict: "user_id,companion_id" }
@@ -4426,6 +5212,16 @@ async function ensureStoreSeeded() {
         },
         { onConflict: "id" }
       );
+    } else {
+      for (const b of INITIAL_BOOKINGS) {
+        await sb.from("bookings").update({ companion_avatar: b.companionAvatar }).eq("id", b.id).ilike("companion_avatar", "%lh3.googleusercontent.com%");
+      }
+      for (const m of INITIAL_CHAT_MESSAGES) {
+        if (m.landmarkImage) {
+          await sb.from("messages").update({ landmark_image: m.landmarkImage }).eq("id", m.id).ilike("landmark_image", "%lh3.googleusercontent.com%");
+        }
+      }
+      await sb.from("incoming_requests").update({ client_avatar: INITIAL_INCOMING_REQUEST.clientAvatar }).eq("id", INITIAL_INCOMING_REQUEST.id).ilike("client_avatar", "%lh3.googleusercontent.com%");
     }
     seededOnce = true;
   } catch (err) {
@@ -4531,9 +5327,7 @@ var store = {
       return void 0;
     }
     const row = db.prepare(
-      `SELECT u.id, s.role, u.display_name, u.email, u.phone, u.city,
-                u.kyc_status, u.liveness_completed, u.active_plan_key,
-                u.enquiries_remaining, u.enquiries_total, s.expires_at
+      `SELECT u.*, s.role AS session_role, s.expires_at
          FROM sessions s
          JOIN users u ON u.id = s.user_id
          WHERE s.token_hash = ? AND u.is_deleted = 0`
@@ -4543,7 +5337,7 @@ var store = {
       db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(tokenHash);
       return void 0;
     }
-    return toAuthedUser(row);
+    return toAuthedUser({ ...row, role: row.session_role || row.role });
   },
   async syncSupabaseAuthUser(authUser, overrides) {
     const sb = getSupabaseAdmin();
@@ -4817,7 +5611,7 @@ var store = {
             role: "admin",
             display_name: "Trust Administrator",
             email: cleanEmail,
-            phone: "+918041227788",
+            phone: "",
             password_hash: passHash,
             city: "Bengaluru",
             kyc_status: "KYC Verified",
@@ -4948,7 +5742,7 @@ var store = {
         role: "admin",
         display_name: "Trust Administrator",
         email: adminEmail,
-        phone: "+918041227788",
+        phone: "",
         password_hash: claimed?.password_hash || hashPassword(passcode),
         city: "Bengaluru",
         kyc_status: "KYC Verified",
@@ -4964,7 +5758,7 @@ var store = {
           role: "admin",
           displayName: "Trust Administrator",
           email: adminEmail,
-          phone: "+918041227788",
+          phone: "",
           city: "Bengaluru",
           kycStatus: "KYC Verified",
           livenessCompleted: true,
@@ -5437,11 +6231,17 @@ var store = {
     });
   },
   async getApprovedCompanionBySlugOrId(slugOrId) {
+    const cleanTarget = slugOrId.trim();
+    if (!cleanTarget) return null;
     const sb = getSupabaseAdmin();
     if (sb) {
-      const { data: row2 } = await sb.from("companions").select("*").eq("status", "approved").or(`slug.eq.${slugOrId},id.eq.${slugOrId}`).maybeSingle();
+      let { data: row2 } = await sb.from("companions").select("*").eq("status", "approved").eq("slug", cleanTarget).maybeSingle();
       if (!row2) {
-        return INITIAL_COMPANIONS.find((c) => c.slug === slugOrId || c.id === slugOrId) || null;
+        const byId = await sb.from("companions").select("*").eq("status", "approved").eq("id", cleanTarget).maybeSingle();
+        row2 = byId.data;
+      }
+      if (!row2) {
+        return INITIAL_COMPANIONS.find((c) => c.slug === cleanTarget || c.id === cleanTarget) || null;
       }
       const { data: revRows2 } = await sb.from("reviews").select("*").eq("companion_id", row2.id).eq("boundary_flagged", false).order("created_at", { ascending: false });
       return hydrateCompanion(row2, revRows2 || [], true);
@@ -5600,14 +6400,32 @@ var store = {
     const allSaved = db.prepare("SELECT companion_id FROM saved_profiles WHERE user_id = ?").all(userId);
     return allSaved.map((r) => r.companion_id);
   },
+  async getOwnedCompanionIds(userId) {
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      const { data } = await sb.from("companions").select("id").eq("owner_user_id", userId);
+      return (data || []).map((r) => String(r.id)).filter(Boolean);
+    }
+    if (!isSqliteAvailable()) return [];
+    const rows = db.prepare("SELECT id FROM companions WHERE owner_user_id = ?").all(userId);
+    return rows.map((r) => String(r.id)).filter(Boolean);
+  },
   async listBookingsForUser(user) {
+    const ownedCompIds = await this.getOwnedCompanionIds(user.id);
+    const compMatchIds = Array.from(/* @__PURE__ */ new Set([user.id, ...ownedCompIds])).filter(
+      (id) => /^[A-Za-z0-9_-]+$/.test(id)
+    );
     const sb = getSupabaseAdmin();
     if (sb) {
       const query = sb.from("bookings").select("*").order("created_at", { ascending: false });
-      const { data: rows2 } = user.role === "admin" ? await query : await query.or(`customer_id.eq.${user.id},companion_id.eq.${user.id}`);
+      const { data: rows2 } = user.role === "admin" || user.role === "moderator" ? await query : compMatchIds.length > 0 ? await query.or(
+        `customer_id.eq.${user.id},companion_id.in.(${compMatchIds.join(",")})`
+      ) : await query.eq("customer_id", user.id);
       return (rows2 || []).map((r) => hydrateBooking(r, true));
     }
-    const rows = user.role === "admin" ? db.prepare("SELECT * FROM bookings ORDER BY created_at DESC").all() : db.prepare("SELECT * FROM bookings WHERE customer_id = ? OR companion_id = ? ORDER BY rowid DESC").all(user.id, user.id);
+    const rows = user.role === "admin" || user.role === "moderator" ? db.prepare("SELECT * FROM bookings ORDER BY created_at DESC").all() : db.prepare(
+      `SELECT * FROM bookings WHERE customer_id = ? OR companion_id IN (${compMatchIds.map(() => "?").join(",")}) ORDER BY rowid DESC`
+    ).all(user.id, ...compMatchIds);
     return rows.map((r) => hydrateBooking(r, false));
   },
   async getBookingByIdempotencyKey(key) {
@@ -5835,13 +6653,22 @@ var store = {
   },
   async updateBookingTransition(bookingId, current, nextStatus, paymentNext, remainingMinutes, actorId) {
     const now = (/* @__PURE__ */ new Date()).toISOString();
+    const cancelPatch = nextStatus === "cancelled" ? { cancelled_at: now } : {};
     const sb = getSupabaseAdmin();
     if (sb) {
-      await sb.from("bookings").update({
+      const { error: upErr } = await sb.from("bookings").update({
         status: nextStatus,
         payment_status: paymentNext,
-        remaining_minutes: remainingMinutes
+        remaining_minutes: remainingMinutes,
+        ...cancelPatch
       }).eq("id", bookingId);
+      if (upErr && isMissingTableOrColumnError(upErr)) {
+        await sb.from("bookings").update({
+          status: nextStatus,
+          payment_status: paymentNext,
+          remaining_minutes: remainingMinutes
+        }).eq("id", bookingId);
+      }
       await sb.from("booking_events").insert({
         id: `bev-${Date.now()}`,
         booking_id: bookingId,
@@ -5853,8 +6680,14 @@ var store = {
       return;
     }
     db.prepare(
-      "UPDATE bookings SET status = ?, payment_status = ?, remaining_minutes = ? WHERE id = ?"
-    ).run(nextStatus, paymentNext, remainingMinutes, bookingId);
+      "UPDATE bookings SET status = ?, payment_status = ?, remaining_minutes = ?, cancelled_at = COALESCE(cancelled_at, ?) WHERE id = ?"
+    ).run(
+      nextStatus,
+      paymentNext,
+      remainingMinutes,
+      nextStatus === "cancelled" ? now : null,
+      bookingId
+    );
     db.prepare(
       `INSERT INTO booking_events (id, booking_id, actor_user_id, event_type, note, created_at)
        VALUES (?, ?, ?, ?, ?, ?)`
@@ -5878,7 +6711,7 @@ var store = {
         text: String(m.text),
         time: String(m.time_label),
         status: m.status ? String(m.status) : void 0,
-        landmarkImage: m.landmark_image ? String(m.landmark_image) : void 0,
+        landmarkImage: m.landmark_image ? resolveCleanMediaUrl(m.landmark_image, STEPWELL_LANDMARK_URL) : void 0,
         landmarkLabel: m.landmark_label ? String(m.landmark_label) : void 0,
         systemTitle: m.system_title ? String(m.system_title) : void 0
       }));
@@ -5891,7 +6724,7 @@ var store = {
       text: String(m.text),
       time: String(m.time_label),
       status: m.status ? String(m.status) : void 0,
-      landmarkImage: m.landmark_image ? String(m.landmark_image) : void 0,
+      landmarkImage: m.landmark_image ? resolveCleanMediaUrl(m.landmark_image, STEPWELL_LANDMARK_URL) : void 0,
       landmarkLabel: m.landmark_label ? String(m.landmark_label) : void 0,
       systemTitle: m.system_title ? String(m.system_title) : void 0
     }));
@@ -6033,7 +6866,10 @@ var store = {
       return {
         id: String(row2.id),
         clientName: String(row2.client_name),
-        clientAvatar: String(row2.client_avatar),
+        clientAvatar: resolveCleanMediaUrl(
+          row2.client_avatar,
+          INITIAL_INCOMING_REQUEST.clientAvatar
+        ),
         verificationNote: String(row2.verification_note),
         escrowAmount: Number(row2.escrow_amount),
         activityTitle: String(row2.activity_title),
@@ -6049,7 +6885,10 @@ var store = {
     return {
       id: String(row.id),
       clientName: String(row.client_name),
-      clientAvatar: String(row.client_avatar),
+      clientAvatar: resolveCleanMediaUrl(
+        row.client_avatar,
+        INITIAL_INCOMING_REQUEST.clientAvatar
+      ),
       verificationNote: String(row.verification_note),
       escrowAmount: Number(row.escrow_amount),
       activityTitle: String(row.activity_title),
@@ -8697,6 +9536,7 @@ var adminControlStore = {
         detail: "WhatsApp disabled for this notification type.",
         whatsappLink: ""
       };
+      const targetPhone = (r.phone || config.whatsappBusinessNumber || "").trim();
       if (sendWhatsapp) {
         if (!r.whatsappOptIn) {
           waResult = {
@@ -8705,9 +9545,16 @@ var adminControlStore = {
             detail: "User opted out of WhatsApp notifications.",
             whatsappLink: ""
           };
+        } else if (!targetPhone) {
+          waResult = {
+            status: "skipped_opt_out",
+            provider: config.whatsappProvider,
+            detail: "No WhatsApp/mobile number configured on member profile or operator settings.",
+            whatsappLink: ""
+          };
         } else {
           waResult = await dispatchWhatsAppMessage({
-            recipientPhone: r.phone || config.whatsappBusinessNumber,
+            recipientPhone: targetPhone,
             recipientName: r.displayName,
             title: personalTitle,
             body: personalBody,
@@ -8728,7 +9575,7 @@ var adminControlStore = {
       const logRow = {
         id: `walog-${Date.now()}-${crypto6.randomBytes(3).toString("hex")}`,
         notificationId: notifId,
-        recipientPhone: r.phone || config.whatsappBusinessNumber,
+        recipientPhone: targetPhone,
         recipientName: r.displayName,
         type: params.type,
         messageText: `${personalTitle}: ${personalBody}`,
@@ -10778,8 +11625,10 @@ function createApp(options) {
         return;
       }
       const isOwner = String(row.customer_id) === req.user.id;
+      const ownedCompIds = await store.getOwnedCompanionIds(req.user.id);
+      const isAssignedCompanion = ownedCompIds.includes(String(row.companion_id));
       const isAdmin = req.user.role === "admin" || req.user.role === "moderator";
-      if (!isOwner && !isAdmin) {
+      if (!isOwner && !isAssignedCompanion && !isAdmin) {
         res.status(403).json({ error: { code: "FORBIDDEN", message: "Cannot reschedule another user\u2019s booking." } });
         return;
       }
@@ -10812,8 +11661,10 @@ function createApp(options) {
         return;
       }
       const isOwner = String(row.customer_id) === req.user.id;
+      const ownedCompIds = await store.getOwnedCompanionIds(req.user.id);
+      const isAssignedCompanion = ownedCompIds.includes(String(row.companion_id));
       const isAdmin = req.user.role === "admin" || req.user.role === "moderator";
-      if (!isOwner && !isAdmin) {
+      if (!isOwner && !isAssignedCompanion && !isAdmin) {
         res.status(403).json({ error: { code: "FORBIDDEN", message: "Cannot modify another user\u2019s booking." } });
         return;
       }
@@ -10859,16 +11710,25 @@ function createApp(options) {
     requireAuth,
     asyncHandler(async (req, res) => {
       const all = await store.listMessages();
+      let scoped = all;
+      if (req.user.role !== "admin" && req.user.role !== "moderator") {
+        const userBookings = await store.listBookingsForUser(req.user);
+        const allowedIds = new Set(userBookings.map((b) => b.id));
+        if (req.user.id === "usr-aarav-demo" || req.user.id === "usr-aanya-demo") {
+          allowedIds.add("STH-JP-8842");
+        }
+        scoped = all.filter((m) => Boolean(m.bookingId && allowedIds.has(m.bookingId)));
+      }
       const rawLimit = Number(req.query.limit || 0);
       const rawOffset = Math.max(0, Number(req.query.offset || 0));
       if (rawLimit > 0) {
         res.json({
-          messages: all.slice(rawOffset, rawOffset + Math.min(rawLimit, 200)),
-          total: all.length
+          messages: scoped.slice(rawOffset, rawOffset + Math.min(rawLimit, 200)),
+          total: scoped.length
         });
         return;
       }
-      res.json({ messages: all, total: all.length });
+      res.json({ messages: scoped, total: scoped.length });
     })
   );
   app.post(
@@ -10884,6 +11744,17 @@ function createApp(options) {
       const booking = await store.getBookingRow(parsed.data.bookingId);
       if (booking) {
         const companionId = String(booking.companion_id || "");
+        const ownedCompIds = await store.getOwnedCompanionIds(req.user.id);
+        const isParticipant = String(booking.customer_id) === req.user.id || ownedCompIds.includes(companionId) || req.user.role === "admin" || req.user.role === "moderator";
+        if (!isParticipant) {
+          res.status(403).json({
+            error: {
+              code: "FORBIDDEN",
+              message: "Cannot post messages to a booking you do not participate in."
+            }
+          });
+          return;
+        }
         const comp = await store.getApprovedCompanionRow(companionId);
         const otherUserId = String(booking.customer_id) === req.user.id ? comp?.ownerUserId || companionId : String(booking.customer_id);
         const blockedByComp = companionId ? await store.isBlockedBetweenUsers(req.user.id, companionId) : false;
@@ -11017,6 +11888,16 @@ function createApp(options) {
     "/api/companion/incoming/:id/decision",
     requireAuth,
     asyncHandler(async (req, res) => {
+      const owned = await store.getOwnedCompanionIds(req.user.id);
+      if (req.user.role !== "companion" && req.user.role !== "admin" && req.user.role !== "moderator" && owned.length === 0) {
+        res.status(403).json({
+          error: {
+            code: "FORBIDDEN",
+            message: "Companion host or administrator permissions required to respond to incoming requests."
+          }
+        });
+        return;
+      }
       const { status } = req.body;
       if (!status || !["pending", "accepted", "reschedule_sent"].includes(status)) {
         res.status(400).json({ error: { code: "INVALID_STATUS", message: "Invalid request status." } });

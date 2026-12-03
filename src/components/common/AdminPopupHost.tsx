@@ -108,7 +108,7 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
   activeRoute,
   selectedCity,
   userSession,
-  whatsappBusinessNumber = '+918041227788',
+  whatsappBusinessNumber = '',
   onNavigate,
   onOpenAuth,
 }) => {
@@ -350,12 +350,12 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
         }`}
       >
         {safeImg && (
-          <div className="h-44 w-full overflow-hidden relative">
+          <div className="aspect-[16/9] max-h-52 w-full overflow-hidden relative bg-surface-container">
             <SafeImage
               src={safeImg}
               alt={topCandidate.title}
               fallbackText={topCandidate.title}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-center"
             />
             {topCandidate.dismissible && (
               <button

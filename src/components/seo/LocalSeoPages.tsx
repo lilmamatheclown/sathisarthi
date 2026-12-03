@@ -57,12 +57,12 @@ export const LocalCityPage: React.FC<LocalCityPageProps> = ({
             {guide.summary} Strictly platonic public hangouts — zero dating or matrimony pressure.
           </p>
         </div>
-        <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3]">
+        <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3] flex items-center justify-center">
           <SafeImage
             src={SATHI_VECTORS.platonicPromise}
             alt={`Editorial illustration of friendly verified social companions in ${guide.city}`}
             fallbackText={guide.city}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-center"
           />
         </div>
       </section>
@@ -124,12 +124,12 @@ export const LocalCityPage: React.FC<LocalCityPageProps> = ({
                 key={comp.id}
                 className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 overflow-hidden shadow-xs"
               >
-                <div className="h-48 overflow-hidden">
+                <div className="aspect-[5/4] w-full bg-surface-container-high overflow-hidden">
                   <SafeImage
                     src={comp.avatar}
                     alt={comp.avatarAlt}
                     fallbackText={comp.name}
-                    className="w-full h-full object-cover object-top"
+                    className="w-full h-full object-cover object-[50%_38%]"
                   />
                 </div>
                 <div className="p-4 space-y-2">
@@ -225,7 +225,7 @@ export const LocalActivityPage: React.FC<LocalActivityPageProps> = ({
                 src={comp.avatar}
                 alt={comp.name}
                 fallbackText={comp.name}
-                className="w-14 h-14 rounded-2xl object-cover object-top shrink-0"
+                className="w-14 h-14 rounded-2xl object-cover object-[50%_38%] shrink-0"
               />
               <div className="min-w-0">
                 <div className="text-sm font-extrabold text-on-surface truncate">

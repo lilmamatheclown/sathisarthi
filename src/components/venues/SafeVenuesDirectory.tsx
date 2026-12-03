@@ -75,12 +75,12 @@ export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3]">
+        <div className="lg:col-span-5 rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low aspect-[4/3] flex items-center justify-center">
           <SafeImage
             src={SATHI_VECTORS.safetyShield}
             alt="Illustration of verified public venue safety badge and cafe location check-in"
             fallbackText="Verified Public Venues"
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-center"
           />
         </div>
       </section>

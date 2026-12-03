@@ -1161,7 +1161,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                       src={pic}
                       alt={`User upload ${idx + 1}`}
                       onClick={() => setEditingUser({ ...editingUser, avatar: pic })}
-                      className="w-full h-full object-cover cursor-pointer"
+                      className="w-full h-full object-cover object-[50%_38%] cursor-pointer"
                     />
                     <button
                       type="button"
@@ -1242,7 +1242,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                   <img
                     src={u.avatar || u.photos[0]}
                     alt={u.displayName}
-                    className="w-12 h-12 rounded-2xl object-cover border border-outline-variant/40 shrink-0"
+                    className="w-12 h-12 rounded-2xl object-cover object-[50%_38%] border border-outline-variant/40 shrink-0"
                   />
                 ) : (
                   <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary-ink font-extrabold text-sm flex items-center justify-center shrink-0">

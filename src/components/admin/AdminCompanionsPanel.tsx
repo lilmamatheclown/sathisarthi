@@ -564,7 +564,7 @@ export const AdminCompanionsPanel: React.FC<AdminCompanionsPanelProps> = ({
                   src={comp.avatar}
                   alt={comp.name}
                   fallbackText={comp.name}
-                  className="w-14 h-14 rounded-2xl object-cover object-top shrink-0 border border-outline-variant/40"
+                  className="w-14 h-14 rounded-2xl object-cover object-[50%_38%] shrink-0 border border-outline-variant/40"
                 />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { sathiApi } from '../../api/client';
-import { CITY_HUBS } from '../../data/sathiData';
+import { ALL_INDIAN_LANGUAGES, CITY_HUBS } from '../../data/sathiData';
 import { CityHub, UserGender, UserSession } from '../../types/sathi';
 import { compressImageFileToDataUrl } from '../../utils/imageUpload';
 import { Icon } from '../common/Icon';
@@ -29,15 +29,21 @@ const SUGGESTED_INTERESTS = [
   'Travel Stories',
 ];
 
-const SUGGESTED_LANGUAGES = [
-  'English',
+const POPULAR_INDIAN_LANGUAGES = [
   'Hindi',
-  'Rajasthani',
-  'Marathi',
-  'Kannada',
-  'Gujarati',
-  'Tamil',
+  'English',
   'Bengali',
+  'Marathi',
+  'Telugu',
+  'Tamil',
+  'Gujarati',
+  'Urdu',
+  'Kannada',
+  'Malayalam',
+  'Odia',
+  'Punjabi',
+  'Assamese',
+  'Rajasthani',
 ];
 
 const LOOKING_FOR_OPTIONS = [
@@ -306,7 +312,7 @@ export const UserProfileStudio: React.FC<UserProfileStudioProps> = ({
                     src={pic}
                     alt={`Member photo ${idx + 1}`}
                     onClick={() => setAvatar(pic)}
-                    className="w-full h-full object-cover cursor-pointer"
+                    className="w-full h-full object-cover object-[50%_38%] cursor-pointer"
                   />
                   {isPrimary && (
                     <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-primary text-white text-[9px] font-extrabold">
@@ -536,24 +542,70 @@ export const UserProfileStudio: React.FC<UserProfileStudioProps> = ({
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1.5">
-              Languages Spoken
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant">
+                Languages Spoken ({languages.length}/10 — All Indian Languages)
+              </label>
+              <span className="text-[10px] font-semibold text-tertiary-ink">
+                {ALL_INDIAN_LANGUAGES.length} languages supported
+              </span>
+            </div>
+            <div className="mb-2 max-w-sm">
+              <SathiSelect
+                ariaLabel="Add spoken Indian language"
+                size="sm"
+                leadingIcon="translate"
+                placeholder="Search & add any Indian language..."
+                value=""
+                onChange={(val) => {
+                  if (val && !languages.includes(val) && languages.length < 10) {
+                    setLanguages([...languages, val]);
+                  }
+                }}
+                options={ALL_INDIAN_LANGUAGES.map((l) => ({
+                  value: l.value,
+                  label: l.label,
+                  sublabel: l.nativeName,
+                  badge: languages.includes(l.value)
+                    ? 'Added'
+                    : l.group.includes('Constitutional')
+                      ? '8th Sched.'
+                      : 'Regional',
+                  icon: 'translate',
+                  iconClassName: 'text-tertiary-ink',
+                }))}
+              />
+            </div>
+            {languages.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mb-2">
+                {languages.map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => toggleChip(languages, lang, setLanguages, 10)}
+                    className="px-3 py-1 rounded-full text-[11px] font-bold border bg-tertiary text-white border-tertiary inline-flex items-center gap-1"
+                  >
+                    <span>{lang}</span>
+                    <Icon name="close" className="text-[12px]" />
+                  </button>
+                ))}
+              </div>
+            )}
             <div className="flex flex-wrap gap-1.5">
-              {SUGGESTED_LANGUAGES.map((lang) => {
+              {POPULAR_INDIAN_LANGUAGES.map((lang) => {
                 const active = languages.includes(lang);
                 return (
                   <button
                     key={lang}
                     type="button"
-                    onClick={() => toggleChip(languages, lang, setLanguages, 8)}
-                    className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                    onClick={() => toggleChip(languages, lang, setLanguages, 10)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
                       active
-                        ? 'bg-tertiary text-white border-tertiary'
-                        : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40'
+                        ? 'bg-primary-fixed/70 text-primary-ink border-primary/40'
+                        : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:border-primary/35'
                     }`}
                   >
-                    {lang}
+                    {active ? `✓ ${lang}` : `+ ${lang}`}
                   </button>
                 );
               })}

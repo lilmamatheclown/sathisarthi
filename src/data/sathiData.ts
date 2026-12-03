@@ -1,4 +1,8 @@
 import {
+  ALL_INDIAN_CITIES,
+  ALL_INDIAN_LANGUAGES,
+} from '../../shared/indiaCatalog';
+import {
   BookingRecord,
   ChatMessage,
   CityHub,
@@ -7,6 +11,8 @@ import {
   PublicVenue,
   UserSession,
 } from '../types/sathi';
+
+export { ALL_INDIAN_CITIES, ALL_INDIAN_LANGUAGES };
 
 export const BRAND_LOGO_URL = '/sathisarthi.svg';
 
@@ -22,54 +28,24 @@ export const PRICING_BANNER_URL = '/assets/images/pricing_plusone_scene.jpg';
 
 export const TRUST_CAFE_URL = '/assets/images/venue_garden_cafe_jaipur.jpg';
 
-export const CITY_HUBS: { id: CityHub; label: string; count: number }[] = [
-  { id: 'Jaipur', label: 'Jaipur (Pink City)', count: 24 },
-  { id: 'Delhi NCR', label: 'Delhi NCR', count: 38 },
-  { id: 'Bengaluru', label: 'Bengaluru', count: 42 },
-  { id: 'Mumbai', label: 'Mumbai', count: 35 },
-  { id: 'Pune', label: 'Pune', count: 19 },
-  { id: 'Ahmedabad', label: 'Ahmedabad', count: 14 },
-];
+export const CITY_HUBS: { id: CityHub; label: string; state: string; count: number }[] =
+  ALL_INDIAN_CITIES.map((c) => ({
+    id: c.id,
+    label: c.label,
+    state: c.state,
+    count: c.count,
+  }));
 
 export const CITY_NEIGHBORHOODS: Record<
   CityHub,
   { key: string; label: string; count: number }[]
-> = {
-  Jaipur: [
-    { key: 'c-scheme', label: 'C-Scheme & Ashok Nagar', count: 11 },
-    { key: 'civil-lines', label: 'Civil Lines & MI Road', count: 7 },
-    { key: 'malviya-nagar', label: 'Malviya Nagar & JLN Marg', count: 6 },
-    { key: 'old-city', label: 'Walled Old City (Bazaars)', count: 4 },
-  ],
-  'Delhi NCR': [
-    { key: 'hauz-khas', label: 'Hauz Khas & Lodhi Colony', count: 14 },
-    { key: 'connaught', label: 'Connaught Place & Mandi House', count: 11 },
-    { key: 'khan-market', label: 'Khan Market & India Habitat', count: 8 },
-    { key: 'gurugram', label: 'CyberHub & Galleria DLF', count: 5 },
-  ],
-  Bengaluru: [
-    { key: 'indiranagar', label: 'Indiranagar 100ft Rd', count: 16 },
-    { key: 'koramangala', label: 'Koramangala 4th Block', count: 12 },
-    { key: 'church-street', label: 'Church Street & Cubbon Park', count: 9 },
-    { key: 'jayanagar', label: 'Jayanagar & Basavanagudi', count: 5 },
-  ],
-  Mumbai: [
-    { key: 'bandra', label: 'Bandra West & Pali Hill', count: 15 },
-    { key: 'fort', label: 'Fort & Kala Ghoda', count: 11 },
-    { key: 'bkc', label: 'BKC Cultural Plaza', count: 5 },
-    { key: 'juhu', label: 'Juhu & Versova', count: 4 },
-  ],
-  Pune: [
-    { key: 'koregaon', label: 'Koregaon Park & Kalyani Nagar', count: 9 },
-    { key: 'deccan', label: 'Deccan Gymkhana & FC Road', count: 6 },
-    { key: 'baner', label: 'Baner High Street', count: 4 },
-  ],
-  Ahmedabad: [
-    { key: 'navrangpura', label: 'Navrangpura & CEPT Campus', count: 7 },
-    { key: 'sindhu-bhavan', label: 'Sindhu Bhavan Road', count: 4 },
-    { key: 'old-pols', label: 'Heritage Pols & Sabarmati', count: 3 },
-  ],
-};
+> = ALL_INDIAN_CITIES.reduce(
+  (acc, c) => {
+    acc[c.id] = [...c.neighborhoods];
+    return acc;
+  },
+  {} as Record<CityHub, { key: string; label: string; count: number }[]>
+);
 
 export const ACTIVITY_FORMATS = [
   { id: 'Cafe Chats', label: 'Cafe Chats', icon: 'coffee', emoji: '☕' },
@@ -523,7 +499,7 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     minHours: 2,
     vettingTier: 3,
     verificationLabel: '3D Liveness',
-    languages: ['English', 'Hindi'],
+    languages: ['English', 'Malayalam', 'Kannada', 'Hindi'],
     bio: 'Weekend Cubbon Park sketching walks, Blossoms Book House browsing, and filter coffee conversations in Indiranagar.',
     extendedBio:
       'Trained botanical illustrator and museum docent at MAP Bengaluru. I host relaxed, strictly platonic gallery walks, bookstore outings, and specialty coffee meetups.',
@@ -613,7 +589,7 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     minHours: 2,
     vettingTier: 3,
     verificationLabel: '3D Liveness',
-    languages: ['English', 'Hindi'],
+    languages: ['English', 'Marathi', 'Konkani', 'Hindi'],
     bio: 'Jehangir Art Gallery walks, Prithvi Theatre evenings, and quiet heritage cafes in South Mumbai.',
     extendedBio:
       'Contemporary art curator specializing in Bombay modernist architecture and independent theatre circles.',
@@ -658,7 +634,7 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     minHours: 2,
     vettingTier: 3,
     verificationLabel: '3D Liveness',
-    languages: ['English', 'Hindi'],
+    languages: ['English', 'Marathi', 'Hindi'],
     bio: 'Always up for board games on FC Road, filter coffee in Koregaon Park, multiplex movies, or helping Pune newcomers settle in.',
     extendedBio:
       'Product designer living in Koregaon Park who loves welcoming new students, tech hires, and solo visitors to Pune with honest local recs and relaxed public cafe conversations.',
@@ -703,7 +679,7 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     minHours: 2,
     vettingTier: 3,
     verificationLabel: '3D Liveness',
-    languages: ['English', 'Hindi'],
+    languages: ['English', 'Gujarati', 'Hindi'],
     bio: 'CEPT architecture alumnus for Sabarmati Riverfront evening walks, Sindhu Bhavan coffee pitches, and old pol heritage trails.',
     extendedBio:
       'Independent urban researcher offering calm, conversational company around Navrangpura cafes, book fairs, and Ahmedabad heritage walkways.',
@@ -794,7 +770,7 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     minHours: 2,
     vettingTier: 3,
     verificationLabel: '3D Liveness',
-    languages: ['English', 'Hindi'],
+    languages: ['English', 'Tamil', 'Kannada', 'Hindi'],
     communityTags: ['lgbtq', 'gay', 'queer', 'ally'],
     bio: 'Friendly, vetted social companion for Gay men, Queer community newcomers & Pride allies in Bengaluru — coffee, comedy nights & dignified event plus-ones.',
     extendedBio:
@@ -840,7 +816,7 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     minHours: 2,
     vettingTier: 4,
     verificationLabel: 'Tier 4 Legal Oath',
-    languages: ['English', 'Hindi'],
+    languages: ['English', 'Urdu', 'Bengali', 'Hindi'],
     communityTags: ['lgbtq', 'lesbian', 'gay', 'queer', 'ally'],
     bio: 'Welcoming LGBTQ+, Queer & Non-Binary platonic host in Delhi NCR — gallery openings, Pride events, safe public cafés & dignified family/office event plus-one.',
     extendedBio:

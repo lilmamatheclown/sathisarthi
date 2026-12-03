@@ -129,9 +129,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           aria-hidden="true"
           className="h-[2.5px] w-full bg-gradient-to-r from-primary via-amber-500 to-tertiary opacity-85"
         />
-        <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 h-14 sm:h-16 lg:h-[70px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-2 lg:gap-4">
+        <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 h-14 sm:h-16 lg:h-[70px] flex items-center justify-between gap-2 lg:gap-3 xl:gap-4">
           {/* Left Zone: Back (mobile subpages) + Brand + City Hub (sm+) */}
-          <div className="flex items-center gap-2 min-w-0 lg:justify-self-start">
+          <div className="flex items-center gap-2 lg:gap-2.5 min-w-0 shrink-0">
             {activeRoute !== 'home' && (
               <button
                 type="button"
@@ -174,25 +174,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-label={`Active city hub: ${selectedCity}`}
                 aria-expanded={cityMenuOpen}
                 onClick={() => setCityMenuOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant/45 text-xs font-bold text-on-surface transition-colors min-h-[36px] sm:min-h-[38px] whitespace-nowrap"
+                className="flex items-center gap-1 lg:gap-1.5 px-2.5 lg:px-3 py-1.5 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant/45 text-xs font-bold text-on-surface transition-colors min-h-[36px] sm:min-h-[38px] whitespace-nowrap"
               >
                 <Icon name="location_on" className="text-primary-ink text-[15px] shrink-0" />
-                <span className="truncate max-w-[82px] lg:max-w-[96px]">{selectedCity}</span>
+                <span className="truncate max-w-[78px] sm:max-w-[90px] xl:max-w-[112px]">{selectedCity}</span>
                 <Icon
                   name="expand_more"
-                  className={`text-on-surface-variant text-[15px] transition-transform duration-200 ${
+                  className={`text-on-surface-variant text-[15px] shrink-0 transition-transform duration-200 ${
                     cityMenuOpen ? 'rotate-180 text-primary-ink' : ''
                   }`}
                 />
               </button>
 
               {cityMenuOpen && (
-                <div className="sathi-dropdown-pop absolute left-0 mt-2 w-64 bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 z-50">
+                <div className="sathi-dropdown-pop absolute left-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 z-50 overflow-x-hidden">
                   <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant flex items-center justify-between">
-                    <span>Active Metro Hub</span>
-                    <span>6 Cities</span>
+                    <span>Active City Hub</span>
+                    <span>{CITY_HUBS.length} Indian Cities</span>
                   </div>
-                  <div className="space-y-0.5 max-h-72 overflow-y-auto sathi-scrollbar">
+                  <div className="space-y-0.5 max-h-72 overflow-y-auto overflow-x-hidden sathi-scrollbar">
                     {CITY_HUBS.map((hub) => {
                       const active = hub.id === selectedCity;
                       return (
@@ -203,22 +203,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                             onSelectCity(hub.id);
                             setCityMenuOpen(false);
                           }}
-                          className={`w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-semibold transition-all duration-150 ${
+                          className={`w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs font-semibold transition-colors duration-150 ${
                             active
                               ? 'bg-primary-fixed/60 text-primary-ink font-extrabold'
-                              : 'text-on-surface hover:bg-surface-container-low hover:translate-x-0.5'
+                              : 'text-on-surface hover:bg-surface-container-low'
                           }`}
                         >
-                          <span className="flex items-center gap-2">
+                          <span className="flex items-center gap-2 min-w-0">
                             <Icon
                               name={active ? 'check_circle' : 'location_city'}
                               filled={active}
-                              className="text-[16px]"
+                              className="text-[16px] shrink-0"
                             />
-                            {hub.label}
+                            <span className="truncate">{hub.label}</span>
                           </span>
-                          <span className="tabular-nums text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant">
-                            {hub.count}
+                          <span className="tabular-nums text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-surface-container text-on-surface-variant shrink-0">
+                            {hub.state}
                           </span>
                         </button>
                       );
@@ -229,46 +229,56 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Center Zone (Desktop lg+: Dead-Center Floating Pill + More Menu Popover) */}
+          {/* Center Zone (Desktop lg+: Responsive Floating Pill + More Menu Popover) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-surface-container-low/90 p-1 rounded-2xl border border-outline-variant/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] lg:justify-self-center"
+            className="hidden lg:flex items-center justify-center gap-0.5 xl:gap-1 bg-surface-container-low/90 p-1 rounded-2xl border border-outline-variant/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] min-w-0"
           >
             {[
               {
                 id: 'explore' as AppRoute,
                 label: 'Explore Companions',
+                midLabel: 'Explore',
                 compactLabel: 'Explore',
                 icon: 'explore',
                 iconClass: 'text-primary-ink',
+                showClass: 'inline-flex',
               },
               {
                 id: 'lgbtq' as AppRoute,
                 label: 'LGBTQ+ Circle',
+                midLabel: 'LGBTQ+',
                 compactLabel: 'LGBTQ+',
                 icon: 'sparkles',
                 iconClass: 'text-violet-600 dark:text-violet-400',
+                showClass: 'inline-flex',
               },
               {
                 id: 'how-it-works' as AppRoute,
                 label: 'How It Works',
+                midLabel: 'How It Works',
                 compactLabel: 'How It Works',
                 icon: 'tour',
                 iconClass: 'text-tertiary-ink',
+                showClass: 'hidden xl:inline-flex',
               },
               {
                 id: 'pricing' as AppRoute,
                 label: 'Pricing Plans',
+                midLabel: 'Pricing',
                 compactLabel: 'Pricing',
                 icon: 'gem',
                 iconClass: 'text-amber-600 dark:text-amber-400',
+                showClass: 'inline-flex',
               },
               {
                 id: 'onboarding' as AppRoute,
                 label: 'Become a Host',
-                compactLabel: 'Become a Host',
+                midLabel: 'Become a Host',
+                compactLabel: 'Host',
                 icon: 'heart_handshake',
                 iconClass: 'text-rose-600 dark:text-rose-400',
+                showClass: 'inline-flex',
               },
             ].map((item) => {
               const isActive =
@@ -280,7 +290,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${
+                  className={`${item.showClass} px-2.5 xl:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap items-center gap-1.5 shrink-0 ${
                     isActive
                       ? item.id === 'lgbtq'
                         ? 'bg-gradient-to-r from-rose-600 via-amber-500 via-emerald-500 to-violet-600 text-white font-bold shadow-sm'
@@ -300,7 +310,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <span className={`hidden 2xl:inline ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
                     {item.label}
                   </span>
-                  <span className={`2xl:hidden ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
+                  <span className={`hidden xl:inline 2xl:hidden ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
+                    {item.midLabel}
+                  </span>
+                  <span className={`xl:hidden ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
                     {item.compactLabel}
                   </span>
                 </button>
@@ -339,7 +352,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {desktopMoreOpen && (
                 <div
                   data-testid="desktop-more-dropdown"
-                  className="sathi-dropdown-pop absolute right-0 mt-2.5 w-[460px] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-3xl border border-outline-variant/65 shadow-[0_20px_52px_-10px_rgba(27,28,26,0.28)] dark:shadow-[0_24px_56px_-10px_rgba(0,0,0,0.8)] p-4 z-50 space-y-3.5"
+                  className="sathi-dropdown-pop absolute right-0 mt-2.5 w-[min(460px,calc(100vw-2rem))] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-3xl border border-outline-variant/65 shadow-[0_20px_52px_-10px_rgba(27,28,26,0.28)] dark:shadow-[0_24px_56px_-10px_rgba(0,0,0,0.8)] p-4 z-50 space-y-3.5 overflow-x-hidden"
                 >
                   {/* Account / Login Strip inside Desktop Menu */}
                   <div className="rounded-2xl bg-primary-fixed/20 border border-primary/25 p-3 flex items-center justify-between gap-3">
@@ -440,12 +453,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                   <div className="grid grid-cols-2 gap-2">
                     {[
-                      { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: '17+ vetted cafes & malls', icon: 'storefront' },
+                      { route: 'how-it-works' as AppRoute, label: 'How It Works', desc: '4-step public meetup flow', icon: 'tour' },
+                      { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: '50 Indian city safe spots', icon: 'storefront' },
                       { route: 'safety-support' as AppRoute, label: 'Safety & Support Desk', desc: '24/7 helplines & tickets', icon: 'support_agent' },
                       { route: 'about' as AppRoute, label: 'About SathiSarthi', desc: 'Platonic charter & trust', icon: 'verified_user' },
                       { route: 'blog' as AppRoute, label: 'SathiSarthi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
                       { route: 'sitemap' as AppRoute, label: 'Role Guide & Sitemap', desc: 'Diagrams & all routes', icon: 'apps' },
                       { route: 'legal' as AppRoute, label: 'Legal & Trust Center', desc: 'Terms, Privacy & Refund', icon: 'policy' },
+                      { route: 'faq' as AppRoute, label: 'Quick Help & FAQ', desc: 'Answers, safety & billing', icon: 'help' },
                     ].map((link) => (
                       <button
                         key={link.route}
@@ -488,7 +503,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* Right Zone: Always-Visible Search + Theme + Notifications + Auth Buttons */}
-          <div className="flex items-center gap-1.5 lg:gap-2 shrink-0 lg:justify-self-end">
+          <div className="flex items-center gap-1.5 lg:gap-2 shrink-0">
             <button
               type="button"
               data-testid="navbar-search-btn"
@@ -562,7 +577,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               {notifOpen && (
-                <div className="sathi-dropdown-pop absolute right-0 mt-2 w-[348px] max-w-[calc(100vw-1.5rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-3.5 z-50 space-y-2.5">
+                <div className="sathi-dropdown-pop fixed inset-x-3 top-[64px] w-auto sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[368px] sm:max-w-[calc(100vw-2rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-3.5 z-[70] space-y-2.5 overflow-x-hidden">
                   <div className="flex items-center justify-between pb-2 border-b border-outline-variant/30">
                     <div>
                       <span className="text-xs font-extrabold text-on-surface block">
@@ -610,7 +625,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </div>
                   )}
 
-                  <div className="max-h-72 overflow-y-auto sathi-scrollbar divide-y divide-outline-variant/25">
+                  <div className="max-h-[65dvh] sm:max-h-72 overflow-y-auto overflow-x-hidden sathi-scrollbar divide-y divide-outline-variant/25">
                     {notifications.length > 0 ? (
                       notifications.map((n) => (
                         <div
@@ -730,7 +745,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   src={userSession.avatar || USER_AVATAR_URL}
                   alt={userSession.name}
                   fallbackText={userSession.name}
-                  className="w-7 h-7 rounded-lg object-cover object-top shrink-0"
+                  className="w-7 h-7 rounded-lg object-cover object-[50%_38%] shrink-0"
                 />
                 <div className="hidden xl:flex flex-col text-left leading-tight min-w-0">
                   <span className="text-xs font-bold text-on-surface whitespace-nowrap truncate max-w-[100px]">
@@ -980,7 +995,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       src={userSession.avatar || USER_AVATAR_URL}
                       alt={userSession.name}
                       fallbackText={userSession.name}
-                      className="w-10 h-10 rounded-xl object-cover object-top shrink-0"
+                      className="w-10 h-10 rounded-xl object-cover object-[50%_38%] shrink-0"
                     />
                     <div className="min-w-0">
                       <div className="text-sm font-extrabold text-on-surface truncate">

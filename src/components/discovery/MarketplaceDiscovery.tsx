@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ACTIVITY_FORMATS,
+  ALL_INDIAN_LANGUAGES,
   CITY_HUBS,
   CITY_NEIGHBORHOODS,
 } from '../../data/sathiData';
@@ -25,6 +26,7 @@ interface MarketplaceDiscoveryProps {
   mapConfig?: MapConfig;
   initialCompanionStyle?: CompanionStylePreference;
   initialActivity?: string;
+  initialLanguage?: string;
   onSelectCity: (city: CityHub) => void;
   onSearchChange: (q: string) => void;
   onOpenProfile: (companion: Companion) => void;
@@ -40,6 +42,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   mapConfig,
   initialCompanionStyle = 'all',
   initialActivity = 'All',
+  initialLanguage = 'All',
   onSelectCity,
   onSearchChange,
   onOpenProfile,
@@ -47,6 +50,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   onToast,
 }) => {
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
+  const [cityScopeAll, setCityScopeAll] = useState<boolean>(false);
   const [companionStyle, setCompanionStyle] = useState<CompanionStylePreference>(
     initialCompanionStyle
   );
@@ -56,7 +60,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   const [maxHourlyRate, setMaxHourlyRate] = useState<number>(5000);
   const [availableTodayOnly, setAvailableTodayOnly] = useState(false);
   const [weekendOnly, setWeekendOnly] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState<string>('All');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>(initialLanguage);
   const [sortBy, setSortBy] = useState<'recommended' | 'rating' | 'rate-low' | 'rate-high'>('recommended');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [quickEnquiryTarget, setQuickEnquiryTarget] = useState<Companion | null>(null);
@@ -72,12 +76,21 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
     setSelectedActivity(initialActivity);
   }, [initialActivity]);
 
-  const cityNeighborhoods = CITY_NEIGHBORHOODS[selectedCity] || [];
+  useEffect(() => {
+    setSelectedLanguage(initialLanguage);
+  }, [initialLanguage]);
+
+  useEffect(() => {
+    setCityScopeAll(false);
+  }, [selectedCity]);
+
+  const effectiveCity: CityHub | 'All' = cityScopeAll ? 'All' : selectedCity;
+  const cityNeighborhoods = cityScopeAll ? [] : CITY_NEIGHBORHOODS[selectedCity] || [];
 
   const filteredCompanions = useMemo(
     () =>
       filterAndSortCompanions(companions, {
-        city: selectedCity,
+        city: effectiveCity,
         companionStyle,
         neighborhoodKeys: selectedNeighborhoods,
         activity: selectedActivity,
@@ -91,7 +104,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
       }),
     [
       companions,
-      selectedCity,
+      effectiveCity,
       companionStyle,
       selectedNeighborhoods,
       selectedActivity,
@@ -177,37 +190,39 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
         </div>
       </div>
 
-      <div>
-        <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2.5">
-          {selectedCity} Neighborhoods
-        </p>
-        <div className="space-y-1.5">
-          {cityNeighborhoods.map((nb) => {
-            const checked = selectedNeighborhoods.includes(nb.key);
-            return (
-              <label
-                key={nb.key}
-                className={`flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer text-xs font-medium border transition-colors ${
-                  checked
-                    ? 'bg-primary-fixed/30 border-primary/40 text-on-surface font-semibold'
-                    : 'bg-surface-container-low/60 border-transparent hover:bg-surface-container text-on-surface-variant'
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleNeighborhood(nb.key)}
-                    className="rounded border-outline text-primary focus:ring-primary"
-                  />
-                  {nb.label}
-                </span>
-                <span className="tabular-nums text-[11px] text-outline">{nb.count}</span>
-              </label>
-            );
-          })}
+      {cityNeighborhoods.length > 0 && (
+        <div>
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2.5">
+            {selectedCity} Neighborhoods
+          </p>
+          <div className="space-y-1.5">
+            {cityNeighborhoods.map((nb) => {
+              const checked = selectedNeighborhoods.includes(nb.key);
+              return (
+                <label
+                  key={nb.key}
+                  className={`flex items-center justify-between px-3 py-2 rounded-xl cursor-pointer text-xs font-medium border transition-colors ${
+                    checked
+                      ? 'bg-primary-fixed/30 border-primary/40 text-on-surface font-semibold'
+                      : 'bg-surface-container-low/60 border-transparent hover:bg-surface-container text-on-surface-variant'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleNeighborhood(nb.key)}
+                      className="rounded border-outline text-primary focus:ring-primary"
+                    />
+                    {nb.label}
+                  </span>
+                  <span className="tabular-nums text-[11px] text-outline">{nb.count}</span>
+                </label>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       <div>
         <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2.5">
@@ -331,16 +346,59 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
       </div>
 
       <div>
-        <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2">
-          Spoken Language
-        </p>
-        <div className="flex flex-wrap gap-1.5">
-          {['All', 'English', 'Hindi', 'French', 'Punjabi', 'Rajasthani'].map((lang) => (
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
+            Partner Language Preference
+          </p>
+          <span className="text-[10px] font-bold text-tertiary-ink">
+            {ALL_INDIAN_LANGUAGES.length} Indian
+          </span>
+        </div>
+        <SathiSelect
+          ariaLabel="Filter companions by Indian language preference"
+          size="sm"
+          leadingIcon="translate"
+          leadingIconClassName="text-tertiary-ink"
+          value={selectedLanguage}
+          onChange={setSelectedLanguage}
+          options={[
+            {
+              value: 'All',
+              label: 'All Indian Languages',
+              sublabel: 'Any spoken language',
+              icon: 'translate',
+            },
+            ...ALL_INDIAN_LANGUAGES.map((l) => ({
+              value: l.value,
+              label: l.label,
+              sublabel: l.nativeName,
+              badge: l.group.includes('Constitutional') ? '8th Sched.' : 'Regional',
+              icon: 'translate',
+              iconClassName: 'text-tertiary-ink',
+            })),
+          ]}
+        />
+        <div className="flex flex-wrap gap-1.5 mt-2">
+          {[
+            'All',
+            'Hindi',
+            'English',
+            'Bengali',
+            'Marathi',
+            'Tamil',
+            'Telugu',
+            'Gujarati',
+            'Kannada',
+            'Malayalam',
+            'Punjabi',
+            'Rajasthani',
+            'Urdu',
+          ].map((lang) => (
             <button
               key={lang}
               type="button"
               onClick={() => setSelectedLanguage(lang)}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${
                 selectedLanguage === lang
                   ? 'bg-on-surface text-surface border-on-surface'
                   : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:bg-surface-container'
@@ -367,7 +425,9 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
             <h1 className="font-display text-[26px] md:text-[34px] leading-[1.15] font-extrabold tracking-tight text-on-surface">
               Rent a Verified Boyfriend, Girlfriend or{' '}
               <span className="sathi-rainbow-text">LGBTQ+</span> Companion in{' '}
-              <span className="text-primary-ink">{selectedCity}</span>
+              <span className="text-primary-ink">
+                {cityScopeAll ? 'All Indian Cities' : selectedCity}
+              </span>
             </h1>
             <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
               Coffee, movies, bazaar shopping ya wedding plus-one — friendly 18+ KYC-verified hosts
@@ -409,7 +469,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
           </div>
         </div>
 
-        {/* Search & City Bar */}
+        {/* Search, City & Language Filter Bar */}
         <div className="bg-surface-container-low/70 rounded-2xl border border-outline-variant/50 p-2 flex flex-col md:flex-row items-stretch md:items-center gap-2">
           <div className="md:w-60 shrink-0">
             <SathiSelect
@@ -417,18 +477,60 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               variant="lowest"
               leadingIcon="location_on"
               leadingIconClassName="text-primary-ink"
-              value={selectedCity}
+              value={effectiveCity}
               onChange={(val) => {
-                onSelectCity(val as CityHub);
+                if (val === 'All') {
+                  setCityScopeAll(true);
+                } else {
+                  setCityScopeAll(false);
+                  onSelectCity(val as CityHub);
+                }
                 setSelectedNeighborhoods([]);
               }}
-              options={CITY_HUBS.map((hub) => ({
-                value: hub.id,
-                label: hub.label,
-                badge: `${hub.count} hubs`,
-                icon: 'location_city',
-                iconClassName: 'text-tertiary-ink',
-              }))}
+              options={[
+                {
+                  value: 'All',
+                  label: `All ${CITY_HUBS.length} Indian Cities`,
+                  sublabel: 'Pan-India directory',
+                  icon: 'apps',
+                  iconClassName: 'text-primary-ink',
+                },
+                ...CITY_HUBS.map((hub) => ({
+                  value: hub.id,
+                  label: hub.label,
+                  sublabel: hub.state,
+                  badge: `${hub.count}`,
+                  icon: 'location_city',
+                  iconClassName: 'text-tertiary-ink',
+                })),
+              ]}
+            />
+          </div>
+
+          <div className="md:w-52 shrink-0">
+            <SathiSelect
+              ariaLabel="Partner Language Preference"
+              variant="lowest"
+              leadingIcon="translate"
+              leadingIconClassName="text-tertiary-ink"
+              value={selectedLanguage}
+              onChange={setSelectedLanguage}
+              options={[
+                {
+                  value: 'All',
+                  label: 'All Languages',
+                  sublabel: `${ALL_INDIAN_LANGUAGES.length} Indian languages`,
+                  icon: 'translate',
+                },
+                ...ALL_INDIAN_LANGUAGES.map((l) => ({
+                  value: l.value,
+                  label: l.label,
+                  sublabel: l.nativeName,
+                  badge: l.group.includes('Constitutional') ? '8th Sched.' : 'Regional',
+                  icon: 'translate',
+                  iconClassName: 'text-tertiary-ink',
+                })),
+              ]}
             />
           </div>
 
@@ -552,7 +654,16 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 {filteredCompanions.length}
               </span>{' '}
               approved companions in{' '}
-              <span className="font-bold text-primary-ink">{selectedCity}</span>
+              <span className="font-bold text-primary-ink">
+                {cityScopeAll ? `All ${CITY_HUBS.length} Indian Cities` : selectedCity}
+              </span>
+              {selectedLanguage !== 'All' && (
+                <span>
+                  {' '}
+                  · Language:{' '}
+                  <span className="font-bold text-tertiary-ink">{selectedLanguage}</span>
+                </span>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -627,25 +738,37 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 <Icon name="search_off" className="text-[24px]" />
               </div>
               <h3 className="text-base font-bold text-on-surface">
-                No approved companions match these exact filters in {selectedCity}
+                No approved companions match these exact filters in{' '}
+                {cityScopeAll ? 'All Indian Cities' : selectedCity}
               </h3>
               <p className="text-xs text-on-surface-variant max-w-md mx-auto">
-                Try clearing the activity filter to see all verified companions in {selectedCity},
-                or browse other metro hubs.
+                Try switching to All Indian Cities or clearing language/activity filters to discover verified companions available across India.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                {!cityScopeAll && (
+                  <button
+                    type="button"
+                    onClick={() => setCityScopeAll(true)}
+                    className="px-4 py-2.5 rounded-xl bg-tertiary text-white text-xs font-extrabold hover:opacity-95 transition-opacity"
+                  >
+                    Browse All {CITY_HUBS.length} Indian Cities
+                  </button>
+                )}
                 {selectedActivity !== 'All' && (
                   <button
                     type="button"
                     onClick={() => setSelectedActivity('All')}
                     className="px-4 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant/50 text-on-surface text-xs font-bold hover:border-primary/50 transition-colors"
                   >
-                    Show All Formats in {selectedCity}
+                    Show All Formats
                   </button>
                 )}
                 <button
                   type="button"
-                  onClick={resetFilters}
+                  onClick={() => {
+                    setCityScopeAll(false);
+                    resetFilters();
+                  }}
                   className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-colors"
                 >
                   Reset Discovery Filters
@@ -657,7 +780,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               <div className="lg:col-span-7 space-y-2.5">
                 <SathiInteractiveMap
                   mode="discovery"
-                  city={selectedCity}
+                  city={effectiveCity}
                   mapConfig={mapConfig}
                   companions={filteredCompanions}
                   selectedCompanionId={activeMapCompanion?.id}
@@ -685,7 +808,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                           src={activeMapCompanion.avatar}
                           alt={activeMapCompanion.avatarAlt}
                           fallbackText={activeMapCompanion.name}
-                          className="w-16 h-16 rounded-2xl object-cover object-top border border-outline-variant/40 shrink-0"
+                          className="w-16 h-16 rounded-2xl object-cover object-[50%_38%] border border-outline-variant/40 shrink-0"
                         />
                         <div className="min-w-0">
                           <div className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary-ink">
@@ -797,12 +920,12 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                     className="sathi-card-interactive bg-surface-container-lowest rounded-3xl border border-outline-variant/45 overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 transition-all flex flex-col justify-between"
                   >
                     <div>
-                      <div className="relative h-64 bg-surface-container-high overflow-hidden">
+                      <div className="relative aspect-[5/4] w-full bg-surface-container-high overflow-hidden">
                         <SafeImage
                           src={comp.avatar}
                           alt={comp.avatarAlt}
                           fallbackText={comp.name}
-                          className="w-full h-full object-cover object-top"
+                          className="w-full h-full object-cover object-[50%_38%]"
                         />
                         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
@@ -985,7 +1108,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                   src={quickEnquiryTarget.avatar}
                   alt={quickEnquiryTarget.name}
                   fallbackText={quickEnquiryTarget.name}
-                  className="w-11 h-11 rounded-xl object-cover object-top"
+                  className="w-11 h-11 rounded-xl object-cover object-[50%_38%] shrink-0"
                 />
                 <div>
                   <h3 className="text-sm font-extrabold text-on-surface">

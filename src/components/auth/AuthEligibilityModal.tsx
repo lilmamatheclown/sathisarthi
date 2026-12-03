@@ -68,7 +68,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
   const [platonicConfirmed, setPlatonicConfirmed] = useState(true);
   const [waOptInDraft, setWaOptInDraft] = useState(whatsappOptIn);
   const [waNumDraft, setWaNumDraft] = useState(
-    whatsappNumber || userSession.phone || '+91 98290 44120'
+    whatsappNumber || userSession.phone || ''
   );
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
@@ -171,7 +171,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
     if (!validateEligibility()) return;
     const sb = getSupabaseClient();
     if (!sb) return;
-    const e164 = normalizeIndianPhone(phoneInput);
+    const e164 = formatPhoneE164(phoneInput);
 
     setLoading(true);
     resetMessages();
@@ -406,12 +406,12 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
             </p>
           </div>
 
-          <div className="rounded-2xl overflow-hidden h-40 border border-outline-variant/30 my-3">
+          <div className="rounded-2xl overflow-hidden aspect-[16/9] w-full border border-outline-variant/30 my-3 bg-surface-container">
             <SafeImage
               src={AUTH_HERO_URL}
               alt="Platonic cafe companions in warm sunlit setting"
               fallbackText="Sathi"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-center"
             />
           </div>
 
@@ -725,7 +725,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                             <img
                               src={avatarDraft}
                               alt="Profile preview"
-                              className="w-12 h-12 rounded-2xl object-cover border border-outline-variant/40 shrink-0"
+                              className="w-12 h-12 rounded-2xl object-cover object-[50%_38%] border border-outline-variant/40 shrink-0"
                             />
                           ) : (
                             <div className="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">

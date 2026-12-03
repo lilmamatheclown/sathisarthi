@@ -167,7 +167,7 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
                         src={comp.avatar}
                         alt={comp.name}
                         fallbackText={comp.name}
-                        className="w-11 h-11 rounded-xl object-cover object-top shrink-0"
+                        className="w-11 h-11 rounded-xl object-cover object-[50%_38%] shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-extrabold text-on-surface truncate">
@@ -230,7 +230,7 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
                           src={comp.avatar}
                           alt={comp.name}
                           fallbackText={comp.name}
-                          className="w-11 h-11 rounded-xl object-cover object-top shrink-0"
+                          className="w-11 h-11 rounded-xl object-cover object-[50%_38%] shrink-0"
                         />
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-extrabold text-on-surface truncate">

@@ -9,7 +9,16 @@ import {
   moderateMessageContent,
   slugifyCompanion,
 } from './marketplaceRules';
-import { INITIAL_COMPANIONS } from '../data/sathiData';
+import {
+  ALL_INDIAN_CITIES,
+  ALL_INDIAN_LANGUAGES,
+  CITY_HUBS,
+  CITY_NEIGHBORHOODS,
+  INITIAL_COMPANIONS,
+} from '../data/sathiData';
+import { CITY_CENTER_COORDS } from '../data/geoCoordinates';
+import { getPublicVenuesForCity } from '../data/venuesData';
+import { matchesLanguagePreference } from '../../shared/indiaCatalog';
 import { runUniversalSearch } from '../utils/universalSearch';
 
 test('calculateBookingQuote computes server-authoritative pricing & 18% GST', () => {
@@ -146,4 +155,69 @@ test('multi-token companion search and runUniversalSearch work broadly across co
 
   const loginSearch = runUniversalSearch('login', INITIAL_COMPANIONS);
   assert.ok(loginSearch.pages.some((p) => p.authMode === 'login'));
+});
+
+test('pan-India cities catalog covers 50 cities with coordinates, neighborhoods, and meetup venues', () => {
+  assert.equal(ALL_INDIAN_CITIES.length, 50);
+  assert.equal(CITY_HUBS.length, 50);
+
+  for (const city of ALL_INDIAN_CITIES) {
+    assert.ok(CITY_CENTER_COORDS[city.id], `Missing map center coordinates for ${city.id}`);
+    assert.ok(
+      Array.isArray(CITY_NEIGHBORHOODS[city.id]) && CITY_NEIGHBORHOODS[city.id].length >= 1,
+      `Missing neighborhoods for ${city.id}`,
+    );
+    const venues = getPublicVenuesForCity(city.id);
+    assert.ok(venues.length >= 1, `Missing public meetup venues for ${city.id}`);
+  }
+});
+
+test('all Indian languages catalog and partner language preference filter work across dialects and aliases', () => {
+  assert.equal(ALL_INDIAN_LANGUAGES.length, 40);
+  for (const requiredLang of [
+    'Hindi',
+    'English',
+    'Bengali',
+    'Marathi',
+    'Telugu',
+    'Tamil',
+    'Gujarati',
+    'Urdu',
+    'Kannada',
+    'Odia',
+    'Malayalam',
+    'Punjabi',
+    'Assamese',
+    'Maithili',
+    'Santali',
+    'Kashmiri',
+    'Nepali',
+    'Sindhi',
+    'Konkani',
+    'Dogri',
+    'Manipuri',
+    'Sanskrit',
+    'Bodo',
+  ]) {
+    assert.ok(
+      ALL_INDIAN_LANGUAGES.some((l) => l.value === requiredLang),
+      `Missing Constitutional / major Indian language: ${requiredLang}`,
+    );
+  }
+
+  assert.equal(matchesLanguagePreference(['English', 'Malayalam'], 'Malayalam'), true);
+  assert.equal(matchesLanguagePreference(['English', 'Bengali'], 'Bangla'), true);
+  assert.equal(matchesLanguagePreference(['English', 'Odia'], 'Oriya'), true);
+  assert.equal(matchesLanguagePreference(['English', 'Manipuri'], 'Meitei'), true);
+  assert.equal(matchesLanguagePreference(['English', 'Hindi'], 'Tamil'), false);
+
+  const malayalamMatches = filterAndSortCompanions(INITIAL_COMPANIONS, {
+    language: 'Malayalam',
+  });
+  assert.ok(malayalamMatches.some((c) => c.id === 'meera-v'));
+
+  const gujaratiMatches = filterAndSortCompanions(INITIAL_COMPANIONS, {
+    language: 'Gujarati',
+  });
+  assert.ok(gujaratiMatches.some((c) => c.id === 'kunal-v'));
 });
