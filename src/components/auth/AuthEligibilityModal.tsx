@@ -399,11 +399,10 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
               </div>
             </div>
             <h2 className="text-lg font-extrabold text-on-surface leading-snug">
-              18+ Verified Platonic Community
+              Zero Long Forms. Join in 20 Seconds ⚡
             </h2>
             <p className="text-xs text-on-surface-variant leading-relaxed">
-              Sign up or sign in securely with Email or Mobile (+91). Every member affirms
-              18+ eligibility and signs our strictly platonic charter.
+              Too lazy to fill long signups? Tap <strong>Quick Guest</strong> (zero email/password needed!) or use Phone / Email. Strictly 18+ &amp; public hangouts only.
             </p>
           </div>
 
@@ -809,14 +808,13 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
             )}
 
             {authMethod === 'anonymous' ? (
-              <div className="p-3.5 rounded-2xl bg-tertiary-fixed/30 border border-tertiary/20 text-xs space-y-1.5">
+              <div className="p-3.5 rounded-2xl bg-tertiary-fixed/35 border border-tertiary/30 text-xs space-y-1.5">
                 <div className="font-extrabold text-on-surface flex items-center gap-1.5">
                   <Icon name="shield" className="text-[16px] text-tertiary" />
-                  Anonymous &amp; Instant 18+ Visitor Account (Zero Cost)
+                  🕶️ 1-Tap Lazy Guest Account (₹0 · No Password!)
                 </div>
-                <p className="text-[11px] text-on-surface-variant leading-relaxed">
-                  No email, phone number, or SMS OTP required. Creates a real saved visitor profile in
-                  our database so you can browse companions, save favourites, book meetups, and message securely.
+                <p className="text-xs text-on-surface-variant leading-relaxed">
+                  Zero email, zero phone number, zero OTP headache. Creates a saved guest profile in 1 click so you can browse, book &amp; chat safely right away.
                 </p>
               </div>
             ) : authMethod === 'email' ? (

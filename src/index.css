@@ -611,3 +611,56 @@
 .sathi-leaflet-map .leaflet-popup-tip {
   background: var(--md-surface-container-lowest);
 }
+
+/* Dedicated LGBTQ+ Pride Rainbow Typography & Highlight Utilities */
+.sathi-rainbow-text {
+  background-image: linear-gradient(
+    90deg,
+    #e11d48 0%,
+    #f97316 20%,
+    #d97706 38%,
+    #059669 58%,
+    #2563eb 78%,
+    #7c3aed 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 800;
+}
+
+.dark .sathi-rainbow-text {
+  background-image: linear-gradient(
+    90deg,
+    #fb7185 0%,
+    #fb923c 20%,
+    #facc15 40%,
+    #34d399 60%,
+    #38bdf8 80%,
+    #c084fc 100%
+  );
+}
+
+.sathi-rainbow-badge {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 63, 94, 0.12) 0%,
+    rgba(245, 158, 11, 0.12) 25%,
+    rgba(16, 185, 129, 0.12) 50%,
+    rgba(14, 165, 233, 0.12) 75%,
+    rgba(139, 92, 246, 0.14) 100%
+  );
+  border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+.sathi-rainbow-cta {
+  background-image: linear-gradient(
+    90deg,
+    #e11d48 0%,
+    #ea580c 22%,
+    #10b981 52%,
+    #2563eb 76%,
+    #7c3aed 100%
+  );
+  color: #ffffff;
+}

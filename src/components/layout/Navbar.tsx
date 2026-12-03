@@ -26,6 +26,7 @@ interface NavbarProps {
   onSelectCity: (city: CityHub) => void;
   onNavigate: (route: AppRoute, opsTab?: OperationsSubTab) => void;
   onSearchChange: (q: string) => void;
+  onOpenSearch?: () => void;
   onOpenAuth: (mode?: 'login' | 'signup') => void;
   onMarkNotificationRead?: (id: string) => void;
   onMarkAllRead?: () => void;
@@ -45,6 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onSelectCity,
   onNavigate,
   onSearchChange,
+  onOpenSearch,
   onOpenAuth,
   onMarkNotificationRead,
   onMarkAllRead,
@@ -88,7 +90,11 @@ export const Navbar: React.FC<NavbarProps> = ({
     const handleKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        searchInputRef.current?.focus();
+        if (onOpenSearch) {
+          onOpenSearch();
+        } else {
+          searchInputRef.current?.focus();
+        }
       } else if (e.key === 'Escape') {
         setCityMenuOpen(false);
         setNotifOpen(false);
@@ -98,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, []);
+  }, [onOpenSearch]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -291,8 +297,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                       isActive ? (item.id === 'lgbtq' ? 'text-white' : 'text-primary-ink') : item.iconClass
                     }`}
                   />
-                  <span className="hidden 2xl:inline">{item.label}</span>
-                  <span className="2xl:hidden">{item.compactLabel}</span>
+                  <span className={`hidden 2xl:inline ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
+                    {item.label}
+                  </span>
+                  <span className={`2xl:hidden ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
+                    {item.compactLabel}
+                  </span>
                 </button>
               );
             })}
@@ -477,8 +487,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </nav>
 
-          {/* Right Zone: Controls + Always-Visible Auth Buttons */}
+          {/* Right Zone: Always-Visible Search + Theme + Notifications + Auth Buttons */}
           <div className="flex items-center gap-1.5 lg:gap-2 shrink-0 lg:justify-self-end">
+            <button
+              type="button"
+              data-testid="navbar-search-btn"
+              aria-label="Search companions, cities, venues, or pages"
+              title="Universal Search (Ctrl+K)"
+              onClick={() => (onOpenSearch ? onOpenSearch() : onNavigate('explore'))}
+              className="w-8 h-8 sm:w-9 sm:h-[38px] 2xl:w-auto 2xl:px-3 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 flex items-center justify-center gap-1.5 text-on-surface transition-colors shrink-0"
+            >
+              <Icon name="search" className="text-[17px] text-primary-ink" />
+              <span className="hidden 2xl:inline text-xs font-bold whitespace-nowrap">Search</span>
+            </button>
+
             <button
               type="button"
               data-testid="theme-toggle"
@@ -774,7 +796,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   : 'text-on-surface-variant hover:bg-surface-container'
               }`}
             >
-              {item.label}
+              <span className={activeRoute === item.id || item.id !== 'lgbtq' ? '' : 'sathi-rainbow-text'}>
+                {item.label}
+              </span>
             </button>
           ))}
           <button
@@ -1136,17 +1160,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                     onNavigate(item.route);
                   }}
                   className={`sathi-press p-2.5 rounded-2xl border text-left flex items-start gap-2 min-h-[54px] ${
-                    activeRoute === item.route
-                      ? 'bg-primary-fixed/40 border-primary/50 text-primary-ink'
-                      : 'bg-surface-container-low border-outline-variant/35 text-on-surface hover:bg-surface-container'
+                    item.route === 'lgbtq'
+                      ? 'sathi-rainbow-badge'
+                      : activeRoute === item.route
+                        ? 'bg-primary-fixed/40 border-primary/50 text-primary-ink'
+                        : 'bg-surface-container-low border-outline-variant/35 text-on-surface hover:bg-surface-container'
                   }`}
                 >
                   <Icon
                     name={item.icon}
-                    className="text-[17px] text-primary-ink mt-0.5 shrink-0"
+                    className={`text-[17px] mt-0.5 shrink-0 ${
+                      item.route === 'lgbtq' ? 'text-violet-600 dark:text-violet-400' : 'text-primary-ink'
+                    }`}
                   />
                   <div className="min-w-0">
-                    <div className="text-xs font-extrabold truncate">{item.label}</div>
+                    <div className={`text-xs font-extrabold truncate ${item.route === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
+                      {item.label}
+                    </div>
                     <div className="text-[10px] text-on-surface-variant truncate">{item.desc}</div>
                   </div>
                 </button>

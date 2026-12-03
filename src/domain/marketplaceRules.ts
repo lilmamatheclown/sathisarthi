@@ -317,18 +317,34 @@ export function filterAndSortCompanions(
     }
 
     if (q.length > 0) {
+      const style = inferCompanionStyle(c);
+      const styleAliases =
+        style === 'girlfriend'
+          ? 'girlfriend female girl gf woman'
+          : 'boyfriend male boy bf man';
+      const communityAliases = isLgbtqCompanion(c)
+        ? 'lgbtq lgbt pride rainbow queer inclusive'
+        : '';
       const haystack = [
         c.name,
         c.tagline,
         c.city,
         c.neighborhood,
         c.bio,
+        c.extendedBio || '',
+        styleAliases,
+        communityAliases,
         ...c.activities,
+        ...c.interests,
+        ...(c.communityTags || []),
         ...c.languages,
       ]
         .join(' ')
         .toLowerCase();
-      if (!haystack.includes(q)) return false;
+
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const allMatched = tokens.every((tok) => haystack.includes(tok));
+      if (!allMatched) return false;
     }
 
     return true;

@@ -133,8 +133,14 @@ export const LgbtqCommunityBanner: React.FC<LgbtqCommunityBannerProps> = ({
                   Dedicated LGBTQ+ Safe Circle
                 </span>
                 <span className="text-on-surface-variant">·</span>
-                <span className="text-on-surface-variant">
-                  Gay · Lesbian · Queer · Trans &amp; Ally Friendly
+                <span className="inline-flex flex-wrap items-center gap-1 font-extrabold">
+                  <span className="text-sky-600 dark:text-sky-400">Gay</span>
+                  <span className="text-on-surface-variant">·</span>
+                  <span className="text-rose-600 dark:text-rose-400">Lesbian</span>
+                  <span className="text-on-surface-variant">·</span>
+                  <span className="text-amber-600 dark:text-amber-300">Queer</span>
+                  <span className="text-on-surface-variant">·</span>
+                  <span className="text-emerald-600 dark:text-emerald-400">Trans &amp; Ally Friendly</span>
                 </span>
               </div>
               <h2
@@ -142,14 +148,18 @@ export const LgbtqCommunityBanner: React.FC<LgbtqCommunityBannerProps> = ({
                 className="font-display text-2xl md:text-[32px] font-extrabold text-on-surface leading-tight"
               >
                 Judgement-Free Social Companions for the{' '}
-                <span className="bg-gradient-to-r from-rose-600 via-amber-500 via-emerald-600 via-sky-600 to-violet-600 dark:from-rose-400 dark:via-amber-300 dark:via-emerald-400 dark:via-sky-400 dark:to-violet-400 bg-clip-text text-transparent">
+                <span className="sathi-rainbow-text">
                   LGBTQ+ Community
                 </span>
               </h2>
               <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
-                Apne Log, Apni Safe Space — Gay, Lesbian, Bisexual, Queer &amp; Non-Binary members ke
-                liye verified, friendly public hangout partners. Coffee talks, indie movies, Pride
-                events, ya ek respectful event plus-one —{' '}
+                <span className="sathi-rainbow-text">Apne Log, Apni Safe Space</span> —{' '}
+                <span className="font-bold text-sky-700 dark:text-sky-300">Gay</span>,{' '}
+                <span className="font-bold text-rose-700 dark:text-rose-300">Lesbian</span>,{' '}
+                <span className="font-bold text-amber-700 dark:text-amber-300">Bisexual</span>,{' '}
+                <span className="font-bold text-emerald-700 dark:text-emerald-300">Queer</span> &amp;{' '}
+                <span className="font-bold text-violet-700 dark:text-violet-300">Non-Binary</span>{' '}
+                members ke liye verified, friendly public hangout partners. Coffee talks, indie movies, Pride events, ya ek respectful event plus-one —{' '}
                 <strong className="text-on-surface">
                   100% confidential, strictly platonic, zero outing &amp; zero dating pressure.
                 </strong>
@@ -403,15 +413,19 @@ export const LgbtqCommunityPage: React.FC<LgbtqCommunityPageProps> = ({
                   <span className="text-on-surface-variant">18+ Verified &amp; Public Places Only</span>
                 </div>
                 <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-on-surface leading-tight">
-                  <span className="bg-gradient-to-r from-rose-600 via-amber-500 via-emerald-600 via-sky-600 to-violet-600 dark:from-rose-400 dark:via-amber-300 dark:via-emerald-400 dark:via-sky-400 dark:to-violet-400 bg-clip-text text-transparent">
+                  <span className="sathi-rainbow-text">
                     LGBTQ+ Safe Companions
                   </span>{' '}
-                  — Gay, Lesbian, Queer &amp; Ally Hangouts
+                  —{' '}
+                  <span className="text-sky-600 dark:text-sky-400">Gay</span>,{' '}
+                  <span className="text-rose-600 dark:text-rose-400">Lesbian</span>,{' '}
+                  <span className="text-amber-600 dark:text-amber-300">Queer</span> &amp;{' '}
+                  <span className="text-emerald-600 dark:text-emerald-400">Ally Hangouts</span>
                 </h1>
                 <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                  New city mein shift hue ho, Pride event jaana hai, ya sirf ek warm, non-judgmental
-                  friend ke saath coffee aur baat-cheet karni hai? Connect with 18+ KYC-verified LGBTQ+
-                  &amp; Ally hosts in busy, respectful public places — completely confidential, strictly
+                  New city mein shift hue ho, <span className="sathi-rainbow-text">Pride event</span> jaana hai, ya sirf ek warm, non-judgmental
+                  friend ke saath coffee aur baat-cheet karni hai? Connect with 18+ KYC-verified{' '}
+                  <span className="sathi-rainbow-text">LGBTQ+ &amp; Ally</span> hosts in busy, respectful public places — completely confidential, strictly
                   platonic, zero dating confusion.
                 </p>
               </div>

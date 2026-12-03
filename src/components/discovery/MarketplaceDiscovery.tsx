@@ -161,11 +161,17 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               onClick={() => setCompanionStyle(roleOpt.id)}
               className={`py-2 px-2 rounded-xl text-xs font-bold border transition-colors ${
                 companionStyle === roleOpt.id
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:bg-surface-container'
+                  ? roleOpt.id === 'lgbtq'
+                    ? 'sathi-rainbow-cta border-transparent shadow-xs'
+                    : 'bg-primary text-white border-primary'
+                  : roleOpt.id === 'lgbtq'
+                    ? 'sathi-rainbow-badge hover:opacity-90'
+                    : 'bg-surface-container-low text-on-surface-variant border-outline-variant/40 hover:bg-surface-container'
               }`}
             >
-              {roleOpt.label}
+              <span className={companionStyle !== roleOpt.id && roleOpt.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}>
+                {roleOpt.label}
+              </span>
             </button>
           ))}
         </div>
@@ -359,7 +365,8 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               <span>18+ KYC Verified · 100% Platonic Hangouts · Public Places Only</span>
             </p>
             <h1 className="font-display text-[26px] md:text-[34px] leading-[1.15] font-extrabold tracking-tight text-on-surface">
-              Rent a Verified Boyfriend, Girlfriend or LGBTQ+ Companion in{' '}
+              Rent a Verified Boyfriend, Girlfriend or{' '}
+              <span className="sathi-rainbow-text">LGBTQ+</span> Companion in{' '}
               <span className="text-primary-ink">{selectedCity}</span>
             </h1>
             <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
@@ -394,7 +401,9 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                       : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                 }`}
               >
-                {roleTab.label}
+                <span className={companionStyle !== roleTab.id && roleTab.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}>
+                  {roleTab.label}
+                </span>
               </button>
             ))}
           </div>
@@ -567,6 +576,50 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               />
             </div>
           </div>
+
+          {/* 1-Tap Lazy Mode Vibe Bar */}
+          {filteredCompanions.length > 0 && (
+            <div className="rounded-2xl bg-gradient-to-r from-amber-500/10 via-primary/8 to-violet-500/10 border border-primary/25 p-3 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-xs font-extrabold text-on-surface mr-1">
+                  ⚡ Lazy Mode:
+                </span>
+                {[
+                  { act: 'All', label: '✨ Show All' },
+                  { act: 'Cafe Chats', label: '☕ Chai & Talk' },
+                  { act: 'Movie & Theatre', label: '🎬 Movie Buddy' },
+                  { act: 'Bazaar Sourcing', label: '🛍️ Mall Walk' },
+                  { act: 'Wedding Plus-One', label: '💃 Shaadi Flex' },
+                ].map((mood) => (
+                  <button
+                    key={mood.act}
+                    type="button"
+                    onClick={() => setSelectedActivity(mood.act)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                      selectedActivity === mood.act
+                        ? 'bg-primary text-white border-primary shadow-xs'
+                        : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant/45 hover:text-on-surface'
+                    }`}
+                  >
+                    {mood.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                data-testid="discovery-surprise-me-btn"
+                onClick={() => {
+                  const pick =
+                    filteredCompanions[Math.floor(Math.random() * filteredCompanions.length)] ||
+                    filteredCompanions[0];
+                  if (pick) onOpenProfile(pick);
+                }}
+                className="sathi-press px-4 py-2 rounded-xl bg-gradient-to-r from-primary via-rose-500 to-amber-500 text-white text-xs font-extrabold shadow-xs whitespace-nowrap"
+              >
+                🎲 Surprise Me (Pick 1 Instantly!)
+              </button>
+            </div>
+          )}
 
           {filteredCompanions.length === 0 ? (
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-10 text-center space-y-3">
@@ -808,14 +861,19 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                                   : 'text-tertiary-ink text-[13px]'
                               }
                             />
-                            <span>
-                              {isLgbtqCompanion(comp)
-                                ? '🏳️‍🌈 LGBTQ+ Safe Friend'
-                                : inferCompanionStyle(comp) === 'girlfriend'
+                            {isLgbtqCompanion(comp) ? (
+                              <span className="px-2 py-0.5 rounded-md sathi-rainbow-badge">
+                                <span className="sathi-rainbow-text">🏳️‍🌈 LGBTQ+ Safe Friend</span>
+                                {comp.isSponsored ? ' · Featured' : ''}
+                              </span>
+                            ) : (
+                              <span>
+                                {inferCompanionStyle(comp) === 'girlfriend'
                                   ? 'Rent a Girlfriend Host'
                                   : 'Rent a Boyfriend Host'}
-                              {comp.isSponsored ? ' · Featured' : ''}
-                            </span>
+                                {comp.isSponsored ? ' · Featured' : ''}
+                              </span>
+                            )}
                           </span>
                           {comp.isDemo && (
                             <span className="px-1.5 py-0.5 rounded bg-secondary-fixed/70 text-on-secondary-fixed text-[10px] font-bold">
@@ -867,16 +925,16 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                             setEnquiryActivity(comp.activities[0] || 'Cafe Chats');
                             setEnquiryNote('');
                           }}
-                          className="px-3 py-2 rounded-xl border border-outline-variant/60 bg-surface-container-lowest text-xs font-bold text-on-surface hover:bg-surface-container transition-colors min-h-[38px]"
+                          className="px-3 py-2 rounded-xl border border-outline-variant/65 bg-surface-container-lowest text-xs font-bold text-on-surface hover:bg-surface-container transition-colors min-h-[40px]"
                         >
-                          Enquire
+                          Say Hi 👋
                         </button>
                         <button
                           type="button"
                           onClick={() => onOpenProfile(comp)}
-                          className="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-colors min-h-[38px]"
+                          className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-extrabold hover:bg-primary-container transition-colors min-h-[40px]"
                         >
-                          Profile
+                          Book / Slots →
                         </button>
                       </div>
                     </div>

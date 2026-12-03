@@ -10,6 +10,7 @@ import {
   slugifyCompanion,
 } from './marketplaceRules';
 import { INITIAL_COMPANIONS } from '../data/sathiData';
+import { runUniversalSearch } from '../utils/universalSearch';
 
 test('calculateBookingQuote computes server-authoritative pricing & 18% GST', () => {
   const quote = calculateBookingQuote(850, 2);
@@ -124,4 +125,25 @@ test('inferCompanionStyle and filterAndSortCompanions distinguish Girlfriend & B
     companionStyle: 'lgbtq',
   });
   assert.ok(lgbtqHosts.length >= 3);
+});
+
+test('multi-token companion search and runUniversalSearch work broadly across companions, venues, pages, and FAQs', () => {
+  const jaipurCoffee = filterAndSortCompanions(INITIAL_COMPANIONS, {
+    searchQuery: 'jaipur heritage',
+  });
+  assert.ok(jaipurCoffee.length >= 1);
+
+  const mumbaiLesbian = runUniversalSearch('mumbai lesbian', INITIAL_COMPANIONS);
+  assert.ok(mumbaiLesbian.companions.some((c) => c.id === 'riya-lgbtq-bom'));
+  assert.ok(mumbaiLesbian.totalCount >= 1);
+
+  const refundSearch = runUniversalSearch('refund', INITIAL_COMPANIONS);
+  assert.ok(refundSearch.pages.some((p) => p.legalKey === 'cancellation-refund-policy'));
+  assert.ok(refundSearch.faqs.length >= 1);
+
+  const cafeSearch = runUniversalSearch('cafe jaipur', INITIAL_COMPANIONS);
+  assert.ok(cafeSearch.venues.some((v) => v.city === 'Jaipur'));
+
+  const loginSearch = runUniversalSearch('login', INITIAL_COMPANIONS);
+  assert.ok(loginSearch.pages.some((p) => p.authMode === 'login'));
 });

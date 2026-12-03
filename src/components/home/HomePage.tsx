@@ -178,6 +178,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenBlog,
 }) => {
   const [heroStyle, setHeroStyle] = useState<CompanionStylePreference>('all');
+  const [spinIndex, setSpinIndex] = useState<number>(0);
   const [estStyle, setEstStyle] = useState<CompanionStylePreference>('girlfriend');
   const [estCity, setEstCity] = useState<CityHub>('Jaipur');
   const [estHours, setEstHours] = useState<number>(2);
@@ -218,6 +219,16 @@ export const HomePage: React.FC<HomePageProps> = ({
     e.preventDefault();
     setCheckedPin(pinInput);
   };
+
+  const heroPool = useMemo(() => {
+    const filtered = filterAndSortCompanions(companions, {
+      companionStyle: heroStyle,
+      sortBy: 'recommended',
+    });
+    return filtered.length > 0 ? filtered : companions;
+  }, [companions, heroStyle]);
+
+  const luckyCompanion = heroPool[spinIndex % Math.max(1, heroPool.length)] || companions[0];
 
   const featuredCompanions = useMemo(() => {
     const filtered = filterAndSortCompanions(companions, {
@@ -301,7 +312,9 @@ export const HomePage: React.FC<HomePageProps> = ({
             className="sathi-snap-item sathi-press shrink-0 px-3.5 py-2.5 rounded-2xl bg-surface-container-lowest border border-outline-variant/45 text-xs font-bold text-on-surface flex items-center gap-1.5 shadow-xs min-h-[42px]"
           >
             <Icon name={chip.icon} className="text-primary-ink text-[15px]" />
-            <span className="whitespace-nowrap">{chip.label}</span>
+            <span className={`whitespace-nowrap ${chip.label.includes('LGBTQ') ? 'sathi-rainbow-text' : ''}`}>
+              {chip.label}
+            </span>
           </button>
         ))}
       </div>
@@ -310,35 +323,24 @@ export const HomePage: React.FC<HomePageProps> = ({
       <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch shadow-xs">
         <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
-            <div className="text-[11px] sm:text-xs font-extrabold uppercase tracking-[0.1em] text-emerald-800 dark:text-emerald-200 bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-200/80 dark:border-emerald-700/50 px-3.5 py-1.5 rounded-full inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 w-fit">
-              <span className="inline-flex items-center gap-1.5">
-                <Icon name="verified_user" filled className="text-emerald-600 dark:text-emerald-400 text-[14px]" />
-                <span>18+ KYC Vetted</span>
-              </span>
-              <span className="text-emerald-600/60 dark:text-emerald-400/60">·</span>
-              <span className="inline-flex items-center gap-1.5">
-                <Icon name="heart_handshake" className="text-primary-ink text-[14px]" />
-                <span>100% Platonic</span>
-              </span>
-              <span className="text-emerald-600/60 dark:text-emerald-400/60">·</span>
-              <span className="inline-flex items-center gap-1.5">
-                <Icon name="location_on" className="text-tertiary-ink text-[14px]" />
-                <span>Public Venues Only</span>
-              </span>
+            <div className="text-xs font-extrabold uppercase tracking-[0.08em] text-emerald-900 dark:text-emerald-200 bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-300/80 dark:border-emerald-700/50 px-3.5 py-1.5 rounded-full inline-flex flex-wrap items-center gap-x-2 gap-y-1 w-fit">
+              <span>⚡ 3-Tap Booking</span>
+              <span className="opacity-60">·</span>
+              <span>No Dating App Brain-Rot</span>
+              <span className="opacity-60">·</span>
+              <span>100% Real Public Vibes</span>
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] 2xl:text-[52px] font-extrabold leading-[1.12] tracking-tight text-on-surface">
-              Rent a Verified{' '}
+              Rent a Chill{' '}
               <span className="text-primary-ink">Boyfriend or Girlfriend</span> for
-              Coffee, Movies &amp; Hangouts
+              Chai, Movies &amp; Good Vibes ✨
             </h1>
 
             <p className="text-sm md:text-base text-on-surface-variant leading-relaxed max-w-2xl">
-              Akele café, movie, shopping, ya shaadi jaane mein bore ho rahe ho? Book a friendly,
-              ID-verified social companion in 60 seconds —{' '}
+              Squad bailed last minute? Too lazy to swipe &amp; small-talk for 3 weeks? Pick a verified friend in 30 seconds —{' '}
               <strong className="font-bold text-on-surface">
-                sirf respectful company aur real conversations. Zero dating pressure, zero
-                matrimony drama, 100% public places only.
+                café gossip, movie buddy, mall ghoomna ya shaadi flex in bright open places. Zero creepy vibes, zero reading needed — just tap &amp; chill.
               </strong>
             </p>
           </div>
@@ -379,7 +381,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                       }`}
                     >
                       <Icon name={opt.icon} className="text-[15px]" />
-                      <span>{opt.label}</span>
+                      <span className={!active && opt.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}>
+                        {opt.label}
+                      </span>
                     </button>
                   );
                 })}
@@ -491,9 +495,9 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-5 flex flex-col min-h-[280px] lg:min-h-[380px]">
+        <div className="lg:col-span-5 flex flex-col gap-4 min-h-[280px] lg:min-h-[380px]">
           <div className="flex-1 rounded-3xl overflow-hidden border border-outline-variant/45 bg-surface-container-low flex flex-col justify-between shadow-xs">
-            <div className="relative aspect-[16/9] lg:aspect-auto lg:min-h-[290px] lg:flex-1 bg-surface-container overflow-hidden">
+            <div className="relative aspect-[16/9] lg:aspect-auto lg:min-h-[220px] lg:flex-1 bg-surface-container overflow-hidden">
               <SafeImage
                 src={SATHI_VECTORS.heroHangout}
                 alt="Editorial vector illustration of two friendly companions talking happily over coffee at a public outdoor Indian cafe"
@@ -501,13 +505,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="w-full h-full object-cover"
               />
             </div>
-            <div className="p-4 md:p-5 bg-surface-container-lowest border-t border-outline-variant/35 flex items-center justify-between gap-3">
+            <div className="p-4 bg-surface-container-lowest border-t border-outline-variant/35 flex items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-extrabold text-on-surface">
-                  Real Conversations, Zero Awkwardness
+                <div className="text-xs sm:text-sm font-extrabold text-on-surface">
+                  Real Vibes, Zero Awkwardness 😎
                 </div>
-                <div className="text-[11px] text-on-surface-variant mt-0.5">
-                  Public cafés, cinemas, malls &amp; events · Checked-in GPS safety
+                <div className="text-xs text-on-surface-variant mt-0.5">
+                  Bright cafés, malls &amp; cinemas · Verified GPS safety
                 </div>
               </div>
               <button
@@ -515,10 +519,62 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => onNavigate('how-it-works')}
                 className="text-xs font-extrabold text-tertiary-ink hover:underline whitespace-nowrap shrink-0"
               >
-                How Safety Works →
+                Safety Rules →
               </button>
             </div>
           </div>
+
+          {/* Interactive 1-Tap Lazy Roulette Widget */}
+          {luckyCompanion && (
+            <div
+              data-testid="lazy-roulette-card"
+              className="rounded-3xl bg-gradient-to-br from-amber-500/12 via-primary/8 to-violet-500/12 border-2 border-primary/30 p-4 shadow-xs space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-primary-ink block">
+                    🎲 Brain-Off Quick Pick
+                  </span>
+                  <h2 className="text-sm font-extrabold text-on-surface">
+                    Too Lazy to Scroll? Let Us Pick!
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSpinIndex((n) => n + 1)}
+                  className="sathi-press px-3.5 py-2 rounded-xl bg-gradient-to-r from-primary via-rose-500 to-amber-500 text-white text-xs font-extrabold shadow-xs whitespace-nowrap"
+                >
+                  Spin Again 🎲
+                </button>
+              </div>
+
+              <div className="rounded-2xl bg-surface-container-lowest border border-outline-variant/45 p-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <SafeImage
+                    src={luckyCompanion.avatar}
+                    alt={luckyCompanion.avatarAlt}
+                    fallbackText={luckyCompanion.name}
+                    className="w-12 h-12 rounded-2xl object-cover object-top shrink-0 border border-outline-variant/40"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-sm font-extrabold text-on-surface truncate">
+                      {luckyCompanion.name}, {luckyCompanion.age} · {luckyCompanion.city}
+                    </div>
+                    <div className="text-xs font-bold text-tertiary-ink truncate">
+                      ₹{luckyCompanion.hourlyRate}/hr · ⭐ {luckyCompanion.rating.toFixed(1)}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenProfile(luckyCompanion)}
+                  className="sathi-press px-4 py-2.5 rounded-xl bg-tertiary hover:opacity-95 text-white text-xs font-extrabold shrink-0 whitespace-nowrap"
+                >
+                  Meet Now →
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -595,41 +651,41 @@ export const HomePage: React.FC<HomePageProps> = ({
         </section>
       )}
 
-      {/* 1.5 Instant 3-Step Friendly Explainer Strip (Simple Words, Zero Confusion) */}
+      {/* 1.5 Instant 3-Tap Explainer Strip (Super Visual, Zero Jargon) */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         {[
           {
-            step: 'Step 01',
+            step: '1️⃣ Tap Vibe',
             icon: 'search',
-            title: 'Apni Vibe & Friend Chuno',
-            desc: 'Choose Rent a Girlfriend, Rent a Boyfriend, or LGBTQ+ Safe Circle — check real reviews, hobbies & hourly INR rates.',
+            title: 'Girlfriend, Boyfriend ya Bestie Chuno',
+            desc: 'Big photos, upfront ₹/hr price, zero long bio essays. Even sleepy eyes can spot a match in 5 seconds.',
           },
           {
-            step: 'Step 02',
+            step: '2️⃣ Pick Public Spot',
             icon: 'shield_lock',
-            title: 'Public Venue & Escrow Lock',
-            desc: 'Pick a verified open café, mall, or cinema. Your money stays safely protected in escrow until your public meetup begins.',
+            title: 'Open Café, Mall ya Cinema Lock Karo',
+            desc: 'Bright public spots only — zero sketchy locations. Pay digitally in 2 clicks so there is zero cash drama.',
           },
           {
-            step: 'Step 03',
+            step: '3️⃣ Chill & Vibe',
             icon: 'heart_handshake',
-            title: 'Chill, Talk & Enjoy Company',
-            desc: 'GPS check-in verified. Great conversation, zero awkwardness, no hidden expectations — rate your hangout afterward.',
+            title: 'Show Up, Talk, Laugh & Go Home Happy',
+            desc: 'Good company, safe check-in, zero expectations. Want more coffee? Extend or book again anytime.',
           },
         ].map((item) => (
           <div
             key={item.step}
-            className="rounded-2xl bg-surface-container-lowest border border-outline-variant/40 p-4 flex items-start gap-3 shadow-xs"
+            className="rounded-2xl bg-surface-container-lowest border border-outline-variant/50 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs"
           >
-            <div className="w-9 h-9 rounded-xl bg-primary-fixed/60 text-primary-ink flex items-center justify-center shrink-0">
-              <Icon name={item.icon} className="text-[18px]" />
+            <div className="w-10 h-10 rounded-xl bg-primary-fixed/70 text-primary-ink flex items-center justify-center shrink-0">
+              <Icon name={item.icon} className="text-[20px]" />
             </div>
             <div>
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
                 {item.step}
               </div>
-              <h2 className="text-xs font-extrabold text-on-surface mt-0.5">{item.title}</h2>
-              <p className="text-[11px] text-on-surface-variant leading-relaxed mt-1">{item.desc}</p>
+              <h2 className="text-sm font-extrabold text-on-surface mt-0.5">{item.title}</h2>
+              <p className="text-xs text-on-surface-variant leading-relaxed mt-1">{item.desc}</p>
             </div>
           </div>
         ))}
@@ -820,11 +876,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onClick={() => setEstStyle(opt.id)}
                     className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition-colors whitespace-nowrap ${
                       estStyle === opt.id
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-surface-container-lowest text-on-surface border-outline-variant/45 hover:border-primary/40'
+                        ? opt.id === 'lgbtq'
+                          ? 'sathi-rainbow-cta border-transparent shadow-xs'
+                          : 'bg-primary text-white border-primary'
+                        : opt.id === 'lgbtq'
+                          ? 'sathi-rainbow-badge hover:opacity-90'
+                          : 'bg-surface-container-lowest text-on-surface border-outline-variant/45 hover:border-primary/40'
                     }`}
                   >
-                    {opt.label}
+                    <span className={estStyle !== opt.id && opt.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}>
+                      {opt.label}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -1079,7 +1141,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                 : heroStyle === 'boyfriend'
                   ? 'Featured Rent a Boyfriend / Male Companions'
                   : heroStyle === 'lgbtq'
-                    ? 'Featured LGBTQ+ Safe Circle Companions'
+                    ? (
+                      <>
+                        Featured <span className="sathi-rainbow-text">LGBTQ+ Safe Circle</span> Companions
+                      </>
+                    )
                     : 'Featured Rent a Boyfriend & Girlfriend Companions'}
             </h2>
             <p className="text-xs md:text-sm text-on-surface-variant mt-1">
@@ -1131,8 +1197,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
 
                   <div className="p-4 space-y-1.5">
-                    <div className="text-[11px] font-bold text-tertiary-ink">
-                      Tier {comp.vettingTier} · {roleTag}
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-tertiary-ink">
+                      <span>Tier {comp.vettingTier} ·</span>
+                      {isLgbtqCompanion(comp) ? (
+                        <span className="px-2 py-0.5 rounded-md sathi-rainbow-badge">
+                          <span className="sathi-rainbow-text">🏳️‍🌈 {roleTag}</span>
+                        </span>
+                      ) : (
+                        <span>{roleTag}</span>
+                      )}
                       {comp.isSponsored ? ' · Sponsored' : ''}
                     </div>
                     <div className="flex items-center justify-between gap-2">

@@ -16,6 +16,7 @@ import { HomePage } from './components/home/HomePage';
 import { Footer } from './components/layout/Footer';
 import { Navbar } from './components/layout/Navbar';
 import { OfflineIndicator } from './components/pwa/PWAControls';
+import { UniversalSearchModal } from './components/search/UniversalSearchModal';
 import { initCapacitorBridge } from './lib/capacitorBridge';
 import { openRazorpayModal } from './utils/razorpayCheckout';
 
@@ -164,6 +165,7 @@ export default function App() {
       initialCleanPath === '/signup' ||
       initialCleanPath === '/register'
   );
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
   const openAuthModal = (mode: 'login' | 'signup' = 'signup') => {
     setAuthModalMode(mode);
     setAuthModalOpen(true);
@@ -742,6 +744,7 @@ export default function App() {
           if (userSession.signedIn) void refreshNotifications();
         }}
         onSearchChange={setSearchQuery}
+        onOpenSearch={() => setSearchModalOpen(true)}
         onOpenAuth={openAuthModal}
         onMarkNotificationRead={async (id) => {
           setNotifications((prev) =>
@@ -1201,6 +1204,21 @@ export default function App() {
         whatsappBusinessNumber={marketplaceConfig.whatsappBusinessNumber}
         onNavigate={(route) => navigate(route)}
         onOpenAuth={() => setAuthModalOpen(true)}
+      />
+
+      <UniversalSearchModal
+        open={searchModalOpen}
+        query={searchQuery}
+        companions={companions}
+        onQueryChange={setSearchQuery}
+        onClose={() => setSearchModalOpen(false)}
+        onOpenCompanion={handleOpenProfile}
+        onExploreWithQuery={(q) => {
+          setSearchQuery(q);
+          navigate('explore');
+        }}
+        onNavigate={(route, opsTab, overrides) => navigate(route, opsTab, overrides)}
+        onOpenAuth={openAuthModal}
       />
 
       <AuthEligibilityModal

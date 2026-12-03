@@ -118,9 +118,10 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('lgbtq')}
-                  className="hover:text-primary-ink transition-colors font-bold text-tertiary-ink"
+                  className="hover:opacity-85 transition-opacity font-extrabold text-left"
                 >
-                  LGBTQ+ Safe Circle (Gay, Lesbian &amp; Queer)
+                  <span className="sathi-rainbow-text">🏳️‍🌈 LGBTQ+ Safe Circle</span>{' '}
+                  <span className="text-on-surface-variant font-semibold">(Gay, Lesbian &amp; Queer)</span>
                 </button>
               </li>
               <li>
