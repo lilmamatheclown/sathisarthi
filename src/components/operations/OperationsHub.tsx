@@ -524,7 +524,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                         src={liveBooking.companionAvatar}
                         alt={liveBooking.companionName}
                         fallbackText={liveBooking.companionName}
-                        className="w-16 h-16 rounded-2xl object-cover border border-outline-variant/40 shrink-0"
+                        className="w-16 h-16 rounded-2xl object-cover object-top border border-outline-variant/40 shrink-0"
                       />
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
@@ -719,7 +719,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                           src={bk.companionAvatar}
                           alt={bk.companionName}
                           fallbackText={bk.companionName}
-                          className="w-12 h-12 rounded-xl object-cover shrink-0"
+                          className="w-12 h-12 rounded-xl object-cover object-top shrink-0"
                         />
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -952,7 +952,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                 src={myCompanion?.avatar || USER_AVATAR_URL}
                 alt={myCompanion?.name || userSession.name}
                 fallbackText={(myCompanion?.name || userSession.name).slice(0, 2)}
-                className="w-14 h-14 rounded-2xl object-cover border border-outline-variant/40"
+                className="w-14 h-14 rounded-2xl object-cover object-top border border-outline-variant/40"
               />
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -1156,7 +1156,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                   src={incomingRequest.clientAvatar}
                   alt={incomingRequest.clientName}
                   fallbackText={incomingRequest.clientName}
-                  className="w-14 h-14 rounded-2xl object-cover shrink-0"
+                  className="w-14 h-14 rounded-2xl object-cover object-top shrink-0"
                 />
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center justify-between gap-2 flex-wrap">

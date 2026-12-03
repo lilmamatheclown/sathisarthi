@@ -502,6 +502,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 src={SATHI_VECTORS.heroHangout}
                 alt="Editorial vector illustration of two friendly companions talking happily over coffee at a public outdoor Indian cafe"
                 fallbackText="Sathi Public Cafe Hangout"
+                loading="eager"
                 className="w-full h-full object-cover"
               />
             </div>

@@ -9,7 +9,7 @@ function getApp() {
   if (cachedApp) return cachedApp;
   if (initError) throw initError;
   try {
-    cachedApp = createApp();
+    cachedApp = createApp({ enableSsrHtml: true });
     return cachedApp;
   } catch (err) {
     initError = err;

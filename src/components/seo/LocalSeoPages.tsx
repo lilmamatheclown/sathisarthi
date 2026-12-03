@@ -225,7 +225,7 @@ export const LocalActivityPage: React.FC<LocalActivityPageProps> = ({
                 src={comp.avatar}
                 alt={comp.name}
                 fallbackText={comp.name}
-                className="w-14 h-14 rounded-2xl object-cover shrink-0"
+                className="w-14 h-14 rounded-2xl object-cover object-top shrink-0"
               />
               <div className="min-w-0">
                 <div className="text-sm font-extrabold text-on-surface truncate">

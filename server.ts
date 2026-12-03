@@ -4,6 +4,9 @@ import http from 'node:http';
 import path from 'node:path';
 import express from 'express';
 import { createApp } from './server/app';
+import { renderRouteSeoHtml, resolveRequestOrigin } from './server/seoHtml';
+import { store } from './server/store';
+import { INITIAL_COMPANIONS } from './src/data/sathiData';
 
 export { createApp };
 
@@ -16,15 +19,25 @@ async function startServer() {
     const distDir = path.resolve(process.cwd(), 'dist');
     const htmlTemplate = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
     app.use(express.static(distDir, { index: false }));
-    app.get('*', (req, res) => {
-      const origin = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
-      const absOg = `${origin}/og-image.jpg`;
-      const html = htmlTemplate
-        .replace(/https:\/\/sathisarthi\.vercel\.app\/og-image\.jpg/g, absOg)
-        .replace(/content="\/og-image\.jpg"/g, `content="${absOg}"`)
-        .replace(/href="\/og-image\.jpg"/g, `href="${absOg}"`)
-        .replace(/content="https:\/\/sathisarthi\.vercel\.app\/"/g, `content="${origin}/"`)
-        .replace(/href="https:\/\/sathisarthi\.vercel\.app\/"/g, `href="${origin}/"`);
+    app.get('*', async (req, res) => {
+      const origin = resolveRequestOrigin(req);
+      let companions = INITIAL_COMPANIONS;
+      if (req.path.startsWith('/companions/')) {
+        const slug = req.path.slice('/companions/'.length).replace(/\/+$/, '');
+        if (slug) {
+          try {
+            const match = await store.getApprovedCompanionBySlugOrId(slug);
+            if (match) {
+              companions = [match, ...INITIAL_COMPANIONS.filter((c) => c.id !== match.id)];
+            }
+          } catch {
+            // Fall back cleanly to static companion catalog
+          }
+        }
+      }
+      const search = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+      const html = renderRouteSeoHtml(htmlTemplate, req.path, search, origin, companions);
+      res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400');
       res.type('text/html').send(html);
     });
   } else {

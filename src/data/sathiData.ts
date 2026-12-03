@@ -10,23 +10,17 @@ import {
 
 export const BRAND_LOGO_URL = '/sathisarthi.svg';
 
-export const USER_AVATAR_URL =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuAo31Dm3I-hWgi0cOuLjL9q3E73ftjfJAad1AcctTfST54NCCLeMS0l_DW0m3T35aERRHQ_NNch-whvERbslQ8o1TXQSP27WtMx84rCM1oXTDhk1eYsYnSp5D6yE5l3gn2vJTiq7NbFDgiP-iZSsjgBemkw9k_eQKHUQUJdBzubHperXsDU7BdZ9cZEcgLHIG2zTZbZg4oPdZfmZq7D_BOwLfgsQ041HIaUc53KObcV';
+export const USER_AVATAR_URL = '/assets/images/user_avatar_portrait.jpg';
 
-export const STEPWELL_MAP_URL =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuC2BZFfou_EvZ2md8VyqPzl4K3KwhJZUjr4_ghT1IwlyPYGPRqgk-47cZZee07GUjxYssKUaxAI-Gr8SxIoRDxUULXXJxOh130yw6EREsDhsQv3ub6MP-Nyn6qdI8GW24i2cxNEsK_eff20mkYdnmf2y2P712Q-gUExwD71H0BtMN0AuqwE8pOW7_q0pXsgeVpdKJEL8BWqFfyDBonjog5fguUFIB0128dmR2bhgxTT';
+export const STEPWELL_MAP_URL = '/assets/images/venue_palladio_jaipur.jpg';
 
-export const STEPWELL_LANDMARK_URL =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuC2FFIJm_Bbl5latwnABOwat2WYoiOBmCfW_8_FedGfC8DPx8UGBuoJple_FiKzDvniTQnLS4_8pTkZVY2tTw3xqueLZcFJ3MHQx7I_P1Wwr8hevVyVdKjRXKujs8JtQIQ3AUUHBcUkNOmSWwAZ2nOoEofq82JZRyaRVOT1ks2zPz7-ocJ3uXNMcdz0VdAvi2Y6jjtZukgfipoKQe7TPiVWkpJBSUH9NmSkGc290tSX';
+export const STEPWELL_LANDMARK_URL = '/assets/images/sathi-footer-bg.jpg';
 
-export const AUTH_HERO_URL =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuAdU2jdMBLyzEOJ7_DWe_AN5OnBv8txW22bOqJNhm1cNPyz7AM7NbJOLmMFxKeZbTT4ZYGkD6aoCgurs6whB4v_BsF8gTCsiqw5Gvre5DzA2QVNsq1za2Cb-U4wrusjrbguCTHKsPHwpx3qihIqVoMAh0Bk3jH_qQ0u-_Ig2yvJ-3dk_b01gAZHrYHDvIIIU26M0iQkP7s3egYycj9sq4MOOO3xF_0eGNX85ilYW2JE';
+export const AUTH_HERO_URL = '/assets/images/hero_hangout_cafe.jpg';
 
-export const PRICING_BANNER_URL =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuDnTwDIjR1UGRcY5Cvr4Rlt-tBfpUw-bVH4VyXZV9-app7mMwfe5wkaOtYdFJAK90brkuyKo_5vylAoN1AJuoUA4dKgmQ_xh5aq_9ZZoXL2jEk7TtS_VFksBnQ3-4zGlclRngB5iegppOhjBslFjbjk1ptc2qkJct1JttpMFuwMHrC466kcGBdp7vqT90KWyoIlwFLm2SZ__kbvhp6t83QEO66fCgKl_rMafNkPECBX';
+export const PRICING_BANNER_URL = '/assets/images/pricing_plusone_scene.jpg';
 
-export const TRUST_CAFE_URL =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuBi96VMPKErElMMTNQjkqbfdGN25VqUXhUo0WGt7tP9dQLllLvS4HAjSkoUJyvlCoka8_ApUWoAHqVdaeMmjqgYq6dB1C5D9S7dmQ3mqtyh-47mc2YpWWo21dc-A4VCWlQ6TydDXIwWGHUt6zUKwJ8BZd9MDeOmZARx5JUM8K1_Er93i-toBTPyQ_E2Emmkhmm3iNufo_-_KPap0gVRnuOXyDZiejXX-3MJVTdMOqq7';
+export const TRUST_CAFE_URL = '/assets/images/venue_garden_cafe_jaipur.jpg';
 
 export const CITY_HUBS: { id: CityHub; label: string; count: number }[] = [
   { id: 'Jaipur', label: 'Jaipur (Pink City)', count: 24 },
@@ -94,9 +88,8 @@ export const JAIPUR_VENUES: PublicVenue[] = [
     city: 'Jaipur',
     description:
       'High-visibility garden dining with ample security. Ideal for introductory discussions before entering old city bazaars.',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBEjKFDfHFR_5_GSHC_Xton_gwNGmq0rnfsqSwnQed9TDcoajXk_ZN7OmJpWSC7qq7Anxfk9YPHM42CyWa1NVcejwLbdDd6dxlzsh4RGwsMmJFiTVGX3MrBa35DJD7Ruzd49NQdzf2Y96E-WPYDwKnSexOnEQ_I6zusq9GryrX65C61-J9ojzItGYAED-cvg1nsOfhW8kXIvDiCqIAl4OwYOz7lMlTqhPdKwkMkuS2i',
-    imageAlt: 'Sunlit courtyard of Cafe Palladio in Jaipur with pale peach and mint walls',
+    image: '/assets/images/venue_palladio_jaipur.jpg',
+    imageAlt: 'Sunlit courtyard of Cafe Palladio in Jaipur with coral-peach arches and greenery',
     safetyNote: 'GPS Check-in mandatory upon arrival',
     coordinates: '26.9021° N, 75.8087° E',
   },
@@ -107,9 +100,8 @@ export const JAIPUR_VENUES: PublicVenue[] = [
     city: 'Jaipur',
     description:
       "Overlooking the historic stepwell. Bustling heritage cafe with direct access to walking routes through Amer's historic quarters.",
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuD3WLh1WQl_6aPhp_jkqMWGJBnDbZeKCICTTGpsdu8cRE99klf2q3EtgJ85RLkme_NJwDjEnBQx0kGgk5_UMCp3rbbrlig6TSyM2MymqheZsBIZULiNFixwvisn4suBpebsdiTETvoZ8YGkwGHISCHd4HJjKmmx9zxy_2aB8QiIAvcxSeqqu1W07jbJLiUot2y0JAvtInZDNzmS_F6dw8EUaCEMIdMB49rC_M9cDRRB',
-    imageAlt: 'View from The Stepwell Cafe overlooking carved sandstone stepwell in Jaipur',
+    image: '/assets/images/sathi-footer-bg.jpg',
+    imageAlt: 'View from The Stepwell Cafe overlooking heritage sandstone courtyard in Jaipur',
     safetyNote: 'CCTV monitored public perimeter',
     coordinates: '26.9248° N, 75.8246° E',
   },
@@ -120,9 +112,8 @@ export const JAIPUR_VENUES: PublicVenue[] = [
     city: 'Jaipur',
     description:
       'Charles Correa modernist red-brick arts center courtyard with thriving theatre, exhibitions, and open cafe seating.',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDklMZd93isFk-LgHP7ceyblrUVseZQfesgw0AWCG4vnkbfJdIsyu7S_o8VtTu7VGrx2IEG9B7WWSleKNtMagowr9NKIf8_uoPPEuMVt5LMb4eSF5i98FVRJ9JaLbBbWh1mAodEY-vCaJV3X3jeqaZUTKSmuYzpw14__CVnJBBC7DPWBdqfDGERXGoYlus9ovQ20Q5I55RjIzPMvvHouzwGOmrfFE1WRPYFz1yl82CC',
-    imageAlt: 'Jawahar Kala Kendra red sandstone courtyard cafe in Jaipur',
+    image: '/assets/images/venue_garden_cafe_jaipur.jpg',
+    imageAlt: 'Open sunlit heritage arts center cafe seating in Jaipur',
     safetyNote: 'Public cultural campus security',
     coordinates: '26.8768° N, 75.8091° E',
   },
@@ -189,9 +180,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['Heritage Walks', 'Art Galleries', 'Coffee Chats'],
     activityCategories: ['Heritage Walks', 'Art Galleries', 'Cafe Chats', 'Bazaar Sourcing', 'Movie & Theatre'],
     preferredVenues: ['Caffé Palladio', 'The Stepwell Cafe', 'Jawahar Kala Kendra'],
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuDXScQ9UkBCU2GQXdf_zxBYEtQ2habw7WXZMDKva3ojv3eU-SSkVIqCT0MC9o9ow30l_u3Zn0in6gJO0UEOevhsHOTXs8DT3itxRm63dohs0yrKB1sUjbmILToG6gXXH-R1V_map9Ybyetw4fUU_5Dwnam43lyEk24bYv6HaqDJOZ6jH6CVHMRZcNcyIke4B2O9k2PBwY8vxRnOoBfV8w8cMGACCYVD5EbBIpcDtTZ2',
-    avatarAlt: 'Portrait of Aanya, a thoughtful Indian female architect wearing a tailored cotton kurta',
+    avatar: '/assets/images/aanya_jaipur_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Aanya S. smiling over chai in a sunlit Jaipur cafe courtyard',
     availableToday: true,
     weekendOnly: false,
     memberSince: 'Oct 2024',
@@ -292,9 +282,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['City Guide', 'Street Photography', 'Language Practice'],
     activityCategories: ['Heritage Walks', 'Cafe Chats'],
     preferredVenues: ['Gulab Ji Chai', 'Albert Hall Precinct', 'Hawa Mahal Square'],
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAhMPiLJqo81mMtdkFM36CkrLzv1eMTKjMlFp6oYD1laXTMS9Po6g1a7lH2kosjuADlLjNkk0zzExe06dy_LeGWBMwMNYbmOdLhX4RjYeBmP4jbMeK7brhvSdNMbxovnjortnd3K1kKt9IhenUW6ZWSIN_o_l5dsuoAQW2-gpqAErxNpqazGGtpMlquur_E9mgkTWb94oNGQutl-sNIG3irqYOCX6qc1l6gaSHQ7zZW',
-    avatarAlt: 'Portrait of Aarav, documentary photographer near terracotta brick wall in Jaipur',
+    avatar: '/assets/images/aarav_jaipur_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Aarav K. holding a camera strap inside a Jaipur sandstone courtyard',
     availableToday: true,
     weekendOnly: false,
     memberSince: 'Jan 2025',
@@ -361,9 +350,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['Wedding Plus-One', 'Shopping & Textiles', 'Cafe Exploration'],
     activityCategories: ['Wedding Plus-One', 'Bazaar Sourcing', 'Cafe Chats'],
     preferredVenues: ['Narain Niwas Courtyard', 'Bapu Bazaar', 'Rambagh Lounge'],
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCpDhiXE64glSKT1CEg0cydEqq6PL7Le4eyWd6qaaCLnu5ExBgiP2D4jQCZV1OWoIFnWVb_QgFySZHiM9iuug2RWqhtv8LTDPGNqNadnuxAgf_vvdgpCIpIpSAf0Wlp0Ne0D6m80dvUKeC00kvQoNYRVisgwnUmzgeGkpM1HjIc5_LrvTTeJ3WeqtxuTvX9nM38JEicKLEVsKv8iNs28ol-tfZ924KgJUxe40F-1L3C',
-    avatarAlt: 'Portrait of Pooja, fashion stylist in contemporary craft studio',
+    avatar: '/assets/images/pooja_jaipur_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Pooja R. in a sunlit Jaipur sandstone garden courtyard',
     availableToday: true,
     weekendOnly: true,
     memberSince: 'Aug 2024',
@@ -430,9 +418,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['Film Festivals', 'Tech Discussions', 'Pour-over Coffee'],
     activityCategories: ['Movie & Theatre', 'Cafe Chats', 'Art Galleries'],
     preferredVenues: ['Curious Life Coffee', 'Raj Mandir Cinema', 'WTP Common Lounge'],
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAU9TsYjwUaLvLhtqEZI6dtcXnfXsF3AmNG3n0TcdBCC5G8Ttq-_oG0KNHKlfifB7dqZeVmWlE39b4p-rBoqgcP0LbUANkqzoyQNwEaf7xouoCH5wlet_GtsedLCKf7z0ifz_57YDA71HjZ0F4JkQ7fvXIpsEA_ioBXeMJpxNugU-HERetDc22BYWdEoQaFNhBVowk_BeW61pA2V_DgU1ozeOm_lDRcUAEPHnsvwyD8',
-    avatarAlt: 'Portrait of Kabir in an indie coffee bar in Jaipur',
+    avatar: '/assets/images/kabir_jaipur_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Kabir M. outside a sunlit Jaipur bookstore cafe',
     availableToday: true,
     weekendOnly: false,
     memberSince: 'Nov 2024',
@@ -499,9 +486,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['Art Galleries', 'Cafe Chats', 'Heritage Walks'],
     activityCategories: ['Art Galleries', 'Cafe Chats', 'Heritage Walks'],
     preferredVenues: ['Cafe Palladio', 'Full Circle Bookstore', 'Albert Hall'],
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBm8Izz0S1gnjBS11uJdiwbztfrJGSWiPiHC9oWSNXxfUVuBP1RJ-VT1pj6A2B8OVB8hLh8Xox4k4gt9Iq9wW1qG0-v5pPn6LONdFvtA3pnF0ndsDTt-DUYdTHGOEw7PQKuUDdTlx45C03gbQg2B-KJZouQjk3HDXHlAQXiYHEwvPfMW3JafJJXDjuLkyE3cEaVyaWIMGil8qZ_A2HKjZGidiTFmF1i33KUSpDuAnkD',
-    avatarAlt: 'Portrait of Vikram P. in a sunlit bookstore cafe',
+    avatar: '/assets/images/vikram_jaipur_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Vikram P. seated at a sunlit Jaipur outdoor cafe',
     availableToday: false,
     weekendOnly: true,
     memberSince: 'Sep 2024',
@@ -545,9 +531,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['Art Galleries', 'Cafe Chats', 'Heritage Walks'],
     activityCategories: ['Art Galleries', 'Cafe Chats', 'Heritage Walks'],
     preferredVenues: ['MAP Museum Cafe', 'Third Wave Church St', 'Matteo Coffea'],
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBi96VMPKErElMMTNQjkqbfdGN25VqUXhUo0WGt7tP9dQLllLvS4HAjSkoUJyvlCoka8_ApUWoAHqVdaeMmjqgYq6dB1C5D9S7dmQ3mqtyh-47mc2YpWWo21dc-A4VCWlQ6TydDXIwWGHUt6zUKwJ8BZd9MDeOmZARx5JUM8K1_Er93i-toBTPyQ_E2Emmkhmm3iNufo_-_KPap0gVRnuOXyDZiejXX-3MJVTdMOqq7',
-    avatarAlt: 'Portrait of Meera in a sunlit Bengaluru botanical cafe',
+    avatar: '/assets/images/meera_bengaluru_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Meera V. at a sunlit Bengaluru outdoor coffee patio',
     availableToday: true,
     weekendOnly: false,
     memberSince: 'Oct 2024',
@@ -591,9 +576,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['Movie & Theatre', 'Heritage Walks', 'Cafe Chats'],
     activityCategories: ['Movie & Theatre', 'Heritage Walks', 'Cafe Chats'],
     preferredVenues: ['Triveni Tea Terrace', 'India Habitat Centre', 'Khan Market Perch'],
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCqK0xZVaQkIFSeOCTHJpQ694cT0uhhCJcxke-vdfrKlHa5UBjHRJXSoR9L5GCkB33hT_WYBAQ3uh_Bo2PgXm9JPMRzUkBI1dseUh7-ZVKc8AKZBf3mryPALm415ILkWN8PmdDB30A3WAyEnwIXxwdWKmLH7j2VVuJnIR6pKE5S4DyI8nmWybgbZNZGqzCT-5GGNRMiwPtGuUgI2osQ8l9a1_6JZ-H7nzPxKQ8cXIue',
-    avatarAlt: 'Portrait of Rohan in warm daylight',
+    avatar: '/assets/images/rohan_delhi_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Rohan D. smiling in a sunlit Delhi arts courtyard',
     availableToday: true,
     weekendOnly: false,
     memberSince: 'Nov 2024',
@@ -637,9 +621,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['Art Galleries', 'Movie & Theatre', 'Cafe Chats'],
     activityCategories: ['Art Galleries', 'Movie & Theatre', 'Cafe Chats'],
     preferredVenues: ['Kala Ghoda Cafe', 'Jehangir Art Gallery', 'Horniman Circle'],
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuB3r3yaXDCtyZ6eqLgrPRrroLKcUnmajw1aAH4rW4z9Js1c8UVjvo0No13-xBD97UYyGPNamZ2ZnPbdmBRmP22Dp5wDpoBA0Flgk5G9zFC93N6zuc7sJIwgUTg5B85b4WtnxkaOvHPlwmVUss-2mqGzihYLotItRwWwXBF3w-yHVct83k9NzBuhcT3PGPMCd1EP6UgSfD1bf2xbP1fO947_3tEBMOagNTU6YZsG3EhQ',
-    avatarAlt: 'Portrait of Ananya T. in modern Mumbai cafe',
+    avatar: '/assets/images/ananya_mumbai_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Ananya T. at a sunlit Kala Ghoda outdoor cafe',
     availableToday: true,
     weekendOnly: false,
     memberSince: 'Aug 2024',
@@ -774,9 +757,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['Cafe Chats', 'Movie & Theatre', 'Art Galleries'],
     activityCategories: ['Cafe Chats', 'Movie & Theatre', 'Art Galleries', 'Wedding Plus-One'],
     preferredVenues: ['Bandra West Birdsong Cafe', 'Subko Mary Lodge', 'Kala Ghoda Cafe'],
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuB3r3yaXDCtyZ6eqLgrPRrroLKcUnmajw1aAH4rW4z9Js1c8UVjvo0No13-xBD97UYyGPNamZ2ZnPbdmBRmP22Dp5wDpoBA0Flgk5G9zFC93N6zuc7sJIwgUTg5B85b4WtnxkaOvHPlwmVUss-2mqGzihYLotItRwWwXBF3w-yHVct83k9NzBuhcT3PGPMCd1EP6UgSfD1bf2xbP1fO947_3tEBMOagNTU6YZsG3EhQ',
-    avatarAlt: 'Portrait of Riya K., verified female LGBTQ+ community friend in Bandra West Mumbai',
+    avatar: '/assets/images/riya_mumbai_lgbtq_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Riya K. smiling warmly inside a sunlit Bandra indie bookstore cafe',
     availableToday: true,
     weekendOnly: false,
     memberSince: 'Nov 2025',
@@ -821,9 +803,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['Cafe Chats', 'Movie & Theatre', 'Wedding Plus-One'],
     activityCategories: ['Cafe Chats', 'Movie & Theatre', 'Heritage Walks', 'Wedding Plus-One'],
     preferredVenues: ['Third Wave Indiranagar', 'Matteo Coffea Church St', 'Cubbon Park Walk'],
-    avatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCqK0xZVaQkIFSeOCTHJpQ694cT0uhhCJcxke-vdfrKlHa5UBjHRJXSoR9L5GCkB33hT_WYBAQ3uh_Bo2PgXm9JPMRzUkBI1dseUh7-ZVKc8AKZBf3mryPALm415ILkWN8PmdDB30A3WAyEnwIXxwdWKmLH7j2VVuJnIR6pKE5S4DyI8nmWybgbZNZGqzCT-5GGNRMiwPtGuUgI2osQ8l9a1_6JZ-H7nzPxKQ8cXIue',
-    avatarAlt: 'Portrait of Dev A., verified male LGBTQ+ community friend in Bengaluru',
+    avatar: '/assets/images/dev_bengaluru_lgbtq_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Dev A. smiling at a sunlit Church Street cafe patio in Bengaluru',
     availableToday: true,
     weekendOnly: false,
     memberSince: 'Dec 2025',
@@ -868,8 +849,8 @@ const RAW_COMPANIONS: SeedCompanion[] = [
     activities: ['Art Galleries', 'Cafe Chats', 'Wedding Plus-One', 'Movie & Theatre'],
     activityCategories: ['Art Galleries', 'Cafe Chats', 'Wedding Plus-One', 'Movie & Theatre'],
     preferredVenues: ['India Habitat Centre', 'Triveni Tea Terrace', 'Khan Market Blue Tokai'],
-    avatar: '/assets/images/diya_pune_portrait.jpg',
-    avatarAlt: 'Portrait of Zoya M., verified LGBTQ+ inclusive companion host in Delhi NCR',
+    avatar: '/assets/images/zoya_delhi_lgbtq_portrait.jpg',
+    avatarAlt: 'Synthetic editorial portrait of Zoya M. smiling in a bright New Delhi art gallery courtyard',
     availableToday: true,
     weekendOnly: false,
     memberSince: 'Oct 2025',
@@ -907,8 +888,7 @@ export const INITIAL_BOOKINGS: BookingRecord[] = [
     companionId: 'aanya-s',
     companionName: 'Aanya S.',
     companionRole: 'Heritage & Art Walk • Jaipur Old City',
-    companionAvatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuACPWuMuzNimNovPuNPJK5GAkvU9MRJDZwyalENiAll7UbyjhqgU8w8KJH6PNHMQc7wyHGFbCmCgLuTuqb2_IuO-H0H4g0Ry82wUObsqxREV2mDISUAMyKsPdU3bbVAFPOi9PGDqN8hBbmOqzgPA8yEXr8fOCeOI9QDlSkfaL8fBL76Kt74AkMyWzWruB9VqEU2ECSnbIDScOSX-IOgb_Mo8MpaKyjKIM79kNi7eOV3',
+    companionAvatar: '/assets/images/aanya_jaipur_portrait.jpg',
     companionRating: 4.96,
     companionWalks: 48,
     activityTitle: 'Heritage & Art Walk',
@@ -927,8 +907,7 @@ export const INITIAL_BOOKINGS: BookingRecord[] = [
     companionId: 'kabir-m',
     companionName: 'Kabir M.',
     companionRole: 'Arch-Walk & Contemporary Theater',
-    companionAvatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAqNOdhF-_cZBW7icHGcZ4l9k8qpcO0apg61dKCvHlxU5ph8l16HV5WjsreW5j4x_59QTVFv8Ma4pNN7KhFhWD3edQKlBzB6Do8qc9ZLb_12pIxVyGAMlEcCfGxLC0fCznbSc3W-OFpgqZaVAleg35MvRKJppKVYaUXb3c1DOv5RbwsnZ1iV5ksdSi3tkhgda6mK9qsQepCx-dEaK6fDphSprd_a376hC-oZw-JeCL3',
+    companionAvatar: '/assets/images/kabir_jaipur_portrait.jpg',
     companionRating: 4.8,
     companionWalks: 22,
     activityTitle: 'Heritage Art Walk & Chai Discussion',
@@ -945,8 +924,7 @@ export const INITIAL_BOOKINGS: BookingRecord[] = [
     companionId: 'vikram-p',
     companionName: 'Vikram P.',
     companionRole: 'Book Club & High-Tea Dialogue',
-    companionAvatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBm8Izz0S1gnjBS11uJdiwbztfrJGSWiPiHC9oWSNXxfUVuBP1RJ-VT1pj6A2B8OVB8hLh8Xox4k4gt9Iq9wW1qG0-v5pPn6LONdFvtA3pnF0ndsDTt-DUYdTHGOEw7PQKuUDdTlx45C03gbQg2B-KJZouQjk3HDXHlAQXiYHEwvPfMW3JafJJXDjuLkyE3cEaVyaWIMGil8qZ_A2HKjZGidiTFmF1i33KUSpDuAnkD',
+    companionAvatar: '/assets/images/vikram_jaipur_portrait.jpg',
     companionRating: 4.9,
     companionWalks: 29,
     activityTitle: 'Book Club & High-Tea Dialogue',
@@ -963,8 +941,7 @@ export const INITIAL_BOOKINGS: BookingRecord[] = [
     companionId: 'aanya-s',
     companionName: 'Aanya S.',
     companionRole: 'Platonic Coffee & Walk',
-    companionAvatar:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuBj1-eIm4uyQU58oCZ0EdSFh5wogauJneV0pXiyOjKg6p7BiBMHQnb9MvXxxAAT-8rG4bh-P5h2rBDdGEffcs44RCBezSWZ7SXGqU930KG53YEVXvFKTBpaIgg8sSS4aQyhgV75ItyHByQYQPVHVLHoKVYF7hGRkhEQLhsnV_5arIIpyvlE8T_24XKPpkE8pCSOyq9ZP2kC12oQn10N-d2yUhYJg3bVhVx7WAO1IKli',
+    companionAvatar: '/assets/images/aanya_jaipur_portrait.jpg',
     companionRating: 4.96,
     companionWalks: 42,
     activityTitle: 'Platonic Coffee & Walk',
@@ -1020,8 +997,7 @@ export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
 export const INITIAL_INCOMING_REQUEST: IncomingCompanionRequest = {
   id: 'REQ-JP-904',
   clientName: 'Vikram P.',
-  clientAvatar:
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuDyNmOBdKuzzysrpQ4LiLj3uxFMxPmGT16p8UbpaXlgItShPScRJTqEVL9Ai6lVLIlwx4T87pjmdc_laHpJXIAMCACPwrZqQcWJL57HJhTUXSfSpc4I7HjCnBHCoLKiD85TIaOoy1ptbYI9wZ5c-lSUzxOylAe7TicCNbhQU4-MgSfUYEjpr7I2lf_GODCGxzeiEoLAJr0pFhuy785-ECZ7cpnjgI5oGA48zGCMY6Nc',
+  clientAvatar: '/assets/images/vikram_jaipur_portrait.jpg',
   verificationNote: 'Govt ID & DigiLocker Verified',
   escrowAmount: 2550,
   activityTitle: 'City Palace Art & Architecture Walk',

@@ -730,7 +730,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   src={userSession.avatar || USER_AVATAR_URL}
                   alt={userSession.name}
                   fallbackText={userSession.name}
-                  className="w-7 h-7 rounded-lg object-cover shrink-0"
+                  className="w-7 h-7 rounded-lg object-cover object-top shrink-0"
                 />
                 <div className="hidden xl:flex flex-col text-left leading-tight min-w-0">
                   <span className="text-xs font-bold text-on-surface whitespace-nowrap truncate max-w-[100px]">
@@ -980,7 +980,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       src={userSession.avatar || USER_AVATAR_URL}
                       alt={userSession.name}
                       fallbackText={userSession.name}
-                      className="w-10 h-10 rounded-xl object-cover shrink-0"
+                      className="w-10 h-10 rounded-xl object-cover object-top shrink-0"
                     />
                     <div className="min-w-0">
                       <div className="text-sm font-extrabold text-on-surface truncate">

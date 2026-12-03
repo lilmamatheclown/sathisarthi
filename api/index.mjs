@@ -815,7 +815,7 @@ var BLOG_ARTICLES = [
 ];
 
 // src/data/sathiData.ts
-var STEPWELL_LANDMARK_URL = "https://lh3.googleusercontent.com/aida-public/AB6AXuC2FFIJm_Bbl5latwnABOwat2WYoiOBmCfW_8_FedGfC8DPx8UGBuoJple_FiKzDvniTQnLS4_8pTkZVY2tTw3xqueLZcFJ3MHQx7I_P1Wwr8hevVyVdKjRXKujs8JtQIQ3AUUHBcUkNOmSWwAZ2nOoEofq82JZRyaRVOT1ks2zPz7-ocJ3uXNMcdz0VdAvi2Y6jjtZukgfipoKQe7TPiVWkpJBSUH9NmSkGc290tSX";
+var STEPWELL_LANDMARK_URL = "/assets/images/sathi-footer-bg.jpg";
 var JAIPUR_VENUES = [
   {
     id: "cafe-palladio",
@@ -823,8 +823,8 @@ var JAIPUR_VENUES = [
     area: "Santha Bagh, C-Scheme",
     city: "Jaipur",
     description: "High-visibility garden dining with ample security. Ideal for introductory discussions before entering old city bazaars.",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBEjKFDfHFR_5_GSHC_Xton_gwNGmq0rnfsqSwnQed9TDcoajXk_ZN7OmJpWSC7qq7Anxfk9YPHM42CyWa1NVcejwLbdDd6dxlzsh4RGwsMmJFiTVGX3MrBa35DJD7Ruzd49NQdzf2Y96E-WPYDwKnSexOnEQ_I6zusq9GryrX65C61-J9ojzItGYAED-cvg1nsOfhW8kXIvDiCqIAl4OwYOz7lMlTqhPdKwkMkuS2i",
-    imageAlt: "Sunlit courtyard of Cafe Palladio in Jaipur with pale peach and mint walls",
+    image: "/assets/images/venue_palladio_jaipur.jpg",
+    imageAlt: "Sunlit courtyard of Cafe Palladio in Jaipur with coral-peach arches and greenery",
     safetyNote: "GPS Check-in mandatory upon arrival",
     coordinates: "26.9021\xB0 N, 75.8087\xB0 E"
   },
@@ -834,8 +834,8 @@ var JAIPUR_VENUES = [
     area: "Near Amer Fort Steps",
     city: "Jaipur",
     description: "Overlooking the historic stepwell. Bustling heritage cafe with direct access to walking routes through Amer's historic quarters.",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuD3WLh1WQl_6aPhp_jkqMWGJBnDbZeKCICTTGpsdu8cRE99klf2q3EtgJ85RLkme_NJwDjEnBQx0kGgk5_UMCp3rbbrlig6TSyM2MymqheZsBIZULiNFixwvisn4suBpebsdiTETvoZ8YGkwGHISCHd4HJjKmmx9zxy_2aB8QiIAvcxSeqqu1W07jbJLiUot2y0JAvtInZDNzmS_F6dw8EUaCEMIdMB49rC_M9cDRRB",
-    imageAlt: "View from The Stepwell Cafe overlooking carved sandstone stepwell in Jaipur",
+    image: "/assets/images/sathi-footer-bg.jpg",
+    imageAlt: "View from The Stepwell Cafe overlooking heritage sandstone courtyard in Jaipur",
     safetyNote: "CCTV monitored public perimeter",
     coordinates: "26.9248\xB0 N, 75.8246\xB0 E"
   },
@@ -845,8 +845,8 @@ var JAIPUR_VENUES = [
     area: "Jawahar Kala Kendra, JLN Marg",
     city: "Jaipur",
     description: "Charles Correa modernist red-brick arts center courtyard with thriving theatre, exhibitions, and open cafe seating.",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDklMZd93isFk-LgHP7ceyblrUVseZQfesgw0AWCG4vnkbfJdIsyu7S_o8VtTu7VGrx2IEG9B7WWSleKNtMagowr9NKIf8_uoPPEuMVt5LMb4eSF5i98FVRJ9JaLbBbWh1mAodEY-vCaJV3X3jeqaZUTKSmuYzpw14__CVnJBBC7DPWBdqfDGERXGoYlus9ovQ20Q5I55RjIzPMvvHouzwGOmrfFE1WRPYFz1yl82CC",
-    imageAlt: "Jawahar Kala Kendra red sandstone courtyard cafe in Jaipur",
+    image: "/assets/images/venue_garden_cafe_jaipur.jpg",
+    imageAlt: "Open sunlit heritage arts center cafe seating in Jaipur",
     safetyNote: "Public cultural campus security",
     coordinates: "26.8768\xB0 N, 75.8091\xB0 E"
   }
@@ -908,8 +908,8 @@ var RAW_COMPANIONS = [
     activities: ["Heritage Walks", "Art Galleries", "Coffee Chats"],
     activityCategories: ["Heritage Walks", "Art Galleries", "Cafe Chats", "Bazaar Sourcing", "Movie & Theatre"],
     preferredVenues: ["Caff\xE9 Palladio", "The Stepwell Cafe", "Jawahar Kala Kendra"],
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuDXScQ9UkBCU2GQXdf_zxBYEtQ2habw7WXZMDKva3ojv3eU-SSkVIqCT0MC9o9ow30l_u3Zn0in6gJO0UEOevhsHOTXs8DT3itxRm63dohs0yrKB1sUjbmILToG6gXXH-R1V_map9Ybyetw4fUU_5Dwnam43lyEk24bYv6HaqDJOZ6jH6CVHMRZcNcyIke4B2O9k2PBwY8vxRnOoBfV8w8cMGACCYVD5EbBIpcDtTZ2",
-    avatarAlt: "Portrait of Aanya, a thoughtful Indian female architect wearing a tailored cotton kurta",
+    avatar: "/assets/images/aanya_jaipur_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Aanya S. smiling over chai in a sunlit Jaipur cafe courtyard",
     availableToday: true,
     weekendOnly: false,
     memberSince: "Oct 2024",
@@ -1003,8 +1003,8 @@ var RAW_COMPANIONS = [
     activities: ["City Guide", "Street Photography", "Language Practice"],
     activityCategories: ["Heritage Walks", "Cafe Chats"],
     preferredVenues: ["Gulab Ji Chai", "Albert Hall Precinct", "Hawa Mahal Square"],
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAhMPiLJqo81mMtdkFM36CkrLzv1eMTKjMlFp6oYD1laXTMS9Po6g1a7lH2kosjuADlLjNkk0zzExe06dy_LeGWBMwMNYbmOdLhX4RjYeBmP4jbMeK7brhvSdNMbxovnjortnd3K1kKt9IhenUW6ZWSIN_o_l5dsuoAQW2-gpqAErxNpqazGGtpMlquur_E9mgkTWb94oNGQutl-sNIG3irqYOCX6qc1l6gaSHQ7zZW",
-    avatarAlt: "Portrait of Aarav, documentary photographer near terracotta brick wall in Jaipur",
+    avatar: "/assets/images/aarav_jaipur_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Aarav K. holding a camera strap inside a Jaipur sandstone courtyard",
     availableToday: true,
     weekendOnly: false,
     memberSince: "Jan 2025",
@@ -1068,8 +1068,8 @@ var RAW_COMPANIONS = [
     activities: ["Wedding Plus-One", "Shopping & Textiles", "Cafe Exploration"],
     activityCategories: ["Wedding Plus-One", "Bazaar Sourcing", "Cafe Chats"],
     preferredVenues: ["Narain Niwas Courtyard", "Bapu Bazaar", "Rambagh Lounge"],
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCpDhiXE64glSKT1CEg0cydEqq6PL7Le4eyWd6qaaCLnu5ExBgiP2D4jQCZV1OWoIFnWVb_QgFySZHiM9iuug2RWqhtv8LTDPGNqNadnuxAgf_vvdgpCIpIpSAf0Wlp0Ne0D6m80dvUKeC00kvQoNYRVisgwnUmzgeGkpM1HjIc5_LrvTTeJ3WeqtxuTvX9nM38JEicKLEVsKv8iNs28ol-tfZ924KgJUxe40F-1L3C",
-    avatarAlt: "Portrait of Pooja, fashion stylist in contemporary craft studio",
+    avatar: "/assets/images/pooja_jaipur_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Pooja R. in a sunlit Jaipur sandstone garden courtyard",
     availableToday: true,
     weekendOnly: true,
     memberSince: "Aug 2024",
@@ -1133,8 +1133,8 @@ var RAW_COMPANIONS = [
     activities: ["Film Festivals", "Tech Discussions", "Pour-over Coffee"],
     activityCategories: ["Movie & Theatre", "Cafe Chats", "Art Galleries"],
     preferredVenues: ["Curious Life Coffee", "Raj Mandir Cinema", "WTP Common Lounge"],
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAU9TsYjwUaLvLhtqEZI6dtcXnfXsF3AmNG3n0TcdBCC5G8Ttq-_oG0KNHKlfifB7dqZeVmWlE39b4p-rBoqgcP0LbUANkqzoyQNwEaf7xouoCH5wlet_GtsedLCKf7z0ifz_57YDA71HjZ0F4JkQ7fvXIpsEA_ioBXeMJpxNugU-HERetDc22BYWdEoQaFNhBVowk_BeW61pA2V_DgU1ozeOm_lDRcUAEPHnsvwyD8",
-    avatarAlt: "Portrait of Kabir in an indie coffee bar in Jaipur",
+    avatar: "/assets/images/kabir_jaipur_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Kabir M. outside a sunlit Jaipur bookstore cafe",
     availableToday: true,
     weekendOnly: false,
     memberSince: "Nov 2024",
@@ -1198,8 +1198,8 @@ var RAW_COMPANIONS = [
     activities: ["Art Galleries", "Cafe Chats", "Heritage Walks"],
     activityCategories: ["Art Galleries", "Cafe Chats", "Heritage Walks"],
     preferredVenues: ["Cafe Palladio", "Full Circle Bookstore", "Albert Hall"],
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuBm8Izz0S1gnjBS11uJdiwbztfrJGSWiPiHC9oWSNXxfUVuBP1RJ-VT1pj6A2B8OVB8hLh8Xox4k4gt9Iq9wW1qG0-v5pPn6LONdFvtA3pnF0ndsDTt-DUYdTHGOEw7PQKuUDdTlx45C03gbQg2B-KJZouQjk3HDXHlAQXiYHEwvPfMW3JafJJXDjuLkyE3cEaVyaWIMGil8qZ_A2HKjZGidiTFmF1i33KUSpDuAnkD",
-    avatarAlt: "Portrait of Vikram P. in a sunlit bookstore cafe",
+    avatar: "/assets/images/vikram_jaipur_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Vikram P. seated at a sunlit Jaipur outdoor cafe",
     availableToday: false,
     weekendOnly: true,
     memberSince: "Sep 2024",
@@ -1242,8 +1242,8 @@ var RAW_COMPANIONS = [
     activities: ["Art Galleries", "Cafe Chats", "Heritage Walks"],
     activityCategories: ["Art Galleries", "Cafe Chats", "Heritage Walks"],
     preferredVenues: ["MAP Museum Cafe", "Third Wave Church St", "Matteo Coffea"],
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuBi96VMPKErElMMTNQjkqbfdGN25VqUXhUo0WGt7tP9dQLllLvS4HAjSkoUJyvlCoka8_ApUWoAHqVdaeMmjqgYq6dB1C5D9S7dmQ3mqtyh-47mc2YpWWo21dc-A4VCWlQ6TydDXIwWGHUt6zUKwJ8BZd9MDeOmZARx5JUM8K1_Er93i-toBTPyQ_E2Emmkhmm3iNufo_-_KPap0gVRnuOXyDZiejXX-3MJVTdMOqq7",
-    avatarAlt: "Portrait of Meera in a sunlit Bengaluru botanical cafe",
+    avatar: "/assets/images/meera_bengaluru_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Meera V. at a sunlit Bengaluru outdoor coffee patio",
     availableToday: true,
     weekendOnly: false,
     memberSince: "Oct 2024",
@@ -1286,8 +1286,8 @@ var RAW_COMPANIONS = [
     activities: ["Movie & Theatre", "Heritage Walks", "Cafe Chats"],
     activityCategories: ["Movie & Theatre", "Heritage Walks", "Cafe Chats"],
     preferredVenues: ["Triveni Tea Terrace", "India Habitat Centre", "Khan Market Perch"],
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCqK0xZVaQkIFSeOCTHJpQ694cT0uhhCJcxke-vdfrKlHa5UBjHRJXSoR9L5GCkB33hT_WYBAQ3uh_Bo2PgXm9JPMRzUkBI1dseUh7-ZVKc8AKZBf3mryPALm415ILkWN8PmdDB30A3WAyEnwIXxwdWKmLH7j2VVuJnIR6pKE5S4DyI8nmWybgbZNZGqzCT-5GGNRMiwPtGuUgI2osQ8l9a1_6JZ-H7nzPxKQ8cXIue",
-    avatarAlt: "Portrait of Rohan in warm daylight",
+    avatar: "/assets/images/rohan_delhi_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Rohan D. smiling in a sunlit Delhi arts courtyard",
     availableToday: true,
     weekendOnly: false,
     memberSince: "Nov 2024",
@@ -1330,8 +1330,8 @@ var RAW_COMPANIONS = [
     activities: ["Art Galleries", "Movie & Theatre", "Cafe Chats"],
     activityCategories: ["Art Galleries", "Movie & Theatre", "Cafe Chats"],
     preferredVenues: ["Kala Ghoda Cafe", "Jehangir Art Gallery", "Horniman Circle"],
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuB3r3yaXDCtyZ6eqLgrPRrroLKcUnmajw1aAH4rW4z9Js1c8UVjvo0No13-xBD97UYyGPNamZ2ZnPbdmBRmP22Dp5wDpoBA0Flgk5G9zFC93N6zuc7sJIwgUTg5B85b4WtnxkaOvHPlwmVUss-2mqGzihYLotItRwWwXBF3w-yHVct83k9NzBuhcT3PGPMCd1EP6UgSfD1bf2xbP1fO947_3tEBMOagNTU6YZsG3EhQ",
-    avatarAlt: "Portrait of Ananya T. in modern Mumbai cafe",
+    avatar: "/assets/images/ananya_mumbai_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Ananya T. at a sunlit Kala Ghoda outdoor cafe",
     availableToday: true,
     weekendOnly: false,
     memberSince: "Aug 2024",
@@ -1463,8 +1463,8 @@ var RAW_COMPANIONS = [
     activities: ["Cafe Chats", "Movie & Theatre", "Art Galleries"],
     activityCategories: ["Cafe Chats", "Movie & Theatre", "Art Galleries", "Wedding Plus-One"],
     preferredVenues: ["Bandra West Birdsong Cafe", "Subko Mary Lodge", "Kala Ghoda Cafe"],
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuB3r3yaXDCtyZ6eqLgrPRrroLKcUnmajw1aAH4rW4z9Js1c8UVjvo0No13-xBD97UYyGPNamZ2ZnPbdmBRmP22Dp5wDpoBA0Flgk5G9zFC93N6zuc7sJIwgUTg5B85b4WtnxkaOvHPlwmVUss-2mqGzihYLotItRwWwXBF3w-yHVct83k9NzBuhcT3PGPMCd1EP6UgSfD1bf2xbP1fO947_3tEBMOagNTU6YZsG3EhQ",
-    avatarAlt: "Portrait of Riya K., verified female LGBTQ+ community friend in Bandra West Mumbai",
+    avatar: "/assets/images/riya_mumbai_lgbtq_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Riya K. smiling warmly inside a sunlit Bandra indie bookstore cafe",
     availableToday: true,
     weekendOnly: false,
     memberSince: "Nov 2025",
@@ -1508,8 +1508,8 @@ var RAW_COMPANIONS = [
     activities: ["Cafe Chats", "Movie & Theatre", "Wedding Plus-One"],
     activityCategories: ["Cafe Chats", "Movie & Theatre", "Heritage Walks", "Wedding Plus-One"],
     preferredVenues: ["Third Wave Indiranagar", "Matteo Coffea Church St", "Cubbon Park Walk"],
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCqK0xZVaQkIFSeOCTHJpQ694cT0uhhCJcxke-vdfrKlHa5UBjHRJXSoR9L5GCkB33hT_WYBAQ3uh_Bo2PgXm9JPMRzUkBI1dseUh7-ZVKc8AKZBf3mryPALm415ILkWN8PmdDB30A3WAyEnwIXxwdWKmLH7j2VVuJnIR6pKE5S4DyI8nmWybgbZNZGqzCT-5GGNRMiwPtGuUgI2osQ8l9a1_6JZ-H7nzPxKQ8cXIue",
-    avatarAlt: "Portrait of Dev A., verified male LGBTQ+ community friend in Bengaluru",
+    avatar: "/assets/images/dev_bengaluru_lgbtq_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Dev A. smiling at a sunlit Church Street cafe patio in Bengaluru",
     availableToday: true,
     weekendOnly: false,
     memberSince: "Dec 2025",
@@ -1553,8 +1553,8 @@ var RAW_COMPANIONS = [
     activities: ["Art Galleries", "Cafe Chats", "Wedding Plus-One", "Movie & Theatre"],
     activityCategories: ["Art Galleries", "Cafe Chats", "Wedding Plus-One", "Movie & Theatre"],
     preferredVenues: ["India Habitat Centre", "Triveni Tea Terrace", "Khan Market Blue Tokai"],
-    avatar: "/assets/images/diya_pune_portrait.jpg",
-    avatarAlt: "Portrait of Zoya M., verified LGBTQ+ inclusive companion host in Delhi NCR",
+    avatar: "/assets/images/zoya_delhi_lgbtq_portrait.jpg",
+    avatarAlt: "Synthetic editorial portrait of Zoya M. smiling in a bright New Delhi art gallery courtyard",
     availableToday: true,
     weekendOnly: false,
     memberSince: "Oct 2025",
@@ -1590,7 +1590,7 @@ var INITIAL_BOOKINGS = [
     companionId: "aanya-s",
     companionName: "Aanya S.",
     companionRole: "Heritage & Art Walk \u2022 Jaipur Old City",
-    companionAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuACPWuMuzNimNovPuNPJK5GAkvU9MRJDZwyalENiAll7UbyjhqgU8w8KJH6PNHMQc7wyHGFbCmCgLuTuqb2_IuO-H0H4g0Ry82wUObsqxREV2mDISUAMyKsPdU3bbVAFPOi9PGDqN8hBbmOqzgPA8yEXr8fOCeOI9QDlSkfaL8fBL76Kt74AkMyWzWruB9VqEU2ECSnbIDScOSX-IOgb_Mo8MpaKyjKIM79kNi7eOV3",
+    companionAvatar: "/assets/images/aanya_jaipur_portrait.jpg",
     companionRating: 4.96,
     companionWalks: 48,
     activityTitle: "Heritage & Art Walk",
@@ -1609,7 +1609,7 @@ var INITIAL_BOOKINGS = [
     companionId: "kabir-m",
     companionName: "Kabir M.",
     companionRole: "Arch-Walk & Contemporary Theater",
-    companionAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAqNOdhF-_cZBW7icHGcZ4l9k8qpcO0apg61dKCvHlxU5ph8l16HV5WjsreW5j4x_59QTVFv8Ma4pNN7KhFhWD3edQKlBzB6Do8qc9ZLb_12pIxVyGAMlEcCfGxLC0fCznbSc3W-OFpgqZaVAleg35MvRKJppKVYaUXb3c1DOv5RbwsnZ1iV5ksdSi3tkhgda6mK9qsQepCx-dEaK6fDphSprd_a376hC-oZw-JeCL3",
+    companionAvatar: "/assets/images/kabir_jaipur_portrait.jpg",
     companionRating: 4.8,
     companionWalks: 22,
     activityTitle: "Heritage Art Walk & Chai Discussion",
@@ -1626,7 +1626,7 @@ var INITIAL_BOOKINGS = [
     companionId: "vikram-p",
     companionName: "Vikram P.",
     companionRole: "Book Club & High-Tea Dialogue",
-    companionAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuBm8Izz0S1gnjBS11uJdiwbztfrJGSWiPiHC9oWSNXxfUVuBP1RJ-VT1pj6A2B8OVB8hLh8Xox4k4gt9Iq9wW1qG0-v5pPn6LONdFvtA3pnF0ndsDTt-DUYdTHGOEw7PQKuUDdTlx45C03gbQg2B-KJZouQjk3HDXHlAQXiYHEwvPfMW3JafJJXDjuLkyE3cEaVyaWIMGil8qZ_A2HKjZGidiTFmF1i33KUSpDuAnkD",
+    companionAvatar: "/assets/images/vikram_jaipur_portrait.jpg",
     companionRating: 4.9,
     companionWalks: 29,
     activityTitle: "Book Club & High-Tea Dialogue",
@@ -1643,7 +1643,7 @@ var INITIAL_BOOKINGS = [
     companionId: "aanya-s",
     companionName: "Aanya S.",
     companionRole: "Platonic Coffee & Walk",
-    companionAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuBj1-eIm4uyQU58oCZ0EdSFh5wogauJneV0pXiyOjKg6p7BiBMHQnb9MvXxxAAT-8rG4bh-P5h2rBDdGEffcs44RCBezSWZ7SXGqU930KG53YEVXvFKTBpaIgg8sSS4aQyhgV75ItyHByQYQPVHVLHoKVYF7hGRkhEQLhsnV_5arIIpyvlE8T_24XKPpkE8pCSOyq9ZP2kC12oQn10N-d2yUhYJg3bVhVx7WAO1IKli",
+    companionAvatar: "/assets/images/aanya_jaipur_portrait.jpg",
     companionRating: 4.96,
     companionWalks: 42,
     activityTitle: "Platonic Coffee & Walk",
@@ -1697,7 +1697,7 @@ var INITIAL_CHAT_MESSAGES = [
 var INITIAL_INCOMING_REQUEST = {
   id: "REQ-JP-904",
   clientName: "Vikram P.",
-  clientAvatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuDyNmOBdKuzzysrpQ4LiLj3uxFMxPmGT16p8UbpaXlgItShPScRJTqEVL9Ai6lVLIlwx4T87pjmdc_laHpJXIAMCACPwrZqQcWJL57HJhTUXSfSpc4I7HjCnBHCoLKiD85TIaOoy1ptbYI9wZ5c-lSUzxOylAe7TicCNbhQU4-MgSfUYEjpr7I2lf_GODCGxzeiEoLAJr0pFhuy785-ECZ7cpnjgI5oGA48zGCMY6Nc",
+  clientAvatar: "/assets/images/vikram_jaipur_portrait.jpg",
   verificationNote: "Govt ID & DigiLocker Verified",
   escrowAmount: 2550,
   activityTitle: "City Palace Art & Architecture Walk",
@@ -1707,6 +1707,48 @@ var INITIAL_INCOMING_REQUEST = {
   clientNote: "\u201CLooking forward to learning about the Sheesh Mahal mirror geometry and Rajput fresco techniques! Non-commercial study interest.\u201D",
   status: "pending"
 };
+var SUPPORT_FAQS = [
+  {
+    q: "Is Sathi a dating, hookup, or matrimony app? (Kya ye dating site hai?)",
+    a: "Bilkul nahi. Sathi lets you book a verified Boyfriend or Girlfriend style social companion purely for platonic everyday hangouts \u2014 like caf\xE9 coffee, movies, mall shopping, gaming arcades, or wedding plus-one accompaniment in 100% public places. Zero romance, zero marriage proposals, zero private meetings."
+  },
+  {
+    q: "What all social hangouts can I book on Sathi?",
+    a: "Choose across 10+ practical everyday services: Coffee & Chai Talks, Movies & Standup Shows, Mall Shopping & Bazaar Guidance, Wedding & Party Plus-One, City Heritage & Food Walks, Art Galleries & Bookstores, Live Concerts, Board Games & Arcades, Startup Coffee Brainstorming, and Senior Walk Escorts."
+  },
+  {
+    q: "Can I check companion coverage by Indian PIN code across Tier-2 cities?",
+    a: "Yes! Use our 6-digit Indian PIN Code Finder on the Home page to check live coverage across 6 metro hubs (Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune, Ahmedabad) plus pre-launch regional matching for Hyderabad, Chennai, Kolkata, Chandigarh, Surat, Indore, Goa, Kochi, and Lucknow."
+  },
+  {
+    q: "How do escrow refunds work if a meetup is cancelled?",
+    a: "Booking funds are held safely inside Sathi and refunded 100% to your original payment method within 3\u20135 business days if cancelled 4+ hours before the scheduled meetup."
+  },
+  {
+    q: "Is my phone number or personal address shared with anyone?",
+    a: "Never. Both your phone number and home address remain private. Chat happens inside Sathi with automatic phone/handle masking, and only public caf\xE9s or malls are selectable as venues."
+  },
+  {
+    q: "How do I complete DigiLocker KYC verification?",
+    a: "Open Operations Hub \u2192 Safety & Verification and link your Aadhaar via DigiLocker or complete the 5-second facial liveness scan. Your verified badge updates immediately."
+  },
+  {
+    q: "What happens if someone crosses platonic boundaries?",
+    a: "Use the Discreet Safety Check or SOS button in the Live Meetup Hub, or submit a boundary ticket. We enforce a zero-tolerance policy and permanently ban offenders."
+  },
+  {
+    q: "Is SathiSarthi a Rent a Girlfriend, Rent a Boyfriend & Hire a Friend app like Japanese rental services?",
+    a: "Yes \u2014 SathiSarthi is India\u2019s 18+ verified rent a girlfriend, rent a boyfriend, hire a friend, and LGBTQ+ Safe Circle website & web app. Similar to structured Japanese rental companion agencies, all bookings happen online in public caf\xE9s, malls, cinemas, and events with DigiLocker KYC and escrow protection."
+  },
+  {
+    q: "How is SathiSarthi different from the Kanojo, Okarishimasu (Rent-a-Girlfriend) anime & manga?",
+    a: "Kanojo, Okarishimasu (Rent-a-Girlfriend) is a fictional manga & anime series by Reiji Miyajima (Seasons 1\u20134, featuring Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa). For anime episodes or manga chapters use licensed streaming platforms; SathiSarthi is a real-world, strictly platonic social companion booking service in India."
+  },
+  {
+    q: "Are Rent a Girlfriend & Rent a Boyfriend meetups PG-safe (no adult or uncensored services)?",
+    a: "Yes, 100%. SathiSarthi enforces strict zero-nudity, zero-adult, zero-romantic boundaries across every chat and meetup. All hangouts occur only in bustling public venues with masked phone numbers and GPS check-in safety."
+  }
+];
 
 // src/data/venuesData.ts
 var CURATED_SAFE_VENUES = [
@@ -8861,6 +8903,892 @@ var adminControlStore = {
   }
 };
 
+// server/seoHtml.ts
+import fs3 from "node:fs";
+import path3 from "node:path";
+
+// src/data/legalDocuments.ts
+function formatIdentityField(value, fallbackLabel = "Pending Operator Configuration") {
+  return value && value.trim().length > 0 ? value.trim() : `[${fallbackLabel}]`;
+}
+function buildAllLegalDocuments(params) {
+  const { identity, paymentConfig, paymentMode = "sandbox" } = params;
+  const entityDisplay = identity.legalEntityName ? `${identity.legalEntityName}${identity.legalEntityType ? ` (${identity.legalEntityType})` : ""}` : `${identity.brandName} Platform Operator [Business Entity Configuration Pending]`;
+  const jurisdictionDisplay = identity.governingJurisdiction || "[Governing Indian State/City Jurisdiction Pending Configuration]";
+  const supportEmailDisplay = formatIdentityField(identity.supportEmail, "Support Email Pending Configuration");
+  const refundEmailDisplay = formatIdentityField(identity.refundEmail, "Refund Email Pending Configuration");
+  const privacyEmailDisplay = formatIdentityField(identity.privacyEmail, "Privacy Email Pending Configuration");
+  const grievanceOfficerDisplay = identity.grievanceOfficerName ? `${identity.grievanceOfficerName} (${identity.grievanceOfficerDesignation})` : "[Grievance Officer Details Pending Configuration]";
+  const paymentModeLabel = paymentMode === "live" ? "Live Razorpay Checkout / Manual UPI Verification (per method selected)" : "Sandbox / Test Mode + Manual UPI Verification Pending Mode (no live gateway charge occurs in sandbox mode)";
+  return {
+    terms: {
+      key: "terms",
+      shortLabel: "Terms & Conditions",
+      path: "/terms",
+      title: "Terms & Conditions of Use",
+      subtitle: "Contractual marketplace terms governing customer bookings, verified companion listings, payments, safety rules, and dispute resolution on SathiSarthi.",
+      summaryPoints: [
+        "18+ adults only; strictly platonic social hangouts in open public venues.",
+        "SathiSarthi operates as a marketplace intermediary connecting customers with independent companions.",
+        "All prices, platform service fees, and GST are itemized transparently prior to payment authorization."
+      ],
+      sections: [
+        {
+          id: "introduction",
+          heading: "1. Introduction & Acceptance",
+          paragraphs: [
+            `Welcome to ${identity.brandName} (${identity.tagline}), accessible at ${identity.websiteUrl}. These Terms & Conditions govern your access to and use of our website, web application, booking tools, moderated messaging, and related services.`,
+            `Operator Identity: ${entityDisplay}. By creating an account, browsing companion listings, submitting an onboarding application, or initiating a booking, you agree to be bound by these Terms, our Privacy Policy (/privacy), Cancellation & Refund Policy (/cancellation-refund-policy), Disclaimer (/disclaimer), and Community Guidelines (/community-guidelines).`
+          ]
+        },
+        {
+          id: "eligibility",
+          heading: "2. Eligibility (18+ Adults Only)",
+          paragraphs: [
+            "Access to SathiSarthi accounts, bookings, and companion hosting is strictly limited to individuals who are at least 18 years of age and legally competent to enter into a binding contract under the Indian Contract Act, 1872."
+          ],
+          bullets: [
+            "Minors (persons under 18 years) are strictly prohibited from creating accounts, booking companions, or accompanying meetups.",
+            "You must provide accurate registration information and complete applicable identity/liveness verification steps.",
+            "Impersonation, forged identity credentials, and misleading profile representations result in immediate termination."
+          ]
+        },
+        {
+          id: "nature-of-platform",
+          heading: "3. Nature of the Marketplace & Strictly Platonic Boundaries",
+          paragraphs: [
+            "SathiSarthi acts as an online marketplace intermediary that connects registered customers with independent companion hosts for respectful, non-romantic, strictly platonic social company in public places (such as open caf\xE9s, cinemas, bookstores, heritage walks, art galleries, shopping malls, and formal social events).",
+            "SathiSarthi is not a dating platform, matrimonial bureau, adult entertainment site, or escort agency. At the same time, paid bookings are genuine commercial service transactions subject to transparent pricing, tax invoicing rules where applicable, and consumer protection disclosures."
+          ],
+          bullets: [
+            "Strictly prohibited: sexual services, paid intimacy, erotic content, escort arrangements, exploitation, coercion, harassment, or any unlawful act.",
+            "Every session must take place solely in open, accessible public venues \u2014 private apartments, residences, closed rooms, and hotel rooms are forbidden."
+          ]
+        },
+        {
+          id: "user-accounts",
+          heading: "4. User Accounts, Security & Deletion",
+          paragraphs: [
+            "You may register using Email + Password, Mobile (+91) + Password / OTP, or an Anonymous 18+ Visitor session with limited features. You are solely responsible for maintaining confidentiality of your credentials and all activities occurring under your session."
+          ],
+          bullets: [
+            "Do not create duplicate accounts to bypass a suspension, block, or booking restriction.",
+            "SathiSarthi reserves the right to restrict booking access, suspend, or permanently terminate accounts exhibiting policy violations, chargeback abuse, or safety risks.",
+            "You may export your personal data in JSON format from Dashboard \u2192 Trust & KYC Tiers or request permanent account erasure at /delete-account."
+          ]
+        },
+        {
+          id: "companion-responsibilities",
+          heading: "5. Companion Host Responsibilities (Summary)",
+          paragraphs: [
+            "Companions operate as independent service providers rather than employees or agents of SathiSarthi. Additional detailed terms apply under /companion-terms."
+          ],
+          bullets: [
+            "Maintain accurate photographs, biographical details, city hub, languages, hourly rates, and real-time booking availability.",
+            "Abide strictly by public-venue rules, polite platonic etiquette, and platform moderation checks.",
+            "Never solicit cash-at-table payments, private phone numbers, off-platform chat handles, or private locations."
+          ]
+        },
+        {
+          id: "booking-conditions",
+          heading: "6. Booking Lifecycle, Rescheduling & Verification",
+          paragraphs: [
+            "Bookings follow a defined server-validated state lifecycle: Requested \u2192 Upcoming \u2192 Live (verified public venue arrival) \u2192 Past (completed), or Cancelled / Declined."
+          ],
+          bullets: [
+            `Minimum session duration (${paymentConfig.minBookingHours} hours default) and hourly rate (\u20B9${paymentConfig.platformFeeInr ? "transparent INR rate" : "per host listing"}) are shown before confirmation.`,
+            "Overlap protection prevents double-booking an identical companion date and start-time slot.",
+            "Rescheduling is available through Dashboard while a booking remains Upcoming, subject to companion availability and absence of slot conflicts.",
+            "If a participant fails to appear at the agreed public venue without prior cancellation notice, moderation review applies per the Cancellation & Refund Policy."
+          ]
+        },
+        {
+          id: "pricing-and-payments",
+          heading: "7. Pricing, Taxes, Memberships & Active Payment Modes",
+          paragraphs: [
+            `Total checkout amounts are computed server-side from the companion's hourly rate multiplied by booked hours, plus the configured platform service fee (currently \u20B9${paymentConfig.platformFeeInr}) and applicable GST on the platform fee (currently ${paymentConfig.gstPercent}%). Zero undisclosed fees are added after confirmation.`,
+            `Current Deployment Payment Mode: ${paymentModeLabel}. Manual UPI / bank reference submissions remain marked "pending_verification" until independently verified by an administrator.`,
+            "Customer and Companion membership plans (Monthly or Annual cycles) operate on explicit term activation / one-time checkout orders without forced recurring auto-debit traps. Active memberships can be cancelled or downgraded cleanly in one click.",
+            "For failed transactions, duplicate debits, or settlement discrepancies, contact us immediately at " + refundEmailDisplay + " or via /contact with your order ID and UTR."
+          ]
+        },
+        {
+          id: "refunds-cross-ref",
+          heading: "8. Cancellations & Refunds",
+          paragraphs: [
+            "All booking cancellations, companion declines, membership cancellations, duplicate payment reversals, and refund timelines are governed exclusively by our Cancellation & Refund Policy (/cancellation-refund-policy). Nothing in these Terms overrides your statutory rights under that policy or Indian consumer law."
+          ]
+        },
+        {
+          id: "reviews-ugc",
+          heading: "9. Reviews & User-Generated Content",
+          paragraphs: [
+            "Completed meetup reviews (/review) may only be submitted by genuine participants for real bookings. Fake, coerced, defamatory, or sexually explicit reviews are prohibited and subject to moderation removal. Users grant SathiSarthi a limited license to display uploaded profile images and permitted descriptions strictly to operate and moderate the marketplace, and warrant they hold legal rights to any media uploaded."
+          ]
+        },
+        {
+          id: "safety-conduct",
+          heading: "10. Prohibited Conduct & Safety Enforcement",
+          paragraphs: [
+            "Harassment, stalking, doxxing, non-consensual photography, threats, extortion, impersonation, fraudulent UTR submissions, private hotel/home requests, or bypassing moderated chat via personal numbers will result in immediate account suspension and potential reporting to appropriate legal authorities."
+          ]
+        },
+        {
+          id: "disputes-and-law",
+          heading: "11. Restrictions, Appeals, Liability & Governing Law",
+          paragraphs: [
+            "Members restricted or suspended by moderation may submit a written appeal within 15 days through our Grievance Redressal Desk (/contact).",
+            "To the maximum extent permitted under applicable law, SathiSarthi does not waive mandatory statutory consumer rights, liability for intentional misconduct, or statutory obligations that cannot legally be excluded. Subject to mandatory consumer protections, SathiSarthi\u2019s aggregate contractual liability arising from any single booking shall not exceed the total fees actually paid through the platform for that booking.",
+            `These Terms are governed by the laws of India, with exclusive jurisdiction vested in competent courts at ${jurisdictionDisplay}.`
+          ]
+        }
+      ]
+    },
+    privacy: {
+      key: "privacy",
+      shortLabel: "Privacy Policy",
+      path: "/privacy",
+      title: "Privacy Policy & DPDP Act 2023 Compliance Notice",
+      subtitle: "Exact transparency on what personal data SathiSarthi collects in code, why we collect it, our audited service providers, location behavior, and your DPDP rights.",
+      summaryPoints: [
+        "We do not publish personal phone numbers, legal names, Aadhaar numbers, or home addresses on public companion pages.",
+        'GPS location is requested ONLY when you tap "Locate Me" or "Venue Check-In" \u2014 zero continuous background GPS tracking.',
+        "No Google Analytics, Facebook/Meta ad pixels, or third-party behavioral advertising trackers are active."
+      ],
+      sections: [
+        {
+          id: "data-collected",
+          heading: "1. Exact Information Collected in Our Systems",
+          paragraphs: [
+            `Data Fiduciary Notice: ${entityDisplay}. Privacy Inquiries: ${privacyEmailDisplay}. Based on a direct audit of SathiSarthi\u2019s database schema and APIs, we process only the following categories:`
+          ],
+          bullets: [
+            "Account Information: Display alias, optional legal name (private), email address, mobile number (+91), hashed password (scrypt salted digest), age affirmation, platonic consent flag, account role, and session token hashes.",
+            "Profile Information: Gender, age (18+), pronouns, date of birth (if provided), city hub, broad neighborhood area, pincode, bio, profession, interests, languages, looking-for note, uploaded avatar/gallery images, and companion activity schedules.",
+            "Identity & Verification Records: Verification tier, KYC status (Pending / Under Review / KYC Verified / Suspended), facial liveness completion boolean, and moderation notes. Raw government ID scans are not exposed on public companion directories.",
+            "Location Information: Broad metro hub & selected public venue coordinates are used for discovery and maps. Browser GPS geolocation (navigator.geolocation.getCurrentPosition) is invoked strictly on explicit user action when checking proximity or logging a venue check-in. Continuous background GPS tracking is not performed.",
+            "Transaction Records: Booking IDs, duration, itemized INR fee & GST breakdown, Razorpay order/payment IDs (when live Razorpay is active), submitted manual UPI UTR numbers, optional uploaded payment receipts, refund records, and membership plan history.",
+            "Communications & Safety Records: Moderated in-app chat messages (automatically filtered for phone numbers and off-app phrases), WhatsApp alert opt-in preference & mobile number, user safety reports, submitted evidence images, block lists, emergency contact name/number (optional), support tickets, and admin audit logs."
+          ]
+        },
+        {
+          id: "data-usage",
+          heading: "2. How Your Personal Data Is Used",
+          paragraphs: [
+            "We process personal data strictly under consent and legitimate marketplace necessity under India\u2019s Digital Personal Data Protection (DPDP) Act, 2023:"
+          ],
+          bullets: [
+            "Account creation, cryptographic authentication, and session security.",
+            "Rendering public companion discovery profiles (display alias, city, broad neighborhood, rates \u2014 excluding private contact details).",
+            "Enforcing slot conflict checks, computing itemized pricing, verifying manual/gateway payments, and issuing refunds.",
+            "Running deterministic safety moderation on chat messages and maintaining safety block/report workflows.",
+            "Sending transactional booking or safety updates in-app or via user-approved WhatsApp preferences.",
+            "Fulfilling statutory tax, accounting, fraud-prevention, and lawful compliance obligations."
+          ]
+        },
+        {
+          id: "third-parties",
+          heading: "3. Audited Third-Party Service Providers & Data Sharing",
+          paragraphs: [
+            "We never sell your personal data to brokers or marketers. Only the following technical service providers receive limited data strictly necessary to operate SathiSarthi (and only when configured):"
+          ],
+          bullets: [
+            "Supabase (PostgreSQL Database, Authentication & Storage): Stores application records, auth accounts (when Email/Phone OTP or Supabase Auth is used), and uploaded media under Row-Level Security.",
+            "Vercel Inc. (Cloud Hosting & Serverless Edge): Serves the web interface and serverless Express API runtime and standard HTTP security logs.",
+            "Razorpay Software Pvt. Ltd. (Payment Processing \u2014 when Live Keys Configured): Receives order amount (INR), receipt reference, and user ID metadata solely to process authorized checkout payments or refunds.",
+            "Map & Tile Providers (Carto / OpenStreetMap / Esri / OpenTopoMap, or Google Maps / Mapbox / MapTiler / Stadia Maps if selected by Admin): Receive tile viewport coordinates and map display requests; your private identity is not transmitted to map tile servers.",
+            "WhatsApp Delivery (User-initiated wa.me links by default; Meta WhatsApp Cloud API or configured HTTPS webhook only if enabled by Operator): Delivers booking/safety alerts to opted-in phone numbers.",
+            "Google Fonts CDN: Serves interface typography fonts; no personal account profile fields are shared.",
+            "No Ad Pixels or Behavioral Analytics: SathiSarthi does not embed Google Analytics, Meta Pixel, or third-party ad-retargeting trackers. Local browser storage (localStorage / PWA cache) stores theme preference and session auth tokens while explicitly excluding private API responses."
+          ]
+        },
+        {
+          id: "security-retention",
+          heading: "4. Data Security & Retention Periods",
+          paragraphs: [
+            "Passwords are salted and hashed using Node.js scrypt; session tokens are HMAC-SHA256 signed and stored as SHA-256 hashes; database tables enforce Supabase Row-Level Security. Account & profile data are retained while your account remains active. Financial order, refund, and safety audit ledgers required under statutory Indian tax and dispute rules may be retained in anonymized or restricted archival form even after profile deletion."
+          ]
+        },
+        {
+          id: "dpdp-rights",
+          heading: "5. Your Rights Under India DPDP Act 2023",
+          paragraphs: [
+            "Every registered member holds clear self-service rights:"
+          ],
+          bullets: [
+            "Right to Access & Portability: Download a complete JSON copy of your profile, bookings, reports, and messages anytime inside Dashboard \u2192 Trust & KYC Tiers.",
+            "Right to Correction & Withdrawal: Update or remove profile fields, photos, and WhatsApp preferences anytime inside Dashboard \u2192 Profile Studio.",
+            "Right to Erasure: Permanently delete your account & profile credentials in 1 click inside Dashboard or submit a public erasure request at /delete-account.",
+            `Right to Grievance Redressal: Escalate any privacy concern directly to ${grievanceOfficerDisplay} at ${privacyEmailDisplay}.`
+          ]
+        }
+      ]
+    },
+    "cancellation-refund-policy": {
+      key: "cancellation-refund-policy",
+      shortLabel: "Cancellation & Refunds",
+      path: "/cancellation-refund-policy",
+      title: "Cancellation, Refund & Settlement Policy",
+      subtitle: "Clear, non-deceptive rules for booking cancellations, companion no-shows, failed/duplicate payments, membership plans, and refund timelines.",
+      summaryPoints: [
+        "Cancel 4+ hours before scheduled start time for a 100% booking refund.",
+        "If a companion declines or cancels an upcoming slot, you receive an automatic 100% refund.",
+        "Memberships cancel cleanly in 1 click without retention tricks or dark patterns."
+      ],
+      sections: [
+        {
+          id: "booking-cancellations",
+          heading: "1. Physical Social Hangout Bookings",
+          paragraphs: [
+            "Because companion time slots are reserved exclusively upon confirmation, fair cancellation windows protect both customers and independent hosts:"
+          ],
+          bullets: [
+            "4 Hours or More Before Start Time: Eligible for a 100% refund of the total booking amount paid.",
+            "Companion Decline or Cancellation: If your selected companion declines a request or becomes unavailable before session start, 100% of the amount paid is refunded automatically.",
+            "Less Than 4 Hours Before Start / Customer No-Show: Late cancellations or unnotified no-shows after arriving at/starting the window are reviewed case-by-case; platform service fees and host compensation for blocked time may be retained where the host arrived on time at the verified public venue.",
+            "Early Termination Due to Boundary Violation: If a meetup ends early because one participant violated the Strictly Platonic Charter, Safety Team investigation determines full refund (to affected victim) and potential permanent ban of the offender."
+          ]
+        },
+        {
+          id: "payment-modes-refunds",
+          heading: "2. Sandbox vs Manual UPI vs Live Razorpay Refunds",
+          paragraphs: [
+            `Current Platform Payment Mode: ${paymentModeLabel}. Refunds behave transparently according to the method actually used:`
+          ],
+          bullets: [
+            "Sandbox / Test Mode Bookings: Marked immediately as refunded in the booking/payment ledger because no real bank money was debited.",
+            "Live Razorpay Payments (Cards / UPI / NetBanking): Refunds are initiated via Razorpay Refund API back to the original payment source and typically reflect in 3\u20137 business days depending on your issuing bank.",
+            "Verified Manual UPI / QR Transfers: Once verified by Admin, refunds are returned via UPI/IMPS within 3\u20135 business days after verification of source UTR and payee details."
+          ]
+        },
+        {
+          id: "failed-duplicate",
+          heading: "3. Failed or Duplicate Transactions",
+          paragraphs: [
+            "If money was debited from your bank account during a failed booking request or charged twice for the same booking ID, share your Booking ID, Order ID, and bank UTR/RRN to " + refundEmailDisplay + " or via /contact. Confirmed duplicate debits are reconciled and reversed in full."
+          ]
+        },
+        {
+          id: "memberships",
+          heading: "4. Membership & Subscription Cancellation Rules",
+          paragraphs: [
+            "Customer and Companion membership plans are billed strictly for the chosen monthly or annual term on explicit confirmation \u2014 without deceptive auto-renewal traps. You may downgrade or cancel your plan anytime in 1 click. Unused inquiry credits expire at the end of the active term; where an accidental paid plan purchase has zero inquiry/booking usage within 48 hours of payment, contact " + refundEmailDisplay + " for a full courtesy reversal review."
+          ]
+        }
+      ]
+    },
+    disclaimer: {
+      key: "disclaimer",
+      shortLabel: "Disclaimer",
+      path: "/disclaimer",
+      title: "Platform, Verification & Liability Disclaimer",
+      subtitle: "Honest disclosures on intermediary role, scope of verification checks, payment mode status, personal safety responsibility, and cultural disambiguation.",
+      summaryPoints: [
+        "KYC & Liveness badges confirm checks performed at a point in time \u2014 never an absolute guarantee of future human conduct.",
+        "SathiSarthi is not a dating, matrimony, or adult service, and has no affiliation with unrelated anime/manga franchises.",
+        "Sandbox/test checkout mode never processes live funds until production payment gateway keys are configured."
+      ],
+      sections: [
+        {
+          id: "intermediary-role",
+          heading: "1. Marketplace Intermediary Role",
+          paragraphs: [
+            "SathiSarthi provides software technology enabling adults (18+) to discover and schedule platonic public hangouts with independent companion hosts. Companions are independent third parties and are not employees, legal representatives, medical professionals, or security personnel of SathiSarthi."
+          ]
+        },
+        {
+          id: "verification-limits",
+          heading: "2. Scope & Limits of Verification Badges",
+          paragraphs: [
+            'Verification labels such as "Tier 1", "Tier 2 DigiLocker ID", "Tier 3 3D Liveness", or "Tier 4" indicate specific identity or moderation checks completed at a point in time based on submitted documents and user affirmations. No digital identity verification check can predict or guarantee real-world conduct, criminal background completeness across every jurisdiction, or personal safety.',
+            "Every participant must exercise ordinary personal judgment: always meet in busy public places, arrange independent transportation, tell a trusted friend where you are meeting, and leave immediately if you ever feel uncomfortable."
+          ]
+        },
+        {
+          id: "payment-disclosure",
+          heading: "3. Payment & Settlement Disclosure",
+          paragraphs: [
+            'Words such as "Protected Hold" or "Escrow Ledger" inside booking summaries refer solely to internal platform booking-state tracking and settlement timing rules until meetup completion \u2014 SathiSarthi does not claim to be an RBI-licensed banking institution or statutory financial escrow trustee unless explicitly stated with regulated bank nodal agreements in production.',
+            `Where live payment gateway credentials are unconfigured (${paymentModeLabel}), test-mode orders simulate authorization strictly for evaluation and no real money is debited.`
+          ]
+        },
+        {
+          id: "pop-culture",
+          heading: "4. No Affiliation With Unrelated Fictional Media",
+          paragraphs: [
+            "Editorial guides mentioning Japanese rental companion culture or popular fiction (such as Kanojo, Okarishimasu / Rent-a-Girlfriend manga and anime) are purely educational cultural comparisons. SathiSarthi is an independent Indian social companionship platform with no commercial affiliation to manga creators, anime studios, or external streaming websites."
+          ]
+        }
+      ]
+    },
+    "community-guidelines": {
+      key: "community-guidelines",
+      shortLabel: "Community Guidelines",
+      path: "/community-guidelines",
+      title: "Community Guidelines & Strictly Platonic Charter",
+      subtitle: "Clear, non-negotiable standards of conduct keeping every hangout friendly, inclusive, public, and respectful across all members.",
+      summaryPoints: [
+        "100% Strictly Platonic \u2014 zero romance, zero sexual content, zero adult/escort solicitation.",
+        "100% Public Places Only \u2014 open caf\xE9s, malls, cinemas, galleries & formal public venues.",
+        "Zero-Judgement Inclusion \u2014 full respect & zero outing across our LGBTQ+ Safe Circle & all communities."
+      ],
+      sections: [
+        {
+          id: "public-only",
+          heading: "1. Public Venues Only \u2014 Zero Exceptions",
+          paragraphs: [
+            "All meetups must start, take place, and end inside visible public establishments (open caf\xE9s, bookstores, restaurants, cinemas, shopping arcades, museums, cultural auditoriums, or public banquet halls). Private homes, hostels, apartments, hotel rooms, parked vehicles, and closed-door spaces are strictly forbidden."
+          ]
+        },
+        {
+          id: "strictly-platonic",
+          heading: "2. Strictly Platonic Boundaries",
+          paragraphs: [
+            "SathiSarthi exists solely for friendly social companionship (coffee talks, movies, shopping opinions, heritage walks, event plus-ones). Asking for or offering romantic relationships, kissing, physical intimacy, erotic photos, massages, or adult services will lead to immediate permanent account ban."
+          ]
+        },
+        {
+          id: "lgbtq-inclusion",
+          heading: "3. LGBTQ+ Safe Circle & Anti-Harassment Standards",
+          paragraphs: [
+            "SathiSarthi\u2019s LGBTQ+ Safe Circle welcomes Gay, Lesbian, Bisexual, Transgender, Non-Binary, Queer, and Ally adults on equal terms of dignity. Discrimination, slurs, outing someone\u2019s identity without consent, deadnaming, or disrespectful probing is strictly prohibited."
+          ]
+        },
+        {
+          id: "right-to-decline",
+          heading: "4. Right to Decline, Block, or End a Session",
+          paragraphs: [
+            "Both customers and companion hosts hold an unconditional right to decline a booking request, block another user, or walk out of a public venue immediately if boundaries, tone, or safety feel compromised. Use the 1-tap Report & SOS tools in Dashboard anytime."
+          ]
+        },
+        {
+          id: "no-circumvention",
+          heading: "5. Keep Communication & Payments Inside SathiSarthi",
+          paragraphs: [
+            "Do not share personal mobile numbers, private WhatsApp handles, or demand direct cash payments during booking setup. Moderated in-app chat protects both sides and preserves audit proof in case of disputes."
+          ]
+        }
+      ]
+    },
+    contact: {
+      key: "contact",
+      shortLabel: "Contact & Grievance",
+      path: "/contact",
+      title: "Contact Us & Statutory Grievance Redressal",
+      subtitle: "Official support channels, refund inquiries, privacy requests, and IT Rules 2021 / DPDP Act 2023 Grievance Officer details.",
+      summaryPoints: [
+        "Use the verified channels below \u2014 or submit an instant tracked Trust Desk Ticket right on this page.",
+        "Statutory Grievance SLA: 24-hour complaint acknowledgement and resolution within 15 days.",
+        "Never send sensitive bank PINs, OTPs, or Aadhaar files via unencrypted third-party chats."
+      ],
+      sections: [
+        {
+          id: "identity-summary",
+          heading: "1. Business & Operator Identity Disclosure",
+          paragraphs: [
+            identity.isConfigured ? `Platform Operator: ${entityDisplay}. Registered Office: ${identity.registeredAddress}. Principal Place of Business: ${identity.principalPlaceOfBusiness}.${identity.gstin ? ` GSTIN: ${identity.gstin}.` : ""}` : "Operator Business Identity Notice: Registered legal entity name, registered corporate address, public support email, and statutory Grievance Officer credentials are currently pending final operator verification in environment configuration. No unverified sample company name or office address is claimed on this page."
+          ]
+        },
+        {
+          id: "departments",
+          heading: "2. Dedicated Support & Compliance Channels",
+          paragraphs: [
+            "Reach the appropriate desk based on your inquiry:"
+          ],
+          bullets: [
+            `General Customer & Companion Support: ${supportEmailDisplay}`,
+            `Cancellations, Refunds & Duplicate Debits: ${refundEmailDisplay}`,
+            `Privacy, Data Export & DPDP Erasure Requests: ${privacyEmailDisplay}`,
+            `Customer Support Helpline: ${formatIdentityField(identity.supportPhone, "Verified Support Phone Pending Configuration")}`,
+            "In-Platform Self-Service: Log in and visit Dashboard \u2192 Trust & KYC Tiers or submit a Priority Support Ticket via the form on this page."
+          ]
+        },
+        {
+          id: "grievance-officer",
+          heading: "3. Statutory Grievance Officer (IT Rules 2021 & DPDP Act 2023)",
+          paragraphs: [
+            `Grievance Officer: ${grievanceOfficerDisplay}. Contact Email: ${formatIdentityField(identity.grievanceOfficerEmail, "Grievance Email Pending Configuration")}.`,
+            "In compliance with the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 and the Digital Personal Data Protection Act, 2023: complaints regarding unlawful content, impersonation, safety boundaries, or personal data processing are acknowledged within 24 hours and resolved within 15 days from receipt."
+          ]
+        }
+      ]
+    },
+    "companion-terms": {
+      key: "companion-terms",
+      shortLabel: "Companion Terms",
+      path: "/companion-terms",
+      title: "Companion / Service Provider Terms",
+      subtitle: "Clear operating agreement for independent Companion Hosts listing public social hangout services on SathiSarthi.",
+      summaryPoints: [
+        "Companions act as independent hosts (not SathiSarthi employees) setting their own hourly INR rate & availability.",
+        "All new companion listings undergo moderation review before public publication.",
+        "Hosts retain 88%\u201394% share (per active host tier) settled post-completion and payment verification."
+      ],
+      sections: [
+        {
+          id: "independent-status",
+          heading: "1. Independent Host Relationship",
+          paragraphs: [
+            "By applying through /become-a-companion or operating via Host Studio (/dashboard), you affirm that you are an independent adult (18+) service provider choosing your own schedule, city hub, preferred public venues, and hourly INR rate. Nothing in these terms creates an employment, agency, partnership, or joint-venture relationship with SathiSarthi."
+          ]
+        },
+        {
+          id: "truthful-listings",
+          heading: "2. Profile Accuracy & Media Rights",
+          paragraphs: [
+            "You must use recent, authentic photos of yourself and accurate descriptions of your languages, city neighborhood, and hangout activities. Stock photos, heavily altered misleading imagery, or impersonating another individual will lead to immediate rejection or permanent removal."
+          ]
+        },
+        {
+          id: "fees-payouts",
+          heading: "3. Service Commissions, Taxes & Payout Settlement",
+          paragraphs: [
+            "Customers pay the hourly service rate plus itemized platform service fees and GST. SathiSarthi deducts the transparent host commission matching your active Companion Plan (e.g., 12% on Verified Host Starter or 6% on Pro Cultural Host, configurable per plan terms) from the host fee component prior to settlement.",
+            `Payouts are processed only for verified, completed bookings after payment settlement confirmation (${paymentModeLabel}). You are independently responsible for reporting and paying any applicable personal income taxes or GST required under Indian law on your host earnings.`
+          ]
+        },
+        {
+          id: "safety-conduct-hosts",
+          heading: "4. Mandatory Public-Venue & Anti-Circumvention Standards",
+          paragraphs: [
+            "Companions must refuse any customer request involving private apartments, hotels, late-night isolated locations, romantic/sexual favors, or direct cash/UPI payments outside the platform checkout flow. Report suspicious requests immediately via Dashboard Safety Tools."
+          ]
+        },
+        {
+          id: "moderation-appeals",
+          heading: "5. Listing Approval, Suspension & Appeal Rights",
+          paragraphs: [
+            'New host applications start in "pending_review" until approved by a Trust Moderator or Owner. SathiSarthi may pause ("changes_requested") or suspend a listing following unresolved safety complaints, high no-show rates, or guideline breaches. Hosts may submit clarifying documentation or appeals via /contact within 15 days.'
+          ]
+        }
+      ]
+    }
+  };
+}
+
+// src/utils/seoManager.ts
+function parseLocationToRoute(pathnameOrUrl, allCompanions = [], search = "") {
+  let rawPath = pathnameOrUrl || "/";
+  let rawSearch = search || "";
+  if (rawPath.includes("?")) {
+    const idx = rawPath.indexOf("?");
+    if (!rawSearch) rawSearch = rawPath.slice(idx);
+    rawPath = rawPath.slice(0, idx);
+  }
+  const clean = rawPath.trim().replace(/\/+$/, "").toLowerCase() || "/";
+  const params = new URLSearchParams(rawSearch.startsWith("?") ? rawSearch.slice(1) : rawSearch);
+  const searchQuery = params.get("q")?.trim() || void 0;
+  if (clean === "/" || clean === "/login" || clean === "/signin" || clean === "/signup" || clean === "/register") {
+    return { route: "home" };
+  }
+  if (clean === "/companions") return { route: "explore", searchQuery };
+  if (clean === "/checkout") return { route: "checkout" };
+  if (clean === "/dashboard") return { route: "operations" };
+  if (clean === "/notifications" || clean === "/dashboard/notifications") {
+    return { route: "operations", opsTab: "notifications" };
+  }
+  if (clean === "/become-a-companion") return { route: "onboarding" };
+  if (clean === "/pricing") return { route: "pricing" };
+  if (clean === "/how-it-works") return { route: "how-it-works" };
+  if (clean === "/about") return { route: "about" };
+  if (clean === "/venues") return { route: "venues" };
+  if (clean === "/lgbtq" || clean === "/pride" || clean === "/community/lgbtq") return { route: "lgbtq" };
+  if (clean === "/docs" || clean === "/guide" || clean === "/help") return { route: "docs" };
+  if (clean === "/sitemap") return { route: "sitemap" };
+  if (clean === "/safety") return { route: "safety-support" };
+  if (clean === "/faq") return { route: "faq" };
+  if (clean === "/delete-account") return { route: "delete-account" };
+  if (clean === "/admin" || clean === "/__ops-portal") return { route: "admin" };
+  if (clean === "/review") return { route: "review" };
+  if (clean === "/blog") return { route: "blog" };
+  if (clean.startsWith("/blog/")) {
+    return { route: "blog", blogSlug: rawPath.trim().replace(/\/+$/, "").slice("/blog/".length) };
+  }
+  if (clean === "/privacy" || clean === "/terms" || clean === "/community-guidelines" || clean === "/cancellation-refund-policy" || clean === "/disclaimer" || clean === "/contact" || clean === "/companion-terms") {
+    return { route: "legal", legalKey: clean.slice(1) };
+  }
+  if (clean === "/refund-policy") {
+    return { route: "legal", legalKey: "cancellation-refund-policy" };
+  }
+  if (clean === "/cities" || clean.startsWith("/cities/")) {
+    const slug = clean === "/cities" ? "jaipur" : clean.slice("/cities/".length);
+    const guide = CITY_SEO_GUIDES.find((g) => g.slug.toLowerCase() === slug);
+    return { route: "city", city: guide?.city || "Jaipur" };
+  }
+  if (clean === "/activities" || clean.startsWith("/activities/")) {
+    const slug = clean === "/activities" ? "heritage-walks" : clean.slice("/activities/".length);
+    const found = ACTIVITY_SEO_GUIDES.find((a) => a.slug.toLowerCase() === slug);
+    return { route: "activity", activitySlug: found?.slug || "heritage-walks" };
+  }
+  if (clean.startsWith("/companions/")) {
+    const rawSlug = rawPath.trim().replace(/\/+$/, "").slice("/companions/".length);
+    const lowerSlug = rawSlug.toLowerCase();
+    const matched = allCompanions.find(
+      (c) => c.slug.toLowerCase() === lowerSlug || c.id.toLowerCase() === lowerSlug
+    );
+    return { route: "profile", companionSlug: matched?.slug || rawSlug };
+  }
+  return { route: "home" };
+}
+function buildRoutePath(state) {
+  switch (state.route) {
+    case "home":
+      return "/";
+    case "explore":
+      return "/companions";
+    case "city": {
+      const slug = state.city.toLowerCase().replace(/\s+/g, "-");
+      return `/cities/${slug}`;
+    }
+    case "activity":
+      return `/activities/${state.activitySlug || "heritage-walks"}`;
+    case "about":
+      return "/about";
+    case "venues":
+      return "/venues";
+    case "lgbtq":
+      return "/lgbtq";
+    case "docs":
+      return "/docs";
+    case "sitemap":
+      return "/sitemap";
+    case "profile":
+      return state.companion ? `/companions/${state.companion.slug}` : "/companions";
+    case "checkout":
+      return "/checkout";
+    case "operations":
+      return "/dashboard";
+    case "onboarding":
+      return "/become-a-companion";
+    case "pricing":
+      return "/pricing";
+    case "how-it-works":
+      return "/how-it-works";
+    case "safety-support":
+      return "/safety";
+    case "faq":
+      return "/faq";
+    case "delete-account":
+      return "/delete-account";
+    case "blog":
+      return state.blogArticle ? `/blog/${state.blogArticle.slug}` : "/blog";
+    case "legal":
+      return `/${state.legalKey || "privacy"}`;
+    case "admin":
+      return "/admin";
+    case "review":
+      return "/review";
+    default:
+      return "/";
+  }
+}
+var DEFAULT_OG_PATH = "/og/home.jpg";
+var SEEDED_OG_COMPANION_IDS = /* @__PURE__ */ new Set([
+  "aanya-s",
+  "aarav-k",
+  "pooja-r",
+  "kabir-m",
+  "vikram-p",
+  "meera-v",
+  "rohan-d",
+  "ananya-t",
+  "diya-n",
+  "kunal-v",
+  "riya-lgbtq-bom",
+  "dev-lgbtq-blr",
+  "zoya-lgbtq-del"
+]);
+function resolveRouteSeoMeta(state, originInput = "https://sathisarthi.vercel.app") {
+  const origin = originInput.replace(/\/+$/, "") || "https://sathisarthi.vercel.app";
+  let title = "SathiSarthi \u2014 Verified Platonic Hangouts & Social Companions India";
+  let ogTitle = "SathiSarthi \u2014 Apni Vibe. Apne Log. | Verified Platonic Companions";
+  let description = "Book 18+ KYC-verified companions for coffee, movies, city walks & weddings across India \u2014 100% platonic public venues & LGBTQ+ Safe Circle.";
+  let keywords = "rent a girlfriend, rent a boyfriend, hire a friend, hire a girlfriend, hire a boyfriend, rent a girlfriend app, rental girlfriend website, lgbtq social companion india, platonic companion india, sathisarthi";
+  let noindex = false;
+  let ogType = "website";
+  let ogPath = DEFAULT_OG_PATH;
+  let ogImageAlt = "SathiSarthi \u2014 Apni Vibe. Apne Log. Verified Platonic Companionship Marketplace India";
+  let extraSchema = null;
+  if (state.route === "home") {
+    extraSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: SUPPORT_FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a }
+      }))
+    };
+  } else if (state.route === "explore") {
+    title = `Verified Companions in ${state.city} | Hire a Friend \u2014 SathiSarthi`;
+    ogTitle = `Explore Verified Companions in ${state.city} | SathiSarthi`;
+    description = `Browse 18+ KYC-verified Girlfriend, Boyfriend & LGBTQ+ Safe Circle companions in ${state.city} with clear \u20B9500\u2013\u20B92,500/hr public-venue bookings.`;
+    keywords = `rent a girlfriend ${state.city}, rent a boyfriend ${state.city}, hire a friend ${state.city}, platonic companion ${state.city}, sathisarthi`;
+    ogPath = "/og/companions.jpg";
+    ogImageAlt = `Verified SathiSarthi social companions available in ${state.city}`;
+  } else if (state.route === "city") {
+    const guide = CITY_SEO_GUIDES.find((g) => g.city === state.city) || CITY_SEO_GUIDES[0];
+    title = `${guide.headline} | SathiSarthi`;
+    ogTitle = `${guide.city} Verified Platonic Companions | SathiSarthi`;
+    description = guide.summary;
+    ogPath = "/og/companions.jpg";
+    ogImageAlt = `Explore verified companions and public hangout spots in ${guide.city}`;
+  } else if (state.route === "activity") {
+    const act = ACTIVITY_SEO_GUIDES.find((a) => a.slug === state.activitySlug) || ACTIVITY_SEO_GUIDES[0];
+    title = `${act.title} Companions in India | SathiSarthi`;
+    ogTitle = `${act.title} Companions | SathiSarthi India`;
+    description = act.description;
+    ogPath = "/og/companions.jpg";
+    ogImageAlt = `${act.title} \u2014 verified strictly platonic companions across India`;
+  } else if (state.route === "profile" && state.companion) {
+    ogType = "profile";
+    title = `${state.companion.name} (${state.companion.city}) \u2014 ${state.companion.tagline} | SathiSarthi`;
+    ogTitle = `${state.companion.name}, ${state.companion.age} \xB7 ${state.companion.city} | SathiSarthi`;
+    description = `${state.companion.tagline} in ${state.companion.neighborhood}, ${state.companion.city} (\u20B9${state.companion.hourlyRate}/hr). ${state.companion.bio}`.slice(
+      0,
+      158
+    );
+    ogPath = SEEDED_OG_COMPANION_IDS.has(state.companion.id) ? `/og/companions/${state.companion.id}.jpg` : "/og/companions.jpg";
+    ogImageAlt = `${state.companion.name} \u2014 Verified SathiSarthi Companion in ${state.companion.city}`;
+    if (state.companion.status !== "approved") {
+      noindex = true;
+    } else {
+      extraSchema = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        name: state.companion.name,
+        description: state.companion.tagline,
+        homeLocation: {
+          "@type": "Place",
+          name: `${state.companion.neighborhood}, ${state.companion.city}`
+        },
+        knowsLanguage: state.companion.languages
+      };
+    }
+  } else if (state.route === "pricing") {
+    title = "Membership & Pricing Plans (INR) | SathiSarthi";
+    ogTitle = "Transparent INR Pricing & Memberships | SathiSarthi";
+    description = "Transparent customer and companion membership plans in INR with clear fee breakdown, UPI/Razorpay checkout, and 1-click cancellation.";
+    ogPath = "/og/pricing.jpg";
+    ogImageAlt = "SathiSarthi transparent INR pricing and membership plans";
+  } else if (state.route === "onboarding") {
+    title = "Become a Verified Platonic Companion | SathiSarthi";
+    ogTitle = "Apply as a Verified Companion Host | SathiSarthi India";
+    description = "Apply to host strictly platonic cafe chats, cinema outings, heritage walks, and public social events across Indian metros.";
+    ogPath = "/og/companions.jpg";
+  } else if (state.route === "how-it-works") {
+    title = "How SathiSarthi Works \u2014 Public Venues & Safety Protocol";
+    ogTitle = "How SathiSarthi Works \xB7 18+ KYC & Public Venues Only";
+    description = "Learn how SathiSarthi enforces 18+ age affirmation, public-only meetups, OTP start pins, moderated chat, and transparent bookings.";
+    ogPath = "/og/safety.jpg";
+  } else if (state.route === "about") {
+    title = "About SathiSarthi \u2014 Apni Vibe. Apne Log.";
+    ogTitle = "About SathiSarthi \u2014 Strictly Platonic Social Companionship";
+    description = "Why SathiSarthi built an 18+ KYC-verified strictly platonic social companionship marketplace for public cafes, movies, malls & events in India.";
+  } else if (state.route === "venues") {
+    title = "Safe Public Venues Directory Across India | SathiSarthi";
+    ogTitle = "Safe Public Venues Directory Across 6 Indian Cities";
+    description = "Browse curated public cafes, bookstores, cinemas, bazaars & event hubs across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune & Ahmedabad.";
+    ogPath = "/og/venues.jpg";
+    ogImageAlt = "Curated public hangout venues across Indian metro cities";
+  } else if (state.route === "lgbtq") {
+    title = "LGBTQ+ Safe Circle \u2014 Queer, Gay, Lesbian & Ally Friends | SathiSarthi";
+    ogTitle = "LGBTQ+ Safe Circle India \xB7 Zero-Outing Public Hangouts";
+    description = "Dedicated judgement-free, 18+ KYC-verified platonic hangouts for the LGBTQ+ community across India in safe public cafes, cinemas & events.";
+    keywords = "lgbtq companion india, gay friendly hangout india, lesbian social companion india, queer safe friend app, pride event plus one india";
+    ogPath = "/og/lgbtq.jpg";
+    ogImageAlt = "SathiSarthi LGBTQ+ Safe Circle \u2014 Judgement-Free Public Companionship India";
+  } else if (state.route === "docs" || state.route === "sitemap") {
+    title = state.route === "sitemap" ? "Visual Platform Sitemap & Role Directory | SathiSarthi" : "Role Handbook, Workflow Diagrams & Guide | SathiSarthi";
+    ogTitle = state.route === "sitemap" ? "SathiSarthi Platform Sitemap & Directory" : "SathiSarthi Role Guides & Workflow Diagrams";
+    description = "Interactive visual workflow diagrams, role-by-role guides (Visitor, Customer, Companion Host, Moderator, Admin), and full HTML sitemap.";
+    keywords = "sathisarthi guide, sathisarthi sitemap, companion handbook, rent a boyfriend guide, rent a girlfriend guide india";
+    ogPath = "/og/docs.jpg";
+    ogImageAlt = "SathiSarthi Role Handbook, Workflow Diagrams & Visual Sitemap";
+  } else if (state.route === "safety-support" || state.route === "faq") {
+    title = "Safety Center, FAQs & Grievance Redressal | SathiSarthi";
+    ogTitle = "Safety Protocol, FAQs & Grievance Redressal | SathiSarthi";
+    description = "Read answers on verification, cancellation refunds, public venue rules, and contact our IT Rules / DPDP Grievance Officer.";
+    ogPath = "/og/safety.jpg";
+    ogImageAlt = "SathiSarthi Safety Center, FAQs & DPDP Grievance Desk";
+    extraSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: SUPPORT_FAQS.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a }
+      }))
+    };
+  } else if (state.route === "delete-account") {
+    title = "Account & Data Deletion (DPDP Act 2023) | SathiSarthi";
+    ogTitle = "Account & Data Deletion \u2014 DPDP Act 2023 | SathiSarthi";
+    description = "Submit a permanent account and personal data deletion request for SathiSarthi under India DPDP Act 2023 & data protection rules.";
+    ogPath = "/og/legal.jpg";
+  } else if (state.route === "blog") {
+    if (state.blogArticle) {
+      ogType = "article";
+      title = `${state.blogArticle.title} | SathiSarthi Journal`;
+      ogTitle = state.blogArticle.title;
+      description = state.blogArticle.summary;
+      extraSchema = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: state.blogArticle.title,
+        description: state.blogArticle.summary,
+        author: { "@type": "Organization", name: "SathiSarthi Editorial & Trust Team" }
+      };
+    } else {
+      title = "SathiSarthi Journal \u2014 City Guides & Urban Community";
+      ogTitle = "SathiSarthi Journal \u2014 City Guides, Safety & Community";
+      description = "Guides on platonic social companionship, public-venue safety checklists, and DPDP privacy practices in India.";
+    }
+  } else if (state.route === "legal") {
+    const legalDocs = buildAllLegalDocuments({
+      identity: DEFAULT_LEGAL_IDENTITY,
+      paymentConfig: DEFAULT_PAYMENT_CONFIG
+    });
+    const activeKey = state.legalKey && legalDocs[state.legalKey] ? state.legalKey : "privacy";
+    const doc = legalDocs[activeKey];
+    title = `${doc.title} | SathiSarthi`;
+    ogTitle = `${doc.title} | SathiSarthi Legal & Trust Center`;
+    description = `${doc.subtitle} Transparent policies for India's strictly platonic companionship marketplace.`;
+    ogPath = "/og/legal.jpg";
+    ogImageAlt = `${doc.title} \u2014 SathiSarthi Legal & Trust Center`;
+    if (activeKey === "contact") {
+      extraSchema = {
+        "@context": "https://schema.org",
+        "@type": "ContactPage",
+        name: "Contact & Grievance Redressal \u2014 SathiSarthi",
+        description
+      };
+    }
+  } else if (state.route === "operations" || state.route === "checkout" || state.route === "admin" || state.route === "review") {
+    title = `${state.route === "admin" ? "Admin & Moderation Center" : "Account & Meetup Hub"} | SathiSarthi`;
+    ogTitle = title;
+    noindex = true;
+  }
+  const routePath = buildRoutePath(state);
+  const canonicalUrl = `${origin}${routePath === "/" ? "/" : routePath}`;
+  const ogImage = `${origin}${ogPath}`;
+  return {
+    title,
+    description,
+    keywords,
+    canonicalUrl,
+    ogType,
+    ogTitle,
+    ogDescription: description,
+    ogImage,
+    ogImageAlt,
+    noindex,
+    extraSchema
+  };
+}
+
+// server/seoHtml.ts
+function escapeHtmlAttr(value) {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function resolveRequestOrigin(req) {
+  const host = (req.get("x-forwarded-host") || req.get("host") || "").trim();
+  const forwardedProto = String(req.headers["x-forwarded-proto"] || req.protocol || "https").split(",")[0].trim().toLowerCase();
+  if (host) {
+    const scheme = process.env.VERCEL === "1" || host.endsWith(".vercel.app") ? "https" : forwardedProto || "http";
+    return `${scheme}://${host}`.replace(/\/+$/, "");
+  }
+  const envUrl = (process.env.APP_URL || process.env.VITE_APP_URL || "").trim();
+  if (envUrl) return envUrl.replace(/\/+$/, "");
+  return "https://sathisarthi.vercel.app";
+}
+var cachedTemplateHtml = null;
+var cachedTemplatePath = null;
+function loadBuiltHtmlTemplate() {
+  const candidates = [
+    path3.resolve(process.cwd(), "dist/index.html"),
+    path3.resolve(process.cwd(), "../dist/index.html")
+  ];
+  for (const candidate of candidates) {
+    if (fs3.existsSync(candidate)) {
+      if (cachedTemplateHtml && cachedTemplatePath === candidate && process.env.VERCEL === "1") {
+        return cachedTemplateHtml;
+      }
+      cachedTemplateHtml = fs3.readFileSync(candidate, "utf8");
+      cachedTemplatePath = candidate;
+      return cachedTemplateHtml;
+    }
+  }
+  const rawIndex = path3.resolve(process.cwd(), "index.html");
+  if (fs3.existsSync(rawIndex)) {
+    return fs3.readFileSync(rawIndex, "utf8");
+  }
+  return `<!doctype html><html lang="en" prefix="og: https://ogp.me/ns#"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><!-- SATHI_META_START --><title>SathiSarthi</title><!-- SATHI_META_END --></head><body><div id="root"></div></body></html>`;
+}
+function renderRouteSeoHtml(htmlTemplate, pathname, search, origin, companions = INITIAL_COMPANIONS) {
+  const parsed = parseLocationToRoute(pathname || "/", companions, search || "");
+  const matchedCompanion = parsed.route === "profile" && parsed.companionSlug ? companions.find(
+    (c) => c.slug.toLowerCase() === parsed.companionSlug?.toLowerCase() || c.id.toLowerCase() === parsed.companionSlug?.toLowerCase()
+  ) : void 0;
+  const matchedBlog = parsed.route === "blog" && parsed.blogSlug ? BLOG_ARTICLES.find((b) => b.slug.toLowerCase() === parsed.blogSlug?.toLowerCase()) : void 0;
+  const meta = resolveRouteSeoMeta(
+    {
+      route: parsed.route,
+      city: parsed.city || matchedCompanion?.city || "Jaipur",
+      companion: matchedCompanion,
+      activitySlug: parsed.activitySlug,
+      blogArticle: matchedBlog,
+      legalKey: parsed.legalKey
+    },
+    origin
+  );
+  const robots = meta.noindex ? "noindex, nofollow" : "index, follow";
+  const themeColor = parsed.route === "lgbtq" ? "#5b21b6" : "#a83223";
+  const block = [
+    "<!-- SATHI_META_START -->",
+    `    <title>${escapeHtmlAttr(meta.title)}</title>`,
+    `    <meta name="description" content="${escapeHtmlAttr(meta.description)}" />`,
+    `    <meta name="keywords" content="${escapeHtmlAttr(meta.keywords)}" />`,
+    `    <meta name="robots" content="${robots}" />`,
+    `    <meta name="theme-color" content="${themeColor}" />`,
+    `    <link rel="canonical" href="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
+    `    <link rel="image_src" href="${escapeHtmlAttr(meta.ogImage)}" />`,
+    `    <meta property="og:url" content="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
+    `    <meta property="og:type" content="${meta.ogType}" />`,
+    `    <meta property="og:locale" content="en_IN" />`,
+    `    <meta property="og:site_name" content="SathiSarthi \u2014 Apni Vibe. Apne Log." />`,
+    `    <meta property="og:title" content="${escapeHtmlAttr(meta.ogTitle)}" />`,
+    `    <meta property="og:description" content="${escapeHtmlAttr(meta.ogDescription)}" />`,
+    `    <meta property="og:image" content="${escapeHtmlAttr(meta.ogImage)}" />`,
+    `    <meta property="og:image:url" content="${escapeHtmlAttr(meta.ogImage)}" />`,
+    `    <meta property="og:image:secure_url" content="${escapeHtmlAttr(meta.ogImage)}" />`,
+    `    <meta property="og:image:type" content="image/jpeg" />`,
+    `    <meta property="og:image:width" content="1200" />`,
+    `    <meta property="og:image:height" content="630" />`,
+    `    <meta property="og:image:alt" content="${escapeHtmlAttr(meta.ogImageAlt)}" />`,
+    `    <meta name="twitter:card" content="summary_large_image" />`,
+    `    <meta name="twitter:url" content="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
+    `    <meta name="twitter:title" content="${escapeHtmlAttr(meta.ogTitle)}" />`,
+    `    <meta name="twitter:description" content="${escapeHtmlAttr(meta.ogDescription)}" />`,
+    `    <meta name="twitter:image" content="${escapeHtmlAttr(meta.ogImage)}" />`,
+    `    <meta name="twitter:image:alt" content="${escapeHtmlAttr(meta.ogImageAlt)}" />`,
+    "    <!-- SATHI_META_END -->"
+  ].join("\n");
+  let out = htmlTemplate;
+  if (!/prefix="og:\s*https:\/\/ogp\.me\/ns#"/i.test(out)) {
+    out = out.replace(
+      /<html(\s+[^>]*?)?>/i,
+      (m, attrs = "") => m.includes("prefix=") ? m : `<html${attrs} prefix="og: https://ogp.me/ns#">`
+    );
+  }
+  if (/<!-- SATHI_META_START -->[\s\S]*?<!-- SATHI_META_END -->/.test(out)) {
+    return out.replace(
+      /<!-- SATHI_META_START -->[\s\S]*?<!-- SATHI_META_END -->/,
+      block
+    );
+  }
+  return out.replace(/<title>[\s\S]*?<\/title>/i, block);
+}
+
 // server/app.ts
 function signBearerToken(user) {
   const expMs = Date.now() + 7 * 864e5;
@@ -8952,7 +9880,7 @@ function rateLimit(maxPerMin) {
     next();
   };
 }
-function createApp() {
+function createApp(options) {
   const app = express();
   app.set("trust proxy", 1);
   app.use((req, res, next) => {
@@ -10884,6 +11812,45 @@ function createApp() {
       res.json({ report: updated });
     })
   );
+  if (options?.enableSsrHtml || process.env.VERCEL === "1") {
+    app.get("*", async (req, res, next) => {
+      if (req.path.startsWith("/api/")) {
+        next();
+        return;
+      }
+      const lastSeg = req.path.split("/").pop() || "";
+      if (lastSeg.includes(".")) {
+        next();
+        return;
+      }
+      try {
+        const origin = resolveRequestOrigin(req);
+        let companions = INITIAL_COMPANIONS;
+        if (req.path.startsWith("/companions/")) {
+          const slug = req.path.slice("/companions/".length).replace(/\/+$/, "");
+          if (slug) {
+            try {
+              const match = await store.getApprovedCompanionBySlugOrId(slug);
+              if (match) {
+                companions = [match, ...INITIAL_COMPANIONS.filter((c) => c.id !== match.id)];
+              }
+            } catch {
+            }
+          }
+        }
+        const search = req.originalUrl.includes("?") ? req.originalUrl.slice(req.originalUrl.indexOf("?")) : "";
+        const template = loadBuiltHtmlTemplate();
+        const html = renderRouteSeoHtml(template, req.path, search, origin, companions);
+        res.setHeader(
+          "Cache-Control",
+          "public, max-age=0, s-maxage=300, stale-while-revalidate=86400"
+        );
+        res.type("text/html; charset=utf-8").send(html);
+      } catch (err) {
+        next(err);
+      }
+    });
+  }
   app.use((err, req, res, _next) => {
     const requestId = req.requestId || crypto7.randomBytes(6).toString("hex");
     console.error(`[SathiSarthi Server Error] [reqId=${requestId}] ${req.method} ${req.path}:`, err);
@@ -10938,7 +11905,7 @@ function getApp() {
   if (cachedApp) return cachedApp;
   if (initError) throw initError;
   try {
-    cachedApp = createApp();
+    cachedApp = createApp({ enableSsrHtml: true });
     return cachedApp;
   } catch (err) {
     initError = err;

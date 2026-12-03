@@ -29,8 +29,7 @@ interface CompanionOnboardingWizardProps {
   onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
 }
 
-const SAMPLE_AVATAR =
-  'https://lh3.googleusercontent.com/aida-public/AB6AXuDXScQ9UkBCU2GQXdf_zxBYEtQ2habw7WXZMDKva3ojv3eU-SSkVIqCT0MC9o9ow30l_u3Zn0in6gJO0UEOevhsHOTXs8DT3itxRm63dohs0yrKB1sUjbmILToG6gXXH-R1V_map9Ybyetw4fUU_5Dwnam43lyEk24bYv6HaqDJOZ6jH6CVHMRZcNcyIke4B2O9k2PBwY8vxRnOoBfV8w8cMGACCYVD5EbBIpcDtTZ2';
+const SAMPLE_AVATAR = '/assets/images/pooja_jaipur_portrait.jpg';
 
 export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps> = ({
   selectedCity,

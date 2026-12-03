@@ -685,7 +685,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                           src={activeMapCompanion.avatar}
                           alt={activeMapCompanion.avatarAlt}
                           fallbackText={activeMapCompanion.name}
-                          className="w-16 h-16 rounded-2xl object-cover border border-outline-variant/40 shrink-0"
+                          className="w-16 h-16 rounded-2xl object-cover object-top border border-outline-variant/40 shrink-0"
                         />
                         <div className="min-w-0">
                           <div className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary-ink">
@@ -985,7 +985,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                   src={quickEnquiryTarget.avatar}
                   alt={quickEnquiryTarget.name}
                   fallbackText={quickEnquiryTarget.name}
-                  className="w-11 h-11 rounded-xl object-cover"
+                  className="w-11 h-11 rounded-xl object-cover object-top"
                 />
                 <div>
                   <h3 className="text-sm font-extrabold text-on-surface">

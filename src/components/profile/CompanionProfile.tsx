@@ -301,7 +301,8 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
                 src={companion.avatar}
                 alt={companion.avatarAlt}
                 fallbackText={companion.name}
-                className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover border-2 border-primary-fixed shrink-0 shadow-sm"
+                loading="eager"
+                className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover object-top border-2 border-primary-fixed shrink-0 shadow-sm"
               />
               <div className="flex-1 space-y-2.5">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold">

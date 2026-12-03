@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Icon } from './Icon';
 
 interface SafeImageProps {
@@ -8,6 +8,7 @@ interface SafeImageProps {
   fallbackText?: string;
   fallbackIcon?: string;
   tone?: 'terracotta' | 'teal' | 'sand';
+  loading?: 'lazy' | 'eager';
 }
 
 export const SafeImage: React.FC<SafeImageProps> = ({
@@ -17,8 +18,13 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   fallbackText,
   fallbackIcon = 'person',
   tone = 'terracotta',
+  loading = 'lazy',
 }) => {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   const initials = fallbackText
     ? fallbackText
@@ -56,6 +62,8 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     <img
       src={src}
       alt={alt}
+      loading={loading}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}

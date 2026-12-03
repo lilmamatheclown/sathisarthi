@@ -54,6 +54,12 @@ import {
 import { BookingStatus } from '../src/types/sathi';
 import { hashPassword, hashToken, isProductionRuntime, verifyPassword } from './db';
 import { paymentGateway } from './payments';
+import {
+  loadBuiltHtmlTemplate,
+  renderRouteSeoHtml,
+  resolveRequestOrigin,
+} from './seoHtml';
+import { INITIAL_COMPANIONS } from '../src/data/sathiData';
 import { createSignedSessionToken } from './sessionToken';
 import {
   AuthedUser,
@@ -173,7 +179,7 @@ function rateLimit(maxPerMin: number) {
   };
 }
 
-export function createApp() {
+export function createApp(options?: { enableSsrHtml?: boolean }) {
   const app = express();
   app.set('trust proxy', 1);
 
@@ -2377,6 +2383,49 @@ export function createApp() {
       res.json({ report: updated });
     })
   );
+
+  if (options?.enableSsrHtml || process.env.VERCEL === '1') {
+    app.get('*', async (req, res, next) => {
+      if (req.path.startsWith('/api/')) {
+        next();
+        return;
+      }
+      const lastSeg = req.path.split('/').pop() || '';
+      if (lastSeg.includes('.')) {
+        next();
+        return;
+      }
+      try {
+        const origin = resolveRequestOrigin(req);
+        let companions = INITIAL_COMPANIONS;
+        if (req.path.startsWith('/companions/')) {
+          const slug = req.path.slice('/companions/'.length).replace(/\/+$/, '');
+          if (slug) {
+            try {
+              const match = await store.getApprovedCompanionBySlugOrId(slug);
+              if (match) {
+                companions = [match, ...INITIAL_COMPANIONS.filter((c) => c.id !== match.id)];
+              }
+            } catch {
+              // Keep static catalog fallback for crawler reliability
+            }
+          }
+        }
+        const search = req.originalUrl.includes('?')
+          ? req.originalUrl.slice(req.originalUrl.indexOf('?'))
+          : '';
+        const template = loadBuiltHtmlTemplate();
+        const html = renderRouteSeoHtml(template, req.path, search, origin, companions);
+        res.setHeader(
+          'Cache-Control',
+          'public, max-age=0, s-maxage=300, stale-while-revalidate=86400'
+        );
+        res.type('text/html; charset=utf-8').send(html);
+      } catch (err) {
+        next(err);
+      }
+    });
+  }
 
   app.use((err: unknown, req: AuthedRequest, res: Response, _next: NextFunction) => {
     const requestId = req.requestId || crypto.randomBytes(6).toString('hex');

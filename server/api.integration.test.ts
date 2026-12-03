@@ -59,6 +59,7 @@ async function api(
     body?: unknown;
     token?: string;
     headers?: Record<string, string>;
+    app?: ReturnType<typeof createApp>;
   } = {}
 ): Promise<{ status: number; body: Record<string, any> }> {
   const method = (options.method || 'GET').toUpperCase();
@@ -111,7 +112,7 @@ async function api(
     }) as any;
 
     try {
-      app(req as any, res as any);
+      (options.app || app)(req as any, res as any);
       if (payloadStr) req.push(Buffer.from(payloadStr));
       req.push(null);
     } catch (err) {
@@ -683,4 +684,53 @@ test('Role-scoped companion self-profile and strict admin vs moderator RBAC boun
     },
   });
   assert.equal(modCreateAdminBlocked.status, 403);
+});
+
+test('SSR HTML injects route-specific Open Graph, Twitter Card, and Canonical metadata for share previews', async () => {
+  const ssrApp = createApp({ enableSsrHtml: true });
+  const headers = { host: 'sathisarthi.vercel.app', 'x-forwarded-proto': 'https' };
+
+  const homeRes = await api('/', { app: ssrApp, headers });
+  assert.equal(homeRes.status, 200);
+  const homeHtml = String(homeRes.body.raw || '');
+  assert.ok(homeHtml.includes('prefix="og: https://ogp.me/ns#"'));
+  assert.ok(homeHtml.includes('property="og:url" content="https://sathisarthi.vercel.app/"'));
+  assert.ok(homeHtml.includes('property="og:image" content="https://sathisarthi.vercel.app/og/home.jpg"'));
+  assert.ok(homeHtml.includes('name="twitter:card" content="summary_large_image"'));
+  assert.ok(homeHtml.includes('name="twitter:image" content="https://sathisarthi.vercel.app/og/home.jpg"'));
+
+  const lgbtqRes = await api('/lgbtq', { app: ssrApp, headers });
+  assert.equal(lgbtqRes.status, 200);
+  const lgbtqHtml = String(lgbtqRes.body.raw || '');
+  assert.ok(lgbtqHtml.includes('property="og:url" content="https://sathisarthi.vercel.app/lgbtq"'));
+  assert.ok(lgbtqHtml.includes('property="og:image" content="https://sathisarthi.vercel.app/og/lgbtq.jpg"'));
+  assert.ok(lgbtqHtml.includes('LGBTQ+ Safe Circle'));
+
+  const compRes = await api('/companions/aanya-s-jaipur', { app: ssrApp, headers });
+  assert.equal(compRes.status, 200);
+  const compHtml = String(compRes.body.raw || '');
+  assert.ok(compHtml.includes('property="og:type" content="profile"'));
+  assert.ok(compHtml.includes('property="og:url" content="https://sathisarthi.vercel.app/companions/aanya-s-jaipur"'));
+  assert.ok(compHtml.includes('property="og:image" content="https://sathisarthi.vercel.app/og/companions/aanya-s.jpg"'));
+  assert.ok(compHtml.includes('Aanya S.'));
+
+  const riyaRes = await api('/companions/riya-k-mumbai', { app: ssrApp, headers });
+  assert.equal(riyaRes.status, 200);
+  const riyaHtml = String(riyaRes.body.raw || '');
+  assert.ok(riyaHtml.includes('property="og:type" content="profile"'));
+  assert.ok(riyaHtml.includes('property="og:image" content="https://sathisarthi.vercel.app/og/companions/riya-lgbtq-bom.jpg"'));
+  assert.ok(riyaHtml.includes('Riya K.'));
+
+  const pricingRes = await api('/pricing', { app: ssrApp, headers });
+  assert.equal(pricingRes.status, 200);
+  assert.ok(String(pricingRes.body.raw || '').includes('content="https://sathisarthi.vercel.app/og/pricing.jpg"'));
+
+  const termsRes = await api('/terms', { app: ssrApp, headers });
+  assert.equal(termsRes.status, 200);
+  assert.ok(String(termsRes.body.raw || '').includes('content="https://sathisarthi.vercel.app/og/legal.jpg"'));
+
+  // API routes must still return JSON and never be swallowed by SSR HTML
+  const healthRes = await api('/api/health', { app: ssrApp, headers });
+  assert.equal(healthRes.status, 200);
+  assert.equal(healthRes.body.ok, true);
 });
