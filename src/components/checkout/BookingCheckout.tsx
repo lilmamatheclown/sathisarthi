@@ -511,7 +511,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
           </section>
         </div>
 
-        <aside className="lg:col-span-5 bg-surface-container-lowest rounded-3xl border border-outline-variant/50 p-6 shadow-md space-y-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+        <aside className="lg:col-span-5 bg-surface-container-lowest rounded-3xl border border-outline-variant/50 p-6 shadow-md space-y-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto sathi-scrollbar">
           <div className="flex items-center gap-3.5 pb-4 border-b border-outline-variant/30">
             <SafeImage
               src={draft.companion.avatar}

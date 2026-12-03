@@ -345,29 +345,104 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+  width: 0;
+  height: 0;
 }
 .no-scrollbar {
   -ms-overflow-style: none;
-  scrollbar-width: none;
+  scrollbar-width: none !important;
 }
 
-.sathi-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(168, 50, 35, 0.35) transparent;
+/* Attractive Sleek Pill Scrollbars (Chromium / Safari / Edge via WebKit, Firefox via @supports fallback) */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
+*::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 4px;
+  margin-inline: 4px;
+}
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(168, 50, 35, 0.34), rgba(0, 104, 96, 0.30));
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  min-height: 36px;
+}
+*::-webkit-scrollbar-thumb:horizontal {
+  background: linear-gradient(90deg, rgba(168, 50, 35, 0.34), rgba(0, 104, 96, 0.30));
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  min-width: 36px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(168, 50, 35, 0.72), rgba(0, 104, 96, 0.68));
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:horizontal:hover {
+  background: linear-gradient(90deg, rgba(168, 50, 35, 0.72), rgba(0, 104, 96, 0.68));
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #a83223, #006860);
+  background-clip: padding-box;
+}
+.dark *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255, 155, 141, 0.36), rgba(98, 226, 212, 0.30));
+  background-clip: padding-box;
+}
+.dark *::-webkit-scrollbar-thumb:horizontal {
+  background: linear-gradient(90deg, rgba(255, 155, 141, 0.36), rgba(98, 226, 212, 0.30));
+  background-clip: padding-box;
+}
+.dark *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(255, 155, 141, 0.78), rgba(98, 226, 212, 0.72));
+  background-clip: padding-box;
+}
+.dark *::-webkit-scrollbar-thumb:horizontal:hover {
+  background: linear-gradient(90deg, rgba(255, 155, 141, 0.78), rgba(98, 226, 212, 0.72));
+  background-clip: padding-box;
+}
+.dark *::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #ff9b8d, #62e2d4);
+  background-clip: padding-box;
+}
+
+/* Compact 6px floating pill variant for dropdowns, modals, chat & sidebars */
 .sathi-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-.sathi-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
 .sathi-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(168, 50, 35, 0.32);
-  border-radius: 9999px;
+  border-width: 1.5px;
+  min-height: 28px;
 }
-.dark .sathi-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(255, 155, 141, 0.34);
+.sathi-scrollbar::-webkit-scrollbar-thumb:horizontal {
+  border-width: 1.5px;
+  min-width: 28px;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  body,
+  .sathi-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(168, 50, 35, 0.42) transparent;
+  }
+  .dark html,
+  .dark body,
+  .dark .sathi-scrollbar {
+    scrollbar-color: rgba(255, 155, 141, 0.45) transparent;
+  }
 }
 
 @keyframes sathi-dropdown-pop {

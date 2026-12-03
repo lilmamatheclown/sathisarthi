@@ -553,7 +553,7 @@ export const AdminCompanionsPanel: React.FC<AdminCompanionsPanelProps> = ({
           </div>
         </div>
 
-        <div className="space-y-3 max-h-[780px] overflow-y-auto pr-1">
+        <div className="space-y-3 max-h-[780px] overflow-y-auto sathi-scrollbar pr-1">
           {companions.map((comp) => (
             <div
               key={comp.id}

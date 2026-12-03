@@ -706,7 +706,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
         </div>
 
         {/* Right 4 Cols: Sticky Desktop Escrow Calculator */}
-        <aside className="hidden lg:block lg:col-span-4 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto bg-surface-container-lowest rounded-3xl border border-outline-variant/50 p-6 shadow-md">
+        <aside className="hidden lg:block lg:col-span-4 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto sathi-scrollbar bg-surface-container-lowest rounded-3xl border border-outline-variant/50 p-6 shadow-md">
           {renderCalculatorBody()}
         </aside>
       </div>
@@ -741,7 +741,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sathi-sheet-up bg-surface-container-lowest w-full max-h-[88vh] overflow-y-auto rounded-t-3xl px-5 pt-2.5 pb-6 shadow-2xl space-y-4"
+            className="sathi-sheet-up bg-surface-container-lowest w-full max-h-[88vh] overflow-y-auto sathi-scrollbar rounded-t-3xl px-5 pt-2.5 pb-6 shadow-2xl space-y-4"
           >
             <div className="w-10 h-1.5 rounded-full bg-outline-variant/60 mx-auto" />
             <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">

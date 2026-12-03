@@ -747,7 +747,7 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
             No WhatsApp dispatches logged yet. Send a test broadcast above or create a booking.
           </p>
         ) : (
-          <div className="space-y-2 max-h-72 overflow-y-auto">
+          <div className="space-y-2 max-h-72 overflow-y-auto sathi-scrollbar">
             {dispatchLogs.map((log) => {
               const statusLabel =
                 log.status === 'sent_cloud_api'

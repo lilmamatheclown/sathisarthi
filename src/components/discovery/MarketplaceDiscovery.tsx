@@ -642,7 +642,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
 
       {/* Main Split */}
       <div className="flex flex-col lg:flex-row gap-6 xl:gap-8 items-start">
-        <aside className="hidden lg:block w-[290px] xl:w-[320px] shrink-0 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto shadow-xs">
+        <aside className="hidden lg:block w-[290px] xl:w-[320px] shrink-0 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto sathi-scrollbar shadow-xs">
           {renderFiltersContent()}
         </aside>
 
@@ -1072,7 +1072,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
       {/* Mobile Filter Drawer */}
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
-          <div className="bg-surface-container-lowest w-full md:max-w-md max-h-[85vh] overflow-y-auto rounded-t-3xl md:rounded-3xl p-5 shadow-2xl space-y-5">
+          <div className="bg-surface-container-lowest w-full md:max-w-md max-h-[85vh] overflow-y-auto sathi-scrollbar rounded-t-3xl md:rounded-3xl p-5 shadow-2xl space-y-5">
             <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
               <span className="text-sm font-extrabold text-on-surface">
                 Filter Companions

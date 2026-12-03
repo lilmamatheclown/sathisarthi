@@ -1358,7 +1358,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
           </div>
 
           {/* Messages Stream */}
-          <div className="p-5 space-y-3.5 max-h-[420px] overflow-y-auto bg-[#fcfbf8] dark:bg-[#151312]">
+          <div className="p-5 space-y-3.5 max-h-[420px] overflow-y-auto sathi-scrollbar bg-[#fcfbf8] dark:bg-[#151312]">
             {chatMessages.map((msg) => {
               if (msg.sender === 'system') {
                 return (

@@ -576,7 +576,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {paymentOrders.length === 0 ? (
               <p className="text-xs text-on-surface-variant">No payment orders recorded yet.</p>
             ) : (
-              <div className="space-y-2.5 max-h-96 overflow-y-auto">
+              <div className="space-y-2.5 max-h-96 overflow-y-auto sathi-scrollbar">
                 {paymentOrders.map((po) => (
                   <div
                     key={po.orderId}
