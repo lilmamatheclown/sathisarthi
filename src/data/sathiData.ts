@@ -1078,4 +1078,16 @@ export const SUPPORT_FAQS = [
     q: 'What happens if someone crosses platonic boundaries?',
     a: 'Use the Discreet Safety Check or SOS button in the Live Meetup Hub, or submit a boundary ticket. We enforce a zero-tolerance policy and permanently ban offenders.',
   },
+  {
+    q: 'Is SathiSarthi a Rent a Girlfriend, Rent a Boyfriend & Hire a Friend app like Japanese rental services?',
+    a: 'Yes — SathiSarthi is India’s 18+ verified rent a girlfriend, rent a boyfriend, hire a friend, and LGBTQ+ Safe Circle website & web app. Similar to structured Japanese rental companion agencies, all bookings happen online in public cafés, malls, cinemas, and events with DigiLocker KYC and escrow protection.',
+  },
+  {
+    q: 'How is SathiSarthi different from the Kanojo, Okarishimasu (Rent-a-Girlfriend) anime & manga?',
+    a: 'Kanojo, Okarishimasu (Rent-a-Girlfriend) is a fictional manga & anime series by Reiji Miyajima (Seasons 1–4, featuring Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa). For anime episodes or manga chapters use licensed streaming platforms; SathiSarthi is a real-world, strictly platonic social companion booking service in India.',
+  },
+  {
+    q: 'Are Rent a Girlfriend & Rent a Boyfriend meetups PG-safe (no adult or uncensored services)?',
+    a: 'Yes, 100%. SathiSarthi enforces strict zero-nudity, zero-adult, zero-romantic boundaries across every chat and meetup. All hangouts occur only in bustling public venues with masked phone numbers and GPS check-in safety.',
+  },
 ];

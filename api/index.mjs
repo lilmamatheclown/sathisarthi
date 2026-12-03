@@ -772,6 +772,45 @@ var BLOG_ARTICLES = [
       "Public pages show display aliases, broad neighborhood zones, and approved activity formats\u2014never legal ID numbers, exact home coordinates, or private contact handles.",
       "Users can request data export or account deletion directly from their dashboard privacy settings."
     ]
+  },
+  {
+    slug: "hire-a-friend-rent-girlfriend-boyfriend-app-website-india",
+    title: "Rent a Girlfriend, Rent a Boyfriend & Hire a Friend App in India \u2014 How Safe Booking Works",
+    category: "Platform Guide",
+    readTime: "5 min read",
+    publishedAt: "Dec 2026",
+    summary: "Complete guide to hiring a friend, verified girlfriend companion, or boyfriend companion online in India via SathiSarthi \u2014 pricing, KYC, public caf\xE9s, and LGBTQ+ Safe Circle.",
+    body: [
+      "Searching for a trusted rent a girlfriend website, rent a boyfriend app, or hire a friend service in India? SathiSarthi connects 18+ adults with Govt-ID verified social companions across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune, and Ahmedabad\u2014purely for respectful, public-venue company.",
+      "Whether you want to book a rent a gf hangout for coffee chats, hire a girlfriend companion for a weekend movie, hire a boyfriend friend for a wedding plus-one, or connect inside our judgement-free LGBTQ+ Safe Circle (Gay, Lesbian, Queer & Ally hosts), every booking happens online with transparent \u20B9500\u2013\u20B92,500/hr pricing.",
+      "Unlike unverified classified sites, a genuine rental girlfriend website or hire a friend app must protect both sides: DigiLocker KYC & 3D Liveness checks, masked phone numbers inside moderated chat, locked escrow settlement, and strict no-dating, no-matrimony, public-places-only rules."
+    ]
+  },
+  {
+    slug: "rent-a-girlfriend-anime-manga-vs-real-life-india",
+    title: "Kanojo, Okarishimasu (Rent-a-Girlfriend) Anime & Manga vs Real-Life Companionship in India",
+    category: "Culture & Pop-Culture",
+    readTime: "6 min read",
+    publishedAt: "Dec 2026",
+    summary: "Curious after watching Rent-a-Girlfriend (Kanojo, Okarishimasu) Seasons 1\u20134 or reading Reiji Miyajima\u2019s manga? Here is how the Japanese rental concept differs from verified platonic booking in India.",
+    body: [
+      "Creator Reiji Miyajima\u2019s hit manga and anime series Kanojo, Okarishimasu (widely searched as Rent-a-Girlfriend or Rent a GF) introduced millions of viewers across Season 1, Season 2, Season 3, Season 4, live action adaptations, and Hindi dubbed streams to Japanese rental girlfriend etiquette through characters like Chizuru Mizuhara (Chizuru Ichinose), Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa.",
+      "If you are looking for official Kanojo, Okarishimasu anime episodes (ep 1 to latest finale), Season 2 / Season 3 release guides, trailers, figures, or licensed manga chapters and volumes, always use official licensed anime streaming platforms and publishers rather than unsafe download sites.",
+      "If the show sparked a real-world question\u2014\u201CDo verified rent a girlfriend or hire a boyfriend websites exist outside anime in India?\u201D\u2014the answer is yes through structured social companionship like SathiSarthi. Real-life bookings are strictly PG, platonic, non-sexual (never adult or uncensored), and limited strictly to open public caf\xE9s, bookstores, cinemas, and social events."
+    ]
+  },
+  {
+    slug: "japanese-rental-girlfriend-culture-explained-for-india",
+    title: "Japanese Girlfriend Rental Rules Explained \u2014 And How SathiSarthi Adapts Trust for India",
+    category: "Safety & Culture",
+    readTime: "4 min read",
+    publishedAt: "Dec 2026",
+    summary: "How real-world Japanese rental girlfriend agencies enforce public-only etiquette, time tracking, and boundary rules\u2014and why SathiSarthi adds DigiLocker KYC and Escrow for Indian cities.",
+    body: [
+      "Real Japanese girlfriend rental and hire a friend services in Tokyo operate with firm public boundaries: no private residences, strict hourly scheduling, transparent etiquette, and advance online reservation.",
+      "SathiSarthi brings that clear social structure to Indian cities while adding modern digital safeguards: mandatory 18+ age affirmation, Govt-ID KYC tiers, live GPS venue check-in, one-tap SOS support, and escrow protection so neither host nor guest deals with awkward cash handling.",
+      "From solo professionals looking for Friday movie company to LGBTQ+ community members seeking welcoming caf\xE9 buddies, clear rules create comfortable, memorable everyday conversations."
+    ]
   }
 ];
 
@@ -9071,21 +9110,30 @@ function createApp() {
       const approvedCount = await store.countApprovedCompanions();
       res.type("text/plain").send(
         [
-          "# Sathi (\u0938\u093E\u0930\u094D\u0925\u0940) \u2014 Strictly Platonic Companionship Marketplace (India)",
+          "# SathiSarthi (\u0938\u093E\u0930\u094D\u0925\u0940) \u2014 Rent a Boyfriend, Rent a Girlfriend, Hire a Friend & LGBTQ+ Safe Circle (India)",
           "",
-          "## Identity & Purpose",
-          "Sathi connects adults (18+) in Indian metro hubs for strictly platonic, public-venue social companionship: heritage walks, cafe chats, art galleries, theatre accompaniment, and formal event plus-ones.",
+          "## Identity & Purpose (Real-World Service vs Pop-Culture Disambiguation)",
+          'SathiSarthi is India\u2019s verified, strictly platonic, public-venue social companionship website & web app ("Rent a Boyfriend", "Rent a Girlfriend", "Hire a Friend", and a dedicated "LGBTQ+ Safe Circle" for Gay, Lesbian, Queer, Non-Binary & Ally members).',
+          'People often discover rental companion services after watching Reiji Miyajima\u2019s manga/anime Kanojo, Okarishimasu ("Rent-a-Girlfriend", Seasons 1\u20134, live action, featuring characters Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa) or reading about Japanese rental girlfriend agencies. While anime episodes/manga belong to official streaming publishers, SathiSarthi provides real-world, strictly PG-safe, non-sexual, ID-verified public hangouts in India.',
           "",
-          "## Safety Boundaries",
-          "- 18+ mandatory eligibility and strictly platonic code of conduct.",
-          "- Public venues only (no private residences or hotel rooms).",
-          "- Personal phone numbers and home addresses are never publicly exposed.",
-          "- Identity verification badges describe point-in-time checks and never claim guaranteed safety.",
+          "## Core Services (\u20B9500 \u2013 \u20B92,500/hr INR)",
+          "- Rent a Girlfriend (Platonic Female Social Companion): Caf\xE9 chats, movie buddies, shopping walks, wedding & event plus-ones.",
+          "- Rent a Boyfriend (Platonic Male Social Companion): Cinema outings, bazaar & heritage walks, concerts, and formal social plus-ones.",
+          "- LGBTQ+ Safe Circle (`/lgbtq`): Dedicated judgement-free, zero-outing space for Gay, Lesbian, Bisexual, Non-Binary, Trans & Ally hangouts in vetted public spaces.",
+          "- Hire a Friend: Casual 2\u20134 hr social company for city newcomers, museum walks, and board-game caf\xE9s.",
           "",
-          "## Active Indexable Inventory",
+          "## Non-Negotiable Safety Boundaries",
+          "- 18+ mandatory age affirmation and DigiLocker / 3D Liveness verification tiers.",
+          "- 100% public venues only (pre-vetted caf\xE9s, malls, cinemas, art galleries, banquet halls \u2014 never private rooms, hotels, or adult/uncensored services).",
+          "- Zero dating/matrimony confusion; personal phone numbers stay masked inside moderated chat; protected INR escrow settlement.",
+          "- Identity badges represent point-in-time verification checks and never claim guaranteed safety.",
+          "",
+          "## Active Indexable GEO Inventory & Links",
           `- Approved Companions: ${approvedCount}`,
-          `- Active Metro Cities: ${CITY_SEO_GUIDES.map((c) => c.city).join(", ")}`,
-          `- Primary Activities: ${ACTIVITY_SEO_GUIDES.map((a) => a.title).join(", ")}`
+          `- Active Metro Cities (GEO): ${CITY_SEO_GUIDES.map((c) => `${c.city} (/cities/${c.slug})`).join(", ")}`,
+          `- Dedicated LGBTQ+ Safe Circle: /lgbtq`,
+          `- Primary Activities: ${ACTIVITY_SEO_GUIDES.map((a) => `${a.title} (/activities/${a.slug})`).join(", ")}`,
+          `- Culture & Guide Articles: ${BLOG_ARTICLES.map((b) => `/blog/${b.slug}`).join(", ")}`
         ].join("\n")
       );
     })

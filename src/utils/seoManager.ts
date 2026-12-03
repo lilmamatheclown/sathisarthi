@@ -161,15 +161,28 @@ function setMetaTag(selector: string, attrName: 'name' | 'property', key: string
 }
 
 export function applySeoMetadata(state: RouteSeoState): void {
-  let title = 'SathiSarthi — Apni Vibe. Apne Log. | Verified Platonic Hangouts India';
+  let title = 'SathiSarthi — Rent a Boyfriend & Rent a Girlfriend App India | Strictly Platonic Hangouts';
   let description =
-    'Book a friendly, 18+ ID-verified companion for coffee, movies, city walks & cultural events in 100% public places across India. Apni Vibe. Apne Log.';
+    'Rent a verified Boyfriend, Rent a Girlfriend, Hire a Friend, or connect with our LGBTQ+ Safe Circle across India for coffee, movies, city walks & weddings in 100% public places.';
+  let keywords =
+    'rent a girlfriend, rent a boyfriend, hire a friend, hire a girlfriend, hire a boyfriend, rent a girlfriend app, rent a girlfriend website, rental girlfriend website, rent a gf, japanese girlfriend rental, kanojo okarishimasu guide, lgbtq social companion india, sathisarthi';
   let noindex = false;
   let extraSchema: Record<string, unknown> | null = null;
 
-  if (state.route === 'explore') {
-    title = `Browse Verified Companions in ${state.city} | SathiSarthi`;
-    description = `Filter 18+ KYC-vetted social companions in ${state.city} by public neighborhood, hourly rate, languages, and verified availability.`;
+  if (state.route === 'home') {
+    extraSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: SUPPORT_FAQS.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    };
+  } else if (state.route === 'explore') {
+    title = `Rent a Girlfriend & Boyfriend in ${state.city} | Hire a Verified Friend — SathiSarthi`;
+    description = `Browse 18+ KYC-verified Girlfriend, Boyfriend, and LGBTQ+ Safe Circle companions in ${state.city} with clear ₹500–₹2,500/hr escrow pricing and public venues only.`;
+    keywords = `rent a girlfriend ${state.city}, rent a boyfriend ${state.city}, hire a friend ${state.city}, rental girlfriend website india, sathisarthi`;
   } else if (state.route === 'city') {
     const guide = CITY_SEO_GUIDES.find((g) => g.city === state.city) || CITY_SEO_GUIDES[0];
     title = `${guide.headline} | SathiSarthi`;
@@ -222,6 +235,8 @@ export function applySeoMetadata(state: RouteSeoState): void {
     title = 'LGBTQ+ Safe Social Companions — Gay, Lesbian, Queer & Ally Circle | SathiSarthi';
     description =
       'Dedicated judgement-free, 18+ KYC-verified platonic hangouts for the LGBTQ+ community across India in safe public cafés, cinemas & events.';
+    keywords =
+      'lgbtq companion india, gay friendly hangout india, lesbian social companion india, queer safe friend app, pride event plus one india';
   } else if (state.route === 'safety-support' || state.route === 'faq') {
     title = 'Safety Center, FAQs & Grievance Redressal | SathiSarthi';
     description =
@@ -271,6 +286,7 @@ export function applySeoMetadata(state: RouteSeoState): void {
 
   document.title = title;
   setMetaTag('meta[name="description"]', 'name', 'description', description);
+  setMetaTag('meta[name="keywords"]', 'name', 'keywords', keywords);
   setMetaTag('meta[property="og:title"]', 'property', 'og:title', title);
   setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
   setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', title);
@@ -329,7 +345,7 @@ export function applySeoMetadata(state: RouteSeoState): void {
   const siteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'Sathi',
+    name: 'SathiSarthi — Rent a Boyfriend & Girlfriend',
     url: window.location.origin,
     potentialAction: {
       '@type': 'SearchAction',
@@ -338,7 +354,42 @@ export function applySeoMetadata(state: RouteSeoState): void {
     },
   };
 
-  const payload = extraSchema ? [orgSchema, siteSchema, extraSchema] : [orgSchema, siteSchema];
+  const serviceSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: 'SathiSarthi Verified Platonic Social Companionship (Rent a Boyfriend, Rent a Girlfriend, Hire a Friend & LGBTQ+ Safe Circle)',
+    serviceType: 'Social Companionship & Verified Public Hangouts',
+    provider: { '@type': 'Organization', name: 'Sathi (सार्थी)' },
+    areaServed: [
+      { '@type': 'Country', name: 'India' },
+      ...CITY_SEO_GUIDES.map((g) => ({ '@type': 'City', name: g.city })),
+    ],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Platonic Hangout Services (INR)',
+      itemListElement: [
+        { '@type': 'Offer', name: 'Rent a Girlfriend Platonic Social Companion (Public Venues)' },
+        { '@type': 'Offer', name: 'Rent a Boyfriend Platonic Social Companion (Public Venues)' },
+        { '@type': 'Offer', name: 'Hire a Friend for Coffee, Movies & City Walks' },
+        { '@type': 'Offer', name: 'LGBTQ+ Safe Circle (Gay, Lesbian, Queer & Ally Companions)' },
+      ],
+    },
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+      ...(state.route !== 'home'
+        ? [{ '@type': 'ListItem', position: 2, name: title.split('|')[0].trim(), item: canonicalUrl }]
+        : []),
+    ],
+  };
+
+  const payload = extraSchema
+    ? [orgSchema, siteSchema, serviceSchema, breadcrumbSchema, extraSchema]
+    : [orgSchema, siteSchema, serviceSchema, breadcrumbSchema];
   let ldScript = document.head.querySelector<HTMLScriptElement>(
     'script[data-sathi-jsonld="true"]'
   );

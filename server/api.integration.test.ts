@@ -562,9 +562,16 @@ test('All public SEO, health, config, and catalog HTTP endpoints return valid 20
   const sitemapRes = await api('/sitemap.xml');
   const sitemapXml = String(sitemapRes.body.raw || '');
   assert.ok(sitemapXml.includes('/companions'));
+  assert.ok(sitemapXml.includes('/lgbtq'));
   assert.ok(sitemapXml.includes('/venues'));
   assert.ok(sitemapXml.includes('/about'));
   assert.ok(sitemapXml.includes('/delete-account'));
+  assert.ok(sitemapXml.includes('/blog/hire-a-friend-rent-girlfriend-boyfriend-app-website-india'));
+
+  const llmsRes = await api('/llms.txt');
+  const llmsTxt = String(llmsRes.body.raw || '');
+  assert.ok(llmsTxt.includes('Rent a Girlfriend'));
+  assert.ok(llmsTxt.includes('/lgbtq'));
 });
 
 test('Role-scoped companion self-profile and strict admin vs moderator RBAC boundaries work end-to-end', async () => {

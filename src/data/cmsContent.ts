@@ -309,6 +309,48 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       'Users can request data export or account deletion directly from their dashboard privacy settings.',
     ],
   },
+  {
+    slug: 'hire-a-friend-rent-girlfriend-boyfriend-app-website-india',
+    title: 'Rent a Girlfriend, Rent a Boyfriend & Hire a Friend App in India — How Safe Booking Works',
+    category: 'Platform Guide',
+    readTime: '5 min read',
+    publishedAt: 'Dec 2026',
+    summary:
+      'Complete guide to hiring a friend, verified girlfriend companion, or boyfriend companion online in India via SathiSarthi — pricing, KYC, public cafés, and LGBTQ+ Safe Circle.',
+    body: [
+      'Searching for a trusted rent a girlfriend website, rent a boyfriend app, or hire a friend service in India? SathiSarthi connects 18+ adults with Govt-ID verified social companions across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune, and Ahmedabad—purely for respectful, public-venue company.',
+      'Whether you want to book a rent a gf hangout for coffee chats, hire a girlfriend companion for a weekend movie, hire a boyfriend friend for a wedding plus-one, or connect inside our judgement-free LGBTQ+ Safe Circle (Gay, Lesbian, Queer & Ally hosts), every booking happens online with transparent ₹500–₹2,500/hr pricing.',
+      'Unlike unverified classified sites, a genuine rental girlfriend website or hire a friend app must protect both sides: DigiLocker KYC & 3D Liveness checks, masked phone numbers inside moderated chat, locked escrow settlement, and strict no-dating, no-matrimony, public-places-only rules.',
+    ],
+  },
+  {
+    slug: 'rent-a-girlfriend-anime-manga-vs-real-life-india',
+    title: 'Kanojo, Okarishimasu (Rent-a-Girlfriend) Anime & Manga vs Real-Life Companionship in India',
+    category: 'Culture & Pop-Culture',
+    readTime: '6 min read',
+    publishedAt: 'Dec 2026',
+    summary:
+      'Curious after watching Rent-a-Girlfriend (Kanojo, Okarishimasu) Seasons 1–4 or reading Reiji Miyajima’s manga? Here is how the Japanese rental concept differs from verified platonic booking in India.',
+    body: [
+      'Creator Reiji Miyajima’s hit manga and anime series Kanojo, Okarishimasu (widely searched as Rent-a-Girlfriend or Rent a GF) introduced millions of viewers across Season 1, Season 2, Season 3, Season 4, live action adaptations, and Hindi dubbed streams to Japanese rental girlfriend etiquette through characters like Chizuru Mizuhara (Chizuru Ichinose), Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa.',
+      'If you are looking for official Kanojo, Okarishimasu anime episodes (ep 1 to latest finale), Season 2 / Season 3 release guides, trailers, figures, or licensed manga chapters and volumes, always use official licensed anime streaming platforms and publishers rather than unsafe download sites.',
+      'If the show sparked a real-world question—“Do verified rent a girlfriend or hire a boyfriend websites exist outside anime in India?”—the answer is yes through structured social companionship like SathiSarthi. Real-life bookings are strictly PG, platonic, non-sexual (never adult or uncensored), and limited strictly to open public cafés, bookstores, cinemas, and social events.',
+    ],
+  },
+  {
+    slug: 'japanese-rental-girlfriend-culture-explained-for-india',
+    title: 'Japanese Girlfriend Rental Rules Explained — And How SathiSarthi Adapts Trust for India',
+    category: 'Safety & Culture',
+    readTime: '4 min read',
+    publishedAt: 'Dec 2026',
+    summary:
+      'How real-world Japanese rental girlfriend agencies enforce public-only etiquette, time tracking, and boundary rules—and why SathiSarthi adds DigiLocker KYC and Escrow for Indian cities.',
+    body: [
+      'Real Japanese girlfriend rental and hire a friend services in Tokyo operate with firm public boundaries: no private residences, strict hourly scheduling, transparent etiquette, and advance online reservation.',
+      'SathiSarthi brings that clear social structure to Indian cities while adding modern digital safeguards: mandatory 18+ age affirmation, Govt-ID KYC tiers, live GPS venue check-in, one-tap SOS support, and escrow protection so neither host nor guest deals with awkward cash handling.',
+      'From solo professionals looking for Friday movie company to LGBTQ+ community members seeking welcoming café buddies, clear rules create comfortable, memorable everyday conversations.',
+    ],
+  },
 ];
 
 export const LEGAL_DOCUMENTS: Record<
