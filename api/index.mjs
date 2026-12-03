@@ -489,6 +489,16 @@ var AccountDeletionRequestSchema = z.object({
 var ForgotPasswordRequestSchema = z.object({
   email: z.string().trim().email().max(120)
 });
+var CompanionSelfUpdateSchema = z.object({
+  acceptingBookings: z.boolean().optional(),
+  availableToday: z.boolean().optional(),
+  weekendOnly: z.boolean().optional(),
+  hourlyRate: z.number().int().min(300).max(5e4).optional(),
+  tagline: z.string().trim().min(4).max(160).optional(),
+  bio: z.string().trim().min(10).max(800).optional(),
+  extendedBio: z.string().trim().max(2e3).optional(),
+  city: z.enum(["Jaipur", "Delhi NCR", "Bengaluru", "Mumbai", "Pune", "Ahmedabad"]).optional()
+});
 
 // server/adminControlStore.ts
 import crypto5 from "node:crypto";
@@ -1387,6 +1397,141 @@ var RAW_COMPANIONS = [
         description: "Daylight walk along Ahmedabad carved wooden pols followed by Navrangpura filter coffee.",
         duration: "2 \u2013 3 Hours",
         pace: "Paced & Pedestrian"
+      }
+    ],
+    reviews: [],
+    availabilityMatrix: DEFAULT_AVAILABILITY
+  },
+  {
+    id: "riya-lgbtq-bom",
+    name: "Riya K.",
+    age: 26,
+    tagline: "LGBTQ+ Safe Circle \u2022 Lesbian & Queer Book & Cafe Host",
+    city: "Mumbai",
+    neighborhood: "Bandra West & Pali Hill",
+    neighborhoodKey: "bandra",
+    rating: 4.95,
+    reviewCount: 22,
+    hourlyRate: 900,
+    minHours: 2,
+    vettingTier: 3,
+    verificationLabel: "3D Liveness",
+    languages: ["English", "Hindi", "Marathi"],
+    communityTags: ["lgbtq", "lesbian", "queer", "ally"],
+    bio: "Warm, judgement-free friend for Lesbian, Queer & LGBTQ+ folks and allies in Mumbai \u2014 public caf\xE9s, indie films, Bandra art walks & safe event plus-ones.",
+    extendedBio: "Independent bookstore curator & LGBTQ+ community organizer hosting 100% platonic, confidential, respectful coffee chats, queer literature meetups, and public cinema outings in Mumbai.",
+    interests: ["\u{1F3F3}\uFE0F\u200D\u{1F308} LGBTQ+ Safe Space", "\u2615 Bandra Open Cafes", "\u{1F3AC} Indie Cinema"],
+    activities: ["Cafe Chats", "Movie & Theatre", "Art Galleries"],
+    activityCategories: ["Cafe Chats", "Movie & Theatre", "Art Galleries", "Wedding Plus-One"],
+    preferredVenues: ["Bandra West Birdsong Cafe", "Subko Mary Lodge", "Kala Ghoda Cafe"],
+    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuB3r3yaXDCtyZ6eqLgrPRrroLKcUnmajw1aAH4rW4z9Js1c8UVjvo0No13-xBD97UYyGPNamZ2ZnPbdmBRmP22Dp5wDpoBA0Flgk5G9zFC93N6zuc7sJIwgUTg5B85b4WtnxkaOvHPlwmVUss-2mqGzihYLotItRwWwXBF3w-yHVct83k9NzBuhcT3PGPMCd1EP6UgSfD1bf2xbP1fO947_3tEBMOagNTU6YZsG3EhQ",
+    avatarAlt: "Portrait of Riya K., verified female LGBTQ+ community friend in Bandra West Mumbai",
+    availableToday: true,
+    weekendOnly: false,
+    memberSince: "Nov 2025",
+    completionRate: "100% (22/22)",
+    avgResponse: "~12 Minutes",
+    publicSpots: JAIPUR_VENUES,
+    permittedActivities: [
+      {
+        id: "bandra-queer-cafe",
+        title: "LGBTQ+ Safe Cafe & Indie Film Hangout",
+        category: "Cafe Chats",
+        icon: "coffee",
+        badge: "LGBTQ+ Safe",
+        description: "Open, supportive public cafe conversation or indie screening with zero judgement.",
+        duration: "2 \u2013 3 Hours",
+        pace: "Relaxed & Friendly"
+      }
+    ],
+    reviews: [],
+    availabilityMatrix: DEFAULT_AVAILABILITY
+  },
+  {
+    id: "dev-lgbtq-blr",
+    name: "Dev A.",
+    age: 27,
+    tagline: "LGBTQ+ Community Host \u2022 Gay & Queer Social Friend",
+    city: "Bengaluru",
+    neighborhood: "Indiranagar & Church Street",
+    neighborhoodKey: "indiranagar",
+    rating: 4.93,
+    reviewCount: 19,
+    hourlyRate: 850,
+    minHours: 2,
+    vettingTier: 3,
+    verificationLabel: "3D Liveness",
+    languages: ["English", "Hindi"],
+    communityTags: ["lgbtq", "gay", "queer", "ally"],
+    bio: "Friendly, vetted social companion for Gay men, Queer community newcomers & Pride allies in Bengaluru \u2014 coffee, comedy nights & dignified event plus-ones.",
+    extendedBio: "Product designer & Pride volunteer welcoming newcomers and LGBTQ+ members for safe, zero-awkwardness public caf\xE9 talks, Church Street book trails, and comedy evenings.",
+    interests: ["\u{1F3F3}\uFE0F\u200D\u{1F308} Gay & Queer Circle", "\u2615 Indiranagar Coffee", "\u{1F3AD} Standup & Theatre"],
+    activities: ["Cafe Chats", "Movie & Theatre", "Wedding Plus-One"],
+    activityCategories: ["Cafe Chats", "Movie & Theatre", "Heritage Walks", "Wedding Plus-One"],
+    preferredVenues: ["Third Wave Indiranagar", "Matteo Coffea Church St", "Cubbon Park Walk"],
+    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCqK0xZVaQkIFSeOCTHJpQ694cT0uhhCJcxke-vdfrKlHa5UBjHRJXSoR9L5GCkB33hT_WYBAQ3uh_Bo2PgXm9JPMRzUkBI1dseUh7-ZVKc8AKZBf3mryPALm415ILkWN8PmdDB30A3WAyEnwIXxwdWKmLH7j2VVuJnIR6pKE5S4DyI8nmWybgbZNZGqzCT-5GGNRMiwPtGuUgI2osQ8l9a1_6JZ-H7nzPxKQ8cXIue",
+    avatarAlt: "Portrait of Dev A., verified male LGBTQ+ community friend in Bengaluru",
+    availableToday: true,
+    weekendOnly: false,
+    memberSince: "Dec 2025",
+    completionRate: "100% (19/19)",
+    avgResponse: "~10 Minutes",
+    publicSpots: JAIPUR_VENUES,
+    permittedActivities: [
+      {
+        id: "blr-pride-coffee",
+        title: "Pride-Friendly Coffee & City Hangout",
+        category: "Cafe Chats",
+        icon: "coffee",
+        badge: "LGBTQ+ Safe",
+        description: "Supportive 1-on-1 platonic conversation in busy Church Street / Indiranagar cafes.",
+        duration: "2 Hours",
+        pace: "Friendly & Confidential"
+      }
+    ],
+    reviews: [],
+    availabilityMatrix: DEFAULT_AVAILABILITY
+  },
+  {
+    id: "zoya-lgbtq-del",
+    name: "Zoya M.",
+    age: 28,
+    tagline: "Queer, Non-Binary & Lesbian Inclusive Art & Event Companion",
+    city: "Delhi NCR",
+    neighborhood: "Hauz Khas & India Habitat",
+    neighborhoodKey: "hauz-khas",
+    rating: 4.94,
+    reviewCount: 24,
+    hourlyRate: 950,
+    minHours: 2,
+    vettingTier: 4,
+    verificationLabel: "Tier 4 Legal Oath",
+    languages: ["English", "Hindi"],
+    communityTags: ["lgbtq", "lesbian", "gay", "queer", "ally"],
+    bio: "Welcoming LGBTQ+, Queer & Non-Binary platonic host in Delhi NCR \u2014 gallery openings, Pride events, safe public caf\xE9s & dignified family/office event plus-one.",
+    extendedBio: "Visual researcher & queer arts facilitator offering confidential, strictly platonic company at Mandi House plays, Hauz Khas cafes, and social celebrations where you want a trusted ally.",
+    interests: ["\u{1F3F3}\uFE0F\u200D\u{1F308} Queer & Lesbian Safe", "\u{1F5BC}\uFE0F Lodhi Art & Habitat", "\u{1F490} Event Plus-One"],
+    activities: ["Art Galleries", "Cafe Chats", "Wedding Plus-One", "Movie & Theatre"],
+    activityCategories: ["Art Galleries", "Cafe Chats", "Wedding Plus-One", "Movie & Theatre"],
+    preferredVenues: ["India Habitat Centre", "Triveni Tea Terrace", "Khan Market Blue Tokai"],
+    avatar: "/assets/images/diya_pune_portrait.jpg",
+    avatarAlt: "Portrait of Zoya M., verified LGBTQ+ inclusive companion host in Delhi NCR",
+    availableToday: true,
+    weekendOnly: false,
+    memberSince: "Oct 2025",
+    completionRate: "100% (24/24)",
+    avgResponse: "~14 Minutes",
+    publicSpots: JAIPUR_VENUES,
+    permittedActivities: [
+      {
+        id: "del-queer-art",
+        title: "Safe Art Walk & LGBTQ+ Social Plus-One",
+        category: "Art Galleries",
+        icon: "palette",
+        badge: "LGBTQ+ Safe",
+        description: "Gallery afternoon, cafe hangout, or respectful social event companion in Delhi NCR.",
+        duration: "2 \u2013 4 Hours",
+        pace: "Safe & Courteous"
       }
     ],
     reviews: [],
@@ -6367,6 +6512,77 @@ var store = {
        VALUES (?, ?, 'TICKET_RESOLVED', 'support_ticket', ?, 'Resolved by moderation desk', ?)`
     ).run(`aud-${Date.now()}`, actorName, id, now);
   },
+  async getMyCompanionProfile(userId) {
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      const { data: row2 } = await sb.from("companions").select("*").eq("owner_user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (!row2) return null;
+      const { data: revs2 } = await sb.from("reviews").select("*").eq("companion_id", String(row2.id)).eq("boundary_flagged", false);
+      return hydrateCompanion(row2, revs2 || [], true);
+    }
+    const row = db.prepare("SELECT * FROM companions WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT 1").get(userId);
+    if (!row) return null;
+    const revs = db.prepare("SELECT * FROM reviews WHERE companion_id = ? AND boundary_flagged = 0 ORDER BY rowid DESC").all(String(row.id));
+    return hydrateCompanion(row, revs, false);
+  },
+  async updateMyCompanionProfile(userId, patch) {
+    const existing = await this.getMyCompanionProfile(userId);
+    if (!existing) return null;
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      const updates = {};
+      if (patch.acceptingBookings !== void 0) updates.accepting_bookings = patch.acceptingBookings;
+      if (patch.availableToday !== void 0) updates.available_today = patch.availableToday;
+      if (patch.weekendOnly !== void 0) updates.weekend_only = patch.weekendOnly;
+      if (patch.hourlyRate !== void 0) updates.hourly_rate_inr = patch.hourlyRate;
+      if (patch.tagline !== void 0) updates.tagline = patch.tagline;
+      if (patch.bio !== void 0) updates.bio = patch.bio;
+      if (patch.extendedBio !== void 0) updates.extended_bio = patch.extendedBio;
+      if (patch.city !== void 0) updates.city = patch.city;
+      if (Object.keys(updates).length > 0) {
+        await sb.from("companions").update(updates).eq("id", existing.id);
+      }
+      return this.getMyCompanionProfile(userId);
+    }
+    const cols = [];
+    const vals = [];
+    if (patch.acceptingBookings !== void 0) {
+      cols.push("accepting_bookings = ?");
+      vals.push(patch.acceptingBookings ? 1 : 0);
+    }
+    if (patch.availableToday !== void 0) {
+      cols.push("available_today = ?");
+      vals.push(patch.availableToday ? 1 : 0);
+    }
+    if (patch.weekendOnly !== void 0) {
+      cols.push("weekend_only = ?");
+      vals.push(patch.weekendOnly ? 1 : 0);
+    }
+    if (patch.hourlyRate !== void 0) {
+      cols.push("hourly_rate = ?");
+      vals.push(patch.hourlyRate);
+    }
+    if (patch.tagline !== void 0) {
+      cols.push("tagline = ?");
+      vals.push(patch.tagline);
+    }
+    if (patch.bio !== void 0) {
+      cols.push("bio = ?");
+      vals.push(patch.bio);
+    }
+    if (patch.extendedBio !== void 0) {
+      cols.push("extended_bio = ?");
+      vals.push(patch.extendedBio);
+    }
+    if (patch.city !== void 0) {
+      cols.push("city = ?");
+      vals.push(patch.city);
+    }
+    if (cols.length > 0) {
+      db.prepare(`UPDATE companions SET ${cols.join(", ")} WHERE id = ?`).run(...vals, existing.id);
+    }
+    return this.getMyCompanionProfile(userId);
+  },
   // ---------------- AUTHORITATIVE PAYMENTS, WEBHOOKS & REFUNDS ----------------
   async recordPaymentOrder(params) {
     const now = (/* @__PURE__ */ new Date()).toISOString();
@@ -8821,6 +9037,7 @@ function createApp() {
         "/",
         "/companions",
         "/venues",
+        "/lgbtq",
         "/about",
         "/how-it-works",
         "/pricing",
@@ -9296,6 +9513,50 @@ function createApp() {
         slugifyCompanion(d.name, d.city)
       );
       res.status(201).json({ companion });
+    })
+  );
+  app.get(
+    "/api/companion/my-profile",
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      if (req.user.role !== "companion" && req.user.role !== "moderator" && req.user.role !== "admin") {
+        res.status(403).json({
+          error: { code: "FORBIDDEN", message: "Companion host role required." }
+        });
+        return;
+      }
+      const companion = await store.getMyCompanionProfile(req.user.id);
+      res.json({ companion });
+    })
+  );
+  app.patch(
+    "/api/companion/my-profile",
+    requireAuth,
+    asyncHandler(async (req, res) => {
+      if (req.user.role !== "companion" && req.user.role !== "moderator" && req.user.role !== "admin") {
+        res.status(403).json({
+          error: { code: "FORBIDDEN", message: "Companion host role required." }
+        });
+        return;
+      }
+      const parsed = CompanionSelfUpdateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: "VALIDATION_ERROR",
+            message: parsed.error.issues[0]?.message || "Invalid companion profile update."
+          }
+        });
+        return;
+      }
+      const updated = await store.updateMyCompanionProfile(req.user.id, parsed.data);
+      if (!updated) {
+        res.status(404).json({
+          error: { code: "NOT_FOUND", message: "No linked companion listing found for this account." }
+        });
+        return;
+      }
+      res.json({ companion: updated });
     })
   );
   app.post(
@@ -9943,6 +10204,12 @@ function createApp() {
         });
         return;
       }
+      if ((parsed.data.role === "admin" || parsed.data.role === "moderator") && req.user.role !== "admin") {
+        res.status(403).json({
+          error: { code: "FORBIDDEN", message: "Only a full administrator can create admin or moderator accounts." }
+        });
+        return;
+      }
       const result = await store.createAdminUser(parsed.data, req.user.displayName);
       if (result.conflict || !result.user) {
         res.status(409).json({
@@ -10281,7 +10548,7 @@ function createApp() {
   app.post(
     "/api/admin/plans",
     requireAuth,
-    requireAdmin,
+    requireStrictAdmin,
     asyncHandler(async (req, res) => {
       const parsed = SubscriptionPlanAdminSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -10300,7 +10567,7 @@ function createApp() {
   app.patch(
     "/api/admin/plans/:key",
     requireAuth,
-    requireAdmin,
+    requireStrictAdmin,
     asyncHandler(async (req, res) => {
       const parsed = SubscriptionPlanAdminSchema.safeParse({
         ...req.body,
@@ -10325,7 +10592,7 @@ function createApp() {
   app.delete(
     "/api/admin/plans/:key",
     requireAuth,
-    requireAdmin,
+    requireStrictAdmin,
     asyncHandler(async (req, res) => {
       await adminControlStore.deletePlanAdmin(req.params.key, req.user.displayName);
       res.json({ ok: true });
@@ -10342,7 +10609,7 @@ function createApp() {
   app.put(
     "/api/admin/notification-config",
     requireAuth,
-    requireAdmin,
+    requireStrictAdmin,
     asyncHandler(async (req, res) => {
       const parsed = NotificationConfigSchema.safeParse(req.body);
       if (!parsed.success) {

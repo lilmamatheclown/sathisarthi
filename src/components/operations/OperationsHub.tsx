@@ -1,13 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  CITY_HUBS,
   STEPWELL_LANDMARK_URL,
   STEPWELL_MAP_URL,
   TRUST_CAFE_URL,
   USER_AVATAR_URL,
 } from '../../data/sathiData';
 import {
+  AppRoute,
   BookingRecord,
   ChatMessage,
+  CityHub,
   Companion,
   IncomingCompanionRequest,
   MapConfig,
@@ -51,6 +54,8 @@ interface OperationsHubProps {
   onCompleteLiveness: () => void;
   onBookingRescheduled?: (booking: BookingRecord) => void;
   onAccountDeleted?: () => void;
+  onNavigate?: (route: AppRoute) => void;
+  onCompanionUpdated?: () => Promise<void> | void;
   onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
 }
 
@@ -81,6 +86,8 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   onCompleteLiveness,
   onBookingRescheduled,
   onAccountDeleted,
+  onNavigate,
+  onCompanionUpdated,
   onToast,
 }) => {
   const [bookingFilter, setBookingFilter] = useState<'upcoming' | 'past' | 'cancelled'>('upcoming');
@@ -94,8 +101,44 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   const [exportedDataJson, setExportedDataJson] = useState<string | null>(null);
   const [liveCheckinMeters, setLiveCheckinMeters] = useState<number | null>(null);
 
-  // Companion dashboard state
+  // Companion dashboard state (persisted via /api/companion/my-profile)
+  const isHostRole =
+    userSession.role === 'companion' ||
+    userSession.role === 'admin' ||
+    userSession.role === 'moderator';
+  const [myCompanion, setMyCompanion] = useState<Companion | null>(null);
   const [acceptingBookings, setAcceptingBookings] = useState(true);
+  const [availableTodayDraft, setAvailableTodayDraft] = useState(true);
+  const [hostRateDraft, setHostRateDraft] = useState('850');
+  const [hostTaglineDraft, setHostTaglineDraft] = useState('');
+  const [hostCityDraft, setHostCityDraft] = useState<CityHub>(userSession.city || 'Jaipur');
+  const [savingHostListing, setSavingHostListing] = useState(false);
+
+  useEffect(() => {
+    if (!userSession.signedIn || !isHostRole) {
+      setMyCompanion(null);
+      return;
+    }
+    let cancelled = false;
+    sathiApi
+      .getMyCompanionProfile()
+      .then((res) => {
+        if (cancelled || !res.companion) return;
+        setMyCompanion(res.companion);
+        setAcceptingBookings(res.companion.acceptingBookings !== false);
+        setAvailableTodayDraft(res.companion.availableToday);
+        setHostRateDraft(String(res.companion.hourlyRate));
+        setHostTaglineDraft(res.companion.tagline);
+        setHostCityDraft(res.companion.city);
+      })
+      .catch(() => {
+        // Ignore when host profile isn't linked yet
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userSession.signedIn, userSession.id, isHostRole]);
+
   const [weeklySlots, setWeeklySlots] = useState<
     Record<string, 'open' | 'morning' | 'evening' | 'off'>
   >({
@@ -130,6 +173,19 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   const savedCompanions = companions.filter((c) =>
     userSession.savedCompanionIds.includes(c.id)
   );
+  const roleMetrics = useMemo(() => {
+    const activeCount = bookings.filter(
+      (b) => b.status === 'live' || b.status === 'upcoming' || b.status === 'requested'
+    ).length;
+    const completedCount = bookings.filter((b) => b.status === 'past').length;
+    const settledInr = bookings
+      .filter((b) => b.status === 'past' || b.paymentStatus === 'settled')
+      .reduce((acc, b) => acc + b.escrowAmount, 0);
+    const pendingInr = bookings
+      .filter((b) => b.status === 'live' || b.status === 'upcoming' || b.status === 'requested')
+      .reduce((acc, b) => acc + b.escrowAmount, 0);
+    return { activeCount, completedCount, settledInr, pendingInr };
+  }, [bookings]);
 
   const handleChatSubmit = async (rawText?: string) => {
     const textToSend = (rawText ?? chatInput).trim();
@@ -169,75 +225,184 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
 
   return (
     <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-16 space-y-6">
-      {/* Sub-Navigation Pills Row */}
+      {/* Role-Specific Workspace Header & Quick Insights */}
       <div className="flex flex-col gap-4 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-4 sm:p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
+            <div className="flex items-center gap-2 flex-wrap mb-1">
+              <span className="px-2.5 py-0.5 rounded-full bg-primary-fixed/60 text-primary-ink text-[10px] font-extrabold uppercase tracking-wider">
+                {userSession.isAnonymous
+                  ? 'Anonymous 18+ Visitor'
+                  : userSession.role === 'companion'
+                    ? 'Verified Companion Host'
+                    : userSession.role === 'admin'
+                      ? 'Owner / Admin Workspace'
+                      : userSession.role === 'moderator'
+                        ? 'Trust Moderator'
+                        : 'Customer Member Hub'}
+              </span>
+              <span className="text-[11px] font-semibold text-on-surface-variant">
+                {userSession.planName} · {userSession.city}
+              </span>
+            </div>
             <h1 className="text-lg sm:text-xl font-extrabold text-on-surface">
-              Operations, Safety &amp; Live Meetup Hub
+              {userSession.role === 'companion'
+                ? 'Host Studio, Escrow & Meetup Control'
+                : 'My Meetups, Profile & Safety Hub'}
             </h1>
             <p className="text-xs sm:text-sm text-on-surface-variant mt-0.5">
-              Manage active geofenced meetups, companion earnings, moderated chat &amp; KYC status
+              {userSession.role === 'companion'
+                ? 'Manage live booking intake, public rate & availability, active geofenced check-ins, and verified payouts.'
+                : 'Track active geofenced meetups, saved companions, moderated chat, credits, and KYC tier progress.'}
             </p>
           </div>
-          {(() => {
-            const kycStyle = getSemanticStatusStyle(userSession.kycStatus);
-            return (
-              <span
-                className={`px-3 py-1 rounded-full border text-xs font-extrabold inline-flex items-center gap-1.5 ${kycStyle.badgeClass}`}
+          <div className="flex items-center gap-2 flex-wrap">
+            {!isHostRole && onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('onboarding')}
+                className="px-3 py-1.5 rounded-xl bg-tertiary-fixed/70 hover:bg-tertiary-fixed text-on-tertiary-fixed text-xs font-extrabold transition-colors"
               >
-                <Icon name={kycStyle.icon} filled className={`text-[14px] ${kycStyle.iconClass}`} />
-                <span>KYC: {userSession.kycStatus}</span>
-              </span>
-            );
-          })()}
+                Become a Host →
+              </button>
+            )}
+            {(() => {
+              const kycStyle = getSemanticStatusStyle(userSession.kycStatus);
+              return (
+                <span
+                  className={`px-3 py-1 rounded-full border text-xs font-extrabold inline-flex items-center gap-1.5 ${kycStyle.badgeClass}`}
+                >
+                  <Icon name={kycStyle.icon} filled className={`text-[14px] ${kycStyle.iconClass}`} />
+                  <span>KYC: {userSession.kycStatus}</span>
+                </span>
+              );
+            })()}
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/25">
+        {/* Instant 4-Card Role Overview */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <button
+            type="button"
+            onClick={() => onSelectSubTab('live-meetups')}
+            className="p-3 rounded-2xl bg-surface-container-low/75 hover:bg-surface-container border border-outline-variant/30 text-left transition-colors"
+          >
+            <div className="text-[10px] font-bold uppercase text-on-surface-variant">Active Meetups</div>
+            <div className="text-lg font-extrabold text-on-surface tabular-nums mt-0.5">
+              {roleMetrics.activeCount} active
+            </div>
+            <div className="text-[11px] text-tertiary-ink font-semibold">
+              {roleMetrics.completedCount} completed total
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onSelectSubTab('saved-profiles')}
+            className="p-3 rounded-2xl bg-surface-container-low/75 hover:bg-surface-container border border-outline-variant/30 text-left transition-colors"
+          >
+            <div className="text-[10px] font-bold uppercase text-on-surface-variant">Saved Profiles</div>
+            <div className="text-lg font-extrabold text-on-surface tabular-nums mt-0.5">
+              {userSession.savedCompanionIds.length} saved
+            </div>
+            <div className="text-[11px] text-primary-ink font-semibold">Quick shortlist →</div>
+          </button>
+
+          {isHostRole ? (
+            <button
+              type="button"
+              onClick={() => onSelectSubTab('companion-dashboard')}
+              className="p-3 rounded-2xl bg-surface-container-low/75 hover:bg-surface-container border border-outline-variant/30 text-left transition-colors"
+            >
+              <div className="text-[10px] font-bold uppercase text-on-surface-variant">Host Listing</div>
+              <div className="text-lg font-extrabold text-tertiary-ink tabular-nums mt-0.5">
+                {acceptingBookings ? 'Live & Open' : 'Paused'}
+              </div>
+              <div className="text-[11px] text-on-surface-variant font-semibold">
+                {myCompanion ? `₹${myCompanion.hourlyRate}/hr · ${myCompanion.city}` : 'Open Host Studio →'}
+              </div>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onNavigate?.('explore')}
+              className="p-3 rounded-2xl bg-surface-container-low/75 hover:bg-surface-container border border-outline-variant/30 text-left transition-colors"
+            >
+              <div className="text-[10px] font-bold uppercase text-on-surface-variant">Enquiries Left</div>
+              <div className="text-lg font-extrabold text-on-surface tabular-nums mt-0.5">
+                {userSession.enquiriesRemaining} / {userSession.enquiriesTotal}
+              </div>
+              <div className="text-[11px] text-primary-ink font-semibold">Browse companions →</div>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onSelectSubTab('verification')}
+            className="p-3 rounded-2xl bg-surface-container-low/75 hover:bg-surface-container border border-outline-variant/30 text-left transition-colors"
+          >
+            <div className="text-[10px] font-bold uppercase text-on-surface-variant">Trust &amp; KYC</div>
+            <div className="text-lg font-extrabold text-on-surface mt-0.5 truncate">
+              {userSession.livenessCompleted ? 'Liveness Done' : 'Step Required'}
+            </div>
+            <div className="text-[11px] text-tertiary-ink font-semibold">Manage KYC &amp; privacy →</div>
+          </button>
+        </div>
+
+        <div className="flex sm:flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/25 overflow-x-auto no-scrollbar">
           {[
             {
               id: 'live-meetups' as OperationsSubTab,
               label: 'Live Meetup Hub',
               icon: 'radar',
               iconClass: 'text-emerald-600 dark:text-emerald-400',
+              hostOnly: false,
             },
             {
               id: 'profile' as OperationsSubTab,
               label: 'My Profile & Pics',
               icon: 'account_circle',
               iconClass: 'text-primary-ink',
+              hostOnly: false,
             },
             {
               id: 'saved-profiles' as OperationsSubTab,
               label: `Saved (${userSession.savedCompanionIds.length})`,
               icon: 'favorite',
               iconClass: 'text-rose-600 dark:text-rose-400',
+              hostOnly: false,
             },
             {
               id: 'companion-dashboard' as OperationsSubTab,
-              label: 'Companion Earnings',
+              label: 'Host Studio',
               icon: 'account_balance_wallet',
               iconClass: 'text-amber-600 dark:text-amber-400',
+              hostOnly: true,
             },
             {
               id: 'safety-chat' as OperationsSubTab,
               label: 'Safety Chat',
               icon: 'shield_lock',
               iconClass: 'text-sky-600 dark:text-sky-400',
+              hostOnly: false,
             },
             {
               id: 'verification' as OperationsSubTab,
               label: 'Trust & KYC Tiers',
               icon: 'verified_user',
               iconClass: 'text-emerald-600 dark:text-emerald-400',
+              hostOnly: false,
             },
             {
               id: 'notifications' as OperationsSubTab,
               label: `Alerts${unreadCount > 0 ? ` (${unreadCount})` : ''}`,
               icon: 'notifications_active',
               iconClass: 'text-tertiary-ink',
+              hostOnly: false,
             },
-          ].map((tab) => {
+          ]
+            .filter((tab) => !tab.hostOnly || isHostRole)
+            .map((tab) => {
             const active = activeSubTab === tab.id;
             return (
               <button
@@ -726,39 +891,56 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
         </section>
       )}
 
-      {/* TAB 2: COMPANION DASHBOARD & ESCROW EARNINGS */}
+      {/* TAB 2: COMPANION HOST STUDIO & ESCROW EARNINGS */}
       {activeSubTab === 'companion-dashboard' && (
         <div className="space-y-6">
           {/* Host Status & Live Booking Toggle */}
           <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 md:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
             <div className="flex items-center gap-4">
               <SafeImage
-                src={USER_AVATAR_URL}
-                alt="Companion Host"
-                fallbackText="AS"
+                src={myCompanion?.avatar || USER_AVATAR_URL}
+                alt={myCompanion?.name || userSession.name}
+                fallbackText={(myCompanion?.name || userSession.name).slice(0, 2)}
                 className="w-14 h-14 rounded-2xl object-cover border border-outline-variant/40"
               />
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="text-lg font-extrabold text-on-surface">
-                    Companion Host Ledger • Jaipur Hub
+                    {myCompanion ? `${myCompanion.name} · ${myCompanion.city}` : `${userSession.name} · Host Studio`}
                   </h2>
                   <span className="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed text-[10px] font-extrabold">
-                    Tier 3 Verified
+                    {myCompanion ? `Tier ${myCompanion.vettingTier} · ${myCompanion.status.replace('_', ' ')}` : 'Host Role'}
                   </span>
                 </div>
                 <p className="text-xs text-on-surface-variant mt-0.5">
-                  Hourly Honorarium: ₹850/hr • RBI Nodal Auto-Settlement (T+1 day)
+                  Hourly Honorarium: ₹{myCompanion?.hourlyRate ?? Number(hostRateDraft || 850)}/hr • Escrow Settlement (T+1 day)
                 </p>
               </div>
             </div>
 
             <button
               type="button"
-              onClick={() => {
-                setAcceptingBookings((prev) => !prev);
+              disabled={savingHostListing}
+              onClick={async () => {
+                const next = !acceptingBookings;
+                setAcceptingBookings(next);
+                if (myCompanion) {
+                  setSavingHostListing(true);
+                  try {
+                    const res = await sathiApi.updateMyCompanionProfile({ acceptingBookings: next });
+                    setMyCompanion(res.companion);
+                    await onCompanionUpdated?.();
+                  } catch (err) {
+                    setAcceptingBookings(!next);
+                    onToast(err instanceof Error ? err.message : 'Unable to save status.', 'terracotta');
+                    setSavingHostListing(false);
+                    return;
+                  } finally {
+                    setSavingHostListing(false);
+                  }
+                }
                 onToast(
-                  !acceptingBookings
+                  next
                     ? 'Host visibility enabled: accepting public bookings.'
                     : 'Host visibility paused: existing bookings remain active.',
                   'teal'
@@ -778,39 +960,130 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
             </button>
           </div>
 
-          {/* 3-Metric Escrow Grid */}
+          {myCompanion && (
+            <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 sm:p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-extrabold text-on-surface">
+                    My Public Host Listing Controls
+                  </h3>
+                  <p className="text-[11px] text-on-surface-variant">
+                    Updates here save directly to your live companion directory card.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={savingHostListing}
+                  onClick={async () => {
+                    const parsedRate = Number(hostRateDraft);
+                    if (!Number.isInteger(parsedRate) || parsedRate < 300 || parsedRate > 50000) {
+                      onToast('Hourly rate must be between ₹300 and ₹50,000.', 'terracotta');
+                      return;
+                    }
+                    setSavingHostListing(true);
+                    try {
+                      const res = await sathiApi.updateMyCompanionProfile({
+                        hourlyRate: parsedRate,
+                        tagline: hostTaglineDraft.trim() || myCompanion.tagline,
+                        city: hostCityDraft,
+                        availableToday: availableTodayDraft,
+                      });
+                      setMyCompanion(res.companion);
+                      await onCompanionUpdated?.();
+                      onToast('Public companion listing updated in live directory.', 'teal');
+                    } catch (err) {
+                      onToast(err instanceof Error ? err.message : 'Unable to save host profile.', 'terracotta');
+                    } finally {
+                      setSavingHostListing(false);
+                    }
+                  }}
+                  className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-extrabold disabled:opacity-60"
+                >
+                  {savingHostListing ? 'Saving...' : 'Save Host Listing'}
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-on-surface-variant mb-1">
+                    Hourly Rate (INR)
+                  </label>
+                  <input
+                    type="number"
+                    min={300}
+                    max={50000}
+                    value={hostRateDraft}
+                    onChange={(e) => setHostRateDraft(e.target.value)}
+                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 font-bold tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-bold uppercase text-on-surface-variant mb-1">
+                    Active Metro Hub
+                  </label>
+                  <SathiSelect
+                    ariaLabel="Host City Hub"
+                    value={hostCityDraft}
+                    onChange={(val) => setHostCityDraft(val as CityHub)}
+                    options={CITY_HUBS.map((h) => ({ value: h.id, label: h.label }))}
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label className="block text-[10px] font-bold uppercase text-on-surface-variant mb-1">
+                    Headline Tagline
+                  </label>
+                  <input
+                    type="text"
+                    value={hostTaglineDraft}
+                    onChange={(e) => setHostTaglineDraft(e.target.value)}
+                    placeholder="Specialty Coffee, Heritage Walks & Cinema"
+                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3 py-2 font-semibold"
+                  />
+                </div>
+              </div>
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-on-surface cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={availableTodayDraft}
+                  onChange={(e) => setAvailableTodayDraft(e.target.checked)}
+                />
+                Show &ldquo;Available Today&rdquo; live badge on my directory card
+              </label>
+            </section>
+          )}
+
+          {/* 3-Metric Real Computed Escrow Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 shadow-xs">
               <div className="text-xs font-bold text-on-surface-variant">
-                Total Settled Escrow Earnings
+                Settled Escrow Earnings
               </div>
               <div className="text-3xl font-extrabold text-on-surface tabular-nums mt-1">
-                ₹24,650
+                ₹{roleMetrics.settledInr.toLocaleString('en-IN')}
               </div>
               <div className="text-[11px] font-bold text-tertiary-ink mt-1">
-                +18% vs last month • 0 disputes
+                From {roleMetrics.completedCount} completed meetup{roleMetrics.completedCount === 1 ? '' : 's'}
               </div>
             </div>
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 shadow-xs">
               <div className="text-xs font-bold text-on-surface-variant">
-                Pending Escrow Release
+                Pending Active Escrow
               </div>
               <div className="text-3xl font-extrabold text-primary-ink tabular-nums mt-1">
-                ₹1,700
+                ₹{roleMetrics.pendingInr.toLocaleString('en-IN')}
               </div>
               <div className="text-[11px] font-semibold text-on-surface-variant mt-1">
-                Unlocks upon mutual Stepwell Cafe departure
+                Across {roleMetrics.activeCount} live/upcoming booking{roleMetrics.activeCount === 1 ? '' : 's'}
               </div>
             </div>
             <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 shadow-xs">
               <div className="text-xs font-bold text-on-surface-variant">
-                Completion & Boundary Score
+                Completion &amp; Rating
               </div>
               <div className="text-3xl font-extrabold text-tertiary-ink tabular-nums mt-1">
-                100%
+                {myCompanion?.completionRate || '100%'}
               </div>
               <div className="text-[11px] font-semibold text-on-surface-variant mt-1">
-                42/42 verified public meetups
+                {myCompanion ? `${myCompanion.rating.toFixed(1)}★ (${myCompanion.reviewCount} reviews)` : 'Verified public meetups'}
               </div>
             </div>
           </div>

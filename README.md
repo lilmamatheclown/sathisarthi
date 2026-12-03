@@ -54,6 +54,7 @@ The Admin portal link is intentionally hidden from public navigation bars:
 | `/activities/:slug` | Hangout category guides (`/activities/heritage-walks`, `/activities/cafe-chats`, etc.) |
 | `/companions/:slug` | Companion profile, availability matrix, pre-approved geofenced venues map & booking builder |
 | `/venues` | Safe Public Venues Directory with interactive map & directions |
+| `/lgbtq` | Dedicated LGBTQ+ Safe Circle (Gay, Lesbian, Queer & Ally verified public hangouts) |
 | `/checkout` | Server-authoritative escrow & UPI QR / Razorpay / NetBanking checkout |
 | `/dashboard` | Live Meetup Hub (GPS geofence check-in), Profile & Pics Studio, Saved Profiles, Companion Earnings, Safety Chat, Trust & KYC Tiers, Notifications |
 | `/become-a-companion` | 3-step Companion Onboarding Application Wizard |

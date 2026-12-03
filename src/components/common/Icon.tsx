@@ -27,6 +27,8 @@ import {
   Database,
   Download,
   ExternalLink,
+  Eye,
+  EyeOff,
   FileText,
   Film,
   Flag,
@@ -209,6 +211,8 @@ const LUCIDE_MAP: Record<string, React.ComponentType<{ size?: number; strokeWidt
   utensils: Utensils,
   verified: BadgeCheck,
   verified_user: ShieldCheck,
+  visibility: Eye,
+  visibility_off: EyeOff,
   web_asset: PanelTop,
   language: Globe,
 };

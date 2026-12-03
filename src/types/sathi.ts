@@ -14,6 +14,7 @@ export type AppRoute =
   | 'safety-support'
   | 'faq'
   | 'blog'
+  | 'lgbtq'
   | 'legal'
   | 'delete-account'
   | 'admin'
@@ -35,6 +36,7 @@ export type OperationsSubTab =
   | 'notifications';
 
 export type AdminSubTab =
+  | 'analytics'
   | 'moderation'
   | 'users'
   | 'companions'
@@ -124,6 +126,7 @@ export interface Companion {
   isDemo: boolean;
   isSponsored?: boolean;
   acceptingBookings?: boolean;
+  communityTags?: ('lgbtq' | 'gay' | 'lesbian' | 'queer' | 'ally')[];
   name: string;
   age: number;
   tagline: string;

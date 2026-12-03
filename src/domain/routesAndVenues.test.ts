@@ -41,6 +41,7 @@ test('parseLocationToRoute resolves every application URL, query parameter, and 
     ['/how-it-works', 'how-it-works'],
     ['/about', 'about'],
     ['/venues', 'venues'],
+    ['/lgbtq', 'lgbtq'],
     ['/safety', 'safety-support'],
     ['/faq', 'faq'],
     ['/delete-account', 'delete-account'],

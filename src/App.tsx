@@ -25,6 +25,9 @@ const AboutSathiPage = lazy(() =>
 const AdminDashboard = lazy(() =>
   import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
 );
+const LgbtqCommunityPage = lazy(() =>
+  import('./components/lgbtq/LgbtqCommunityPage').then((m) => ({ default: m.LgbtqCommunityPage }))
+);
 const BookingCheckout = lazy(() =>
   import('./components/checkout/BookingCheckout').then((m) => ({ default: m.BookingCheckout }))
 );
@@ -999,6 +1002,15 @@ export default function App() {
               setBookings([]);
               navigate('home');
             }}
+            onNavigate={navigate}
+            onCompanionUpdated={async () => {
+              try {
+                const res = await sathiApi.getCompanions();
+                if (res.companions.length > 0) setCompanions(res.companions);
+              } catch {
+                // ignore refresh failure
+              }
+            }}
             onToast={showToast}
           />
         )}
@@ -1039,6 +1051,18 @@ export default function App() {
             onSelectArticle={(art) => navigate('blog', undefined, { blogArticle: art })}
             onSelectLegal={(key) => navigate('legal', undefined, { legalKey: key })}
             onNavigate={(route) => navigate(route)}
+          />
+        )}
+
+        {activeRoute === 'lgbtq' && (
+          <LgbtqCommunityPage
+            companions={companions}
+            savedIds={userSession.savedCompanionIds}
+            selectedCity={selectedCity}
+            onBackHome={() => navigate('home')}
+            onNavigate={(route) => navigate(route)}
+            onOpenProfile={handleOpenProfile}
+            onToggleSave={handleToggleSave}
           />
         )}
 

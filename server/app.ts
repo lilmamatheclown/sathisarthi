@@ -16,6 +16,7 @@ import {
   AnonymousRegisterSchema,
   BlockUserSchema,
   BookingRescheduleSchema,
+  CompanionSelfUpdateSchema,
   CreateBookingSchema,
   CreateCompanionSchema,
   CreateReviewSchema,
@@ -403,6 +404,7 @@ export function createApp() {
         '/',
         '/companions',
         '/venues',
+        '/lgbtq',
         '/about',
         '/how-it-works',
         '/pricing',
@@ -937,6 +939,61 @@ export function createApp() {
         slugifyCompanion(d.name, d.city)
       );
       res.status(201).json({ companion });
+    })
+  );
+
+  // Companion Self-Profile Control (Strict Owner-Linked Companion Workspace)
+  app.get(
+    '/api/companion/my-profile',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      if (
+        req.user!.role !== 'companion' &&
+        req.user!.role !== 'moderator' &&
+        req.user!.role !== 'admin'
+      ) {
+        res.status(403).json({
+          error: { code: 'FORBIDDEN', message: 'Companion host role required.' },
+        });
+        return;
+      }
+      const companion = await store.getMyCompanionProfile(req.user!.id);
+      res.json({ companion });
+    })
+  );
+
+  app.patch(
+    '/api/companion/my-profile',
+    requireAuth,
+    asyncHandler(async (req: AuthedRequest, res) => {
+      if (
+        req.user!.role !== 'companion' &&
+        req.user!.role !== 'moderator' &&
+        req.user!.role !== 'admin'
+      ) {
+        res.status(403).json({
+          error: { code: 'FORBIDDEN', message: 'Companion host role required.' },
+        });
+        return;
+      }
+      const parsed = CompanionSelfUpdateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: parsed.error.issues[0]?.message || 'Invalid companion profile update.',
+          },
+        });
+        return;
+      }
+      const updated = await store.updateMyCompanionProfile(req.user!.id, parsed.data);
+      if (!updated) {
+        res.status(404).json({
+          error: { code: 'NOT_FOUND', message: 'No linked companion listing found for this account.' },
+        });
+        return;
+      }
+      res.json({ companion: updated });
     })
   );
 
@@ -1700,6 +1757,13 @@ export function createApp() {
         return;
       }
 
+      if ((parsed.data.role === 'admin' || parsed.data.role === 'moderator') && req.user!.role !== 'admin') {
+        res.status(403).json({
+          error: { code: 'FORBIDDEN', message: 'Only a full administrator can create admin or moderator accounts.' },
+        });
+        return;
+      }
+
       const result = await store.createAdminUser(parsed.data, req.user!.displayName);
       if (result.conflict || !result.user) {
         res.status(409).json({
@@ -2070,7 +2134,7 @@ export function createApp() {
   app.post(
     '/api/admin/plans',
     requireAuth,
-    requireAdmin,
+    requireStrictAdmin,
     asyncHandler(async (req: AuthedRequest, res) => {
       const parsed = SubscriptionPlanAdminSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -2090,7 +2154,7 @@ export function createApp() {
   app.patch(
     '/api/admin/plans/:key',
     requireAuth,
-    requireAdmin,
+    requireStrictAdmin,
     asyncHandler(async (req: AuthedRequest, res) => {
       const parsed = SubscriptionPlanAdminSchema.safeParse({
         ...req.body,
@@ -2116,7 +2180,7 @@ export function createApp() {
   app.delete(
     '/api/admin/plans/:key',
     requireAuth,
-    requireAdmin,
+    requireStrictAdmin,
     asyncHandler(async (req: AuthedRequest, res) => {
       await adminControlStore.deletePlanAdmin(req.params.key, req.user!.displayName);
       res.json({ ok: true });
@@ -2136,7 +2200,7 @@ export function createApp() {
   app.put(
     '/api/admin/notification-config',
     requireAuth,
-    requireAdmin,
+    requireStrictAdmin,
     asyncHandler(async (req: AuthedRequest, res) => {
       const parsed = NotificationConfigSchema.safeParse(req.body);
       if (!parsed.success) {

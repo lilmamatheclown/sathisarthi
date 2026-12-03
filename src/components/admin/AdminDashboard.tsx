@@ -16,7 +16,9 @@ import {
 import { getSemanticStatusStyle } from '../../utils/statusIndicators';
 import { Icon } from '../common/Icon';
 import { BrandLogo, SathiInlineLoader } from '../common/BrandLogo';
+import { PasswordInput } from '../common/PasswordInput';
 import { AdminCompanionsPanel } from './AdminCompanionsPanel';
+import { AdminAnalyticsPanel } from './AdminAnalyticsPanel';
 import { AdminMapPanel } from './AdminMapPanel';
 import { AdminNotificationsPanel } from './AdminNotificationsPanel';
 import { AdminPaymentsPanel } from './AdminPaymentsPanel';
@@ -47,7 +49,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onPlansUpdated,
   onToast,
 }) => {
-  const [subTab, setSubTab] = useState<AdminSubTab>('moderation');
+  const [subTab, setSubTab] = useState<AdminSubTab>('analytics');
   const [adminStatus, setAdminStatus] = useState<'loading' | 'unclaimed' | 'claimed' | 'error'>('loading');
   const [adminStatusError, setAdminStatusError] = useState('');
   const [useExistingLogin, setUseExistingLogin] = useState(false);
@@ -266,10 +268,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                   Choose Admin Password (min 8 chars)
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
                   minLength={8}
+                  autoComplete="new-password"
                   value={claimPassword}
                   onChange={(e) => setClaimPassword(e.target.value)}
                   placeholder="Enter strong admin password"
@@ -316,9 +318,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                   Enter Admin Password / Passcode
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
                   required
+                  autoComplete="current-password"
                   value={loginPasscode}
                   onChange={(e) => setLoginPasscode(e.target.value)}
                   placeholder="Enter admin passcode or account password"
@@ -381,20 +383,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/30">
+        <div className="flex sm:flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/30 overflow-x-auto no-scrollbar">
           {[
-            { id: 'moderation' as AdminSubTab, label: 'Approvals', icon: 'check_circle', iconClass: 'text-emerald-600 dark:text-emerald-400' },
-            { id: 'users' as AdminSubTab, label: 'Users & Visitors', icon: 'users', iconClass: 'text-primary-ink' },
-            { id: 'companions' as AdminSubTab, label: 'Profiles Studio', icon: 'sparkles', iconClass: 'text-amber-600 dark:text-amber-400' },
-            { id: 'bookings' as AdminSubTab, label: 'Bookings & Payments', icon: 'calendar_today', iconClass: 'text-tertiary-ink' },
-            { id: 'payments' as AdminSubTab, label: 'Payment QR', icon: 'qr_code_2', iconClass: 'text-sky-600 dark:text-sky-400' },
-            { id: 'map' as AdminSubTab, label: 'Map Control', icon: 'map', iconClass: 'text-tertiary-ink' },
-            { id: 'popups' as AdminSubTab, label: 'Custom Popups', icon: 'campaign', iconClass: 'text-rose-600 dark:text-rose-400' },
-            { id: 'plans' as AdminSubTab, label: 'Pricing Plans', icon: 'gem', iconClass: 'text-amber-600 dark:text-amber-400' },
-            { id: 'notifications' as AdminSubTab, label: 'Notifications & WA', icon: 'notifications_active', iconClass: 'text-emerald-600 dark:text-emerald-400' },
-            { id: 'reports' as AdminSubTab, label: 'Reports & Tickets', icon: 'flag', iconClass: 'text-error-ink' },
-            { id: 'audit' as AdminSubTab, label: 'Audit Logs', icon: 'scroll', iconClass: 'text-on-surface-variant' },
-          ].map((tab) => {
+            { id: 'analytics' as AdminSubTab, label: 'Analytics & Hub', icon: 'trending_up', iconClass: 'text-primary-ink', ownerOnly: false },
+            { id: 'moderation' as AdminSubTab, label: 'Approvals', icon: 'check_circle', iconClass: 'text-emerald-600 dark:text-emerald-400', ownerOnly: false },
+            { id: 'users' as AdminSubTab, label: 'Users & Visitors', icon: 'users', iconClass: 'text-primary-ink', ownerOnly: false },
+            { id: 'companions' as AdminSubTab, label: 'Profiles Studio', icon: 'sparkles', iconClass: 'text-amber-600 dark:text-amber-400', ownerOnly: false },
+            { id: 'bookings' as AdminSubTab, label: isStrictAdmin ? 'Bookings & Payments' : 'Bookings Ledger', icon: 'calendar_today', iconClass: 'text-tertiary-ink', ownerOnly: false },
+            { id: 'payments' as AdminSubTab, label: 'Payment QR', icon: 'qr_code_2', iconClass: 'text-sky-600 dark:text-sky-400', ownerOnly: true },
+            { id: 'map' as AdminSubTab, label: 'Map Control', icon: 'map', iconClass: 'text-tertiary-ink', ownerOnly: true },
+            { id: 'popups' as AdminSubTab, label: 'Custom Popups', icon: 'campaign', iconClass: 'text-rose-600 dark:text-rose-400', ownerOnly: false },
+            { id: 'plans' as AdminSubTab, label: 'Pricing Plans', icon: 'gem', iconClass: 'text-amber-600 dark:text-amber-400', ownerOnly: true },
+            { id: 'notifications' as AdminSubTab, label: 'Notifications & WA', icon: 'notifications_active', iconClass: 'text-emerald-600 dark:text-emerald-400', ownerOnly: true },
+            { id: 'reports' as AdminSubTab, label: 'Reports & Tickets', icon: 'flag', iconClass: 'text-error-ink', ownerOnly: false },
+            { id: 'audit' as AdminSubTab, label: 'Audit Logs', icon: 'scroll', iconClass: 'text-on-surface-variant', ownerOnly: false },
+          ]
+            .filter((tab) => !tab.ownerOnly || isStrictAdmin)
+            .map((tab) => {
             const active = subTab === tab.id;
             return (
               <button
@@ -494,11 +499,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
+      {subTab === 'analytics' && (
+        <AdminAnalyticsPanel
+          role={userSession.role}
+          users={users}
+          companions={companions}
+          bookings={bookings}
+          paymentOrders={paymentOrders}
+          refunds={refunds}
+          reports={reports}
+          tickets={tickets}
+          plans={plans}
+          onJumpTab={setSubTab}
+          onRefresh={loadAdminOverview}
+        />
+      )}
+
       {subTab === 'users' && (
         <AdminUsersPanel
           users={users}
           plans={plans}
           currentUserId={userSession.id}
+          canManageRoles={isStrictAdmin}
           onUsersUpdated={loadAdminOverview}
           onToast={onToast}
         />

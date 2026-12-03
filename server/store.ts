@@ -4420,6 +4420,108 @@ export const store = {
     ).run(`aud-${Date.now()}`, actorName, id, now);
   },
 
+  async getMyCompanionProfile(userId: string): Promise<Companion | null> {
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      const { data: row } = await sb
+        .from('companions')
+        .select('*')
+        .eq('owner_user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (!row) return null;
+      const { data: revs } = await sb
+        .from('reviews')
+        .select('*')
+        .eq('companion_id', String(row.id))
+        .eq('boundary_flagged', false);
+      return hydrateCompanion(row, revs || [], true);
+    }
+
+    const row = db
+      .prepare('SELECT * FROM companions WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT 1')
+      .get(userId) as Record<string, unknown> | undefined;
+    if (!row) return null;
+    const revs = db
+      .prepare('SELECT * FROM reviews WHERE companion_id = ? AND boundary_flagged = 0 ORDER BY rowid DESC')
+      .all(String(row.id)) as Record<string, unknown>[];
+    return hydrateCompanion(row, revs, false);
+  },
+
+  async updateMyCompanionProfile(
+    userId: string,
+    patch: {
+      acceptingBookings?: boolean;
+      availableToday?: boolean;
+      weekendOnly?: boolean;
+      hourlyRate?: number;
+      tagline?: string;
+      bio?: string;
+      extendedBio?: string;
+      city?: Companion['city'];
+    }
+  ): Promise<Companion | null> {
+    const existing = await this.getMyCompanionProfile(userId);
+    if (!existing) return null;
+
+    const sb = getSupabaseAdmin();
+    if (sb) {
+      const updates: Record<string, unknown> = {};
+      if (patch.acceptingBookings !== undefined) updates.accepting_bookings = patch.acceptingBookings;
+      if (patch.availableToday !== undefined) updates.available_today = patch.availableToday;
+      if (patch.weekendOnly !== undefined) updates.weekend_only = patch.weekendOnly;
+      if (patch.hourlyRate !== undefined) updates.hourly_rate_inr = patch.hourlyRate;
+      if (patch.tagline !== undefined) updates.tagline = patch.tagline;
+      if (patch.bio !== undefined) updates.bio = patch.bio;
+      if (patch.extendedBio !== undefined) updates.extended_bio = patch.extendedBio;
+      if (patch.city !== undefined) updates.city = patch.city;
+      if (Object.keys(updates).length > 0) {
+        await sb.from('companions').update(updates).eq('id', existing.id);
+      }
+      return this.getMyCompanionProfile(userId);
+    }
+
+    const cols: string[] = [];
+    const vals: unknown[] = [];
+    if (patch.acceptingBookings !== undefined) {
+      cols.push('accepting_bookings = ?');
+      vals.push(patch.acceptingBookings ? 1 : 0);
+    }
+    if (patch.availableToday !== undefined) {
+      cols.push('available_today = ?');
+      vals.push(patch.availableToday ? 1 : 0);
+    }
+    if (patch.weekendOnly !== undefined) {
+      cols.push('weekend_only = ?');
+      vals.push(patch.weekendOnly ? 1 : 0);
+    }
+    if (patch.hourlyRate !== undefined) {
+      cols.push('hourly_rate = ?');
+      vals.push(patch.hourlyRate);
+    }
+    if (patch.tagline !== undefined) {
+      cols.push('tagline = ?');
+      vals.push(patch.tagline);
+    }
+    if (patch.bio !== undefined) {
+      cols.push('bio = ?');
+      vals.push(patch.bio);
+    }
+    if (patch.extendedBio !== undefined) {
+      cols.push('extended_bio = ?');
+      vals.push(patch.extendedBio);
+    }
+    if (patch.city !== undefined) {
+      cols.push('city = ?');
+      vals.push(patch.city);
+    }
+    if (cols.length > 0) {
+      db.prepare(`UPDATE companions SET ${cols.join(', ')} WHERE id = ?`).run(...vals, existing.id);
+    }
+    return this.getMyCompanionProfile(userId);
+  },
+
   // ---------------- AUTHORITATIVE PAYMENTS, WEBHOOKS & REFUNDS ----------------
   async recordPaymentOrder(params: {
     orderId: string;

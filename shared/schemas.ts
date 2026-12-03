@@ -539,3 +539,14 @@ export const ForgotPasswordRequestSchema = z.object({
   email: z.string().trim().email().max(120),
 });
 
+export const CompanionSelfUpdateSchema = z.object({
+  acceptingBookings: z.boolean().optional(),
+  availableToday: z.boolean().optional(),
+  weekendOnly: z.boolean().optional(),
+  hourlyRate: z.number().int().min(300).max(50000).optional(),
+  tagline: z.string().trim().min(4).max(160).optional(),
+  bio: z.string().trim().min(10).max(800).optional(),
+  extendedBio: z.string().trim().max(2000).optional(),
+  city: z.enum(['Jaipur', 'Delhi NCR', 'Bengaluru', 'Mumbai', 'Pune', 'Ahmedabad']).optional(),
+});
+

@@ -4,6 +4,7 @@ import { CITY_HUBS } from '../../data/sathiData';
 import { CityHub, UserGender, UserSession } from '../../types/sathi';
 import { compressImageFileToDataUrl } from '../../utils/imageUpload';
 import { Icon } from '../common/Icon';
+import { PasswordInput } from '../common/PasswordInput';
 import { SathiSelect } from '../common/SathiSelect';
 
 interface UserProfileStudioProps {
@@ -753,8 +754,8 @@ export const UserProfileStudio: React.FC<UserProfileStudioProps> = ({
               <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                 Current Password (Required to change password)
               </label>
-              <input
-                type="password"
+              <PasswordInput
+                autoComplete="current-password"
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter current password"
@@ -767,9 +768,9 @@ export const UserProfileStudio: React.FC<UserProfileStudioProps> = ({
             <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
               {userSession.isAnonymous ? 'Set Password (min 6 chars)' : 'New Password (Optional)'}
             </label>
-            <input
-              type="password"
+            <PasswordInput
               minLength={6}
+              autoComplete="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Min 6 characters"

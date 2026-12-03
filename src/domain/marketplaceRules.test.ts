@@ -119,4 +119,9 @@ test('inferCompanionStyle and filterAndSortCompanions distinguish Girlfriend & B
   assert.ok(jaipurBoyfriends.length >= 2);
   assert.ok(jaipurGirlfriends.every((c) => inferCompanionStyle(c) === 'girlfriend'));
   assert.ok(jaipurBoyfriends.every((c) => inferCompanionStyle(c) === 'boyfriend'));
+
+  const lgbtqHosts = filterAndSortCompanions(INITIAL_COMPANIONS, {
+    companionStyle: 'lgbtq',
+  });
+  assert.ok(lgbtqHosts.length >= 3);
 });

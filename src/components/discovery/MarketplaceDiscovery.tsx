@@ -8,6 +8,7 @@ import {
   CompanionStylePreference,
   filterAndSortCompanions,
   inferCompanionStyle,
+  isLgbtqCompanion,
 } from '../../domain/marketplaceRules';
 import { CityHub, Companion, MapConfig } from '../../types/sathi';
 import { Icon } from '../common/Icon';
@@ -147,11 +148,12 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
         <p className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant mb-2.5">
           Companion Preference
         </p>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5">
           {[
             { id: 'all' as const, label: 'All' },
             { id: 'girlfriend' as const, label: 'Girlfriend' },
             { id: 'boyfriend' as const, label: 'Boyfriend' },
+            { id: 'lgbtq' as const, label: 'LGBTQ+ Safe' },
           ].map((roleOpt) => (
             <button
               key={roleOpt.id}
@@ -357,12 +359,12 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               <span>18+ KYC Verified · 100% Platonic Hangouts · Public Places Only</span>
             </p>
             <h1 className="font-display text-[26px] md:text-[34px] leading-[1.15] font-extrabold tracking-tight text-on-surface">
-              Book a Verified Boyfriend or Girlfriend Companion in{' '}
+              Rent a Verified Boyfriend, Girlfriend or LGBTQ+ Companion in{' '}
               <span className="text-primary-ink">{selectedCity}</span>
             </h1>
             <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
-              Coffee, movies, bazaar shopping ya wedding plus-one — filter ID-verified local
-              hosts with clear hourly INR rates. Phone numbers stay masked inside Sathi.
+              Coffee, movies, bazaar shopping ya wedding plus-one — friendly 18+ KYC-verified hosts
+              with clear INR rates. Save ♥ favorites to compare vibes; numbers stay private inside Sathi.
             </p>
           </div>
 
@@ -374,8 +376,9 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
           >
             {[
               { id: 'all' as const, label: 'All Companions' },
-              { id: 'girlfriend' as const, label: 'Girlfriend / Female' },
-              { id: 'boyfriend' as const, label: 'Boyfriend / Male' },
+              { id: 'girlfriend' as const, label: 'Rent a Girlfriend' },
+              { id: 'boyfriend' as const, label: 'Rent a Boyfriend' },
+              { id: 'lgbtq' as const, label: '🏳️‍🌈 LGBTQ+ Circle' },
             ].map((roleTab) => (
               <button
                 key={roleTab.id}
@@ -476,8 +479,20 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
           </div>
         </div>
 
-        {/* Activity Strip */}
+        {/* Quick Vibe & Activity Strip */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button
+            type="button"
+            onClick={() => setAvailableTodayOnly((prev) => !prev)}
+            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5 transition-colors min-h-[36px] ${
+              availableTodayOnly
+                ? 'bg-tertiary text-white shadow-xs'
+                : 'bg-tertiary-fixed/45 border border-tertiary/30 text-on-tertiary-fixed hover:bg-tertiary-fixed/80'
+            }`}
+          >
+            <Icon name="check_circle" filled={availableTodayOnly} className="text-[14px]" />
+            Available Today
+          </button>
           <button
             type="button"
             onClick={() => setSelectedActivity('All')}
@@ -790,9 +805,11 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                               }
                             />
                             <span>
-                              {inferCompanionStyle(comp) === 'girlfriend'
-                                ? 'Girlfriend / Female Companion'
-                                : 'Boyfriend / Male Companion'}
+                              {isLgbtqCompanion(comp)
+                                ? '🏳️‍🌈 LGBTQ+ Safe Friend'
+                                : inferCompanionStyle(comp) === 'girlfriend'
+                                  ? 'Rent a Girlfriend Host'
+                                  : 'Rent a Boyfriend Host'}
                               {comp.isSponsored ? ' · Featured' : ''}
                             </span>
                           </span>

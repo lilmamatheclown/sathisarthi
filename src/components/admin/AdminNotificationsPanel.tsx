@@ -10,6 +10,7 @@ import {
 } from '../../types/sathi';
 import { DEFAULT_NOTIFICATION_CONFIG } from '../../utils/marketplaceConfig';
 import { Icon } from '../common/Icon';
+import { PasswordInput } from '../common/PasswordInput';
 
 interface AdminNotificationsPanelProps {
   onConfigUpdated: () => Promise<void> | void;
@@ -229,8 +230,8 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
                 <label className="block text-[10px] font-bold uppercase text-on-surface-variant mb-1">
                   Webhook Authorization Header (Optional Bearer / Secret)
                 </label>
-                <input
-                  type="password"
+                <PasswordInput
+                  autoComplete="off"
                   value={config.whatsappWebhookAuth || ''}
                   onChange={(e) =>
                     setConfig({ ...config, whatsappWebhookAuth: e.target.value })

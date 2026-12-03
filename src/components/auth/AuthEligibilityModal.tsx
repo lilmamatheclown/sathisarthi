@@ -11,6 +11,7 @@ import { CityHub, UserGender, UserSession } from '../../types/sathi';
 import { compressImageFileToDataUrl } from '../../utils/imageUpload';
 import { Icon } from '../common/Icon';
 import { BrandLogo } from '../common/BrandLogo';
+import { PasswordInput } from '../common/PasswordInput';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
 
@@ -73,6 +74,15 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
     const t = setTimeout(() => setOtpCooldown((c) => Math.max(0, c - 1)), 1000);
     return () => clearTimeout(t);
   }, [otpCooldown]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -344,8 +354,17 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-surface-container-lowest w-full max-w-3xl rounded-3xl border border-outline-variant/40 overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12 my-auto">
+    <div
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto sathi-backdrop-in"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Account Authentication"
+        onClick={(e) => e.stopPropagation()}
+        className="bg-surface-container-lowest w-full max-w-3xl rounded-t-3xl sm:rounded-3xl border border-outline-variant/40 overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12 my-0 sm:my-auto max-h-[92dvh] overflow-y-auto sathi-scrollbar sathi-sheet-up sm:animate-none"
+      >
         {/* Left Editorial Column */}
         <div className="hidden md:flex md:col-span-5 flex-col justify-between bg-[#fff5f2] dark:bg-[#221614] p-6 border-r border-outline-variant/30">
           <div className="space-y-3">
@@ -813,14 +832,14 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                       </button>
                     )}
                   </div>
-                  <input
-                    type="password"
+                  <PasswordInput
                     required
                     minLength={6}
+                    autoComplete={authTab === 'signup' ? 'new-password' : 'current-password'}
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
                     placeholder="Enter secure password"
-                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
+                    className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
                   />
                 </div>
 
@@ -829,14 +848,14 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                     <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                       Confirm Password
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       required
                       minLength={6}
+                      autoComplete="new-password"
                       value={confirmPasswordInput}
                       onChange={(e) => setConfirmPasswordInput(e.target.value)}
                       placeholder="Re-enter password"
-                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
+                      className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
                     />
                   </div>
                 )}
@@ -937,14 +956,14 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                       <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                         Password (min 6 chars)
                       </label>
-                      <input
-                        type="password"
+                      <PasswordInput
                         required
                         minLength={6}
+                        autoComplete={authTab === 'signup' ? 'new-password' : 'current-password'}
                         value={passwordInput}
                         onChange={(e) => setPasswordInput(e.target.value)}
                         placeholder="Enter secure password"
-                        className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
+                        className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
                       />
                     </div>
                     {authTab === 'signup' && (
@@ -952,14 +971,14 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                         <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                           Confirm Password
                         </label>
-                        <input
-                          type="password"
+                        <PasswordInput
                           required
                           minLength={6}
+                          autoComplete="new-password"
                           value={confirmPasswordInput}
                           onChange={(e) => setConfirmPasswordInput(e.target.value)}
                           placeholder="Re-enter password"
-                          className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2 text-xs font-semibold"
+                          className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
                         />
                       </div>
                     )}

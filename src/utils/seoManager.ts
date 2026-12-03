@@ -62,6 +62,7 @@ export function parseLocationToRoute(
   if (clean === '/how-it-works') return { route: 'how-it-works' };
   if (clean === '/about') return { route: 'about' };
   if (clean === '/venues') return { route: 'venues' };
+  if (clean === '/lgbtq' || clean === '/pride' || clean === '/community/lgbtq') return { route: 'lgbtq' };
   if (clean === '/safety') return { route: 'safety-support' };
   if (clean === '/faq') return { route: 'faq' };
   if (clean === '/delete-account') return { route: 'delete-account' };
@@ -116,6 +117,8 @@ export function buildRoutePath(state: RouteSeoState): string {
       return '/about';
     case 'venues':
       return '/venues';
+    case 'lgbtq':
+      return '/lgbtq';
     case 'profile':
       return state.companion ? `/companions/${state.companion.slug}` : '/companions';
     case 'checkout':
@@ -215,6 +218,10 @@ export function applySeoMetadata(state: RouteSeoState): void {
     title = 'Safe Public Venues Directory Across India | SathiSarthi';
     description =
       'Browse vetted cafés, bookstores, cinemas, bazaars, and reception hubs across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune & Ahmedabad.';
+  } else if (state.route === 'lgbtq') {
+    title = 'LGBTQ+ Safe Social Companions — Gay, Lesbian, Queer & Ally Circle | SathiSarthi';
+    description =
+      'Dedicated judgement-free, 18+ KYC-verified platonic hangouts for the LGBTQ+ community across India in safe public cafés, cinemas & events.';
   } else if (state.route === 'safety-support' || state.route === 'faq') {
     title = 'Safety Center, FAQs & Grievance Redressal | SathiSarthi';
     description =

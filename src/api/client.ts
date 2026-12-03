@@ -350,6 +350,24 @@ export const sathiApi = {
       body: JSON.stringify(payload),
     }),
 
+  getMyCompanionProfile: () =>
+    apiFetch<{ companion: Companion | null }>('/api/companion/my-profile'),
+
+  updateMyCompanionProfile: (payload: {
+    acceptingBookings?: boolean;
+    availableToday?: boolean;
+    weekendOnly?: boolean;
+    hourlyRate?: number;
+    tagline?: string;
+    bio?: string;
+    extendedBio?: string;
+    city?: CityHub;
+  }) =>
+    apiFetch<{ companion: Companion }>('/api/companion/my-profile', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
   getMessages: () => apiFetch<{ messages: ChatMessage[] }>('/api/messages'),
 
   sendMessage: (bookingId: string, text: string) =>

@@ -192,6 +192,7 @@
 @layer base {
   html {
     font-size: 16px;
+    scroll-behavior: smooth;
   }
 
   @media (min-width: 1536px) {
@@ -257,6 +258,47 @@
 
   select:hover:not(:disabled) {
     border-color: var(--md-primary-ink);
+  }
+
+  /* Consistent web pointer cursors, touch responsiveness, and form polish across all devices */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href],
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  input[type="file"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  select:disabled,
+  input:disabled,
+  textarea:disabled {
+    cursor: not-allowed;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"],
+  summary {
+    touch-action: manipulation;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--md-primary);
+  }
+
+  /* Prevent native Edge/Chromium duplicate reveal icon beside custom PasswordInput eye button */
+  input[type="password"]::-ms-reveal,
+  input[type="password"]::-ms-clear {
+    display: none;
   }
 
   button,

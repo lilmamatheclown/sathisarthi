@@ -141,7 +141,32 @@ export function moderateMessageContent(text: string): ModerationResult {
   return { allowed: true };
 }
 
-export type CompanionStylePreference = 'all' | 'girlfriend' | 'boyfriend';
+export type CompanionStylePreference = 'all' | 'girlfriend' | 'boyfriend' | 'lgbtq';
+
+export function isLgbtqCompanion(
+  companion: Partial<
+    Pick<
+      Companion,
+      'tagline' | 'bio' | 'extendedBio' | 'interests' | 'activities' | 'communityTags'
+    >
+  >
+): boolean {
+  if (Array.isArray(companion.communityTags) && companion.communityTags.length > 0) {
+    return true;
+  }
+  const blob = [
+    companion.tagline || '',
+    companion.bio || '',
+    companion.extendedBio || '',
+    ...(companion.interests || []),
+    ...(companion.activities || []),
+  ]
+    .join(' ')
+    .toLowerCase();
+  return /\b(lgbtq|lgbtq\+|gay|lesbian|queer|pride|non-binary|nonbinary|rainbow|trans-friendly)\b/.test(
+    blob
+  );
+}
 
 const FEMALE_NAME_HINTS = new Set([
   'aanya',
@@ -252,7 +277,9 @@ export function filterAndSortCompanions(
     }
 
     if (params.companionStyle && params.companionStyle !== 'all') {
-      if (inferCompanionStyle(c) !== params.companionStyle) {
+      if (params.companionStyle === 'lgbtq') {
+        if (!isLgbtqCompanion(c)) return false;
+      } else if (inferCompanionStyle(c) !== params.companionStyle) {
         return false;
       }
     }

@@ -12,7 +12,9 @@ import {
   CompanionStylePreference,
   filterAndSortCompanions,
   inferCompanionStyle,
+  isLgbtqCompanion,
 } from '../../domain/marketplaceRules';
+import { LgbtqCommunityBanner } from '../lgbtq/LgbtqCommunityPage';
 import {
   HANGOUT_SERVICES_CATALOG,
   HOST_SUCCESS_STORIES,
@@ -99,28 +101,28 @@ const SCENARIO_CARDS = [
 
 const COMPARISON_ROWS = [
   {
-    topic: 'Core Purpose',
-    sathi: 'Friendly platonic companion (Boyfriend / Girlfriend style hangout for coffee, movies & events)',
-    dating: 'Endless swiping for romance or hookups',
-    matrimony: 'Family biodata & marriage proposals',
+    topic: 'Who It Is For',
+    sathi: 'Anyone looking to Rent a Boyfriend, Rent a Girlfriend, or meet LGBTQ+ safe friends for chill company (100% platonic)',
+    dating: 'Swiping endlessly for romance, flirting, or hookups',
+    matrimony: 'Arranged marriage biodatas & family proposals',
   },
   {
     topic: 'Where You Meet',
-    sathi: '100% Public Places Only — Cafes, Malls, Cinemas & Wedding Halls',
+    sathi: '100% Public Places Only — Open Cafés, Cinemas, Malls, Galleries & Wedding Venues',
     dating: 'Unchecked private spots & risky blind meets',
     matrimony: 'Formal living room interviews with relatives',
   },
   {
-    topic: 'Time & Certainty',
-    sathi: 'Instant verified slot booking — zero ghosting or wasted weeks',
-    dating: 'Weeks of small talk & last-minute flakes',
-    matrimony: 'Months of awkward back-and-forth calls',
+    topic: 'Time & Guarantee',
+    sathi: 'Book a verified person in 60 seconds — confirmed slot, zero ghosting, escrow money safety',
+    dating: 'Weeks of small talk & last-minute ghosting',
+    matrimony: 'Months of awkward back-and-forth phone calls',
   },
   {
     topic: 'Safety & Privacy',
-    sathi: 'Govt ID + 3D Liveness check, masked phone numbers & Live SOS hub',
-    dating: 'Unverified selfies & spam bots',
-    matrimony: 'Personal numbers & family addresses exposed',
+    sathi: 'Govt ID + 3D Liveness check, phone numbers stayed masked, Live GPS check-in & SOS button',
+    dating: 'Catfish photos, unverified profiles & spam',
+    matrimony: 'Personal numbers & home addresses exposed early',
   },
 ];
 
@@ -271,8 +273,9 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Mobile Native Quick-Action Snap Rail */}
       <div className="md:hidden -mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar sathi-snap-rail">
         {[
-          { label: 'Girlfriend Buddies', icon: 'favorite', action: () => goExplore({ companionStyle: 'girlfriend' }) },
-          { label: 'Boyfriend Buddies', icon: 'shield_lock', action: () => goExplore({ companionStyle: 'boyfriend' }) },
+          { label: 'Rent a Girlfriend', icon: 'favorite', action: () => goExplore({ companionStyle: 'girlfriend' }) },
+          { label: 'Rent a Boyfriend', icon: 'shield_lock', action: () => goExplore({ companionStyle: 'boyfriend' }) },
+          { label: 'LGBTQ+ Circle', icon: 'sparkles', action: () => onNavigate('lgbtq') },
           { label: 'Safe Venues', icon: 'storefront', action: () => onNavigate('venues') },
           { label: 'About Sathi', icon: 'verified_user', action: () => onNavigate('about') },
           { label: 'Pricing Plans', icon: 'payments', action: () => onNavigate('pricing') },
@@ -311,17 +314,17 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] 2xl:text-[52px] font-extrabold leading-[1.12] tracking-tight text-on-surface">
-              Book a Verified{' '}
-              <span className="text-primary-ink">Social Companion</span> for
-              Coffee, Movies &amp; Events
+              Rent a Verified{' '}
+              <span className="text-primary-ink">Boyfriend or Girlfriend</span> for
+              Coffee, Movies &amp; Hangouts
             </h1>
 
             <p className="text-sm md:text-base text-on-surface-variant leading-relaxed max-w-2xl">
-              Akele café, movie, shopping ya shaadi jaane ka mood nahi? Book a friendly,
-              ID-verified social companion across India in minutes —{' '}
+              Akele café, movie, shopping, ya shaadi jaane mein bore ho rahe ho? Book a friendly,
+              ID-verified social companion in 60 seconds —{' '}
               <strong className="font-bold text-on-surface">
-                sirf respectful company aur achhi conversations, bilkul zero dating drama ya
-                matrimony pressure.
+                sirf respectful company aur real conversations. Zero dating pressure, zero
+                matrimony drama, 100% public places only.
               </strong>
             </p>
           </div>
@@ -330,7 +333,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="space-y-4 pt-1">
             <div className="space-y-2">
               <span className="block text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
-                Who would you like to hang out with today?
+                Aaj kis vibe ke saath hangout karna hai? (Pick your companion style)
               </span>
               <div
                 role="group"
@@ -338,9 +341,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="inline-flex flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/40"
               >
                 {[
-                  { id: 'all' as const, label: 'All Verified Companions', icon: 'users' },
-                  { id: 'girlfriend' as const, label: 'Girlfriend / Female Friend', icon: 'favorite' },
-                  { id: 'boyfriend' as const, label: 'Boyfriend / Male Friend', icon: 'shield_lock' },
+                  { id: 'all' as const, label: 'All Verified Friends', icon: 'users' },
+                  { id: 'girlfriend' as const, label: 'Rent a Girlfriend', icon: 'favorite' },
+                  { id: 'boyfriend' as const, label: 'Rent a Boyfriend', icon: 'shield_lock' },
+                  { id: 'lgbtq' as const, label: 'LGBTQ+ Safe Circle', icon: 'sparkles' },
                 ].map((opt) => {
                   const active = heroStyle === opt.id;
                   return (
@@ -365,16 +369,22 @@ export const HomePage: React.FC<HomePageProps> = ({
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => goExplore({ companionStyle: heroStyle })}
+                onClick={() =>
+                  heroStyle === 'lgbtq'
+                    ? onNavigate('lgbtq')
+                    : goExplore({ companionStyle: heroStyle })
+                }
                 className="sathi-press px-6 py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-sm transition-colors flex items-center gap-2 min-h-[48px] whitespace-nowrap"
               >
                 <Icon name="explore" className="text-[18px]" />
                 <span>
                   {heroStyle === 'girlfriend'
-                    ? 'Browse Girlfriend Companions'
+                    ? 'Browse Rent a Girlfriend Profiles'
                     : heroStyle === 'boyfriend'
-                      ? 'Browse Boyfriend Companions'
-                      : 'Explore Verified Companions'}
+                      ? 'Browse Rent a Boyfriend Profiles'
+                      : heroStyle === 'lgbtq'
+                        ? 'Open LGBTQ+ Safe Circle'
+                        : 'Explore All Verified Companions'}
                 </span>
                 <Icon name="arrow_forward" className="text-[17px]" />
               </button>
@@ -385,17 +395,22 @@ export const HomePage: React.FC<HomePageProps> = ({
                 className="sathi-press px-5 py-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-on-surface text-sm font-bold transition-colors flex items-center gap-2 min-h-[48px] whitespace-nowrap"
               >
                 <Icon name="person_add" className="text-primary-ink text-[18px]" />
-                <span>Earn as a Companion Host</span>
+                <span>Earn ₹18k–₹42k/mo as Host</span>
               </button>
             </div>
 
-            <p className="text-[11px] text-on-surface-variant flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span>DigiLocker Govt ID &amp; 3D Liveness checks</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-on-surface-variant">
+              <span className="inline-flex items-center gap-1 font-bold text-tertiary-ink">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                {companions.filter((c) => c.availableToday).length} verified hosts free today
+              </span>
               <span>·</span>
-              <span>Phone numbers never shared publicly</span>
+              <span>Starts ₹500/hr · Escrow protected</span>
               <span>·</span>
-              <span>Starts at ₹500/hr in 6 metro cities</span>
-            </p>
+              <span>Phone numbers never shared</span>
+              <span>·</span>
+              <span>Heart ♥ save free without signup</span>
+            </div>
           </div>
         </div>
 
@@ -428,6 +443,46 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
         </div>
+      </section>
+
+      {/* 1.5 Instant 3-Step Friendly Explainer Strip (Simple Words, Zero Confusion) */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        {[
+          {
+            step: 'Step 01',
+            icon: 'search',
+            title: 'Apni Vibe & Friend Chuno',
+            desc: 'Choose Rent a Girlfriend, Rent a Boyfriend, or LGBTQ+ Safe Circle — check real reviews, hobbies & hourly INR rates.',
+          },
+          {
+            step: 'Step 02',
+            icon: 'shield_lock',
+            title: 'Public Venue & Escrow Lock',
+            desc: 'Pick a verified open café, mall, or cinema. Your money stays safely protected in escrow until your public meetup begins.',
+          },
+          {
+            step: 'Step 03',
+            icon: 'heart_handshake',
+            title: 'Chill, Talk & Enjoy Company',
+            desc: 'GPS check-in verified. Great conversation, zero awkwardness, no hidden expectations — rate your hangout afterward.',
+          },
+        ].map((item) => (
+          <div
+            key={item.step}
+            className="rounded-2xl bg-surface-container-lowest border border-outline-variant/40 p-4 flex items-start gap-3 shadow-xs"
+          >
+            <div className="w-9 h-9 rounded-xl bg-primary-fixed/60 text-primary-ink flex items-center justify-center shrink-0">
+              <Icon name={item.icon} className="text-[18px]" />
+            </div>
+            <div>
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+                {item.step}
+              </div>
+              <h2 className="text-xs font-extrabold text-on-surface mt-0.5">{item.title}</h2>
+              <p className="text-[11px] text-on-surface-variant leading-relaxed mt-1">{item.desc}</p>
+            </div>
+          </div>
+        ))}
       </section>
 
       {/* 2. Everyday Scenarios Grid with Bespoke Responsive Vector Art */}
@@ -602,10 +657,11 @@ export const HomePage: React.FC<HomePageProps> = ({
               <label className="block text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
                 1. Choose Companion Preference
               </label>
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {[
                   { id: 'girlfriend' as const, label: 'Girlfriend' },
                   { id: 'boyfriend' as const, label: 'Boyfriend' },
+                  { id: 'lgbtq' as const, label: 'LGBTQ+' },
                   { id: 'all' as const, label: 'Anyone' },
                 ].map((opt) => (
                   <button
@@ -713,7 +769,14 @@ export const HomePage: React.FC<HomePageProps> = ({
             >
               <span>
                 Open {estCity} Matches (
-                {estStyle === 'all' ? 'All' : estStyle === 'girlfriend' ? 'Girlfriend' : 'Boyfriend'})
+                {estStyle === 'all'
+                  ? 'All'
+                  : estStyle === 'girlfriend'
+                    ? 'Rent a Girlfriend'
+                    : estStyle === 'boyfriend'
+                      ? 'Rent a Boyfriend'
+                      : 'LGBTQ+ Circle'}
+                )
               </span>
               <Icon name="arrow_forward" className="text-[15px]" />
             </button>
@@ -844,6 +907,15 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
+      {/* 4.5 Dedicated LGBTQ+ Community Safe Circle Section */}
+      <LgbtqCommunityBanner
+        companions={companions}
+        savedIds={savedIds}
+        onOpenLgbtqPage={() => onNavigate('lgbtq')}
+        onOpenProfile={onOpenProfile}
+        onToggleSave={onToggleSave}
+      />
+
       {/* 5. Featured Approved Companions Grid (Respects Hero Style Selection) */}
       <section className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -853,18 +925,24 @@ export const HomePage: React.FC<HomePageProps> = ({
             </p>
             <h2 className="font-display text-2xl md:text-[28px] font-extrabold text-on-surface mt-1">
               {heroStyle === 'girlfriend'
-                ? 'Featured Verified Girlfriend / Female Companions'
+                ? 'Featured Rent a Girlfriend / Female Companions'
                 : heroStyle === 'boyfriend'
-                  ? 'Featured Verified Boyfriend / Male Companions'
-                  : 'Featured Approved Boyfriend & Girlfriend Companions'}
+                  ? 'Featured Rent a Boyfriend / Male Companions'
+                  : heroStyle === 'lgbtq'
+                    ? 'Featured LGBTQ+ Safe Circle Companions'
+                    : 'Featured Rent a Boyfriend & Girlfriend Companions'}
             </h2>
             <p className="text-xs md:text-sm text-on-surface-variant mt-1">
-              ID-checked local hosts across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune &amp; Ahmedabad.
+              ID-checked local hosts across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune &amp; Ahmedabad. Save ♥ favorites to compare vibes anytime.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => goExplore({ companionStyle: heroStyle })}
+            onClick={() =>
+              heroStyle === 'lgbtq'
+                ? onNavigate('lgbtq')
+                : goExplore({ companionStyle: heroStyle })
+            }
             className="px-4 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold whitespace-nowrap self-start sm:self-auto"
           >
             View All Companions ({companions.length})
@@ -874,10 +952,11 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {featuredCompanions.map((comp) => {
             const isSaved = savedIds.includes(comp.id);
-            const roleTag =
-              inferCompanionStyle(comp) === 'girlfriend'
-                ? 'Girlfriend / Female Companion'
-                : 'Boyfriend / Male Companion';
+            const roleTag = isLgbtqCompanion(comp)
+              ? 'LGBTQ+ Safe Host'
+              : inferCompanionStyle(comp) === 'girlfriend'
+                ? 'Rent a Girlfriend Host'
+                : 'Rent a Boyfriend Host';
             return (
               <article
                 key={comp.id}

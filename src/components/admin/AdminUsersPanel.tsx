@@ -12,11 +12,13 @@ import {
 import { compressImageFileToDataUrl } from '../../utils/imageUpload';
 import { getSemanticStatusStyle } from '../../utils/statusIndicators';
 import { Icon } from '../common/Icon';
+import { PasswordInput } from '../common/PasswordInput';
 
 interface AdminUsersPanelProps {
   users: AdminUserRecord[];
   plans?: SubscriptionPlan[];
   currentUserId: string;
+  canManageRoles?: boolean;
   onUsersUpdated: () => Promise<void> | void;
   onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
 }
@@ -33,6 +35,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
   users,
   plans = [],
   currentUserId,
+  canManageRoles = true,
   onUsersUpdated,
   onToast,
 }) => {
@@ -392,9 +395,9 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                   <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                     Password (min 6 chars)
                   </label>
-                  <input
-                    type="password"
+                  <PasswordInput
                     minLength={6}
+                    autoComplete="new-password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Optional random if blank"
@@ -415,8 +418,8 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
               >
                 <option value="customer">Customer</option>
                 <option value="companion">Companion</option>
-                <option value="moderator">Moderator</option>
-                <option value="admin">Admin</option>
+                {canManageRoles && <option value="moderator">Moderator</option>}
+                {canManageRoles && <option value="admin">Admin</option>}
               </select>
             </div>
 
@@ -756,11 +759,12 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                 Role
               </label>
               <select
+                disabled={!canManageRoles}
                 value={editingUser.role}
                 onChange={(e) =>
                   setEditingUser({ ...editingUser, role: e.target.value as UserRole })
                 }
-                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-2 font-semibold"
+                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-lowest px-3 py-2 font-semibold disabled:opacity-60"
               >
                 <option value="customer">Customer</option>
                 <option value="companion">Companion</option>
@@ -865,9 +869,9 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
               <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
                 Reset Password (Optional)
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 minLength={6}
+                autoComplete="new-password"
                 value={editPassword}
                 onChange={(e) => setEditPassword(e.target.value)}
                 placeholder="Min 6 chars to change"
@@ -1363,14 +1367,16 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                     >
                       {u.isDeleted ? 'Restore' : 'Suspend'}
                     </button>
-                    <button
-                      type="button"
-                      disabled={busyId === u.id}
-                      onClick={() => handlePermanentDelete(u)}
-                      className="px-3 py-1.5 rounded-xl bg-error-container text-on-error-container text-xs font-bold"
-                    >
-                      Delete
-                    </button>
+                    {canManageRoles && (
+                      <button
+                        type="button"
+                        disabled={busyId === u.id}
+                        onClick={() => handlePermanentDelete(u)}
+                        className="px-3 py-1.5 rounded-xl bg-error-container text-on-error-container text-xs font-bold"
+                      >
+                        Delete
+                      </button>
+                    )}
                   </>
                 )}
               </div>

@@ -566,3 +566,106 @@ test('All public SEO, health, config, and catalog HTTP endpoints return valid 20
   assert.ok(sitemapXml.includes('/about'));
   assert.ok(sitemapXml.includes('/delete-account'));
 });
+
+test('Role-scoped companion self-profile and strict admin vs moderator RBAC boundaries work end-to-end', async () => {
+  // 1. Companion demo user can fetch & update their linked companion profile
+  const compDemo = await api('/api/auth/demo-session', {
+    method: 'POST',
+    body: { preset: 'companion' },
+  });
+  assert.equal(compDemo.status, 200);
+  const compToken = compDemo.body.session.token as string;
+  assert.ok(compToken);
+
+  const myProfileRes = await api('/api/companion/my-profile', { token: compToken });
+  assert.equal(myProfileRes.status, 200);
+  const compObj = myProfileRes.body.companion as { id: string; hourlyRate: number; acceptingBookings: boolean };
+  assert.equal(compObj.id, 'aanya-s');
+
+  const updatedRes = await api('/api/companion/my-profile', {
+    method: 'PATCH',
+    token: compToken,
+    body: { acceptingBookings: false, hourlyRate: compObj.hourlyRate + 50 },
+  });
+  assert.equal(updatedRes.status, 200);
+  const updatedComp = updatedRes.body.companion as { acceptingBookings: boolean; hourlyRate: number };
+  assert.equal(updatedComp.acceptingBookings, false);
+  assert.equal(updatedComp.hourlyRate, compObj.hourlyRate + 50);
+
+  // Restore original companion profile state cleanly
+  await api('/api/companion/my-profile', {
+    method: 'PATCH',
+    token: compToken,
+    body: { acceptingBookings: compObj.acceptingBookings, hourlyRate: compObj.hourlyRate },
+  });
+
+  // 2. Customer cannot access companion self-profile
+  const custDemo = await api('/api/auth/demo-session', {
+    method: 'POST',
+    body: { preset: 'customer' },
+  });
+  const custProfileDenied = await api('/api/companion/my-profile', {
+    token: custDemo.body.session.token as string,
+  });
+  assert.equal(custProfileDenied.status, 403);
+
+  // 3. Admin creates a Moderator -> Moderator can view overview/moderation, but is blocked from Owner-only infra/plans/admin-creation
+  const adminLogin = await api('/api/admin/login', {
+    method: 'POST',
+    body: { passcode: 'TestAdminPass@999' },
+  });
+  assert.equal(adminLogin.status, 200);
+  const adminToken = adminLogin.body.session.token as string;
+
+  const modEmail = `mod-${Date.now()}@example.in`;
+  const modCreate = await api('/api/admin/users', {
+    method: 'POST',
+    token: adminToken,
+    body: {
+      displayName: 'Safety Moderator',
+      email: modEmail,
+      password: 'ModPassword@123',
+      role: 'moderator',
+      city: 'Jaipur',
+      kycStatus: 'KYC Verified',
+    },
+  });
+  assert.equal(modCreate.status, 201);
+
+  const modLogin = await api('/api/auth/login', {
+    method: 'POST',
+    body: { identifier: modEmail, password: 'ModPassword@123' },
+  });
+  assert.equal(modLogin.status, 200);
+  const modToken = modLogin.body.session.token as string;
+
+  const modOverview = await api('/api/admin/overview', { token: modToken });
+  assert.equal(modOverview.status, 200);
+
+  const modPlansBlocked = await api('/api/admin/plans', {
+    method: 'POST',
+    token: modToken,
+    body: {
+      name: 'Sneaky Plan',
+      audience: 'customer',
+      monthlyPriceInr: 100,
+      annualPriceInr: 1000,
+      enquiriesLimit: 5,
+      features: ['Test feature'],
+    },
+  });
+  assert.equal(modPlansBlocked.status, 403);
+
+  const modCreateAdminBlocked = await api('/api/admin/users', {
+    method: 'POST',
+    token: modToken,
+    body: {
+      displayName: 'Rogue Admin',
+      email: `rogue-${Date.now()}@example.in`,
+      password: 'Password@123',
+      role: 'admin',
+      city: 'Jaipur',
+    },
+  });
+  assert.equal(modCreateAdminBlocked.status, 403);
+});

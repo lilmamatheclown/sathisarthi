@@ -64,6 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     activity: 'Hangout Guide',
     about: 'About SathiSarthi',
     venues: 'Safe Public Venues',
+    lgbtq: 'LGBTQ+ Safe Circle',
     profile: 'Companion Profile',
     checkout: 'Escrow Checkout',
     operations: 'My Bookings & Safety',
@@ -84,6 +85,10 @@ export const Navbar: React.FC<NavbarProps> = ({
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         searchInputRef.current?.focus();
+      } else if (e.key === 'Escape') {
+        setCityMenuOpen(false);
+        setNotifOpen(false);
+        setMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKey);
@@ -219,6 +224,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 shortLabel: 'Explore',
                 icon: 'explore',
                 iconClass: 'text-primary-ink',
+              },
+              {
+                id: 'lgbtq' as AppRoute,
+                label: 'LGBTQ+ Circle',
+                shortLabel: 'LGBTQ+',
+                icon: 'sparkles',
+                iconClass: 'text-violet-600 dark:text-violet-400',
               },
               {
                 id: 'how-it-works' as AppRoute,
@@ -698,7 +710,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="Sathi Mobile App Menu"
             data-testid="mobile-app-sheet"
             onClick={(e) => e.stopPropagation()}
-            className="sathi-sheet-up w-full max-w-md bg-surface-container-lowest rounded-t-3xl border-t border-outline-variant/50 shadow-2xl px-4 pt-2 pb-6 space-y-4 max-h-[84vh] overflow-y-auto"
+            className="sathi-sheet-up w-full max-w-md bg-surface-container-lowest rounded-t-3xl border-t border-outline-variant/50 shadow-2xl px-4 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] space-y-4 max-h-[84dvh] overflow-y-auto sathi-scrollbar"
           >
             <div className="w-10 h-1.5 rounded-full bg-outline-variant/60 mx-auto my-1" />
 
@@ -744,6 +756,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="grid grid-cols-2 gap-2.5">
               {[
                 { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: '17+ verified spots', icon: 'storefront' },
+                { route: 'lgbtq' as AppRoute, label: 'LGBTQ+ Safe Circle', desc: 'Gay, Lesbian & Queer friendly', icon: 'sparkles' },
                 { route: 'how-it-works' as AppRoute, label: 'How Sathi Works', desc: '4 simple steps', icon: 'compass' },
                 { route: 'about' as AppRoute, label: 'About SathiSarthi', desc: 'Our story & vetting', icon: 'verified_user' },
                 { route: 'pricing' as AppRoute, label: 'Membership Plans', desc: 'INR plans & zero fees', icon: 'payments' },
