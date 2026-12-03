@@ -1,4 +1,5 @@
 import React from 'react';
+import { ALL_INDIAN_CITIES } from '../../../shared/indiaCatalog';
 import {
   ACTIVITY_SEO_GUIDES,
   BLOG_ARTICLES,
@@ -31,7 +32,22 @@ export const LocalCityPage: React.FC<LocalCityPageProps> = ({
   onExploreCity,
   onOpenProfile,
 }) => {
-  const guide = CITY_SEO_GUIDES.find((g) => g.city === city) || CITY_SEO_GUIDES[0];
+  const matchedCityMeta = ALL_INDIAN_CITIES.find((c) => c.id === city);
+  const guide =
+    CITY_SEO_GUIDES.find((g) => g.city === city) ||
+    (matchedCityMeta
+      ? {
+          city: matchedCityMeta.id,
+          slug: matchedCityMeta.id.toLowerCase().replace(/\s+/g, '-'),
+          headline: `Verified Platonic Companions & Hangout Buddies in ${matchedCityMeta.id} (${matchedCityMeta.state})`,
+          summary: `Explore KYC-verified Rent a Boyfriend, Rent a Girlfriend, and LGBTQ+ Safe Circle companions in ${matchedCityMeta.label} (${matchedCityMeta.state}). Meet cleanly at vetted cafes, heritage landmarks, and cultural spaces near ${matchedCityMeta.transitHub}.`,
+          recommendedVenues: matchedCityMeta.neighborhoods.map((n) => n.label),
+          safetyTips: [
+            `Meet only at well-lit public cafes, malls, or cultural zones around ${matchedCityMeta.transitHub}.`,
+            'Complete live GPS venue check-in on arrival and keep emergency 112 / Trust Desk ping accessible.',
+          ],
+        }
+      : CITY_SEO_GUIDES[0]);
   const cityCompanions = companions.filter((c) => c.city === city);
 
   return (

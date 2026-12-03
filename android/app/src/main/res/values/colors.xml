@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#A83223</color>
+    <color name="colorPrimaryDark">#8A1C10</color>
+    <color name="colorAccent">#006860</color>
+    <color name="sathiSurface">#FBF9F5</color>
+</resources>

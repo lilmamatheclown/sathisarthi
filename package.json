@@ -14,7 +14,15 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/domain/marketplaceRules.test.ts src/domain/routesAndVenues.test.ts src/domain/pincodeLookup.test.ts src/utils/themeManager.test.ts src/utils/marketplaceConfig.test.ts server/supabaseAuth.test.ts server/sessionToken.test.ts server/api.integration.test.ts"
+    "test": "tsx --test src/domain/marketplaceRules.test.ts src/domain/routesAndVenues.test.ts src/domain/pincodeLookup.test.ts src/utils/themeManager.test.ts src/utils/marketplaceConfig.test.ts server/supabaseAuth.test.ts server/sessionToken.test.ts server/api.integration.test.ts",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "cap:doctor": "npx cap doctor android",
+    "android:assets": "powershell -ExecutionPolicy Bypass -File scripts/generate-android-assets.ps1",
+    "android:prepare": "npm run build && npm run cap:sync",
+    "android:apk:debug": "cd android && gradlew assembleDebug",
+    "android:apk:release": "cd android && gradlew assembleRelease",
+    "android:aab": "cd android && gradlew bundleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",

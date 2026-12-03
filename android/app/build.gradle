@@ -7,25 +7,69 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
+def resolveSigningProp = { String key ->
+    def fromFile = keystoreProperties.getProperty(key)
+    if (fromFile != null && !fromFile.trim().isEmpty()) return fromFile.trim()
+    def fromGradle = project.findProperty(key)
+    if (fromGradle != null && !fromGradle.toString().trim().isEmpty()) return fromGradle.toString().trim()
+    def fromEnv = System.getenv(key)
+    if (fromEnv != null && !fromEnv.trim().isEmpty()) return fromEnv.trim()
+    return null
+}
+
+def releaseStoreFilePath = resolveSigningProp('SATHI_UPLOAD_STORE_FILE')
+def releaseStorePassword = resolveSigningProp('SATHI_UPLOAD_STORE_PASSWORD')
+def releaseKeyAlias = resolveSigningProp('SATHI_UPLOAD_KEY_ALIAS')
+def releaseKeyPassword = resolveSigningProp('SATHI_UPLOAD_KEY_PASSWORD')
+def hasReleaseSigning = releaseStoreFilePath && releaseStorePassword && releaseKeyAlias && releaseKeyPassword && file(releaseStoreFilePath).exists()
+
+def configuredVersionCode = (project.findProperty('sathiVersionCode') ?: System.getenv('SATHI_VERSION_CODE') ?: '1').toInteger()
+def configuredVersionName = (project.findProperty('sathiVersionName') ?: System.getenv('SATHI_VERSION_NAME') ?: '1.0.0').toString()
+
 android {
     namespace = "com.sathisarthi.app"
     compileSdk = rootProject.ext.compileSdkVersion
+
     defaultConfig {
         applicationId "com.sathisarthi.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode configuredVersionCode
+        versionName configuredVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
-             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
-             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+
+    if (hasReleaseSigning) {
+        signingConfigs {
+            release {
+                storeFile file(releaseStoreFilePath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }

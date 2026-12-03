@@ -10,3 +10,6 @@ coverage/
 *.db-wal
 *.db-shm
 .playwright-cli/
+*.jks
+*.keystore
+android/keystore.properties

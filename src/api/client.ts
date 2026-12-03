@@ -29,6 +29,7 @@ import {
 
 const AUTH_TOKEN_STORAGE_KEY = 'sathi_auth_token_v1';
 const SIGNED_OUT_STORAGE_KEY = 'sathi_signed_out_v1';
+const SESSION_CACHE_STORAGE_KEY = 'sathi_session_cache_v1';
 
 function readStorage(key: string): string | undefined {
   try {
@@ -55,12 +56,38 @@ function writeStorage(key: string, val?: string) {
 let memoryBearerToken: string | undefined = readStorage(AUTH_TOKEN_STORAGE_KEY);
 let explicitlySignedOut = readStorage(SIGNED_OUT_STORAGE_KEY) === '1';
 
+export function setCachedUserSession(session?: UserSession) {
+  if (!session || !session.signedIn || !session.id) {
+    writeStorage(SESSION_CACHE_STORAGE_KEY, undefined);
+    return;
+  }
+  const { token: _omitToken, ...safeSnapshot } = session;
+  writeStorage(SESSION_CACHE_STORAGE_KEY, JSON.stringify(safeSnapshot));
+}
+
+export function getCachedUserSession(): UserSession | undefined {
+  if (explicitlySignedOut || !getAuthToken()) return undefined;
+  const raw = readStorage(SESSION_CACHE_STORAGE_KEY);
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as UserSession;
+    if (parsed && parsed.signedIn && typeof parsed.id === 'string' && parsed.id) {
+      return parsed;
+    }
+  } catch {
+    writeStorage(SESSION_CACHE_STORAGE_KEY, undefined);
+  }
+  return undefined;
+}
+
 export function setAuthToken(token?: string) {
   memoryBearerToken = token;
   writeStorage(AUTH_TOKEN_STORAGE_KEY, token);
   if (token) {
     explicitlySignedOut = false;
     writeStorage(SIGNED_OUT_STORAGE_KEY, undefined);
+  } else {
+    writeStorage(SESSION_CACHE_STORAGE_KEY, undefined);
   }
 }
 
@@ -72,6 +99,7 @@ export function markSignedOut() {
   memoryBearerToken = undefined;
   explicitlySignedOut = true;
   writeStorage(AUTH_TOKEN_STORAGE_KEY, undefined);
+  writeStorage(SESSION_CACHE_STORAGE_KEY, undefined);
   writeStorage(SIGNED_OUT_STORAGE_KEY, '1');
 }
 

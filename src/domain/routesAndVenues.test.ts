@@ -2,8 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CURATED_SAFE_VENUES, filterPublicVenues } from '../data/venuesData';
 import { buildRoutePath, parseLocationToRoute } from '../utils/seoManager';
-import { INITIAL_COMPANIONS } from '../data/sathiData';
+import { ALL_INDIAN_CITIES, INITIAL_COMPANIONS } from '../data/sathiData';
 import { ACTIVITY_SEO_GUIDES, BLOG_ARTICLES, CITY_SEO_GUIDES } from '../data/cmsContent';
+import {
+  getCachedUserSession,
+  markSignedOut,
+  setAuthToken,
+  setCachedUserSession,
+} from '../api/client';
 
 test('filterPublicVenues filters accurately by city, category, and search query', () => {
   const jaipurOnly = filterPublicVenues(CURATED_SAFE_VENUES, { city: 'Jaipur' });
@@ -96,5 +102,60 @@ test('parseLocationToRoute resolves every application URL, query parameter, and 
     const parsed = parseLocationToRoute(`/companions/${c.slug}`, INITIAL_COMPANIONS);
     assert.equal(parsed.route, 'profile');
     assert.equal(parsed.companionSlug, c.slug);
+  }
+
+  for (const cityMeta of ALL_INDIAN_CITIES) {
+    const slug = cityMeta.id.toLowerCase().replace(/\s+/g, '-');
+    const parsed = parseLocationToRoute(`/cities/${slug}`, INITIAL_COMPANIONS);
+    assert.equal(parsed.route, 'city');
+    assert.equal(parsed.city, cityMeta.id);
+  }
+});
+
+test('instant session display cache restores signed-in snapshot without exposing bearer token and clears on logout', () => {
+  const prevWindow = (globalThis as { window?: unknown }).window;
+  const storeMap = new Map<string, string>();
+  (globalThis as { window?: unknown }).window = {
+    location: { protocol: 'https:', hostname: 'sathisarthi.vercel.app', port: '' },
+    localStorage: {
+      getItem: (k: string) => storeMap.get(k) ?? null,
+      setItem: (k: string, v: string) => storeMap.set(k, v),
+      removeItem: (k: string) => storeMap.delete(k),
+    },
+  };
+
+  try {
+    setAuthToken('jwt-secret-token');
+    setCachedUserSession({
+      signedIn: true,
+      id: 'usr_123',
+      name: 'Riya Kapoor',
+      email: 'riya@example.com',
+      phone: '+91 98290 11111',
+      city: 'Jaipur',
+      avatar: '/assets/images/user_avatar_portrait.jpg',
+      role: 'customer',
+      kycStatus: 'KYC Verified',
+      livenessCompleted: true,
+      planName: 'Basic Verified',
+      enquiriesRemaining: 3,
+      enquiriesTotal: 3,
+      savedCompanionIds: ['aanya-s'],
+      token: 'jwt-secret-token',
+    });
+
+    const cached = getCachedUserSession();
+    assert.ok(cached);
+    assert.equal(cached?.signedIn, true);
+    assert.equal(cached?.id, 'usr_123');
+    assert.equal(cached?.name, 'Riya Kapoor');
+    assert.equal(cached?.token, undefined);
+    assert.ok(!storeMap.get('sathi_session_cache_v1')?.includes('jwt-secret-token'));
+
+    markSignedOut();
+    assert.equal(getCachedUserSession(), undefined);
+    assert.equal(storeMap.has('sathi_session_cache_v1'), false);
+  } finally {
+    (globalThis as { window?: unknown }).window = prevWindow;
   }
 });

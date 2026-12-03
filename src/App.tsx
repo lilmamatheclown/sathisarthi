@@ -1,80 +1,48 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import {
   getAuthToken,
+  getCachedUserSession,
   markSignedOut,
   sathiApi,
   setAuthToken,
-  wasExplicitlySignedOut,
+  setCachedUserSession,
 } from './api/client';
 import { AuthEligibilityModal } from './components/auth/AuthEligibilityModal';
 import { AdminPopupHost } from './components/common/AdminPopupHost';
 import { SathiInlineLoader } from './components/common/BrandLogo';
 import { Icon } from './components/common/Icon';
+import { RouteErrorBoundary } from './components/common/RouteErrorBoundary';
 import { SathiSplashLoader } from './components/common/SathiSplashLoader';
+import { AboutSathiPage } from './components/about/AboutSathiPage';
+import { BookingCheckout } from './components/checkout/BookingCheckout';
+import { RoleGuideAndSitemap } from './components/docs/RoleGuideAndSitemap';
 import { MarketplaceDiscovery } from './components/discovery/MarketplaceDiscovery';
 import { HomePage } from './components/home/HomePage';
 import { Footer } from './components/layout/Footer';
 import { Navbar } from './components/layout/Navbar';
+import { LegalTrustCenter } from './components/legal/LegalTrustCenter';
+import { LgbtqCommunityPage } from './components/lgbtq/LgbtqCommunityPage';
+import { CompanionOnboardingWizard } from './components/onboarding/CompanionOnboardingWizard';
+import { OperationsHub } from './components/operations/OperationsHub';
+import { MembershipPricing } from './components/pricing/MembershipPricing';
+import { CompanionProfile } from './components/profile/CompanionProfile';
 import { OfflineIndicator } from './components/pwa/PWAControls';
+import { PostMeetupReview } from './components/review/PostMeetupReview';
 import { UniversalSearchModal } from './components/search/UniversalSearchModal';
+import {
+  BlogAndLegalView,
+  LocalActivityPage,
+  LocalCityPage,
+} from './components/seo/LocalSeoPages';
+import { SafetyAndSupportHub } from './components/support/SafetyAndSupportHub';
+import { SafeVenuesDirectory } from './components/venues/SafeVenuesDirectory';
 import { initCapacitorBridge } from './lib/capacitorBridge';
+import { lazyWithRetry } from './utils/lazyWithRetry';
 import { openRazorpayModal } from './utils/razorpayCheckout';
 
-const AboutSathiPage = lazy(() =>
-  import('./components/about/AboutSathiPage').then((m) => ({ default: m.AboutSathiPage }))
-);
-const AdminDashboard = lazy(() =>
-  import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
-);
-const LgbtqCommunityPage = lazy(() =>
-  import('./components/lgbtq/LgbtqCommunityPage').then((m) => ({ default: m.LgbtqCommunityPage }))
-);
-const RoleGuideAndSitemap = lazy(() =>
-  import('./components/docs/RoleGuideAndSitemap').then((m) => ({ default: m.RoleGuideAndSitemap }))
-);
-const LegalTrustCenter = lazy(() =>
-  import('./components/legal/LegalTrustCenter').then((m) => ({ default: m.LegalTrustCenter }))
-);
-const BookingCheckout = lazy(() =>
-  import('./components/checkout/BookingCheckout').then((m) => ({ default: m.BookingCheckout }))
-);
-const CompanionOnboardingWizard = lazy(() =>
-  import('./components/onboarding/CompanionOnboardingWizard').then((m) => ({
-    default: m.CompanionOnboardingWizard,
-  }))
-);
-const OperationsHub = lazy(() =>
-  import('./components/operations/OperationsHub').then((m) => ({ default: m.OperationsHub }))
-);
-const MembershipPricing = lazy(() =>
-  import('./components/pricing/MembershipPricing').then((m) => ({
-    default: m.MembershipPricing,
-  }))
-);
-const CompanionProfile = lazy(() =>
-  import('./components/profile/CompanionProfile').then((m) => ({ default: m.CompanionProfile }))
-);
-const PostMeetupReview = lazy(() =>
-  import('./components/review/PostMeetupReview').then((m) => ({ default: m.PostMeetupReview }))
-);
-const BlogAndLegalView = lazy(() =>
-  import('./components/seo/LocalSeoPages').then((m) => ({ default: m.BlogAndLegalView }))
-);
-const LocalActivityPage = lazy(() =>
-  import('./components/seo/LocalSeoPages').then((m) => ({ default: m.LocalActivityPage }))
-);
-const LocalCityPage = lazy(() =>
-  import('./components/seo/LocalSeoPages').then((m) => ({ default: m.LocalCityPage }))
-);
-const SafetyAndSupportHub = lazy(() =>
-  import('./components/support/SafetyAndSupportHub').then((m) => ({
-    default: m.SafetyAndSupportHub,
-  }))
-);
-const SafeVenuesDirectory = lazy(() =>
-  import('./components/venues/SafeVenuesDirectory').then((m) => ({
-    default: m.SafeVenuesDirectory,
-  }))
+const AdminDashboard = lazyWithRetry(
+  () => import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })),
+  'admin-dashboard'
 );
 import {
   ACTIVITY_SEO_GUIDES,
@@ -155,7 +123,9 @@ export default function App() {
   const [incomingRequest, setIncomingRequest] = useState<IncomingCompanionRequest>(
     INITIAL_INCOMING_REQUEST
   );
-  const [userSession, setUserSession] = useState<UserSession>(GUEST_USER_SESSION);
+  const [userSession, setUserSession] = useState<UserSession>(
+    () => getCachedUserSession() || GUEST_USER_SESSION
+  );
   const initialCleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
   const [authModalMode, setAuthModalMode] = useState<'signup' | 'login'>(
     initialCleanPath === '/login' || initialCleanPath === '/signin' ? 'login' : 'signup'
@@ -264,70 +234,104 @@ export default function App() {
     }
   };
 
-  // Boot initial public catalog & restore existing session (Bearer token, Supabase Auth, or guest mode)
+  // Sync non-sensitive display session cache whenever signed-in session updates
+  useEffect(() => {
+    if (userSession.signedIn) {
+      setCachedUserSession(userSession);
+    } else {
+      setCachedUserSession(undefined);
+    }
+  }, [userSession]);
+
+  // Boot public catalog & restore existing session IN PARALLEL for instant zero-lag auth hydration
   useEffect(() => {
     let cancelled = false;
     let authUnsubscribe: (() => void) | undefined;
-    (async () => {
-      try {
-        let activeSession: UserSession | undefined;
 
-        if (getAuthToken()) {
-          try {
-            const meRes = await sathiApi.getMe();
-            if (meRes.session) {
-              activeSession = meRes.session;
-            } else {
-              setAuthToken(undefined);
-            }
-          } catch {
+    const resolveInitialAuth = async () => {
+      let activeSession: UserSession | undefined;
+
+      if (getAuthToken()) {
+        try {
+          const meRes = await sathiApi.getMe();
+          if (meRes.session) {
+            activeSession = meRes.session;
+          } else {
             setAuthToken(undefined);
           }
+        } catch {
+          setAuthToken(undefined);
         }
+      }
 
-        const sb = await ensureSupabaseClient();
-        if (!activeSession && sb) {
-          const { data } = await sb.auth.getSession();
-          const token = data.session?.access_token;
-          if (token) {
-            try {
-              const exchanged = await sathiApi.exchangeSupabaseSession({ accessToken: token });
-              activeSession = exchanged.session;
-            } catch {
-              // ignore stale Supabase token and fall back
+      if (cancelled) return;
+
+      if (activeSession) {
+        if (activeSession.token) setAuthToken(activeSession.token);
+        setCachedUserSession(activeSession);
+        setUserSession(activeSession);
+        void hydrateProtectedData();
+      }
+
+      const sb = await ensureSupabaseClient();
+      if (cancelled) return;
+
+      if (!activeSession && sb) {
+        const { data } = await sb.auth.getSession();
+        const token = data.session?.access_token;
+        if (token) {
+          try {
+            const exchanged = await sathiApi.exchangeSupabaseSession({ accessToken: token });
+            activeSession = exchanged.session;
+            if (!cancelled && activeSession) {
+              if (activeSession.token) setAuthToken(activeSession.token);
+              setCachedUserSession(activeSession);
+              setUserSession(activeSession);
+              void hydrateProtectedData();
             }
+          } catch {
+            // ignore stale Supabase token and fall back
           }
         }
+      }
 
-        if (sb) {
-          const { data: authSub } = sb.auth.onAuthStateChange(async (event, sbSession) => {
-            if (cancelled) return;
-            if ((event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') && sbSession?.access_token) {
-              try {
-                const exchanged = await sathiApi.exchangeSupabaseSession({
-                  accessToken: sbSession.access_token,
-                });
-                if (exchanged.session.token) setAuthToken(exchanged.session.token);
-                setUserSession(exchanged.session);
-                await hydrateProtectedData();
-                if (event === 'PASSWORD_RECOVERY') {
-                  navigate('operations', 'profile');
-                  showToast('Password recovery verified. Set a new password in Security settings.', 'teal');
-                }
-              } catch {
-                // ignore if backend token already supersedes
+      if (!cancelled && !activeSession) {
+        setUserSession(GUEST_USER_SESSION);
+        setBookings([]);
+      }
+
+      if (sb && !cancelled) {
+        const { data: authSub } = sb.auth.onAuthStateChange(async (event, sbSession) => {
+          if (cancelled) return;
+          if ((event === 'SIGNED_IN' || event === 'PASSWORD_RECOVERY') && sbSession?.access_token) {
+            try {
+              const exchanged = await sathiApi.exchangeSupabaseSession({
+                accessToken: sbSession.access_token,
+              });
+              if (exchanged.session.token) setAuthToken(exchanged.session.token);
+              setCachedUserSession(exchanged.session);
+              setUserSession(exchanged.session);
+              await hydrateProtectedData();
+              if (event === 'PASSWORD_RECOVERY') {
+                navigate('operations', 'profile');
+                showToast('Password recovery verified. Set a new password in Security settings.', 'teal');
               }
+            } catch {
+              // ignore if backend token already supersedes
             }
-          });
-          authUnsubscribe = () => authSub.subscription.unsubscribe();
-        }
+          }
+        });
+        authUnsubscribe = () => authSub.subscription.unsubscribe();
+      }
+    };
 
+    const loadPublicBootstrap = async () => {
+      try {
         const [compRes, plansRes, marketCfgRes] = await Promise.all([
           sathiApi.getCompanions(),
           sathiApi.getPlans(),
           sathiApi.getPublicMarketplaceConfig().catch(() => null),
         ]);
-
         if (cancelled) return;
 
         if (compRes.companions.length > 0) {
@@ -345,18 +349,13 @@ export default function App() {
         }
         if (plansRes.plans.length > 0) setPlans(plansRes.plans);
         if (marketCfgRes) setMarketplaceConfig(marketCfgRes);
-        if (activeSession) {
-          if (activeSession.token) setAuthToken(activeSession.token);
-          setUserSession(activeSession);
-          await hydrateProtectedData();
-        } else {
-          setUserSession(GUEST_USER_SESSION);
-          setBookings([]);
-        }
       } catch {
         // Offline / fallback mode retains local data
       }
-    })();
+    };
+
+    void Promise.all([resolveInitialAuth(), loadPublicBootstrap()]);
+
     return () => {
       cancelled = true;
       authUnsubscribe?.();
@@ -461,6 +460,8 @@ export default function App() {
     const nextBlog = overrides && 'blogArticle' in overrides ? overrides.blogArticle : selectedBlogArticle;
     const nextLegal = overrides?.legalKey || selectedLegalKey;
 
+    setSearchModalOpen(false);
+    setAuthModalOpen(false);
     setActiveRoute(route);
     if (opsTab) setActiveOpsTab(opsTab);
     if (overrides?.city) setSelectedCity(overrides.city);
@@ -480,7 +481,7 @@ export default function App() {
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, '', nextPath);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const handleOpenProfile = (companion: Companion) => {
@@ -817,6 +818,7 @@ export default function App() {
 
       <main className="flex-1">
         <div key={activeRoute} className="sathi-view-enter">
+        <RouteErrorBoundary routeKey={activeRoute} onResetHome={() => navigate('home')}>
         <Suspense fallback={<SathiInlineLoader label="Loading SathiSarthi..." />}>
         {activeRoute === 'home' && (
           <HomePage
@@ -1214,6 +1216,7 @@ export default function App() {
           )
         )}
         </Suspense>
+        </RouteErrorBoundary>
         </div>
       </main>
 

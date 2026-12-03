@@ -10260,7 +10260,10 @@ function parseLocationToRoute(pathnameOrUrl, allCompanions = [], search = "") {
   if (clean === "/cities" || clean.startsWith("/cities/")) {
     const slug = clean === "/cities" ? "jaipur" : clean.slice("/cities/".length);
     const guide = CITY_SEO_GUIDES.find((g) => g.slug.toLowerCase() === slug);
-    return { route: "city", city: guide?.city || "Jaipur" };
+    const catalogMatch = ALL_INDIAN_CITIES.find(
+      (c) => c.id.toLowerCase().replace(/\s+/g, "-") === slug
+    );
+    return { route: "city", city: guide?.city || catalogMatch?.id || "Jaipur" };
   }
   if (clean === "/activities" || clean.startsWith("/activities/")) {
     const slug = clean === "/activities" ? "heritage-walks" : clean.slice("/activities/".length);

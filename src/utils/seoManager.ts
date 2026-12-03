@@ -14,6 +14,7 @@ import {
 import { buildAllLegalDocuments } from '../data/legalDocuments';
 import { DEFAULT_LEGAL_IDENTITY } from '../../shared/legalConfig';
 import { DEFAULT_PAYMENT_CONFIG } from './marketplaceConfig';
+import { ALL_INDIAN_CITIES } from '../../shared/indiaCatalog';
 import { SUPPORT_FAQS } from '../data/sathiData';
 
 export interface RouteSeoState {
@@ -95,7 +96,10 @@ export function parseLocationToRoute(
   if (clean === '/cities' || clean.startsWith('/cities/')) {
     const slug = clean === '/cities' ? 'jaipur' : clean.slice('/cities/'.length);
     const guide = CITY_SEO_GUIDES.find((g) => g.slug.toLowerCase() === slug);
-    return { route: 'city', city: guide?.city || 'Jaipur' };
+    const catalogMatch = ALL_INDIAN_CITIES.find(
+      (c) => c.id.toLowerCase().replace(/\s+/g, '-') === slug
+    );
+    return { route: 'city', city: guide?.city || catalogMatch?.id || 'Jaipur' };
   }
   if (clean === '/activities' || clean.startsWith('/activities/')) {
     const slug = clean === '/activities' ? 'heritage-walks' : clean.slice('/activities/'.length);
