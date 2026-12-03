@@ -7,7 +7,11 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
-export const PWAInstallButton: React.FC = () => {
+interface PWAInstallButtonProps {
+  variant?: 'header' | 'menu';
+}
+
+export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'header' }) => {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
@@ -54,10 +58,14 @@ export const PWAInstallButton: React.FC = () => {
             setDeferredPrompt(null);
           }
         }}
-        className="hidden sm:inline-flex items-center gap-1.5 px-2.5 xl:px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-bold text-on-surface transition-colors min-h-[36px] sm:min-h-[40px] shrink-0 whitespace-nowrap"
+        className={
+          variant === 'menu'
+            ? 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/45 text-xs font-bold text-on-surface transition-colors min-h-[40px] whitespace-nowrap'
+            : 'hidden xl:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-bold text-on-surface transition-colors min-h-[38px] shrink-0 whitespace-nowrap'
+        }
       >
         <Icon name="download" className="text-primary-ink text-[16px]" />
-        <span className="hidden 2xl:inline">Install App</span>
+        <span className={variant === 'menu' ? '' : 'hidden 2xl:inline'}>Install App</span>
       </button>
     );
   }
@@ -68,10 +76,14 @@ export const PWAInstallButton: React.FC = () => {
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface min-h-[40px]"
+          className={
+            variant === 'menu'
+              ? 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/45 text-xs font-bold text-on-surface min-h-[40px] whitespace-nowrap'
+              : 'hidden xl:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-surface-container-low border border-outline-variant/40 text-xs font-bold text-on-surface min-h-[38px] shrink-0 whitespace-nowrap'
+          }
         >
           <Icon name="ios_share" className="text-primary-ink text-[16px]" />
-          Install PWA
+          <span className={variant === 'menu' ? '' : 'hidden 2xl:inline'}>Install PWA</span>
         </button>
         {showIOSGuide && (
           <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
