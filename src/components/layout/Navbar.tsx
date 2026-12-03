@@ -52,10 +52,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [cityMenuOpen, setCityMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [desktopMoreOpen, setDesktopMoreOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const cityRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+  const desktopMoreRef = useRef<HTMLDivElement>(null);
   const { isDark, toggleTheme } = useTheme();
 
   const mobilePageTitles: Partial<Record<AppRoute, string>> = {
@@ -90,6 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       } else if (e.key === 'Escape') {
         setCityMenuOpen(false);
         setNotifOpen(false);
+        setDesktopMoreOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -105,6 +108,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
         setNotifOpen(false);
       }
+      if (desktopMoreRef.current && !desktopMoreRef.current.contains(e.target as Node)) {
+        setDesktopMoreOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
@@ -112,10 +118,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 min-h-14 sm:min-h-16 lg:min-h-[72px] bg-surface-container-lowest/92 dark:bg-[#1a1817]/90 backdrop-blur-xl border-b border-outline-variant/40 dark:border-outline-variant/55 shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.45)] transition-colors">
-        <div className="w-full max-w-[1680px] mx-auto px-2.5 sm:px-4 lg:px-6 xl:px-8 h-14 sm:h-16 lg:h-[72px] flex items-center justify-between gap-1.5 sm:gap-2.5 lg:gap-3">
-          {/* Left: Brand + Mobile Back + City Hub (sm+) */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-1 md:flex-initial min-w-0 md:shrink-0">
+      <header className="sticky top-0 z-40 bg-surface-container-lowest/92 dark:bg-[#181615]/92 backdrop-blur-xl border-b border-outline-variant/40 dark:border-outline-variant/55 shadow-[0_4px_24px_-8px_rgba(27,28,26,0.08)] dark:shadow-[0_6px_28px_-6px_rgba(0,0,0,0.5)] transition-colors">
+        <div
+          aria-hidden="true"
+          className="h-[2.5px] w-full bg-gradient-to-r from-primary via-amber-500 to-tertiary opacity-85"
+        />
+        <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 h-14 sm:h-16 lg:h-[70px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-2 lg:gap-4">
+          {/* Left Zone: Back (mobile subpages) + Brand + City Hub (sm+) */}
+          <div className="flex items-center gap-2 min-w-0 lg:justify-self-start">
             {activeRoute !== 'home' && (
               <button
                 type="button"
@@ -129,7 +139,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('home')}
-              className="flex items-center gap-1.5 sm:gap-2 text-left group min-w-0 md:shrink-0 sathi-press"
+              className="flex items-center gap-2 text-left group min-w-0 shrink-0 sathi-press"
             >
               <BrandLogo size="md" animated />
               <div className="flex flex-col min-w-0 leading-none">
@@ -158,10 +168,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-label={`Active city hub: ${selectedCity}`}
                 aria-expanded={cityMenuOpen}
                 onClick={() => setCityMenuOpen((prev) => !prev)}
-                className="flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant/40 text-xs font-bold text-on-surface transition-colors min-h-[36px] sm:min-h-[38px] whitespace-nowrap"
+                className="flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 bg-surface-container-low hover:bg-surface-container rounded-xl border border-outline-variant/45 text-xs font-bold text-on-surface transition-colors min-h-[36px] sm:min-h-[38px] whitespace-nowrap"
               >
                 <Icon name="location_on" className="text-primary-ink text-[15px] shrink-0" />
-                <span className="truncate max-w-[82px] lg:max-w-[100px]">{selectedCity}</span>
+                <span className="truncate max-w-[82px] lg:max-w-[96px]">{selectedCity}</span>
                 <Icon
                   name="expand_more"
                   className={`text-on-surface-variant text-[15px] transition-transform duration-200 ${
@@ -213,10 +223,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Center Nav Links (lg+ compact & non-overlapping across 1024px–1680px+) */}
+          {/* Center Zone (Desktop lg+: Dead-Center Floating Pill + More Menu Popover) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-surface-container-low/80 p-1 rounded-2xl border border-outline-variant/30 shrink-0"
+            className="hidden lg:flex items-center gap-0.5 xl:gap-1 bg-surface-container-low/90 p-1 rounded-2xl border border-outline-variant/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] lg:justify-self-center"
           >
             {[
               {
@@ -250,7 +260,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               {
                 id: 'onboarding' as AppRoute,
                 label: 'Become a Host',
-                compactLabel: 'Host',
+                compactLabel: 'Become a Host',
                 icon: 'heart_handshake',
                 iconClass: 'text-rose-600 dark:text-rose-400',
               },
@@ -264,59 +274,218 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className={`px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${
+                  className={`px-2.5 xl:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1.5 ${
                     isActive
-                      ? 'bg-surface-container-lowest text-primary-ink font-bold shadow-sm border border-outline-variant/35'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                      ? item.id === 'lgbtq'
+                        ? 'bg-gradient-to-r from-rose-600 via-amber-500 via-emerald-500 to-violet-600 text-white font-bold shadow-sm'
+                        : 'bg-surface-container-lowest text-primary-ink font-bold shadow-xs border border-outline-variant/35'
+                      : item.id === 'lgbtq'
+                        ? 'text-violet-700 dark:text-violet-300 hover:bg-violet-500/10'
+                        : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                   }`}
                 >
                   <Icon
                     name={item.icon}
                     filled={isActive}
-                    className={`text-[15px] shrink-0 ${isActive ? 'text-primary-ink' : item.iconClass}`}
+                    className={`text-[15px] shrink-0 ${
+                      isActive ? (item.id === 'lgbtq' ? 'text-white' : 'text-primary-ink') : item.iconClass
+                    }`}
                   />
                   <span className="hidden 2xl:inline">{item.label}</span>
                   <span className="2xl:hidden">{item.compactLabel}</span>
                 </button>
               );
             })}
+
+            {/* Desktop More Dropdown (includes Quick Search, Login/Account & all Trust/Docs links) */}
+            <div ref={desktopMoreRef} className="relative">
+              <button
+                type="button"
+                data-testid="desktop-more-menu-btn"
+                aria-expanded={desktopMoreOpen}
+                onClick={() => setDesktopMoreOpen((p) => !p)}
+                className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap inline-flex items-center gap-1 ${
+                  desktopMoreOpen ||
+                  activeRoute === 'venues' ||
+                  activeRoute === 'safety-support' ||
+                  activeRoute === 'blog' ||
+                  activeRoute === 'legal' ||
+                  activeRoute === 'docs' ||
+                  activeRoute === 'sitemap' ||
+                  activeRoute === 'about'
+                    ? 'bg-surface-container-lowest text-primary-ink font-bold shadow-xs border border-outline-variant/35'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                }`}
+              >
+                <span>More</span>
+                <Icon
+                  name="expand_more"
+                  className={`text-[15px] transition-transform duration-150 ${
+                    desktopMoreOpen ? 'rotate-180 text-primary-ink' : ''
+                  }`}
+                />
+              </button>
+
+              {desktopMoreOpen && (
+                <div
+                  data-testid="desktop-more-dropdown"
+                  className="sathi-dropdown-pop absolute right-0 mt-2.5 w-[460px] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-3xl border border-outline-variant/65 shadow-[0_20px_52px_-10px_rgba(27,28,26,0.28)] dark:shadow-[0_24px_56px_-10px_rgba(0,0,0,0.8)] p-4 z-50 space-y-3.5"
+                >
+                  {/* Account / Login Strip inside Desktop Menu */}
+                  <div className="rounded-2xl bg-primary-fixed/20 border border-primary/25 p-3 flex items-center justify-between gap-3">
+                    {userSession.signedIn ? (
+                      <>
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold text-on-surface truncate">
+                            {userSession.name} · {userSession.role}
+                          </div>
+                          <div className="text-[10px] text-on-surface-variant">
+                            {userSession.planName} · {userSession.city}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDesktopMoreOpen(false);
+                              onNavigate('operations', 'profile');
+                            }}
+                            className="px-2.5 py-1.5 rounded-xl bg-tertiary text-white text-[11px] font-bold"
+                          >
+                            My Profile
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="desktop-menu-account-btn"
+                            onClick={() => {
+                              setDesktopMoreOpen(false);
+                              onOpenAuth('login');
+                            }}
+                            className="px-2.5 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-[11px] font-bold text-on-surface"
+                          >
+                            Account
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="text-xs text-on-surface-variant">
+                          <strong className="text-on-surface block">Member &amp; Host Access</strong>
+                          <span className="text-[10px]">Log in or create your free 18+ profile</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            data-testid="desktop-menu-login-btn"
+                            onClick={() => {
+                              setDesktopMoreOpen(false);
+                              onOpenAuth('login');
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/65 text-xs font-extrabold text-on-surface inline-flex items-center gap-1"
+                          >
+                            <Icon name="login" className="text-[14px] text-tertiary-ink" />
+                            Log In
+                          </button>
+                          <button
+                            type="button"
+                            data-testid="desktop-menu-signup-btn"
+                            onClick={() => {
+                              setDesktopMoreOpen(false);
+                              onOpenAuth('signup');
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-primary text-white text-xs font-extrabold inline-flex items-center gap-1"
+                          >
+                            <Icon name="person_add" className="text-[14px]" />
+                            Sign Up
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Quick Search inside Desktop More Menu */}
+                  <div className="relative">
+                    <Icon
+                      name="search"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[16px] pointer-events-none"
+                    />
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      aria-label="Search companions by city, topic, or name"
+                      value={searchQuery}
+                      onChange={(e) => {
+                        onSearchChange(e.target.value);
+                        if (activeRoute !== 'explore') {
+                          onNavigate('explore');
+                        }
+                      }}
+                      placeholder="Search companions, vibes, or neighbourhoods..."
+                      className="w-full h-9 pl-8 pr-10 bg-surface-container-low border border-outline-variant/45 rounded-xl text-xs font-medium text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:border-primary"
+                    />
+                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-outline bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/40">
+                      ⌘K
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: '17+ vetted cafes & malls', icon: 'storefront' },
+                      { route: 'safety-support' as AppRoute, label: 'Safety & Support Desk', desc: '24/7 helplines & tickets', icon: 'support_agent' },
+                      { route: 'about' as AppRoute, label: 'About SathiSarthi', desc: 'Platonic charter & trust', icon: 'verified_user' },
+                      { route: 'blog' as AppRoute, label: 'SathiSarthi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
+                      { route: 'sitemap' as AppRoute, label: 'Role Guide & Sitemap', desc: 'Diagrams & all routes', icon: 'apps' },
+                      { route: 'legal' as AppRoute, label: 'Legal & Trust Center', desc: 'Terms, Privacy & Refund', icon: 'policy' },
+                    ].map((link) => (
+                      <button
+                        key={link.route}
+                        type="button"
+                        onClick={() => {
+                          setDesktopMoreOpen(false);
+                          onNavigate(link.route);
+                        }}
+                        className={`p-2.5 rounded-2xl border text-left flex items-start gap-2 transition-colors ${
+                          activeRoute === link.route
+                            ? 'bg-primary-fixed/40 border-primary/45 text-primary-ink'
+                            : 'bg-surface-container-low border-outline-variant/35 hover:bg-surface-container'
+                        }`}
+                      >
+                        <Icon name={link.icon} className="text-[16px] text-primary-ink mt-0.5 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold truncate">{link.label}</div>
+                          <div className="text-[10px] text-on-surface-variant truncate">{link.desc}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1 border-t border-outline-variant/25">
+                    <PWAInstallButton variant="menu" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDesktopMoreOpen(false);
+                        onNavigate('faq');
+                      }}
+                      className="text-xs font-bold text-primary-ink hover:underline"
+                    >
+                      Quick Answers &amp; FAQ →
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </nav>
 
-          {/* Right Controls */}
-          <div className="flex items-center gap-1 sm:gap-1.5 lg:gap-2 shrink-0">
-            <div className="hidden 2xl:flex items-center relative w-40">
-              <Icon
-                name="search"
-                className="absolute left-3 text-outline text-[16px] pointer-events-none"
-              />
-              <input
-                ref={searchInputRef}
-                type="text"
-                aria-label="Search companions by city, topic, or name"
-                value={searchQuery}
-                onChange={(e) => {
-                  onSearchChange(e.target.value);
-                  if (activeRoute !== 'explore') {
-                    onNavigate('explore');
-                  }
-                }}
-                placeholder="Search..."
-                className="w-full h-9 pl-8 pr-9 bg-surface-container-low border border-outline-variant/40 rounded-xl text-xs font-medium text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:border-primary"
-              />
-              <span className="absolute right-2 text-[10px] font-bold text-outline bg-surface-container px-1 py-0.5 rounded border border-outline-variant/40">
-                ⌘K
-              </span>
-            </div>
-
-            <PWAInstallButton variant="header" />
-
+          {/* Right Zone: Controls + Always-Visible Auth Buttons */}
+          <div className="flex items-center gap-1.5 lg:gap-2 shrink-0 lg:justify-self-end">
             <button
               type="button"
               data-testid="theme-toggle"
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={isDark ? 'Light Mode' : 'Dark Mode'}
               onClick={toggleTheme}
-              className="hidden sm:flex w-9 h-[38px] 2xl:w-auto 2xl:px-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/45 items-center justify-center gap-1.5 text-on-surface transition-colors shrink-0"
+              className="hidden min-[400px]:flex w-8 h-8 sm:w-9 sm:h-[38px] rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/45 items-center justify-center text-on-surface transition-colors shrink-0"
             >
               <Icon
                 name={isDark ? 'light_mode' : 'dark_mode'}
@@ -325,9 +494,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   isDark ? 'text-amber-300' : 'text-on-surface-variant'
                 }`}
               />
-              <span className="hidden 2xl:inline text-[11px] font-bold whitespace-nowrap">
-                {isDark ? 'Light' : 'Dark'}
-              </span>
             </button>
 
             {userSession.signedIn && (
@@ -554,13 +720,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
               </button>
             ) : (
-              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   data-testid="navbar-login-btn"
                   aria-label="Log in to existing SathiSarthi account"
                   onClick={() => onOpenAuth('login')}
-                  className="sathi-press px-2.5 sm:px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-[11px] sm:text-xs font-extrabold text-on-surface flex items-center gap-1.5 min-h-[34px] sm:min-h-[38px] whitespace-nowrap transition-colors"
+                  className="sathi-press px-2.5 sm:px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/65 text-[11px] sm:text-xs font-extrabold text-on-surface inline-flex items-center gap-1.5 min-h-[34px] sm:min-h-[38px] whitespace-nowrap transition-colors"
                 >
                   <Icon name="login" className="text-[15px] text-tertiary-ink" />
                   <span>Log In</span>
@@ -570,62 +736,55 @@ export const Navbar: React.FC<NavbarProps> = ({
                   data-testid="navbar-signup-btn"
                   aria-label="Create free SathiSarthi account"
                   onClick={() => onOpenAuth('signup')}
-                  className="sathi-press hidden min-[420px]:inline-flex px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-container text-white text-[11px] sm:text-xs font-extrabold shadow-xs items-center gap-1.5 min-h-[34px] sm:min-h-[38px] whitespace-nowrap transition-colors"
+                  className="sathi-press hidden min-[360px]:inline-flex px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-container text-white text-[11px] sm:text-xs font-extrabold shadow-xs items-center gap-1.5 min-h-[34px] sm:min-h-[38px] whitespace-nowrap transition-colors"
                 >
                   <Icon name="person_add" className="text-[15px]" />
-                  <span className="xl:hidden">Sign Up</span>
                   <span className="hidden xl:inline">Create Account</span>
+                  <span className="xl:hidden">Sign Up</span>
                 </button>
               </div>
             )}
-
-            <button
-              type="button"
-              data-testid="navbar-menu-btn"
-              aria-label={mobileMenuOpen ? 'Close navigation and account menu' : 'Open navigation and account menu'}
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className={`sathi-press px-2 sm:px-3 py-1.5 rounded-xl border text-xs font-extrabold flex items-center gap-1.5 min-h-[34px] sm:min-h-[38px] whitespace-nowrap transition-colors shrink-0 ${
-                mobileMenuOpen
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-surface-container-low hover:bg-surface-container border-outline-variant/55 text-on-surface'
-              }`}
-            >
-              <Icon name={mobileMenuOpen ? 'close' : 'menu'} className="text-[17px]" />
-              <span className="hidden sm:inline">Menu</span>
-            </button>
           </div>
         </div>
 
-        {/* Tablet quick nav (md to lg) */}
-        <div className="hidden md:flex lg:hidden items-center justify-between gap-2 px-4 py-1.5 bg-surface-container-low/95 border-t border-outline-variant/25 overflow-x-auto no-scrollbar">
-          <div className="flex items-center gap-1.5 mx-auto">
-            {[
-              { id: 'home' as AppRoute, label: 'Home' },
-              { id: 'explore' as AppRoute, label: 'Explore' },
-              { id: 'lgbtq' as AppRoute, label: 'LGBTQ+' },
-              ...(userSession.signedIn
-                ? [{ id: 'operations' as AppRoute, label: 'Dashboard', sub: 'live-meetups' as OperationsSubTab }]
-                : []),
-              { id: 'how-it-works' as AppRoute, label: 'How It Works' },
-              { id: 'onboarding' as AppRoute, label: 'Become a Host' },
-              { id: 'pricing' as AppRoute, label: 'Pricing' },
-              { id: 'safety-support' as AppRoute, label: 'Safety' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onNavigate(item.id, 'sub' in item ? item.sub : undefined)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap ${
-                  activeRoute === item.id
-                    ? 'bg-primary text-white'
-                    : 'text-on-surface-variant hover:bg-surface-container'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+        {/* Tablet quick nav (md to lg) — crisp scrollable strip with More Menu trigger */}
+        <div className="hidden md:flex lg:hidden items-center justify-center gap-1.5 px-4 py-1.5 bg-surface-container-low/95 border-t border-outline-variant/25 overflow-x-auto no-scrollbar">
+          {[
+            { id: 'home' as AppRoute, label: 'Home' },
+            { id: 'explore' as AppRoute, label: 'Explore' },
+            { id: 'lgbtq' as AppRoute, label: 'LGBTQ+' },
+            { id: 'venues' as AppRoute, label: 'Venues' },
+            ...(userSession.signedIn
+              ? [{ id: 'operations' as AppRoute, label: 'Dashboard', sub: 'live-meetups' as OperationsSubTab }]
+              : []),
+            { id: 'how-it-works' as AppRoute, label: 'How It Works' },
+            { id: 'onboarding' as AppRoute, label: 'Become a Host' },
+            { id: 'pricing' as AppRoute, label: 'Pricing' },
+            { id: 'safety-support' as AppRoute, label: 'Safety' },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.id, 'sub' in item ? item.sub : undefined)}
+              className={`px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap ${
+                activeRoute === item.id
+                  ? item.id === 'lgbtq'
+                    ? 'bg-gradient-to-r from-rose-600 via-amber-500 via-emerald-500 to-violet-600 text-white font-bold'
+                    : 'bg-primary text-white'
+                  : 'text-on-surface-variant hover:bg-surface-container'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="px-3 py-1 rounded-lg text-xs font-bold text-primary-ink hover:bg-surface-container whitespace-nowrap inline-flex items-center gap-1"
+          >
+            <span>More</span>
+            <Icon name="expand_more" className="text-[14px]" />
+          </button>
         </div>
       </header>
 
@@ -695,8 +854,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             },
             {
               key: 'menu',
-              label: 'Menu',
-              icon: 'menu',
+              label: 'More',
+              icon: 'apps',
               active:
                 mobileMenuOpen ||
                 activeRoute === 'venues' ||

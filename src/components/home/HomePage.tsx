@@ -361,6 +361,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                   { id: 'lgbtq' as const, label: 'LGBTQ+ Safe Circle', icon: 'sparkles' },
                 ].map((opt) => {
                   const active = heroStyle === opt.id;
+                  const activeCls =
+                    opt.id === 'lgbtq'
+                      ? 'bg-gradient-to-r from-rose-600 via-amber-500 via-emerald-500 via-sky-500 to-violet-600 text-white shadow-sm'
+                      : 'bg-primary text-white shadow-xs';
                   return (
                     <button
                       key={opt.id}
@@ -368,8 +372,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onClick={() => setHeroStyle(opt.id)}
                       className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors duration-75 min-h-[38px] ${
                         active
-                          ? 'bg-primary text-white shadow-xs'
-                          : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                          ? activeCls
+                          : opt.id === 'lgbtq'
+                            ? 'text-violet-700 dark:text-violet-300 hover:bg-violet-500/10'
+                            : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                       }`}
                     >
                       <Icon name={opt.icon} className="text-[15px]" />

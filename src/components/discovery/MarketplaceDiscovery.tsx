@@ -386,8 +386,12 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 onClick={() => setCompanionStyle(roleTab.id)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors duration-75 ${
                   companionStyle === roleTab.id
-                    ? 'bg-primary text-white shadow-xs'
-                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                    ? roleTab.id === 'lgbtq'
+                      ? 'bg-gradient-to-r from-rose-600 via-amber-500 via-emerald-500 via-sky-500 to-violet-600 text-white shadow-sm'
+                      : 'bg-primary text-white shadow-xs'
+                    : roleTab.id === 'lgbtq'
+                      ? 'text-violet-700 dark:text-violet-300 hover:bg-violet-500/10'
+                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                 }`}
               >
                 {roleTab.label}
