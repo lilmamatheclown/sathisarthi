@@ -10,6 +10,8 @@ import { SathiSelect } from '../common/SathiSelect';
 
 interface CompanionOnboardingWizardProps {
   selectedCity: CityHub;
+  isSignedIn?: boolean;
+  onOpenAuth?: (mode?: 'login' | 'signup') => void;
   onSubmitApplication: (payload: {
     name: string;
     age: number;
@@ -32,6 +34,8 @@ const SAMPLE_AVATAR =
 
 export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps> = ({
   selectedCity,
+  isSignedIn = true,
+  onOpenAuth,
   onSubmitApplication,
   onToast,
 }) => {
@@ -147,6 +151,44 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
 
   return (
     <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-14 space-y-6">
+      {!isSignedIn && onOpenAuth && (
+        <div
+          data-testid="onboarding-signed-out-banner"
+          className="rounded-3xl border-2 border-tertiary/35 bg-gradient-to-r from-tertiary-fixed/40 via-surface-container-lowest to-primary-fixed/25 p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+              <Icon name="person_add" className="text-[15px]" />
+              <span>Step 0 · Required Before Submitting Host Profile</span>
+            </span>
+            <h2 className="text-base sm:text-lg font-extrabold text-on-surface">
+              Create Your Account or Log In First
+            </h2>
+            <p className="text-xs text-on-surface-variant">
+              Your Host Profile must be linked to your own verified 18+ account so bookings and payouts belong strictly to you.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="px-4 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/60 text-xs font-extrabold text-on-surface inline-flex items-center gap-1.5"
+            >
+              <Icon name="login" className="text-[15px]" />
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('signup')}
+              className="px-4 py-2.5 rounded-xl bg-tertiary hover:opacity-95 text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+            >
+              <Icon name="person_add" className="text-[15px]" />
+              Create Free Account
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header & Stepper */}
       <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-5 md:p-7 shadow-xs space-y-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">

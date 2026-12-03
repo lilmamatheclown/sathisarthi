@@ -56,6 +56,7 @@ interface OperationsHubProps {
   onBookingRescheduled?: (booking: BookingRecord) => void;
   onAccountDeleted?: () => void;
   onNavigate?: (route: AppRoute) => void;
+  onOpenAuth?: (mode?: 'login' | 'signup') => void;
   onCompanionUpdated?: () => Promise<void> | void;
   onToast: (msg: string, tone?: 'teal' | 'terracotta') => void;
 }
@@ -88,6 +89,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   onBookingRescheduled,
   onAccountDeleted,
   onNavigate,
+  onOpenAuth,
   onCompanionUpdated,
   onToast,
 }) => {
@@ -226,6 +228,47 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
 
   return (
     <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-24 md:pb-16 space-y-6">
+      {!userSession.signedIn && (
+        <section
+          data-testid="dashboard-signed-out-gate"
+          className="rounded-3xl border-2 border-primary/35 bg-gradient-to-br from-primary-fixed/35 via-surface-container-lowest to-tertiary-fixed/25 p-5 sm:p-7 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary text-white text-[10px] font-extrabold uppercase tracking-wider">
+              <Icon name="lock" className="text-[12px]" />
+              <span>Account Required for Bookings, Profile &amp; Chat</span>
+            </div>
+            <h2 className="text-lg sm:text-xl font-extrabold text-on-surface">
+              Log In or Create Your Free Profile to Use Dashboard
+            </h2>
+            <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
+              Sign up in 30 seconds with Email, Phone (+91), or Quick Guest to unlock{' '}
+              <strong>My Profile &amp; Pics</strong>, live geofenced bookings, safety chat, KYC tiers, and Host Studio.
+            </p>
+          </div>
+          {onOpenAuth && (
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                className="px-4 py-2.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/60 text-xs font-extrabold text-on-surface inline-flex items-center gap-1.5"
+              >
+                <Icon name="login" className="text-[16px] text-tertiary-ink" />
+                Log In
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('signup')}
+                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5"
+              >
+                <Icon name="person_add" className="text-[16px]" />
+                Create Free Account
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Role-Specific Workspace Header & Quick Insights */}
       <div className="flex flex-col gap-4 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-4 sm:p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">

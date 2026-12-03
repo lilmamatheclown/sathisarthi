@@ -26,7 +26,7 @@ interface NavbarProps {
   onSelectCity: (city: CityHub) => void;
   onNavigate: (route: AppRoute, opsTab?: OperationsSubTab) => void;
   onSearchChange: (q: string) => void;
-  onOpenAuth: () => void;
+  onOpenAuth: (mode?: 'login' | 'signup') => void;
   onMarkNotificationRead?: (id: string) => void;
   onMarkAllRead?: () => void;
   onToggleWhatsappOptIn?: (next: boolean) => void;
@@ -348,26 +348,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               </span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('operations', 'live-meetups')}
-              className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-2 rounded-xl text-xs font-bold border transition-all min-h-[34px] sm:min-h-[40px] whitespace-nowrap ${
-                activeRoute === 'operations'
-                  ? 'bg-tertiary text-on-tertiary border-tertiary shadow-sm'
-                  : 'bg-tertiary-fixed/50 text-on-tertiary-fixed border-tertiary/35 hover:bg-tertiary-fixed/80'
-              }`}
-            >
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-ink opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-tertiary-ink" />
-              </span>
-              <span className="hidden sm:inline lg:hidden xl:inline">Dashboard</span>
-              {liveBookingCount > 0 && (
-                <span className="tabular-nums px-1.5 py-0.5 rounded-md bg-white/85 dark:bg-surface-container-highest text-on-tertiary-fixed text-[10px] font-extrabold">
-                  {liveBookingCount}
+            {userSession.signedIn && (
+              <button
+                type="button"
+                onClick={() => onNavigate('operations', 'live-meetups')}
+                className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-2 rounded-xl text-xs font-bold border transition-all min-h-[34px] sm:min-h-[40px] whitespace-nowrap ${
+                  activeRoute === 'operations'
+                    ? 'bg-tertiary text-on-tertiary border-tertiary shadow-sm'
+                    : 'bg-tertiary-fixed/50 text-on-tertiary-fixed border-tertiary/35 hover:bg-tertiary-fixed/80'
+                }`}
+              >
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-ink opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-tertiary-ink" />
                 </span>
-              )}
-            </button>
+                <span className="hidden sm:inline lg:hidden xl:inline">Dashboard</span>
+                {liveBookingCount > 0 && (
+                  <span className="tabular-nums px-1.5 py-0.5 rounded-md bg-white/85 dark:bg-surface-container-highest text-on-tertiary-fixed text-[10px] font-extrabold">
+                    {liveBookingCount}
+                  </span>
+                )}
+              </button>
+            )}
 
             <div ref={notifRef} className="relative">
               <button
@@ -546,27 +548,53 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
             </div>
 
-            <button
-              type="button"
-              aria-label="Open account and 18+ verification modal"
-              onClick={onOpenAuth}
-              className="flex items-center gap-1.5 p-1 md:pl-1.5 md:pr-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 transition-colors min-h-[36px] sm:min-h-[40px]"
-            >
-              <SafeImage
-                src={USER_AVATAR_URL}
-                alt={userSession.name}
-                fallbackText={userSession.name}
-                className="w-7 h-7 rounded-lg object-cover shrink-0"
-              />
-              <div className="hidden md:flex flex-col text-left leading-tight min-w-0">
-                <span className="text-xs font-bold text-on-surface whitespace-nowrap truncate max-w-[96px] xl:max-w-[132px]">
-                  {userSession.signedIn ? userSession.name : 'Sign In'}
-                </span>
-                <span className="text-[10px] font-semibold text-tertiary-ink capitalize whitespace-nowrap">
-                  {userSession.signedIn ? userSession.role : 'Verify 18+'}
-                </span>
+            {userSession.signedIn ? (
+              <button
+                type="button"
+                aria-label="Open account settings and profile"
+                onClick={() => onOpenAuth('login')}
+                className="flex items-center gap-1.5 p-1 md:pl-1.5 md:pr-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 transition-colors min-h-[36px] sm:min-h-[40px]"
+              >
+                <SafeImage
+                  src={userSession.avatar || USER_AVATAR_URL}
+                  alt={userSession.name}
+                  fallbackText={userSession.name}
+                  className="w-7 h-7 rounded-lg object-cover shrink-0"
+                />
+                <div className="hidden md:flex flex-col text-left leading-tight min-w-0">
+                  <span className="text-xs font-bold text-on-surface whitespace-nowrap truncate max-w-[96px] xl:max-w-[132px]">
+                    {userSession.name}
+                  </span>
+                  <span className="text-[10px] font-semibold text-tertiary-ink capitalize whitespace-nowrap">
+                    {userSession.role} · Account
+                  </span>
+                </div>
+              </button>
+            ) : (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-testid="navbar-login-btn"
+                  aria-label="Log in to existing SathiSarthi account"
+                  onClick={() => onOpenAuth('login')}
+                  className="sathi-press px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-[11px] sm:text-xs font-extrabold text-on-surface flex items-center gap-1.5 min-h-[36px] sm:min-h-[40px] whitespace-nowrap transition-colors"
+                >
+                  <Icon name="login" className="text-[15px] text-tertiary-ink" />
+                  <span>Log In</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid="navbar-signup-btn"
+                  aria-label="Create free SathiSarthi account"
+                  onClick={() => onOpenAuth('signup')}
+                  className="sathi-press px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-[11px] sm:text-xs font-extrabold shadow-xs flex items-center gap-1.5 min-h-[36px] sm:min-h-[40px] whitespace-nowrap transition-colors"
+                >
+                  <Icon name="person_add" className="text-[15px]" />
+                  <span className="sm:hidden">Sign Up</span>
+                  <span className="hidden sm:inline">Create Account</span>
+                </button>
               </div>
-            </button>
+            )}
           </div>
         </div>
 
@@ -628,17 +656,28 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onNavigate('explore');
               },
             },
-            {
-              key: 'operations',
-              label: 'Bookings',
-              icon: 'event_available',
-              badge: liveBookingCount,
-              active: activeRoute === 'operations',
-              onClick: () => {
-                setMobileMenuOpen(false);
-                onNavigate('operations', 'live-meetups');
-              },
-            },
+            userSession.signedIn
+              ? {
+                  key: 'operations',
+                  label: 'Bookings',
+                  icon: 'event_available',
+                  badge: liveBookingCount,
+                  active: activeRoute === 'operations',
+                  onClick: () => {
+                    setMobileMenuOpen(false);
+                    onNavigate('operations', 'live-meetups');
+                  },
+                }
+              : {
+                  key: 'account',
+                  label: 'Log In / Join',
+                  icon: 'login',
+                  active: false,
+                  onClick: () => {
+                    setMobileMenuOpen(false);
+                    onOpenAuth('signup');
+                  },
+                },
             {
               key: 'onboarding',
               label: 'Host',
@@ -716,44 +755,95 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <div className="w-10 h-1.5 rounded-full bg-outline-variant/60 mx-auto my-1" />
 
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/30">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenAuth();
-                }}
-                className="flex items-center gap-2.5 text-left flex-1 min-w-0"
-              >
-                <SafeImage
-                  src={USER_AVATAR_URL}
-                  alt={userSession.name}
-                  fallbackText={userSession.name}
-                  className="w-10 h-10 rounded-xl object-cover shrink-0"
-                />
-                <div className="min-w-0">
-                  <div className="text-sm font-extrabold text-on-surface truncate">
-                    {userSession.signedIn ? userSession.name : 'Sign In / Verify 18+'}
+            {userSession.signedIn ? (
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/30">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onNavigate('operations', 'profile');
+                  }}
+                  className="flex items-center gap-2.5 text-left flex-1 min-w-0"
+                >
+                  <SafeImage
+                    src={userSession.avatar || USER_AVATAR_URL}
+                    alt={userSession.name}
+                    fallbackText={userSession.name}
+                    className="w-10 h-10 rounded-xl object-cover shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-sm font-extrabold text-on-surface truncate">
+                      {userSession.name}
+                    </div>
+                    <div className="text-[11px] font-semibold text-tertiary-ink">
+                      {userSession.planName} · {userSession.role} · Edit Profile →
+                    </div>
                   </div>
-                  <div className="text-[11px] font-semibold text-tertiary-ink">
-                    {userSession.signedIn ? `${userSession.planName} · ${userSession.role}` : 'DigiLocker & 3D KYC'}
-                  </div>
-                </div>
-              </button>
+                </button>
 
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="sathi-press px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/45 text-xs font-bold flex items-center gap-1.5 shrink-0 min-h-[40px]"
-              >
-                <Icon
-                  name={isDark ? 'light_mode' : 'dark_mode'}
-                  filled={isDark}
-                  className={isDark ? 'text-amber-300 text-[16px]' : 'text-on-surface text-[16px]'}
-                />
-                <span>{isDark ? 'Light' : 'Dark'}</span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  className="sathi-press px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/45 text-xs font-bold flex items-center gap-1.5 shrink-0 min-h-[40px]"
+                >
+                  <Icon
+                    name={isDark ? 'light_mode' : 'dark_mode'}
+                    filled={isDark}
+                    className={isDark ? 'text-amber-300 text-[16px]' : 'text-on-surface text-[16px]'}
+                  />
+                  <span>{isDark ? 'Light' : 'Dark'}</span>
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2.5 pb-3 border-b border-outline-variant/30">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-extrabold text-on-surface">
+                      Welcome to SathiSarthi
+                    </div>
+                    <div className="text-[11px] text-on-surface-variant">
+                      Create an account or log in to book &amp; save profiles
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="sathi-press px-3 py-2 rounded-xl bg-surface-container-low border border-outline-variant/45 text-xs font-bold flex items-center gap-1.5 shrink-0 min-h-[40px]"
+                  >
+                    <Icon
+                      name={isDark ? 'light_mode' : 'dark_mode'}
+                      filled={isDark}
+                      className={isDark ? 'text-amber-300 text-[16px]' : 'text-on-surface text-[16px]'}
+                    />
+                    <span>{isDark ? 'Light' : 'Dark'}</span>
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenAuth('login');
+                    }}
+                    className="py-2.5 px-3 rounded-xl bg-surface-container-low border border-outline-variant/60 text-xs font-extrabold text-on-surface flex items-center justify-center gap-1.5"
+                  >
+                    <Icon name="login" className="text-[15px] text-tertiary-ink" />
+                    Log In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onOpenAuth('signup');
+                    }}
+                    className="py-2.5 px-3 rounded-xl bg-primary text-white text-xs font-extrabold flex items-center justify-center gap-1.5"
+                  >
+                    <Icon name="person_add" className="text-[15px]" />
+                    Create Account
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-2.5">
               {[

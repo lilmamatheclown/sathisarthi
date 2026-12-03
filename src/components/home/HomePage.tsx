@@ -25,8 +25,10 @@ import {
   BlogArticle,
   CityHub,
   Companion,
+  OperationsSubTab,
   PaymentConfig,
   SubscriptionPlan,
+  UserSession,
 } from '../../types/sathi';
 import { DEFAULT_PAYMENT_CONFIG } from '../../utils/marketplaceConfig';
 import { Icon } from '../common/Icon';
@@ -39,7 +41,9 @@ interface HomePageProps {
   plans: SubscriptionPlan[];
   savedIds: string[];
   paymentConfig?: PaymentConfig;
-  onNavigate: (route: AppRoute) => void;
+  userSession?: UserSession;
+  onOpenAuth?: (mode?: 'login' | 'signup') => void;
+  onNavigate: (route: AppRoute, opsTab?: OperationsSubTab) => void;
   onExploreWithFilters?: (opts: {
     city?: CityHub;
     companionStyle?: CompanionStylePreference;
@@ -164,6 +168,8 @@ export const HomePage: React.FC<HomePageProps> = ({
   plans,
   savedIds,
   paymentConfig = DEFAULT_PAYMENT_CONFIG,
+  userSession,
+  onOpenAuth,
   onNavigate,
   onExploreWithFilters,
   onSelectCityPage,
@@ -273,6 +279,14 @@ export const HomePage: React.FC<HomePageProps> = ({
       {/* Mobile Native Quick-Action Snap Rail */}
       <div className="md:hidden -mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar sathi-snap-rail">
         {[
+          ...(!userSession?.signedIn && onOpenAuth
+            ? [
+                { label: 'Create Account', icon: 'person_add', action: () => onOpenAuth('signup') },
+                { label: 'Log In', icon: 'login', action: () => onOpenAuth('login') },
+              ]
+            : [
+                { label: 'My Profile & Bookings', icon: 'account_circle', action: () => onNavigate('operations', 'profile') },
+              ]),
           { label: 'Rent a Girlfriend', icon: 'favorite', action: () => goExplore({ companionStyle: 'girlfriend' }) },
           { label: 'Rent a Boyfriend', icon: 'shield_lock', action: () => goExplore({ companionStyle: 'boyfriend' }) },
           { label: 'LGBTQ+ Circle', icon: 'sparkles', action: () => onNavigate('lgbtq') },
@@ -394,10 +408,67 @@ export const HomePage: React.FC<HomePageProps> = ({
                 onClick={() => onNavigate('onboarding')}
                 className="sathi-press px-5 py-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-on-surface text-sm font-bold transition-colors flex items-center gap-2 min-h-[48px] whitespace-nowrap"
               >
-                <Icon name="person_add" className="text-primary-ink text-[18px]" />
+                <Icon name="heart_handshake" className="text-primary-ink text-[18px]" />
                 <span>Earn ₹18k–₹42k/mo as Host</span>
               </button>
             </div>
+
+            {/* Instant Account / Login Bar right inside Hero */}
+            {onOpenAuth && (
+              <div className="rounded-2xl bg-surface-container-low/85 border border-outline-variant/45 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                {userSession?.signedIn ? (
+                  <>
+                    <div className="text-xs text-on-surface">
+                      <span className="font-extrabold text-tertiary-ink">Signed in as {userSession.name}</span>
+                      <span className="text-on-surface-variant"> · {userSession.role} · {userSession.city}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('operations', 'profile')}
+                        className="px-3 py-1.5 rounded-xl bg-tertiary text-white text-xs font-extrabold flex items-center gap-1.5"
+                      >
+                        <Icon name="account_circle" className="text-[15px]" />
+                        My Profile &amp; Pics
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onNavigate('operations', 'live-meetups')}
+                        className="px-3 py-1.5 rounded-xl bg-surface-container-lowest border border-outline-variant/50 text-xs font-bold text-on-surface"
+                      >
+                        Bookings &amp; Hub →
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-xs text-on-surface-variant leading-snug">
+                      <strong className="text-on-surface">Ready to book or create your profile?</strong> Free 18+ account takes 30 seconds.
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        data-testid="hero-login-btn"
+                        onClick={() => onOpenAuth('login')}
+                        className="px-3.5 py-2 rounded-xl bg-surface-container-lowest hover:bg-surface-container border border-outline-variant/60 text-xs font-extrabold text-on-surface inline-flex items-center gap-1.5"
+                      >
+                        <Icon name="login" className="text-[15px] text-tertiary-ink" />
+                        Log In
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="hero-signup-btn"
+                        onClick={() => onOpenAuth('signup')}
+                        className="px-3.5 py-2 rounded-xl bg-tertiary hover:opacity-95 text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+                      >
+                        <Icon name="person_add" className="text-[15px]" />
+                        Create Free Account
+                      </button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-on-surface-variant">
               <span className="inline-flex items-center gap-1 font-bold text-tertiary-ink">
@@ -444,6 +515,79 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* 1.2 Simple Account & Profile Onboarding Card (Visible when signed out) */}
+      {!userSession?.signedIn && onOpenAuth && (
+        <section
+          aria-label="Create Account or Log In Options"
+          className="grid grid-cols-1 md:grid-cols-2 gap-4"
+        >
+          <div className="rounded-3xl bg-surface-container-lowest border border-primary/30 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary-ink">
+                <Icon name="person_add" className="text-[15px]" />
+                <span>Option 1 · For Booking Companions</span>
+              </div>
+              <h2 className="text-lg font-extrabold text-on-surface">
+                Create Member Account &amp; Profile
+              </h2>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                Sign up with Email or Phone (+91), upload your optional photo &amp; preferences in <strong>My Profile</strong>, save favourites, send enquiries, and book public hangouts with full safety protection.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => onOpenAuth('signup')}
+                className="px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+              >
+                <Icon name="person_add" className="text-[15px]" />
+                Create Free Profile
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-xs font-bold text-on-surface inline-flex items-center gap-1.5"
+              >
+                <Icon name="login" className="text-[15px]" />
+                Already Registered? Log In
+              </button>
+            </div>
+          </div>
+
+          <div className="rounded-3xl bg-surface-container-lowest border border-tertiary/30 p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
+                <Icon name="heart_handshake" className="text-[15px]" />
+                <span>Option 2 · For Companion Hosts</span>
+              </div>
+              <h2 className="text-lg font-extrabold text-on-surface">
+                Create Companion Host Profile &amp; Earn
+              </h2>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                Create your account first, then submit your 4-step Companion Host Profile (your hourly INR rate, interests, city, and KYC pledge) for Moderator/Admin approval before going live.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => onOpenAuth('signup')}
+                className="px-4 py-2.5 rounded-xl bg-tertiary hover:opacity-95 text-white text-xs font-extrabold inline-flex items-center gap-1.5"
+              >
+                <Icon name="badge_check" className="text-[15px]" />
+                Sign Up &amp; Apply as Host
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('onboarding')}
+                className="px-4 py-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-xs font-bold text-on-surface"
+              >
+                Preview Host Onboarding →
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* 1.5 Instant 3-Step Friendly Explainer Strip (Simple Words, Zero Confusion) */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5">

@@ -52,7 +52,9 @@ export function parseLocationToRoute(
   const params = new URLSearchParams(rawSearch.startsWith('?') ? rawSearch.slice(1) : rawSearch);
   const searchQuery = params.get('q')?.trim() || undefined;
 
-  if (clean === '/') return { route: 'home' };
+  if (clean === '/' || clean === '/login' || clean === '/signin' || clean === '/signup' || clean === '/register') {
+    return { route: 'home' };
+  }
   if (clean === '/companions') return { route: 'explore', searchQuery };
   if (clean === '/checkout') return { route: 'checkout' };
   if (clean === '/dashboard') return { route: 'operations' };

@@ -17,26 +17,31 @@ import { SathiSelect } from '../common/SathiSelect';
 
 interface AuthEligibilityModalProps {
   open: boolean;
+  initialTab?: 'signup' | 'login';
   userSession: UserSession;
   whatsappOptIn?: boolean;
   whatsappNumber?: string;
   onSaveWhatsappPrefs?: (optIn: boolean, number: string) => Promise<void>;
   onClose: () => void;
+  onAfterSignupIntent?: (intent: 'book' | 'profile' | 'host') => void;
   onSessionChange: (session: UserSession, message: string) => void;
   onSignedOut: () => void;
 }
 
 export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
   open,
+  initialTab = 'signup',
   userSession,
   whatsappOptIn = true,
   whatsappNumber = '',
   onSaveWhatsappPrefs,
   onClose,
+  onAfterSignupIntent,
   onSessionChange,
   onSignedOut,
 }) => {
-  const [authTab, setAuthTab] = useState<'signup' | 'login'>('signup');
+  const [authTab, setAuthTab] = useState<'signup' | 'login'>(initialTab);
+  const [signupIntent, setSignupIntent] = useState<'book' | 'profile' | 'host'>('book');
   const [authMethod, setAuthMethod] = useState<'email' | 'phone' | 'anonymous'>('email');
   const [phoneFlow, setPhoneFlow] = useState<'otp' | 'password'>('password');
   const [otpSent, setOtpSent] = useState(false);
@@ -74,6 +79,16 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
     const t = setTimeout(() => setOtpCooldown((c) => Math.max(0, c - 1)), 1000);
     return () => clearTimeout(t);
   }, [otpCooldown]);
+
+  useEffect(() => {
+    if (!open) return;
+    setAuthTab(initialTab);
+    if (initialTab === 'login') {
+      setAuthMethod((prev) => (prev === 'anonymous' ? 'email' : prev));
+    }
+    setErrorMsg('');
+    setInfoMsg('');
+  }, [open, initialTab]);
 
   useEffect(() => {
     if (!open) return;
@@ -206,6 +221,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
     const parsedAge = ageInput.trim() ? Number(ageInput.trim()) : undefined;
     if (parsedAge !== undefined && (!Number.isInteger(parsedAge) || parsedAge < 18 || parsedAge > 99)) {
       setErrorMsg('Age must be between 18 and 99 years.');
+      setLoading(false);
       return;
     }
 
@@ -224,6 +240,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
           res.session,
           `Welcome ${res.session.name}! Anonymous 18+ visitor session saved.`
         );
+        onAfterSignupIntent?.(signupIntent);
         onClose();
         return;
       }
@@ -256,6 +273,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
           });
           if (res.session.token) setAuthToken(res.session.token);
           onSessionChange(res.session, `Welcome ${res.session.name}! 18+ account created.`);
+          onAfterSignupIntent?.(signupIntent);
           onClose();
         } else {
           // Instant $0 Phone + Password registration (persisted directly to database)
@@ -280,6 +298,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
           });
           if (res.session.token) setAuthToken(res.session.token);
           onSessionChange(res.session, `Welcome ${res.session.name}! 18+ mobile account created.`);
+          onAfterSignupIntent?.(signupIntent);
           onClose();
         }
       } else {
@@ -513,9 +532,38 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
               }`}
             >
               <Icon name="visibility_off" className="text-[16px]" />
-              Visitor
+              Quick Guest
             </button>
           </div>
+
+          {authTab === 'signup' && !userSession.signedIn && (
+            <div className="rounded-2xl bg-surface-container-low/80 border border-outline-variant/35 p-2.5 space-y-1.5">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant px-0.5">
+                After signing up, take me to:
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[
+                  { id: 'book' as const, label: 'Explore & Book', icon: 'explore' },
+                  { id: 'profile' as const, label: 'Edit My Profile', icon: 'account_circle' },
+                  { id: 'host' as const, label: 'Apply as Host', icon: 'heart_handshake' },
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSignupIntent(opt.id)}
+                    className={`py-1.5 px-2 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1 transition-colors ${
+                      signupIntent === opt.id
+                        ? 'bg-tertiary text-white border-tertiary'
+                        : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant/40 hover:text-on-surface'
+                    }`}
+                  >
+                    <Icon name={opt.icon} className="text-[13px]" />
+                    <span className="truncate">{opt.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {userSession.signedIn && (
             <div className="p-3.5 rounded-2xl bg-surface-container-low border border-outline-variant/40 space-y-2.5 text-xs">
@@ -1050,15 +1098,48 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
               {loading
                 ? 'Authenticating...'
                 : authMethod === 'anonymous'
-                  ? 'Continue as Anonymous 18+ Visitor'
+                  ? 'Continue as Quick Guest Profile'
                   : authMethod === 'phone' && phoneFlow === 'otp'
                     ? otpSent
                       ? 'Verify OTP & Continue'
                       : 'Send 6-Digit SMS OTP'
                     : authTab === 'signup'
-                      ? 'Create Verified 18+ Account'
-                      : 'Sign In to Sathi'}
+                      ? 'Create Free 18+ Account'
+                      : 'Log In to SathiSarthi'}
             </button>
+
+            <div className="text-center text-[11px] text-on-surface-variant pt-0.5">
+              {authTab === 'signup' ? (
+                <>
+                  Already have an account?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthTab('login');
+                      if (authMethod === 'anonymous') setAuthMethod('email');
+                      resetMessages();
+                    }}
+                    className="font-extrabold text-primary-ink hover:underline"
+                  >
+                    Log In here →
+                  </button>
+                </>
+              ) : (
+                <>
+                  New to SathiSarthi?{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthTab('signup');
+                      resetMessages();
+                    }}
+                    className="font-extrabold text-primary-ink hover:underline"
+                  >
+                    Create Free Account →
+                  </button>
+                </>
+              )}
+            </div>
           </form>
 
           {/* Mobile quick presets */}

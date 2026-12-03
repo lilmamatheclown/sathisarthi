@@ -1033,6 +1033,22 @@ export const INITIAL_INCOMING_REQUEST: IncomingCompanionRequest = {
   status: 'pending',
 };
 
+export const GUEST_USER_SESSION: UserSession = {
+  id: '',
+  signedIn: false,
+  role: 'customer',
+  name: 'Guest Explorer',
+  phone: '',
+  email: '',
+  city: 'Jaipur',
+  kycStatus: 'Pending',
+  planName: 'Free Explorer',
+  enquiriesRemaining: 1,
+  enquiriesTotal: 1,
+  livenessCompleted: false,
+  savedCompanionIds: [],
+};
+
 export const INITIAL_USER_SESSION: UserSession = {
   id: 'usr-aarav-demo',
   signedIn: true,

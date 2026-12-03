@@ -82,6 +82,7 @@ import {
   INITIAL_SUBSCRIPTION_PLANS,
 } from './data/cmsContent';
 import {
+  GUEST_USER_SESSION,
   INITIAL_BOOKINGS,
   INITIAL_CHAT_MESSAGES,
   INITIAL_COMPANIONS,
@@ -147,14 +148,27 @@ export default function App() {
       INITIAL_COMPANIONS[0]
   );
   const [bookingDraft, setBookingDraft] = useState<BookingDraft | null>(null);
-  const [bookings, setBookings] = useState<BookingRecord[]>(INITIAL_BOOKINGS);
+  const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(INITIAL_CHAT_MESSAGES);
   const [incomingRequest, setIncomingRequest] = useState<IncomingCompanionRequest>(
     INITIAL_INCOMING_REQUEST
   );
+  const [userSession, setUserSession] = useState<UserSession>(GUEST_USER_SESSION);
+  const initialCleanPath = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const [authModalMode, setAuthModalMode] = useState<'signup' | 'login'>(
+    initialCleanPath === '/login' || initialCleanPath === '/signin' ? 'login' : 'signup'
+  );
+  const [authModalOpen, setAuthModalOpen] = useState<boolean>(
+    initialCleanPath === '/login' ||
+      initialCleanPath === '/signin' ||
+      initialCleanPath === '/signup' ||
+      initialCleanPath === '/register'
+  );
+  const openAuthModal = (mode: 'login' | 'signup' = 'signup') => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  };
   const [reviewTarget, setReviewTarget] = useState<BookingRecord | null>(null);
-  const [userSession, setUserSession] = useState<UserSession>(INITIAL_USER_SESSION);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [adminGateUnlocked, setAdminGateUnlocked] = useState<boolean>(
     () => window.location.pathname.replace(/\/+$/, '') === '/__ops-portal'
   );
@@ -287,15 +301,6 @@ export default function App() {
           sathiApi.getPublicMarketplaceConfig().catch(() => null),
         ]);
 
-        if (!activeSession && !wasExplicitlySignedOut()) {
-          try {
-            const demoRes = await sathiApi.switchDemoSession('customer');
-            activeSession = demoRes.session;
-          } catch {
-            // remain guest explorer if sandbox preview disabled or offline
-          }
-        }
-
         if (cancelled) return;
 
         if (compRes.companions.length > 0) {
@@ -317,17 +322,8 @@ export default function App() {
           if (activeSession.token) setAuthToken(activeSession.token);
           setUserSession(activeSession);
           await hydrateProtectedData();
-        } else if (wasExplicitlySignedOut()) {
-          setUserSession({
-            ...INITIAL_USER_SESSION,
-            signedIn: false,
-            id: '',
-            name: 'Guest Explorer',
-            email: '',
-            phone: '',
-            role: 'customer',
-            savedCompanionIds: [],
-          });
+        } else {
+          setUserSession(GUEST_USER_SESSION);
           setBookings([]);
         }
       } catch {
@@ -746,7 +742,7 @@ export default function App() {
           if (userSession.signedIn) void refreshNotifications();
         }}
         onSearchChange={setSearchQuery}
-        onOpenAuth={() => setAuthModalOpen(true)}
+        onOpenAuth={openAuthModal}
         onMarkNotificationRead={async (id) => {
           setNotifications((prev) =>
             prev.map((n) => (n.id === id ? { ...n, read: true } : n))
@@ -799,7 +795,9 @@ export default function App() {
             plans={plans}
             savedIds={userSession.savedCompanionIds}
             paymentConfig={marketplaceConfig.paymentConfig}
-            onNavigate={(route) => navigate(route)}
+            userSession={userSession}
+            onOpenAuth={openAuthModal}
+            onNavigate={(route, opsTab) => navigate(route, opsTab)}
             onExploreWithFilters={(opts) => {
               if (opts.companionStyle) setDiscoveryStyle(opts.companionStyle);
               if (opts.activity) setDiscoveryActivity(opts.activity);
@@ -1009,6 +1007,7 @@ export default function App() {
               navigate('home');
             }}
             onNavigate={navigate}
+            onOpenAuth={openAuthModal}
             onCompanionUpdated={async () => {
               try {
                 const res = await sathiApi.getCompanions();
@@ -1024,6 +1023,8 @@ export default function App() {
         {activeRoute === 'onboarding' && (
           <CompanionOnboardingWizard
             selectedCity={selectedCity}
+            isSignedIn={userSession.signedIn}
+            onOpenAuth={openAuthModal}
             onSubmitApplication={handleSubmitCompanionApplication}
             onToast={showToast}
           />
@@ -1204,6 +1205,7 @@ export default function App() {
 
       <AuthEligibilityModal
         open={authModalOpen}
+        initialTab={authModalMode}
         userSession={userSession}
         whatsappOptIn={whatsappOptIn}
         whatsappNumber={whatsappNumber}
@@ -1214,6 +1216,11 @@ export default function App() {
           showToast('WhatsApp alert preferences saved.', 'teal');
         }}
         onClose={() => setAuthModalOpen(false)}
+        onAfterSignupIntent={(intent) => {
+          if (intent === 'host') navigate('onboarding');
+          else if (intent === 'profile') navigate('operations', 'profile');
+          else if (activeRoute === 'home') navigate('explore');
+        }}
         onSessionChange={async (session, message) => {
           if (session.token) setAuthToken(session.token);
           setUserSession(session);

@@ -31,6 +31,8 @@ test('buildRoutePath returns canonical paths for about and venues pages', () => 
 test('parseLocationToRoute resolves every application URL, query parameter, and SEO slug accurately', () => {
   const staticUrls: [string, string][] = [
     ['/', 'home'],
+    ['/login', 'home'],
+    ['/signup', 'home'],
     ['/companions', 'explore'],
     ['/checkout', 'checkout'],
     ['/dashboard', 'operations'],
