@@ -10,7 +10,6 @@ import {
 import { Icon } from '../common/Icon';
 import { BrandLogo } from '../common/BrandLogo';
 import { SafeImage } from '../common/SafeImage';
-import { SathiSelect } from '../common/SathiSelect';
 import { PWAInstallButton } from '../pwa/PWAControls';
 import { useTheme } from '../../utils/themeManager';
 
@@ -57,6 +56,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [notifOpen, setNotifOpen] = useState(false);
   const [desktopMoreOpen, setDesktopMoreOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileCityPickerOpen, setMobileCityPickerOpen] = useState(false);
+  const [mobileCitySearch, setMobileCitySearch] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
   const cityRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
@@ -188,13 +189,35 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               {cityMenuOpen && (
-                <div className="sathi-dropdown-pop absolute left-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 z-50 overflow-x-hidden">
-                  <div className="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant flex items-center justify-between">
+                <div className="sathi-dropdown-pop absolute left-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 z-50 overflow-x-hidden space-y-1.5">
+                  <div className="px-2.5 pt-1 text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant flex items-center justify-between">
                     <span>Active City Hub</span>
                     <span>{CITY_HUBS.length} Indian Cities</span>
                   </div>
-                  <div className="space-y-0.5 max-h-72 overflow-y-auto overflow-x-hidden sathi-scrollbar">
-                    {CITY_HUBS.map((hub) => {
+                  <div className="relative px-1">
+                    <Icon
+                      name="search"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[15px] pointer-events-none"
+                    />
+                    <input
+                      type="text"
+                      aria-label="Filter cities"
+                      value={mobileCitySearch}
+                      onChange={(e) => setMobileCitySearch(e.target.value)}
+                      placeholder="Search city or state..."
+                      className="w-full h-8 pl-8 pr-2.5 rounded-xl bg-surface-container-low border border-outline-variant/45 text-[11px] font-semibold text-on-surface placeholder:text-outline"
+                    />
+                  </div>
+                  <div className="space-y-0.5 max-h-64 overflow-y-auto overflow-x-hidden sathi-scrollbar">
+                    {CITY_HUBS.filter((hub) => {
+                      const q = mobileCitySearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        hub.id.toLowerCase().includes(q) ||
+                        hub.label.toLowerCase().includes(q) ||
+                        hub.state.toLowerCase().includes(q)
+                      );
+                    }).map((hub) => {
                       const active = hub.id === selectedCity;
                       return (
                         <button
@@ -202,6 +225,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                           type="button"
                           onClick={() => {
                             onSelectCity(hub.id);
+                            setMobileCitySearch('');
                             setCityMenuOpen(false);
                           }}
                           className={`w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-xs font-semibold transition-colors duration-150 ${
@@ -578,7 +602,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               {notifOpen && (
-                <div className="sathi-dropdown-pop fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+64px)] w-auto sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[368px] sm:max-w-[calc(100vw-2rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-3.5 z-[70] space-y-2.5 overflow-x-hidden">
+                <div className="sathi-dropdown-pop fixed inset-x-3 top-[calc(64px+env(safe-area-inset-top,0px))] w-auto sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[368px] sm:max-w-[calc(100vw-2rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-3.5 z-[70] space-y-2.5 overflow-x-hidden">
                   <div className="flex items-center justify-between pb-2 border-b border-outline-variant/30">
                     <div>
                       <span className="text-xs font-extrabold text-on-surface block">
@@ -957,9 +981,22 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => e.stopPropagation()}
             className="sathi-sheet-up md:animate-none w-full max-w-md bg-surface-container-lowest rounded-t-3xl md:rounded-none md:rounded-l-3xl border-t md:border-t-0 md:border-l border-outline-variant/50 shadow-2xl px-4 sm:px-5 pt-2 md:pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] md:pb-6 space-y-4 max-h-[88dvh] md:max-h-dvh md:h-full overflow-y-auto sathi-scrollbar"
           >
-            <div className="md:hidden w-10 h-1 rounded-full bg-outline-variant/60 mx-auto mt-1 mb-0.5" />
+            <div className="md:hidden flex items-center justify-between pt-1 pb-0.5">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
+                SathiSarthi Menu
+              </span>
+              <div className="w-10 h-1.5 rounded-full bg-outline-variant/60" />
+              <button
+                type="button"
+                aria-label="Close mobile menu"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-8 h-8 rounded-xl bg-surface-container-low border border-outline-variant/45 flex items-center justify-center text-on-surface"
+              >
+                <Icon name="close" className="text-[16px]" />
+              </button>
+            </div>
 
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/30">
+            <div className="hidden md:flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/30">
               <div className="flex items-center gap-2">
                 <BrandLogo size="sm" />
                 <div>
@@ -967,7 +1004,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     SathiSarthi Menu
                   </div>
                   <div className="text-[10px] font-semibold text-on-surface-variant mt-0.5">
-                    Quick Pages, {CITY_HUBS.length} Cities &amp; Account
+                    Account, Cities &amp; Platform Pages
                   </div>
                 </div>
               </div>
@@ -975,7 +1012,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 aria-label="Close menu"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-8 h-8 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 flex items-center justify-center text-on-surface shrink-0"
+                className="w-8 h-8 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 flex items-center justify-center text-on-surface"
               >
                 <Icon name="close" className="text-[17px]" />
               </button>
@@ -1101,8 +1138,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
 
-            {/* Quick Search + Smart Single-Row City Switcher (All 50 Indian Cities without hiding menu links) */}
-            <div className="grid grid-cols-1 gap-2">
+            {/* Quick Search + City Hub Switcher inside Menu (available on ALL devices) */}
+            <div className="space-y-2.5">
               <div className="relative">
                 <Icon
                   name="search"
@@ -1118,90 +1155,146 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onNavigate('explore');
                     }
                   }}
-                  placeholder="Search companions, vibes, or neighbourhoods..."
-                  className="w-full h-9.5 pl-8 pr-3 bg-surface-container-low border border-outline-variant/45 rounded-xl text-xs font-medium text-on-surface placeholder:text-outline"
+                  placeholder="Search companions, vibes, or cities..."
+                  className="w-full h-9 pl-8 pr-3 bg-surface-container-low border border-outline-variant/45 rounded-xl text-xs font-medium text-on-surface placeholder:text-outline"
                 />
               </div>
 
-              <div className="flex items-center gap-2">
-                <div className="flex-1 min-w-0">
-                  <SathiSelect
-                    ariaLabel="Active Indian city inside menu"
-                    leadingIcon="location_on"
-                    searchable
-                    searchPlaceholder="Search all 50 Indian cities..."
-                    value={selectedCity}
-                    onChange={(nextCity) => {
-                      onSelectCity(nextCity as CityHub);
-                      setMobileMenuOpen(false);
-                    }}
-                    options={CITY_HUBS.map((hub) => ({
-                      value: hub.id,
-                      label: hub.label,
-                      sublabel: hub.state,
-                      icon: 'location_city',
-                    }))}
-                  />
-                </div>
-                <span className="px-2.5 py-2 rounded-xl bg-primary-fixed/35 border border-primary/25 text-[10px] font-extrabold text-primary-ink whitespace-nowrap shrink-0">
-                  {CITY_HUBS.length} Cities
-                </span>
+              <div className="rounded-2xl border border-outline-variant/45 bg-surface-container-low/75 p-2.5 space-y-2">
+                <button
+                  type="button"
+                  aria-expanded={mobileCityPickerOpen}
+                  onClick={() => setMobileCityPickerOpen((prev) => !prev)}
+                  className="w-full flex items-center justify-between gap-2 text-left"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="w-8 h-8 rounded-xl bg-primary-fixed/60 text-primary-ink flex items-center justify-center shrink-0">
+                      <Icon name="location_on" className="text-[17px]" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant">
+                        Active City Hub ({CITY_HUBS.length} Cities)
+                      </span>
+                      <span className="block text-xs font-extrabold text-on-surface truncate">
+                        {selectedCity}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="px-2.5 py-1 rounded-xl bg-surface-container-lowest border border-outline-variant/45 text-[11px] font-bold text-primary-ink inline-flex items-center gap-1 shrink-0">
+                    <span>{mobileCityPickerOpen ? 'Hide' : 'Change'}</span>
+                    <Icon
+                      name="expand_more"
+                      className={`text-[15px] transition-transform duration-150 ${
+                        mobileCityPickerOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </span>
+                </button>
+
+                {mobileCityPickerOpen && (
+                  <div className="pt-2 border-t border-outline-variant/30 space-y-2">
+                    <div className="relative">
+                      <Icon
+                        name="search"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 text-outline text-[15px] pointer-events-none"
+                      />
+                      <input
+                        type="text"
+                        aria-label="Filter Indian cities"
+                        value={mobileCitySearch}
+                        onChange={(e) => setMobileCitySearch(e.target.value)}
+                        placeholder="Type city or state (e.g. Mumbai, Kerala)..."
+                        className="w-full h-8 pl-8 pr-2.5 rounded-xl bg-surface-container-lowest border border-outline-variant/45 text-[11px] font-semibold text-on-surface placeholder:text-outline"
+                      />
+                    </div>
+                    <div className="max-h-44 overflow-y-auto overflow-x-hidden sathi-scrollbar grid grid-cols-2 gap-1.5 pr-0.5">
+                      {CITY_HUBS.filter((hub) => {
+                        const q = mobileCitySearch.trim().toLowerCase();
+                        if (!q) return true;
+                        return (
+                          hub.id.toLowerCase().includes(q) ||
+                          hub.label.toLowerCase().includes(q) ||
+                          hub.state.toLowerCase().includes(q)
+                        );
+                      }).map((hub) => {
+                        const active = hub.id === selectedCity;
+                        return (
+                          <button
+                            key={hub.id}
+                            type="button"
+                            onClick={() => {
+                              onSelectCity(hub.id);
+                              setMobileCityPickerOpen(false);
+                              setMobileCitySearch('');
+                              setMobileMenuOpen(false);
+                            }}
+                            className={`px-2.5 py-2 rounded-xl text-left border transition-colors ${
+                              active
+                                ? 'bg-primary text-white border-primary'
+                                : 'bg-surface-container-lowest text-on-surface border-outline-variant/40 hover:bg-surface-container'
+                            }`}
+                          >
+                            <div className="text-[11px] font-extrabold truncate">{hub.id}</div>
+                            <div
+                              className={`text-[9px] truncate ${
+                                active ? 'text-white/85' : 'text-on-surface-variant'
+                              }`}
+                            >
+                              {hub.state}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="space-y-2.5">
-              <div className="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant px-0.5">
-                Quick Navigation &amp; Essentials
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  { route: 'explore' as AppRoute, label: 'Explore Companions', desc: 'Filter all verified hosts', icon: 'explore' },
-                  { route: 'lgbtq' as AppRoute, label: 'LGBTQ+ Safe Circle', desc: 'Gay, Lesbian & Ally', icon: 'sparkles' },
-                  { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: 'Verified cafes & malls', icon: 'storefront' },
-                  { route: 'onboarding' as AppRoute, label: 'Become a Host', desc: 'Earn ₹500–₹2,500/hr', icon: 'heart_handshake' },
-                  { route: 'how-it-works' as AppRoute, label: 'How Sathi Works', desc: '4-step meetup guide', icon: 'tour' },
-                  { route: 'pricing' as AppRoute, label: 'Membership Plans', desc: 'INR plans & zero fees', icon: 'payments' },
-                  { route: 'safety-support' as AppRoute, label: 'Safety & 24/7 SOS', desc: 'Helplines & support', icon: 'support_agent' },
-                  { route: 'blog' as AppRoute, label: 'SathiSarthi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
-                  { route: 'sitemap' as AppRoute, label: 'Sitemap & Diagrams', desc: 'Roles & all routes', icon: 'apps' },
-                  { route: 'legal' as AppRoute, label: 'Legal & Policies', desc: 'Terms, Privacy, Refund', icon: 'policy' },
-                  { route: 'about' as AppRoute, label: 'About SathiSarthi', desc: 'Our charter & vetting', icon: 'verified_user' },
-                  { route: 'delete-account' as AppRoute, label: 'Delete Account', desc: 'DPDP data erasure', icon: 'delete_forever' },
-                ].map((item) => (
-                  <button
-                    key={item.route}
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      onNavigate(item.route);
-                    }}
-                    className={`sathi-press p-2.5 rounded-2xl border text-left flex items-start gap-2 min-h-[54px] ${
-                      item.route === 'lgbtq'
-                        ? 'sathi-rainbow-badge'
-                        : activeRoute === item.route
-                          ? 'bg-primary-fixed/40 border-primary/50 text-primary-ink'
-                          : 'bg-surface-container-low border-outline-variant/35 text-on-surface hover:bg-surface-container'
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { route: 'explore' as AppRoute, label: 'Explore Companions', desc: 'Filter all hosts', icon: 'explore' },
+                { route: 'onboarding' as AppRoute, label: 'Become a Host', desc: 'Create host profile', icon: 'heart_handshake' },
+                { route: 'lgbtq' as AppRoute, label: 'LGBTQ+ Safe Circle', desc: 'Gay, Lesbian & Ally', icon: 'sparkles' },
+                { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: '50 Indian cities', icon: 'storefront' },
+                { route: 'how-it-works' as AppRoute, label: 'How Sathi Works', desc: '4 simple steps', icon: 'tour' },
+                { route: 'pricing' as AppRoute, label: 'Membership Plans', desc: 'INR plans & zero fees', icon: 'payments' },
+                { route: 'about' as AppRoute, label: 'About SathiSarthi', desc: 'Our story & vetting', icon: 'verified_user' },
+                { route: 'safety-support' as AppRoute, label: 'Safety & Support', desc: '24/7 SOS & grievance', icon: 'support_agent' },
+                { route: 'blog' as AppRoute, label: 'SathiSarthi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
+                { route: 'sitemap' as AppRoute, label: 'Visual Sitemap & Docs', desc: 'Role flowcharts', icon: 'apps' },
+                { route: 'legal' as AppRoute, label: 'Legal & Trust Center', desc: 'Terms, Privacy, Refund', icon: 'policy' },
+                { route: 'delete-account' as AppRoute, label: 'Delete Account', desc: 'DPDP data erasure', icon: 'delete_forever' },
+              ].map((item) => (
+                <button
+                  key={item.route}
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onNavigate(item.route);
+                  }}
+                  className={`sathi-press p-2.5 rounded-2xl border text-left flex items-start gap-2 min-h-[54px] ${
+                    item.route === 'lgbtq'
+                      ? 'sathi-rainbow-badge'
+                      : activeRoute === item.route
+                        ? 'bg-primary-fixed/40 border-primary/50 text-primary-ink'
+                        : 'bg-surface-container-low border-outline-variant/35 text-on-surface hover:bg-surface-container'
+                  }`}
+                >
+                  <Icon
+                    name={item.icon}
+                    className={`text-[17px] mt-0.5 shrink-0 ${
+                      item.route === 'lgbtq' ? 'text-violet-600 dark:text-violet-400' : 'text-primary-ink'
                     }`}
-                  >
-                    <Icon
-                      name={item.icon}
-                      className={`text-[17px] mt-0.5 shrink-0 ${
-                        item.route === 'lgbtq'
-                          ? 'text-violet-600 dark:text-violet-400'
-                          : item.route === 'delete-account'
-                            ? 'text-error-ink'
-                            : 'text-primary-ink'
-                      }`}
-                    />
-                    <div className="min-w-0">
-                      <div className={`text-xs font-extrabold truncate ${item.route === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
-                        {item.label}
-                      </div>
-                      <div className="text-[10px] text-on-surface-variant truncate">{item.desc}</div>
+                  />
+                  <div className="min-w-0">
+                    <div className={`text-xs font-extrabold truncate ${item.route === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
+                      {item.label}
                     </div>
-                  </button>
-                ))}
-              </div>
+                    <div className="text-[10px] text-on-surface-variant truncate">{item.desc}</div>
+                  </div>
+                </button>
+              ))}
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">

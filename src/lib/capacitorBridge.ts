@@ -8,13 +8,13 @@ export interface CapacitorBridgeCallbacks {
   onBackAtRoot?: () => void;
 }
 
-async function syncNativeStatusBar(isDark: boolean): Promise<void> {
+async function syncNativeStatusBar(isDark: boolean) {
   try {
-    await StatusBar.setOverlaysWebView({ overlay: false });
+    // Style.Dark = light icons (for dark bar); Style.Light = dark icons (for light bar)
     await StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light });
-    await StatusBar.setBackgroundColor({ color: isDark ? '#121110' : '#a83223' });
+    await StatusBar.setBackgroundColor({ color: isDark ? '#121110' : '#fbf9f5' });
   } catch {
-    // StatusBar unavailable or edge-to-edge fallback active
+    // Edge-to-edge on Android 15+ handles bar contrast natively
   }
 }
 
@@ -27,11 +27,13 @@ export function initCapacitorBridge(callbacks: CapacitorBridgeCallbacks): () => 
     return () => {};
   }
 
+  document.documentElement.classList.add('sathi-native-app');
+
   let backSub: { remove: () => Promise<void> } | null = null;
   let urlSub: { remove: () => Promise<void> } | null = null;
 
-  const onThemeChange = (ev: Event) => {
-    const detail = (ev as CustomEvent<{ isDark?: boolean }>).detail;
+  const onThemeChange = (e: Event) => {
+    const detail = (e as CustomEvent<{ isDark?: boolean }>).detail;
     const isDark =
       typeof detail?.isDark === 'boolean'
         ? detail.isDark
@@ -78,6 +80,7 @@ export function initCapacitorBridge(callbacks: CapacitorBridgeCallbacks): () => 
   })();
 
   return () => {
+    document.documentElement.classList.remove('sathi-native-app');
     window.removeEventListener('sathi-theme-change', onThemeChange);
     void backSub?.remove();
     void urlSub?.remove();

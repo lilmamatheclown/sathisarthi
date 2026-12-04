@@ -218,7 +218,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
-    overscroll-behavior-y: contain;
+    overscroll-behavior-y: none;
   }
 
   h1,
@@ -261,6 +261,15 @@
   }
 
   /* Consistent web pointer cursors, touch responsiveness, and form polish across all devices */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  nav,
+  header {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   a[href],
@@ -466,6 +475,14 @@
 }
 .pt-safe {
   padding-top: env(safe-area-inset-top, 0px);
+}
+.mt-safe {
+  margin-top: env(safe-area-inset-top, 0px);
+}
+
+/* Native Mobile Capacitor WebView polish */
+.sathi-native-app body {
+  overscroll-behavior-y: contain;
 }
 
 /* Smooth Compositor-Only Motion & Mobile App Tactile Physics */
