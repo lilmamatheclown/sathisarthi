@@ -32,7 +32,7 @@ Store Listing Copy:
    - Submit `https://sathisarthi.vercel.app/delete-account` in Play Console **App Content -> Data Safety -> Delete account URL**.
    - In-app 1-click erasure (`DELETE /api/account`) is active in *Dashboard -> My Profile & Pics*.
 2. **Privacy Policy URL**:
-   - Submit `https://sathisarthi.vercel.app/legal/privacy-policy`.
+   - Submit `https://sathisarthi.vercel.app/privacy`.
 3. **Data Safety Disclosures**:
    - Declare Personal Info (name, email/phone, optional city/address, user photos), Financial Info (Razorpay transaction IDs processed via PCI-compliant gateway — card/UPI PINs never stored on SathiSarthi servers), and App Activity/Safety Reports (strictly encrypted in transit via HTTPS/TLS, deletable on user request).
 4. **UGC Safety, Moderation & LGBTQ+ Protection Policy**:

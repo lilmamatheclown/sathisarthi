@@ -20,9 +20,10 @@
     "cap:doctor": "npx cap doctor android",
     "android:assets": "powershell -ExecutionPolicy Bypass -File scripts/generate-android-assets.ps1",
     "android:prepare": "npm run build && npm run cap:sync",
-    "android:apk:debug": "cd android && gradlew assembleDebug",
-    "android:apk:release": "cd android && gradlew assembleRelease",
-    "android:aab": "cd android && gradlew bundleRelease"
+    "android:apk:debug": "powershell -ExecutionPolicy Bypass -File scripts/build-android.ps1 assembleDebug",
+    "android:apk:release": "powershell -ExecutionPolicy Bypass -File scripts/build-android.ps1 assembleRelease",
+    "android:aab": "powershell -ExecutionPolicy Bypass -File scripts/build-android.ps1 bundleRelease",
+    "android:all": "npm run android:prepare && powershell -ExecutionPolicy Bypass -File scripts/build-android.ps1 assembleDebug bundleRelease"
   },
   "dependencies": {
     "@capacitor/android": "^9.0.0",

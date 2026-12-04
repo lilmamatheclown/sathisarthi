@@ -8,6 +8,16 @@ export interface CapacitorBridgeCallbacks {
   onBackAtRoot?: () => void;
 }
 
+async function syncNativeStatusBar(isDark: boolean): Promise<void> {
+  try {
+    await StatusBar.setOverlaysWebView({ overlay: false });
+    await StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light });
+    await StatusBar.setBackgroundColor({ color: isDark ? '#121110' : '#a83223' });
+  } catch {
+    // StatusBar unavailable or edge-to-edge fallback active
+  }
+}
+
 /**
  * Configures native Capacitor 9 Android lifecycle handlers cleanly while
  * remaining a safe no-op on desktop/mobile web browsers.
@@ -20,14 +30,18 @@ export function initCapacitorBridge(callbacks: CapacitorBridgeCallbacks): () => 
   let backSub: { remove: () => Promise<void> } | null = null;
   let urlSub: { remove: () => Promise<void> } | null = null;
 
+  const onThemeChange = (ev: Event) => {
+    const detail = (ev as CustomEvent<{ isDark?: boolean }>).detail;
+    const isDark =
+      typeof detail?.isDark === 'boolean'
+        ? detail.isDark
+        : document.documentElement.classList.contains('dark');
+    void syncNativeStatusBar(isDark);
+  };
+  window.addEventListener('sathi-theme-change', onThemeChange);
+
   void (async () => {
-    try {
-      const isDark = document.documentElement.classList.contains('dark');
-      await StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light });
-      await StatusBar.setBackgroundColor({ color: isDark ? '#121110' : '#a83223' });
-    } catch {
-      // StatusBar unavailable or edge-to-edge mode active
-    }
+    await syncNativeStatusBar(document.documentElement.classList.contains('dark'));
 
     try {
       await SplashScreen.hide();
@@ -64,6 +78,7 @@ export function initCapacitorBridge(callbacks: CapacitorBridgeCallbacks): () => 
   })();
 
   return () => {
+    window.removeEventListener('sathi-theme-change', onThemeChange);
     void backSub?.remove();
     void urlSub?.remove();
   };

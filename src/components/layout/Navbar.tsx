@@ -10,6 +10,7 @@ import {
 import { Icon } from '../common/Icon';
 import { BrandLogo } from '../common/BrandLogo';
 import { SafeImage } from '../common/SafeImage';
+import { SathiSelect } from '../common/SathiSelect';
 import { PWAInstallButton } from '../pwa/PWAControls';
 import { useTheme } from '../../utils/themeManager';
 
@@ -124,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-surface-container-lowest/92 dark:bg-[#181615]/92 backdrop-blur-xl border-b border-outline-variant/40 dark:border-outline-variant/55 shadow-[0_4px_24px_-8px_rgba(27,28,26,0.08)] dark:shadow-[0_6px_28px_-6px_rgba(0,0,0,0.5)] transition-colors">
+      <header className="sticky top-0 z-40 pt-safe bg-surface-container-lowest/92 dark:bg-[#181615]/92 backdrop-blur-xl border-b border-outline-variant/40 dark:border-outline-variant/55 shadow-[0_4px_24px_-8px_rgba(27,28,26,0.08)] dark:shadow-[0_6px_28px_-6px_rgba(0,0,0,0.5)] transition-colors">
         <div
           aria-hidden="true"
           className="h-[2.5px] w-full bg-gradient-to-r from-primary via-amber-500 to-tertiary opacity-85"
@@ -577,7 +578,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
 
               {notifOpen && (
-                <div className="sathi-dropdown-pop fixed inset-x-3 top-[64px] w-auto sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[368px] sm:max-w-[calc(100vw-2rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-3.5 z-[70] space-y-2.5 overflow-x-hidden">
+                <div className="sathi-dropdown-pop fixed inset-x-3 top-[calc(env(safe-area-inset-top,0px)+64px)] w-auto sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[368px] sm:max-w-[calc(100vw-2rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-3.5 z-[70] space-y-2.5 overflow-x-hidden">
                   <div className="flex items-center justify-between pb-2 border-b border-outline-variant/30">
                     <div>
                       <span className="text-xs font-extrabold text-on-surface block">
@@ -956,9 +957,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={(e) => e.stopPropagation()}
             className="sathi-sheet-up md:animate-none w-full max-w-md bg-surface-container-lowest rounded-t-3xl md:rounded-none md:rounded-l-3xl border-t md:border-t-0 md:border-l border-outline-variant/50 shadow-2xl px-4 sm:px-5 pt-2 md:pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] md:pb-6 space-y-4 max-h-[88dvh] md:max-h-dvh md:h-full overflow-y-auto sathi-scrollbar"
           >
-            <div className="md:hidden w-10 h-1.5 rounded-full bg-outline-variant/60 mx-auto my-1" />
+            <div className="md:hidden w-10 h-1 rounded-full bg-outline-variant/60 mx-auto mt-1 mb-0.5" />
 
-            <div className="hidden md:flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/30">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-outline-variant/30">
               <div className="flex items-center gap-2">
                 <BrandLogo size="sm" />
                 <div>
@@ -966,7 +967,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     SathiSarthi Menu
                   </div>
                   <div className="text-[10px] font-semibold text-on-surface-variant mt-0.5">
-                    Account, Cities &amp; Platform Pages
+                    Quick Pages, {CITY_HUBS.length} Cities &amp; Account
                   </div>
                 </div>
               </div>
@@ -974,7 +975,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 aria-label="Close menu"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-8 h-8 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 flex items-center justify-center text-on-surface"
+                className="w-8 h-8 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 flex items-center justify-center text-on-surface shrink-0"
               >
                 <Icon name="close" className="text-[17px]" />
               </button>
@@ -1100,8 +1101,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
 
-            {/* Quick Search + City Hub Switcher inside Menu (available on ALL devices) */}
-            <div className="space-y-2.5">
+            {/* Quick Search + Smart Single-Row City Switcher (All 50 Indian Cities without hiding menu links) */}
+            <div className="grid grid-cols-1 gap-2">
               <div className="relative">
                 <Icon
                   name="search"
@@ -1117,85 +1118,90 @@ export const Navbar: React.FC<NavbarProps> = ({
                       onNavigate('explore');
                     }
                   }}
-                  placeholder="Search companions, vibes, or cities..."
-                  className="w-full h-9 pl-8 pr-3 bg-surface-container-low border border-outline-variant/45 rounded-xl text-xs font-medium text-on-surface placeholder:text-outline"
+                  placeholder="Search companions, vibes, or neighbourhoods..."
+                  className="w-full h-9.5 pl-8 pr-3 bg-surface-container-low border border-outline-variant/45 rounded-xl text-xs font-medium text-on-surface placeholder:text-outline"
                 />
               </div>
 
-              <div className="space-y-1">
-                <div className="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant flex items-center justify-between px-0.5">
-                  <span>Active City Hub</span>
-                  <span className="text-primary-ink">{selectedCity}</span>
+              <div className="flex items-center gap-2">
+                <div className="flex-1 min-w-0">
+                  <SathiSelect
+                    ariaLabel="Active Indian city inside menu"
+                    leadingIcon="location_on"
+                    searchable
+                    searchPlaceholder="Search all 50 Indian cities..."
+                    value={selectedCity}
+                    onChange={(nextCity) => {
+                      onSelectCity(nextCity as CityHub);
+                      setMobileMenuOpen(false);
+                    }}
+                    options={CITY_HUBS.map((hub) => ({
+                      value: hub.id,
+                      label: hub.label,
+                      sublabel: hub.state,
+                      icon: 'location_city',
+                    }))}
+                  />
                 </div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {CITY_HUBS.map((hub) => {
-                    const active = hub.id === selectedCity;
-                    return (
-                      <button
-                        key={hub.id}
-                        type="button"
-                        onClick={() => {
-                          onSelectCity(hub.id);
-                          setMobileMenuOpen(false);
-                        }}
-                        className={`px-2 py-1.5 rounded-xl text-[11px] font-bold border text-center truncate transition-colors ${
-                          active
-                            ? 'bg-primary text-white border-primary'
-                            : 'bg-surface-container-low text-on-surface border-outline-variant/40 hover:bg-surface-container'
-                        }`}
-                      >
-                        {hub.id}
-                      </button>
-                    );
-                  })}
-                </div>
+                <span className="px-2.5 py-2 rounded-xl bg-primary-fixed/35 border border-primary/25 text-[10px] font-extrabold text-primary-ink whitespace-nowrap shrink-0">
+                  {CITY_HUBS.length} Cities
+                </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              {[
-                { route: 'explore' as AppRoute, label: 'Explore Companions', desc: 'Filter all hosts', icon: 'explore' },
-                { route: 'onboarding' as AppRoute, label: 'Become a Host', desc: 'Create host profile', icon: 'heart_handshake' },
-                { route: 'lgbtq' as AppRoute, label: 'LGBTQ+ Safe Circle', desc: 'Gay, Lesbian & Ally', icon: 'sparkles' },
-                { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: '17+ verified spots', icon: 'storefront' },
-                { route: 'how-it-works' as AppRoute, label: 'How Sathi Works', desc: '4 simple steps', icon: 'tour' },
-                { route: 'pricing' as AppRoute, label: 'Membership Plans', desc: 'INR plans & zero fees', icon: 'payments' },
-                { route: 'about' as AppRoute, label: 'About SathiSarthi', desc: 'Our story & vetting', icon: 'verified_user' },
-                { route: 'safety-support' as AppRoute, label: 'Safety & Support', desc: '24/7 SOS & grievance', icon: 'support_agent' },
-                { route: 'blog' as AppRoute, label: 'SathiSarthi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
-                { route: 'sitemap' as AppRoute, label: 'Visual Sitemap & Docs', desc: 'Role flowcharts', icon: 'apps' },
-                { route: 'legal' as AppRoute, label: 'Legal & Trust Center', desc: 'Terms, Privacy, Refund', icon: 'policy' },
-                { route: 'delete-account' as AppRoute, label: 'Delete Account', desc: 'DPDP data erasure', icon: 'delete_forever' },
-              ].map((item) => (
-                <button
-                  key={item.route}
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onNavigate(item.route);
-                  }}
-                  className={`sathi-press p-2.5 rounded-2xl border text-left flex items-start gap-2 min-h-[54px] ${
-                    item.route === 'lgbtq'
-                      ? 'sathi-rainbow-badge'
-                      : activeRoute === item.route
-                        ? 'bg-primary-fixed/40 border-primary/50 text-primary-ink'
-                        : 'bg-surface-container-low border-outline-variant/35 text-on-surface hover:bg-surface-container'
-                  }`}
-                >
-                  <Icon
-                    name={item.icon}
-                    className={`text-[17px] mt-0.5 shrink-0 ${
-                      item.route === 'lgbtq' ? 'text-violet-600 dark:text-violet-400' : 'text-primary-ink'
+            <div className="space-y-2.5">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant px-0.5">
+                Quick Navigation &amp; Essentials
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { route: 'explore' as AppRoute, label: 'Explore Companions', desc: 'Filter all verified hosts', icon: 'explore' },
+                  { route: 'lgbtq' as AppRoute, label: 'LGBTQ+ Safe Circle', desc: 'Gay, Lesbian & Ally', icon: 'sparkles' },
+                  { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: 'Verified cafes & malls', icon: 'storefront' },
+                  { route: 'onboarding' as AppRoute, label: 'Become a Host', desc: 'Earn ₹500–₹2,500/hr', icon: 'heart_handshake' },
+                  { route: 'how-it-works' as AppRoute, label: 'How Sathi Works', desc: '4-step meetup guide', icon: 'tour' },
+                  { route: 'pricing' as AppRoute, label: 'Membership Plans', desc: 'INR plans & zero fees', icon: 'payments' },
+                  { route: 'safety-support' as AppRoute, label: 'Safety & 24/7 SOS', desc: 'Helplines & support', icon: 'support_agent' },
+                  { route: 'blog' as AppRoute, label: 'SathiSarthi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
+                  { route: 'sitemap' as AppRoute, label: 'Sitemap & Diagrams', desc: 'Roles & all routes', icon: 'apps' },
+                  { route: 'legal' as AppRoute, label: 'Legal & Policies', desc: 'Terms, Privacy, Refund', icon: 'policy' },
+                  { route: 'about' as AppRoute, label: 'About SathiSarthi', desc: 'Our charter & vetting', icon: 'verified_user' },
+                  { route: 'delete-account' as AppRoute, label: 'Delete Account', desc: 'DPDP data erasure', icon: 'delete_forever' },
+                ].map((item) => (
+                  <button
+                    key={item.route}
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onNavigate(item.route);
+                    }}
+                    className={`sathi-press p-2.5 rounded-2xl border text-left flex items-start gap-2 min-h-[54px] ${
+                      item.route === 'lgbtq'
+                        ? 'sathi-rainbow-badge'
+                        : activeRoute === item.route
+                          ? 'bg-primary-fixed/40 border-primary/50 text-primary-ink'
+                          : 'bg-surface-container-low border-outline-variant/35 text-on-surface hover:bg-surface-container'
                     }`}
-                  />
-                  <div className="min-w-0">
-                    <div className={`text-xs font-extrabold truncate ${item.route === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
-                      {item.label}
+                  >
+                    <Icon
+                      name={item.icon}
+                      className={`text-[17px] mt-0.5 shrink-0 ${
+                        item.route === 'lgbtq'
+                          ? 'text-violet-600 dark:text-violet-400'
+                          : item.route === 'delete-account'
+                            ? 'text-error-ink'
+                            : 'text-primary-ink'
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <div className={`text-xs font-extrabold truncate ${item.route === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
+                        {item.label}
+                      </div>
+                      <div className="text-[10px] text-on-surface-variant truncate">{item.desc}</div>
                     </div>
-                    <div className="text-[10px] text-on-surface-variant truncate">{item.desc}</div>
-                  </div>
-                </button>
-              ))}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
