@@ -1,5 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { BookingRecord } from '../../types/sathi';
+import { triggerHaptic } from '../../motion/haptics';
+import { MOTION_SPRING } from '../../motion/motionTokens';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 
@@ -37,7 +41,10 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
   onCancel,
   onSubmitReview,
 }) => {
+  const { prefersReducedMotion } = useMotionCapabilities();
   const [rating, setRating] = useState(5);
+  const [submitting, setSubmitting] = useState(false);
+  const submitLockRef = useRef(false);
   const [selectedTags, setSelectedTags] = useState<string[]>([
     'Strictly Platonic',
     'Public Venue Expert',
@@ -89,12 +96,17 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
         <div className="text-center space-y-2 bg-surface-container-low rounded-2xl p-5">
           <div className="flex items-center justify-center gap-2">
             {[1, 2, 3, 4, 5].map((star) => (
-              <button
+              <motion.button
                 key={star}
                 type="button"
                 aria-label={`Rate ${star} stars`}
-                onClick={() => setRating(star)}
-                className="p-1 transition-transform hover:scale-110"
+                whileTap={!prefersReducedMotion ? { scale: 0.88 } : undefined}
+                transition={MOTION_SPRING.tactile}
+                onClick={() => {
+                  triggerHaptic('selection');
+                  setRating(star);
+                }}
+                className="p-1.5 rounded-xl transition-transform hover:scale-110"
               >
                 <Icon
                   name="star"
@@ -103,7 +115,7 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
                     star <= rating ? 'text-amber-500 dark:text-amber-400' : 'text-outline/40'
                   }`}
                 />
-              </button>
+              </motion.button>
             ))}
           </div>
           <p className="text-sm font-extrabold text-primary-ink">{STAR_CAPTIONS[rating]}</p>
@@ -176,18 +188,28 @@ export const PostMeetupReview: React.FC<PostMeetupReviewProps> = ({
 
         <button
           type="button"
-          onClick={() =>
-            onSubmitReview(
-              booking.id,
-              rating,
-              comment,
-              selectedTags,
-              privateBoundaryReport
-            )
-          }
-          className="w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-md transition-colors"
+          disabled={submitting}
+          onClick={async () => {
+            if (submitLockRef.current || submitting) return;
+            submitLockRef.current = true;
+            setSubmitting(true);
+            try {
+              await onSubmitReview(
+                booking.id,
+                rating,
+                comment,
+                selectedTags,
+                privateBoundaryReport
+              );
+              triggerHaptic('success');
+            } finally {
+              submitLockRef.current = false;
+              setSubmitting(false);
+            }
+          }}
+          className="sathi-press w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-md transition-colors min-h-[48px] disabled:opacity-65"
         >
-          Submit Verified Review & Finalize Ledger
+          {submitting ? 'Submitting Review...' : 'Submit Verified Review & Finalize Ledger'}
         </button>
       </div>
     </div>

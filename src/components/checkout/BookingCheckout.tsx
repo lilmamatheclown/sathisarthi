@@ -1,7 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { BookingDraft, PaymentConfig } from '../../types/sathi';
 import { compressImageFileToDataUrl } from '../../utils/imageUpload';
 import { buildUpiPaymentUri, DEFAULT_PAYMENT_CONFIG } from '../../utils/marketplaceConfig';
+import { triggerHaptic } from '../../motion/haptics';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
+import { MOTION_DURATION, MOTION_EASE_OUT } from '../../motion/motionTokens';
 import { Icon } from '../common/Icon';
 import { QrCodeSvg } from '../common/QrCodeSvg';
 import { SafeImage } from '../common/SafeImage';
@@ -24,6 +28,8 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
   onBackToProfile,
   onCompleteEscrow,
 }) => {
+  const { prefersReducedMotion } = useMotionCapabilities();
+  const submitLockRef = useRef(false);
   const showUpiOrQrTab = paymentConfig.upiEnabled || paymentConfig.qrEnabled;
   const availableTabs = useMemo(() => {
     const tabs: {
@@ -119,13 +125,17 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
   };
 
   const handleConfirmBooking = async () => {
+    if (submitLockRef.current || isAuthorizing) return;
+
     if (!platonicConsent || !publicVenueConsent) {
+      triggerHaptic('warning');
       setErrorMsg(
         'Both the Strictly Platonic Commitment and Public Venue Protocol agreements are mandatory.'
       );
       return;
     }
     if (paymentTab === 'upi' && paymentConfig.upiEnabled && !upiId.includes('@')) {
+      triggerHaptic('warning');
       setErrorMsg('Please enter a valid UPI ID before submitting your booking request.');
       return;
     }
@@ -134,12 +144,14 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
       paymentConfig.requirePaymentProofRef &&
       utrReference.trim().length < 6
     ) {
+      triggerHaptic('warning');
       setErrorMsg(
         'Please enter the 6+ character UTR / Transaction Reference ID after completing payment.'
       );
       return;
     }
 
+    submitLockRef.current = true;
     setErrorMsg('');
     setIsAuthorizing(true);
 
@@ -164,9 +176,12 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
         utrReference.trim() || undefined,
         receiptUrl || undefined
       );
+      triggerHaptic('success');
     } catch (err) {
+      triggerHaptic('warning');
       setErrorMsg(err instanceof Error ? err.message : 'Unable to confirm booking slot.');
     } finally {
+      submitLockRef.current = false;
       setIsAuthorizing(false);
     }
   };
@@ -183,7 +198,11 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
           Modify Venue or Time
         </button>
 
-        <div className="flex items-center gap-2 text-xs font-bold">
+        <div className="flex items-center gap-3 text-xs font-bold">
+          <div className="hidden sm:flex items-center gap-1.5" aria-hidden="true">
+            <span className="w-6 h-1.5 rounded-full bg-tertiary" />
+            <span className="w-6 h-1.5 rounded-full bg-primary" />
+          </div>
           <span className="text-tertiary-ink">
             Step 2 of 2 · Public Venue Escrow · Free Refund 4h Prior
           </span>
@@ -231,6 +250,14 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
               ))}
             </div>
 
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={paymentTab}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: MOTION_DURATION.small, ease: MOTION_EASE_OUT }}
+              >
             {paymentTab === 'upi' && (
               <div className="space-y-4">
                 {paymentConfig.qrEnabled &&
@@ -468,6 +495,8 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
                 </p>
               </div>
             )}
+              </motion.div>
+            </AnimatePresence>
           </section>
 
           <section className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 shadow-xs space-y-3.5">
@@ -502,12 +531,21 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
               </span>
             </label>
 
-            {errorMsg && (
-              <div className="p-3 rounded-xl bg-error-container text-on-error-container text-xs font-bold flex items-center gap-2">
-                <Icon name="error" className="text-[16px]" />
-                {errorMsg}
-              </div>
-            )}
+            <AnimatePresence>
+              {errorMsg && (
+                <motion.div
+                  role="alert"
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: MOTION_DURATION.micro, ease: MOTION_EASE_OUT }}
+                  className="p-3 rounded-xl bg-error-container text-on-error-container text-xs font-bold flex items-center gap-2"
+                >
+                  <Icon name="error" className="text-[16px]" />
+                  {errorMsg}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </section>
         </div>
 
@@ -578,7 +616,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
             type="button"
             disabled={isAuthorizing}
             onClick={handleConfirmBooking}
-            className="w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-md transition-colors flex items-center justify-center gap-2 min-h-[48px] disabled:opacity-70"
+            className="sathi-press w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-md transition-colors flex items-center justify-center gap-2 min-h-[48px] disabled:opacity-70"
           >
             <Icon name={isAuthorizing ? 'hourglass_top' : 'verified_user'} className="text-[18px]" />
             {isAuthorizing

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AccessibleModal } from '../common/AccessibleModal';
 import { Icon } from '../common/Icon';
 import { BrandLogo } from '../common/BrandLogo';
 
@@ -85,30 +86,43 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
           <Icon name="ios_share" className="text-primary-ink text-[16px]" />
           <span className={variant === 'menu' ? '' : 'hidden 2xl:inline'}>Install PWA</span>
         </button>
-        {showIOSGuide && (
-          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <div className="bg-surface-container-lowest max-w-sm w-full rounded-3xl p-6 space-y-3 shadow-2xl border border-outline-variant/40">
+        <AccessibleModal
+          open={showIOSGuide}
+          onClose={() => setShowIOSGuide(false)}
+          ariaLabel="Install Yaarova on iPhone or iPad"
+          maxWidthClassName="max-w-sm"
+        >
+          <div className="p-6 space-y-3">
+            <div className="flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-2.5">
                 <BrandLogo size="sm" />
                 <h3 className="text-base font-extrabold text-on-surface">
                   Install Yaarova on iPhone / iPad
                 </h3>
               </div>
-              <p className="text-xs text-on-surface-variant leading-relaxed">
-                1. Tap the <strong>Share</strong> icon in Safari toolbar.
-                <br />
-                2. Scroll down and select <strong>Add to Home Screen</strong>.
-              </p>
               <button
                 type="button"
+                aria-label="Close install instructions"
                 onClick={() => setShowIOSGuide(false)}
-                className="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold"
+                className="w-8 h-8 rounded-xl bg-surface-container-low flex items-center justify-center"
               >
-                Got It
+                <Icon name="close" className="text-[16px]" />
               </button>
             </div>
+            <p className="text-xs text-on-surface-variant leading-relaxed">
+              1. Tap the <strong>Share</strong> icon in Safari toolbar.
+              <br />
+              2. Scroll down and select <strong>Add to Home Screen</strong>.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowIOSGuide(false)}
+              className="sathi-press w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold min-h-[42px]"
+            >
+              Got It
+            </button>
           </div>
-        )}
+        </AccessibleModal>
       </>
     );
   }

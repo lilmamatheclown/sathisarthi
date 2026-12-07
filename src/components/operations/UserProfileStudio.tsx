@@ -308,12 +308,19 @@ export const UserProfileStudio: React.FC<UserProfileStudioProps> = ({
                     isPrimary ? 'border-primary shadow-md' : 'border-outline-variant/40'
                   }`}
                 >
-                  <img
-                    src={pic}
-                    alt={`Member photo ${idx + 1}`}
+                  <button
+                    type="button"
+                    aria-label={`Set photo ${idx + 1} as main profile picture`}
+                    aria-pressed={isPrimary}
                     onClick={() => setAvatar(pic)}
-                    className="w-full h-full object-cover object-[50%_38%] cursor-pointer"
-                  />
+                    className="w-full h-full block focus-visible:outline-2 focus-visible:outline-primary-ink"
+                  >
+                    <img
+                      src={pic}
+                      alt={`Member photo ${idx + 1}`}
+                      className="w-full h-full object-cover object-[50%_38%]"
+                    />
+                  </button>
                   {isPrimary && (
                     <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-primary text-white text-[9px] font-extrabold">
                       Main

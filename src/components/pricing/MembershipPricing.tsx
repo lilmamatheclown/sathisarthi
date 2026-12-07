@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { SATHI_VECTORS } from '../../data/vectorIllustrations';
 import { SubscriptionPlan } from '../../types/sathi';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
+import { MOTION_DURATION, MOTION_EASE_OUT } from '../../motion/motionTokens';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 
@@ -17,6 +20,7 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
   planPaymentsEnabled = true,
   onSelectPlan,
 }) => {
+  const { prefersReducedMotion } = useMotionCapabilities();
   const [audience, setAudience] = useState<'customer' | 'companion'>('customer');
   const [billing, setBilling] = useState<'monthly' | 'annual'>('monthly');
 
@@ -148,9 +152,15 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
                 </div>
 
                 <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-extrabold text-on-surface tabular-nums">
+                  <motion.span
+                    key={`${plan.key}-${billing}`}
+                    initial={prefersReducedMotion ? false : { opacity: 0.65, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: MOTION_DURATION.micro, ease: MOTION_EASE_OUT }}
+                    className="text-3xl font-extrabold text-on-surface tabular-nums"
+                  >
                     ₹{price}
-                  </span>
+                  </motion.span>
                   <span className="text-xs font-semibold text-on-surface-variant">
                     / month
                   </span>
@@ -193,7 +203,7 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
                 type="button"
                 disabled={!planPaymentsEnabled && price > 0}
                 onClick={() => onSelectPlan(plan.key, billing)}
-                className={`w-full py-3 rounded-2xl text-xs font-extrabold transition-colors disabled:opacity-55 ${
+                className={`sathi-press w-full py-3 rounded-2xl text-xs font-extrabold transition-colors disabled:opacity-55 min-h-[44px] ${
                   isCurrent
                     ? 'bg-tertiary-fixed text-on-tertiary-fixed'
                     : plan.highlighted

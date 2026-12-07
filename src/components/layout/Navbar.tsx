@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { CITY_HUBS, USER_AVATAR_URL } from '../../data/sathiData';
 import {
   AppRoute,
@@ -7,6 +8,11 @@ import {
   UserNotificationRecord,
   UserSession,
 } from '../../types/sathi';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
+import { MOTION_SPRING } from '../../motion/motionTokens';
+import { getDropdownVariants } from '../../motion/motionVariants';
+import { useOverlayRegistration } from '../../motion/overlayRegistry';
+import { DraggableBottomSheet } from '../common/DraggableBottomSheet';
 import { Icon } from '../common/Icon';
 import { BrandLogo } from '../common/BrandLogo';
 import { SafeImage } from '../common/SafeImage';
@@ -27,6 +33,7 @@ interface NavbarProps {
   onNavigate: (route: AppRoute, opsTab?: OperationsSubTab) => void;
   onSearchChange: (q: string) => void;
   onOpenSearch?: () => void;
+  onOpenShortcutsHelp?: () => void;
   onOpenAuth: (mode?: 'login' | 'signup') => void;
   onMarkNotificationRead?: (id: string) => void;
   onMarkAllRead?: () => void;
@@ -47,22 +54,30 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   onSearchChange,
   onOpenSearch,
+  onOpenShortcutsHelp,
   onOpenAuth,
   onMarkNotificationRead,
   onMarkAllRead,
   onToggleWhatsappOptIn,
 }) => {
+  const { prefersReducedMotion, isMacOS, hasFinePointer, hasTouch, isNativeAndroid } =
+    useMotionCapabilities();
   const [cityMenuOpen, setCityMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [desktopMoreOpen, setDesktopMoreOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileCityPickerOpen, setMobileCityPickerOpen] = useState(false);
   const [mobileCitySearch, setMobileCitySearch] = useState('');
+  const [touchGesturesOpen, setTouchGesturesOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const cityRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
   const desktopMoreRef = useRef<HTMLDivElement>(null);
   const { isDark, toggleTheme } = useTheme();
+
+  useOverlayRegistration(cityMenuOpen, () => setCityMenuOpen(false), { kind: 'dropdown', lockScroll: false });
+  useOverlayRegistration(notifOpen, () => setNotifOpen(false), { kind: 'dropdown', lockScroll: false });
+  useOverlayRegistration(desktopMoreOpen, () => setDesktopMoreOpen(false), { kind: 'dropdown', lockScroll: false });
 
   const mobilePageTitles: Partial<Record<AppRoute, string>> = {
     explore: 'Explore Companions',
@@ -87,26 +102,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     admin: 'Admin Control Center',
     review: 'Meetup Review',
   };
-
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        if (onOpenSearch) {
-          onOpenSearch();
-        } else {
-          searchInputRef.current?.focus();
-        }
-      } else if (e.key === 'Escape') {
-        setCityMenuOpen(false);
-        setNotifOpen(false);
-        setDesktopMoreOpen(false);
-        setMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [onOpenSearch]);
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -188,8 +183,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               </button>
 
-              {cityMenuOpen && (
-                <div className="sathi-dropdown-pop absolute left-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 z-50 overflow-x-hidden space-y-1.5">
+              <AnimatePresence>
+                {cityMenuOpen && (
+                  <motion.div
+                    variants={getDropdownVariants(prefersReducedMotion, 'bottom')}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    style={{ transformOrigin: 'top left' }}
+                    className="absolute left-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 z-50 overflow-x-hidden space-y-1.5"
+                  >
                   <div className="px-2.5 pt-1 text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant flex items-center justify-between">
                     <span>Active City Hub</span>
                     <span>{CITY_HUBS.length} Indian Cities</span>
@@ -249,8 +252,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                       );
                     })}
                   </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
@@ -315,30 +319,42 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className={`${item.showClass} px-2.5 xl:px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap items-center gap-1.5 shrink-0 ${
+                  className={`${item.showClass} relative px-2.5 xl:px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap items-center gap-1.5 shrink-0 ${
                     isActive
                       ? item.id === 'lgbtq'
-                        ? 'bg-gradient-to-r from-rose-600 via-amber-500 via-emerald-500 to-violet-600 text-white font-bold shadow-sm'
-                        : 'bg-surface-container-lowest text-primary-ink font-bold shadow-xs border border-outline-variant/35'
+                        ? 'text-white font-bold'
+                        : 'text-primary-ink font-bold'
                       : item.id === 'lgbtq'
                         ? 'text-violet-700 dark:text-violet-300 hover:bg-violet-500/10'
                         : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                   }`}
                 >
+                  {isActive && (
+                    <motion.span
+                      layoutId={prefersReducedMotion ? undefined : 'desktop-nav-active-pill'}
+                      transition={MOTION_SPRING.tab}
+                      aria-hidden="true"
+                      className={`absolute inset-0 rounded-xl ${
+                        item.id === 'lgbtq'
+                          ? 'bg-gradient-to-r from-rose-600 via-amber-500 via-emerald-500 to-violet-600 shadow-sm'
+                          : 'bg-surface-container-lowest shadow-xs border border-outline-variant/35'
+                      }`}
+                    />
+                  )}
                   <Icon
                     name={item.icon}
                     filled={isActive}
-                    className={`text-[15px] shrink-0 ${
+                    className={`relative z-10 text-[15px] shrink-0 ${
                       isActive ? (item.id === 'lgbtq' ? 'text-white' : 'text-primary-ink') : item.iconClass
                     }`}
                   />
-                  <span className={`hidden 2xl:inline ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
+                  <span className={`relative z-10 hidden 2xl:inline ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
                     {item.label}
                   </span>
-                  <span className={`hidden xl:inline 2xl:hidden ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
+                  <span className={`relative z-10 hidden xl:inline 2xl:hidden ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
                     {item.midLabel}
                   </span>
-                  <span className={`xl:hidden ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
+                  <span className={`relative z-10 xl:hidden ${!isActive && item.id === 'lgbtq' ? 'sathi-rainbow-text' : ''}`}>
                     {item.compactLabel}
                   </span>
                 </button>
@@ -374,11 +390,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               </button>
 
-              {desktopMoreOpen && (
-                <div
-                  data-testid="desktop-more-dropdown"
-                  className="sathi-dropdown-pop absolute right-0 mt-2.5 w-[min(460px,calc(100vw-2rem))] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-3xl border border-outline-variant/65 shadow-[0_20px_52px_-10px_rgba(27,28,26,0.28)] dark:shadow-[0_24px_56px_-10px_rgba(0,0,0,0.8)] p-4 z-50 space-y-3.5 overflow-x-hidden"
-                >
+              <AnimatePresence>
+                {desktopMoreOpen && (
+                  <motion.div
+                    data-testid="desktop-more-dropdown"
+                    variants={getDropdownVariants(prefersReducedMotion, 'bottom')}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    style={{ transformOrigin: 'top right' }}
+                    className="absolute right-0 mt-2.5 w-[min(460px,calc(100vw-2rem))] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-3xl border border-outline-variant/65 shadow-[0_20px_52px_-10px_rgba(27,28,26,0.28)] dark:shadow-[0_24px_56px_-10px_rgba(0,0,0,0.8)] p-4 z-50 space-y-3.5 overflow-x-hidden"
+                  >
                   {/* Account / Login Strip inside Desktop Menu */}
                   <div className="rounded-2xl bg-primary-fixed/20 border border-primary/25 p-3 flex items-center justify-between gap-3">
                     {userSession.signedIn ? (
@@ -472,7 +494,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className="w-full h-9 pl-8 pr-10 bg-surface-container-low border border-outline-variant/45 rounded-xl text-xs font-medium text-on-surface placeholder:text-outline focus:bg-surface-container-lowest focus:border-primary"
                     />
                     <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-outline bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant/40">
-                      ⌘K
+                      {isMacOS ? '⌘K' : 'Ctrl+K'}
                     </span>
                   </div>
 
@@ -509,8 +531,24 @@ export const Navbar: React.FC<NavbarProps> = ({
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between pt-1 border-t border-outline-variant/25">
-                    <PWAInstallButton variant="menu" />
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-outline-variant/25">
+                    <div className="flex items-center gap-2">
+                      <PWAInstallButton variant="menu" />
+                      {hasFinePointer && onOpenShortcutsHelp && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDesktopMoreOpen(false);
+                            onOpenShortcutsHelp();
+                          }}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-[11px] font-bold text-on-surface-variant hover:text-on-surface transition-colors"
+                        >
+                          <Icon name="key" className="text-[14px]" />
+                          <span>Shortcuts</span>
+                          <kbd className="px-1 py-0.2 rounded bg-surface-container text-[10px] font-mono">?</kbd>
+                        </button>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
@@ -522,8 +560,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                       Quick Answers &amp; FAQ →
                     </button>
                   </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </nav>
 
@@ -533,19 +572,37 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               data-testid="navbar-search-btn"
               aria-label="Search companions, cities, venues, or pages"
-              title="Universal Search (Ctrl+K)"
+              title={`Universal Search (${isMacOS ? '⌘K' : 'Ctrl+K'} or /)`}
               onClick={() => (onOpenSearch ? onOpenSearch() : onNavigate('explore'))}
-              className="w-8 h-8 sm:w-9 sm:h-[38px] 2xl:w-auto 2xl:px-3 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 flex items-center justify-center gap-1.5 text-on-surface transition-colors shrink-0"
+              className="w-8 h-8 sm:w-9 sm:h-[38px] xl:w-auto xl:px-2.5 2xl:px-3 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/50 flex items-center justify-center gap-1.5 text-on-surface transition-colors shrink-0"
             >
               <Icon name="search" className="text-[17px] text-primary-ink" />
               <span className="hidden 2xl:inline text-xs font-bold whitespace-nowrap">Search</span>
+              {hasFinePointer && (
+                <kbd className="hidden xl:inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/45 text-[10px] font-mono font-bold text-on-surface-variant">
+                  {isMacOS ? '⌘K' : 'Ctrl K'}
+                </kbd>
+              )}
             </button>
+
+            {hasFinePointer && onOpenShortcutsHelp && (
+              <button
+                type="button"
+                data-testid="navbar-shortcuts-btn"
+                aria-label="Open keyboard shortcuts guide"
+                title="Keyboard Shortcuts (?)"
+                onClick={onOpenShortcutsHelp}
+                className="hidden lg:flex w-9 h-[38px] rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/45 items-center justify-center text-xs font-mono font-extrabold text-on-surface-variant hover:text-primary-ink transition-colors shrink-0"
+              >
+                ?
+              </button>
+            )}
 
             <button
               type="button"
               data-testid="theme-toggle"
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              title={isDark ? 'Light Mode' : 'Dark Mode'}
+              title={`${isDark ? 'Light Mode' : 'Dark Mode'}${hasFinePointer ? ' (T)' : ''}`}
               onClick={toggleTheme}
               className="hidden min-[400px]:flex w-8 h-8 sm:w-9 sm:h-[38px] rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/45 items-center justify-center text-on-surface transition-colors shrink-0"
             >
@@ -601,8 +658,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 )}
               </button>
 
-              {notifOpen && (
-                <div className="sathi-dropdown-pop fixed inset-x-3 top-[calc(64px+env(safe-area-inset-top,0px))] w-auto sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[368px] sm:max-w-[calc(100vw-2rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-3.5 z-[70] space-y-2.5 overflow-x-hidden">
+              <AnimatePresence>
+                {notifOpen && (
+                  <motion.div
+                    variants={getDropdownVariants(prefersReducedMotion, 'bottom')}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    style={{ transformOrigin: 'top right' }}
+                    className="fixed inset-x-3 top-[calc(64px+env(safe-area-inset-top,0px))] w-auto sm:inset-x-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[368px] sm:max-w-[calc(100vw-2rem)] bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-3.5 z-[70] space-y-2.5 overflow-x-hidden"
+                  >
                   <div className="flex items-center justify-between pb-2 border-b border-outline-variant/30">
                     <div>
                       <span className="text-xs font-extrabold text-on-surface block">
@@ -755,8 +820,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </>
                     )}
                   </div>
-                </div>
-              )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {userSession.signedIn ? (
@@ -934,21 +1000,25 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick: () => setMobileMenuOpen((prev) => !prev),
             },
           ].map((tab) => (
-            <button
+            <motion.button
               key={tab.key}
               type="button"
               data-testid={`mobile-tab-${tab.key}`}
               onClick={tab.onClick}
-              className={`sathi-press relative flex flex-col items-center justify-center py-1 rounded-xl min-h-[48px] transition-colors ${
+              whileTap={!prefersReducedMotion ? { scale: 0.94 } : undefined}
+              transition={MOTION_SPRING.tactile}
+              className={`relative flex flex-col items-center justify-center py-1 rounded-xl min-h-[48px] transition-colors ${
                 tab.active
                   ? 'text-primary-ink bg-primary-fixed/40 font-bold'
                   : 'text-on-surface-variant font-medium'
               }`}
             >
               {tab.active && (
-                <span
+                <motion.span
+                  layoutId={prefersReducedMotion ? undefined : 'mobile-dock-active-bar'}
+                  transition={MOTION_SPRING.tab}
                   aria-hidden="true"
-                  className="absolute top-0.5 w-5 h-0.5 rounded-full bg-primary-ink"
+                  className="absolute top-0.5 w-6 h-0.5 rounded-full bg-primary-ink"
                 />
               )}
               <div className="relative">
@@ -962,37 +1032,33 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-[10px] leading-tight mt-0.5 whitespace-nowrap">
                 {tab.label}
               </span>
-            </button>
+            </motion.button>
           ))}
         </div>
       </nav>
 
-      {/* Universal Responsive App Menu (Mobile Slide-Up Sheet + Tablet/Desktop Right Drawer) */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end md:items-stretch md:justify-end justify-center sathi-backdrop-in"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Yaarova Navigation and Account Menu"
-            data-testid="mobile-app-sheet"
-            onClick={(e) => e.stopPropagation()}
-            className="sathi-sheet-up md:animate-none w-full max-w-md bg-surface-container-lowest rounded-t-3xl md:rounded-none md:rounded-l-3xl border-t md:border-t-0 md:border-l border-outline-variant/50 shadow-2xl px-4 sm:px-5 pt-2 md:pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] md:pb-6 space-y-4 max-h-[88dvh] md:max-h-dvh md:h-full overflow-y-auto sathi-scrollbar"
-          >
+      {/* Universal Responsive App Menu (Mobile Draggable Sheet + Tablet/Desktop Right Drawer) */}
+      <DraggableBottomSheet
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        ariaLabel="Yaarova Navigation and Account Menu"
+        desktopVariant="drawer"
+        maxWidthClassName="max-w-md"
+        testId="mobile-app-sheet"
+        className="px-4 sm:px-5 pt-0 md:pt-5"
+      >
+        <div className="pb-6 space-y-4">
             <div className="md:hidden flex items-center justify-between pt-1 pb-0.5">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
                 Yaarova Menu
               </span>
-              <div className="w-10 h-1.5 rounded-full bg-outline-variant/60" />
               <button
                 type="button"
                 aria-label="Close mobile menu"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-8 h-8 rounded-xl bg-surface-container-low border border-outline-variant/45 flex items-center justify-center text-on-surface"
+                className="w-9 h-9 rounded-xl bg-surface-container-low border border-outline-variant/45 flex items-center justify-center text-on-surface"
               >
-                <Icon name="close" className="text-[16px]" />
+                <Icon name="close" className="text-[17px]" />
               </button>
             </div>
 
@@ -1297,6 +1363,56 @@ export const Navbar: React.FC<NavbarProps> = ({
               ))}
             </div>
 
+            {hasTouch && (
+              <div className="rounded-2xl border border-outline-variant/40 bg-surface-container-low/75 p-2.5 space-y-2">
+                <button
+                  type="button"
+                  aria-expanded={touchGesturesOpen}
+                  onClick={() => setTouchGesturesOpen((p) => !p)}
+                  className="w-full flex items-center justify-between gap-2 text-left"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span className="w-7 h-7 rounded-xl bg-tertiary-fixed/70 text-on-tertiary-fixed flex items-center justify-center shrink-0">
+                      <Icon name="smartphone" className="text-[15px]" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-extrabold text-on-surface">
+                        Touch &amp; {isNativeAndroid ? 'Android' : isMacOS ? 'iOS' : 'Mobile'} Gestures
+                      </span>
+                      <span className="block text-[10px] text-on-surface-variant truncate">
+                        Swipe sheets down · Swipe rails ← →
+                      </span>
+                    </span>
+                  </span>
+                  <Icon
+                    name="expand_more"
+                    className={`text-[16px] text-primary-ink transition-transform duration-150 ${
+                      touchGesturesOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {touchGesturesOpen && (
+                  <ul className="pt-2 border-t border-outline-variant/30 space-y-1.5 text-[11px] text-on-surface-variant">
+                    <li>
+                      <strong className="text-on-surface">Swipe down on sheets:</strong> Pull down from the top bar of Menu, Filters, Auth, Search, or Booking sheets to close.
+                    </li>
+                    <li>
+                      <strong className="text-on-surface">Swipe ← → on rails:</strong> Flick sideways on quick-action chips, activity filters, and venue cards.
+                    </li>
+                    <li>
+                      <strong className="text-on-surface">Swipe alerts:</strong> Flick toast banners sideways to dismiss instantly.
+                    </li>
+                    <li>
+                      <strong className="text-on-surface">{isNativeAndroid ? 'Android Back button:' : 'Native Edge Swipe:'}</strong>{' '}
+                      {isNativeAndroid
+                        ? 'Closes the topmost sheet or modal first before stepping back through pages.'
+                        : 'Browser & iOS back edge-swipe remains untouched for smooth page back.'}
+                    </li>
+                  </ul>
+                )}
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <PWAInstallButton variant="menu" />
               <button
@@ -1307,9 +1423,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Close Menu
               </button>
             </div>
-          </div>
         </div>
-      )}
+      </DraggableBottomSheet>
     </>
   );
 };

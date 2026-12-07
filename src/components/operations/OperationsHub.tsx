@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   CITY_HUBS,
   STEPWELL_LANDMARK_URL,
@@ -20,6 +21,10 @@ import {
 } from '../../types/sathi';
 import { sathiApi } from '../../api/client';
 import { getSemanticStatusStyle } from '../../utils/statusIndicators';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
+import { MOTION_SPRING } from '../../motion/motionTokens';
+import { AccessibleModal } from '../common/AccessibleModal';
+import { HeartSaveButton } from '../common/HeartSaveButton';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
@@ -93,6 +98,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
   onCompanionUpdated,
   onToast,
 }) => {
+  const { prefersReducedMotion } = useMotionCapabilities();
   const [bookingFilter, setBookingFilter] = useState<'upcoming' | 'past' | 'cancelled'>('upcoming');
   const [agreementModalOpen, setAgreementModalOpen] = useState(false);
   const [sosModalOpen, setSosModalOpen] = useState(false);
@@ -393,7 +399,11 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
           </button>
         </div>
 
-        <div className="flex sm:flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/25 overflow-x-auto no-scrollbar">
+        <div className="space-y-1">
+          <div className="sm:hidden flex items-center justify-end px-1 text-[10px] font-bold text-outline">
+            <span>Swipe tabs ← →</span>
+          </div>
+          <div className="flex sm:flex-wrap items-center gap-1.5 bg-surface-container-low p-1.5 rounded-2xl border border-outline-variant/25 overflow-x-auto no-scrollbar sathi-snap-rail">
           {[
             {
               id: 'live-meetups' as OperationsSubTab,
@@ -460,21 +470,30 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectSubTab(tab.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all min-h-[38px] ${
+                className={`sathi-press relative px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors min-h-[38px] ${
                   active
-                    ? 'bg-primary text-white shadow-sm'
+                    ? 'text-white shadow-sm'
                     : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                 }`}
               >
+                {active && (
+                  <motion.span
+                    layoutId={prefersReducedMotion ? undefined : 'ops-subtab-pill'}
+                    transition={MOTION_SPRING.tab}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-xl bg-primary"
+                  />
+                )}
                 <Icon
                   name={tab.icon}
                   filled={active && (tab.icon === 'favorite' || tab.icon === 'verified_user')}
-                  className={`text-[15px] ${active ? 'text-white' : tab.iconClass}`}
+                  className={`relative z-10 text-[15px] ${active ? 'text-white' : tab.iconClass}`}
                 />
-                <span>{tab.label}</span>
+                <span className="relative z-10">{tab.label}</span>
               </button>
             );
           })}
+          </div>
         </div>
       </div>
 
@@ -907,14 +926,12 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                       fallbackText={comp.name}
                       className="w-full h-full object-cover object-[50%_38%]"
                     />
-                    <button
-                      type="button"
-                      onClick={() => onToggleSave(comp.id)}
-                      aria-label={`Remove ${comp.name} from saved`}
-                      className="absolute top-3 right-3 w-8 h-8 rounded-xl bg-white/95 dark:bg-surface-container/90 text-primary-ink flex items-center justify-center shadow-sm"
-                    >
-                      <Icon name="favorite" filled className="text-[18px]" />
-                    </button>
+                    <HeartSaveButton
+                      isSaved={true}
+                      onToggle={() => onToggleSave(comp.id)}
+                      ariaLabel={`Remove ${comp.name} from saved`}
+                      className="absolute top-3 right-3"
+                    />
                   </div>
                   <div className="p-4 space-y-2">
                     <h3 className="text-sm font-extrabold text-on-surface">
@@ -1780,135 +1797,185 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
       )}
 
       {/* Platonic Agreement Modal */}
-      {agreementModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border border-outline-variant/40">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-on-surface">
-                Signed Mutual Platonic Charter
-              </h3>
-              <button
-                type="button"
-                onClick={() => setAgreementModalOpen(false)}
-                className="p-1.5 rounded-xl bg-surface-container-low"
-              >
-                <Icon name="close" className="text-[18px]" />
-              </button>
-            </div>
-            <div className="text-xs text-on-surface-variant space-y-2 leading-relaxed bg-surface-container-low rounded-2xl p-4">
-              <p>
-                <strong>Booking Ref:</strong> STH-JP-8842 • Timestamped OTP Consent
-              </p>
-              <p>
-                Both <strong>Aarav S.</strong> and <strong>Aanya S.</strong> affirm that this
-                session at <strong>The Stepwell Cafe</strong> is 100% platonic, in open
-                public view, and governed by Yaarova Terms &amp; Cancellation Rules.
-              </p>
-            </div>
+      <AccessibleModal
+        open={agreementModalOpen}
+        onClose={() => setAgreementModalOpen(false)}
+        ariaLabel="Signed Mutual Platonic Charter"
+        maxWidthClassName="max-w-md"
+      >
+        <div className="p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-extrabold text-on-surface">
+              Signed Mutual Platonic Charter
+            </h3>
             <button
               type="button"
+              aria-label="Close charter"
               onClick={() => setAgreementModalOpen(false)}
-              className="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold"
+              className="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center"
             >
-              Close Charter
+              <Icon name="close" className="text-[18px]" />
             </button>
           </div>
+          <div className="text-xs text-on-surface-variant space-y-2 leading-relaxed bg-surface-container-low rounded-2xl p-4">
+            <p>
+              <strong>Booking Ref:</strong> STH-JP-8842 • Timestamped OTP Consent
+            </p>
+            <p>
+              Both <strong>Aarav S.</strong> and <strong>Aanya S.</strong> affirm that this
+              session at <strong>The Stepwell Cafe</strong> is 100% platonic, in open
+              public view, and governed by Yaarova Terms &amp; Cancellation Rules.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAgreementModalOpen(false)}
+            className="sathi-press w-full py-2.5 rounded-xl bg-primary text-white text-xs font-bold min-h-[42px]"
+          >
+            Close Charter
+          </button>
         </div>
-      )}
+      </AccessibleModal>
 
       {/* SOS Emergency Modal (replaces browser alert/confirm) */}
-      {sosModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border-2 border-error">
+      <AccessibleModal
+        open={sosModalOpen}
+        onClose={() => setSosModalOpen(false)}
+        ariaLabel="Yaarova Priority SOS Protocol"
+        maxWidthClassName="max-w-md"
+        className="border-2 border-error"
+      >
+        <div className="p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-error-ink">
               <Icon name="emergency" filled className="text-[24px]" />
               <h3 className="text-base font-extrabold">
                 Yaarova Priority SOS Protocol
               </h3>
             </div>
-            {!sosDispatched ? (
-              <>
-                <p className="text-xs text-on-surface-variant leading-relaxed">
-                  Triggering Priority SOS records an urgent safety ticket with our Support Desk
-                  and freezes booking settlement pending Safety Team review. In any immediate
-                  physical threat, always call <strong>112</strong> directly.
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSosDispatched(true);
-                      onToast(
-                        'Priority SOS alert logged with Safety Desk. Live GPS shared.',
-                        'terracotta'
-                      );
-                    }}
-                    className="flex-1 py-2.5 rounded-xl bg-error text-white text-xs font-extrabold"
-                  >
-                    Confirm & Alert Desk
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSosModalOpen(false)}
-                    className="px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="p-3.5 rounded-2xl bg-error-container text-on-error-container text-xs font-bold">
-                  Safety Desk Callback Initiated • Ticket #SOS-2091 • Dial 112 for
-                  immediate local police assistance.
-                </div>
+            <button
+              type="button"
+              aria-label="Close SOS dialog"
+              onClick={() => setSosModalOpen(false)}
+              className="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center"
+            >
+              <Icon name="close" className="text-[18px]" />
+            </button>
+          </div>
+          {!sosDispatched ? (
+            <>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                Triggering Priority SOS records an urgent safety ticket with our Support Desk
+                and freezes booking settlement pending Safety Team review. In any immediate
+                physical threat, always call <strong>112</strong> directly.
+              </p>
+              <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => {
-                    setSosDispatched(false);
-                    setSosModalOpen(false);
+                    setSosDispatched(true);
+                    onToast(
+                      'Priority SOS alert logged with Safety Desk. Live GPS shared.',
+                      'terracotta'
+                    );
                   }}
-                  className="w-full py-2.5 rounded-xl bg-on-surface text-surface text-xs font-bold"
+                  className="sathi-press flex-1 py-2.5 rounded-xl bg-error text-white text-xs font-extrabold min-h-[42px]"
                 >
-                  Close
+                  Confirm & Alert Desk
                 </button>
-              </>
-            )}
-          </div>
+                <button
+                  type="button"
+                  onClick={() => setSosModalOpen(false)}
+                  className="sathi-press px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold min-h-[42px]"
+                >
+                  Cancel
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="p-3.5 rounded-2xl bg-error-container text-on-error-container text-xs font-bold">
+                Safety Desk Callback Initiated • Ticket #SOS-2091 • Dial 112 for
+                immediate local police assistance.
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSosDispatched(false);
+                  setSosModalOpen(false);
+                }}
+                className="sathi-press w-full py-2.5 rounded-xl bg-on-surface text-surface text-xs font-bold min-h-[42px]"
+              >
+                Close
+              </button>
+            </>
+          )}
         </div>
-      )}
+      </AccessibleModal>
 
       {/* Safety Shield Modal */}
-      {safetyShieldOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border border-outline-variant/40">
+      <AccessibleModal
+        open={safetyShieldOpen}
+        onClose={() => setSafetyShieldOpen(false)}
+        ariaLabel="Active Chat Safety Shield"
+        maxWidthClassName="max-w-md"
+      >
+        <div className="p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="text-base font-extrabold text-on-surface flex items-center gap-2">
               <Icon name="shield" className="text-tertiary-ink" />
               Active Chat Safety Shield
             </h3>
-            <ul className="text-xs text-on-surface-variant space-y-2 list-disc pl-4">
-              <li>Automatic masking of personal phone numbers & WhatsApp/Telegram handles.</li>
-              <li>Real-time flagging of cash solicitation or private venue suggestions.</li>
-              <li>Immutable audit logs preserved for 180 days per IT Rules 2021.</li>
-            </ul>
             <button
               type="button"
+              aria-label="Close safety shield dialog"
               onClick={() => setSafetyShieldOpen(false)}
-              className="w-full py-2.5 rounded-xl bg-tertiary text-white text-xs font-bold"
+              className="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center"
             >
-              Got It
+              <Icon name="close" className="text-[18px]" />
             </button>
           </div>
+          <ul className="text-xs text-on-surface-variant space-y-2 list-disc pl-4">
+            <li>Automatic masking of personal phone numbers & WhatsApp/Telegram handles.</li>
+            <li>Real-time flagging of cash solicitation or private venue suggestions.</li>
+            <li>Immutable audit logs preserved for 180 days per IT Rules 2021.</li>
+          </ul>
+          <button
+            type="button"
+            onClick={() => setSafetyShieldOpen(false)}
+            className="sathi-press w-full py-2.5 rounded-xl bg-tertiary text-white text-xs font-bold min-h-[42px]"
+          >
+            Got It
+          </button>
         </div>
-      )}
+      </AccessibleModal>
 
       {/* Reschedule Booking Modal */}
-      {rescheduleTarget && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border border-outline-variant/40">
-            <h3 className="text-base font-extrabold text-on-surface">
-              Reschedule Booking {rescheduleTarget.id}
-            </h3>
+      <AccessibleModal
+        open={Boolean(rescheduleTarget)}
+        onClose={() => setRescheduleTarget(null)}
+        ariaLabel={
+          rescheduleTarget
+            ? `Reschedule Booking ${rescheduleTarget.id}`
+            : 'Reschedule Booking'
+        }
+        maxWidthClassName="max-w-md"
+      >
+        {rescheduleTarget && (
+          <div className="p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base font-extrabold text-on-surface">
+                Reschedule Booking {rescheduleTarget.id}
+              </h3>
+              <button
+                type="button"
+                aria-label="Close reschedule dialog"
+                onClick={() => setRescheduleTarget(null)}
+                className="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center"
+              >
+                <Icon name="close" className="text-[18px]" />
+              </button>
+            </div>
             <div className="space-y-3 text-xs">
               <div>
                 <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
@@ -1964,99 +2031,113 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                     setSavingReschedule(false);
                   }
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold disabled:opacity-60"
+                className="sathi-press flex-1 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold disabled:opacity-60 min-h-[42px]"
               >
                 {savingReschedule ? 'Saving...' : 'Confirm Reschedule'}
               </button>
               <button
                 type="button"
                 onClick={() => setRescheduleTarget(null)}
-                className="px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold"
+                className="sathi-press px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold min-h-[42px]"
               >
                 Cancel
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </AccessibleModal>
 
       {/* Safety Report Modal */}
-      {reportModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface-container-lowest max-w-md w-full rounded-3xl p-6 space-y-4 shadow-2xl border border-error/40">
+      <AccessibleModal
+        open={reportModalOpen}
+        onClose={() => setReportModalOpen(false)}
+        ariaLabel="Report Safety or Boundary Violation"
+        maxWidthClassName="max-w-md"
+        className="border-error/40"
+      >
+        <div className="p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="text-base font-extrabold text-error-ink flex items-center gap-2">
               <Icon name="flag" />
               Report Safety / Boundary Violation
             </h3>
-            <div className="space-y-3 text-xs">
-              <div>
-                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                  Reason
-                </label>
-                <SathiSelect
-                  ariaLabel="Report Reason"
-                  value={reportReason}
-                  onChange={setReportReason}
-                  options={[
-                    { value: 'Boundary Violation', label: 'Boundary Violation', icon: 'ban', iconClassName: 'text-rose-600 dark:text-rose-400' },
-                    { value: 'Harassment or Disrespect', label: 'Harassment or Disrespect', icon: 'flag', iconClassName: 'text-error-ink' },
-                    { value: 'Off-Platform Cash Solicitation', label: 'Off-Platform Cash Solicitation', icon: 'banknote', iconClassName: 'text-amber-600 dark:text-amber-400' },
-                    { value: 'Fake Profile or Misrepresentation', label: 'Fake Profile or Misrepresentation', icon: 'verified_user', iconClassName: 'text-sky-600 dark:text-sky-400' },
-                    { value: 'No-Show / Unsafe Venue Request', label: 'No-Show / Unsafe Venue Request', icon: 'location_on', iconClassName: 'text-primary-ink' },
-                  ]}
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
-                  Details for Trust &amp; Safety Team
-                </label>
-                <textarea
-                  rows={3}
-                  value={reportDetails}
-                  onChange={(e) => setReportDetails(e.target.value)}
-                  placeholder="Describe what happened cleanly..."
-                  className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low p-3"
-                />
-              </div>
+            <button
+              type="button"
+              aria-label="Close safety report dialog"
+              onClick={() => setReportModalOpen(false)}
+              className="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center"
+            >
+              <Icon name="close" className="text-[18px]" />
+            </button>
+          </div>
+          <div className="space-y-3 text-xs">
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                Reason
+              </label>
+              <SathiSelect
+                ariaLabel="Report Reason"
+                value={reportReason}
+                onChange={setReportReason}
+                options={[
+                  { value: 'Boundary Violation', label: 'Boundary Violation', icon: 'ban', iconClassName: 'text-rose-600 dark:text-rose-400' },
+                  { value: 'Harassment or Disrespect', label: 'Harassment or Disrespect', icon: 'flag', iconClassName: 'text-error-ink' },
+                  { value: 'Off-Platform Cash Solicitation', label: 'Off-Platform Cash Solicitation', icon: 'banknote', iconClassName: 'text-amber-600 dark:text-amber-400' },
+                  { value: 'Fake Profile or Misrepresentation', label: 'Fake Profile or Misrepresentation', icon: 'verified_user', iconClassName: 'text-sky-600 dark:text-sky-400' },
+                  { value: 'No-Show / Unsafe Venue Request', label: 'No-Show / Unsafe Venue Request', icon: 'location_on', iconClassName: 'text-primary-ink' },
+                ]}
+              />
             </div>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                disabled={submittingReport}
-                onClick={async () => {
-                  const targetCompanionId = liveBooking?.companionId || bookings[0]?.companionId;
-                  setSubmittingReport(true);
-                  try {
-                    await sathiApi.submitReport({
-                      targetType: 'companion',
-                      targetCompanionId,
-                      reason: reportReason,
-                      details: reportDetails.trim() || undefined,
-                    });
-                    setReportDetails('');
-                    setReportModalOpen(false);
-                    onToast('Safety report submitted to Yaarova Trust Desk.', 'teal');
-                  } catch (err) {
-                    onToast(err instanceof Error ? err.message : 'Unable to submit report.', 'terracotta');
-                  } finally {
-                    setSubmittingReport(false);
-                  }
-                }}
-                className="flex-1 py-2.5 rounded-xl bg-error text-white text-xs font-extrabold disabled:opacity-60"
-              >
-                {submittingReport ? 'Submitting...' : 'Submit Safety Report'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setReportModalOpen(false)}
-                className="px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold"
-              >
-                Close
-              </button>
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-on-surface-variant mb-1">
+                Details for Trust &amp; Safety Team
+              </label>
+              <textarea
+                rows={3}
+                value={reportDetails}
+                onChange={(e) => setReportDetails(e.target.value)}
+                placeholder="Describe what happened cleanly..."
+                className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low p-3"
+              />
             </div>
           </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={submittingReport}
+              onClick={async () => {
+                const targetCompanionId = liveBooking?.companionId || bookings[0]?.companionId;
+                setSubmittingReport(true);
+                try {
+                  await sathiApi.submitReport({
+                    targetType: 'companion',
+                    targetCompanionId,
+                    reason: reportReason,
+                    details: reportDetails.trim() || undefined,
+                  });
+                  setReportDetails('');
+                  setReportModalOpen(false);
+                  onToast('Safety report submitted to Yaarova Trust Desk.', 'teal');
+                } catch (err) {
+                  onToast(err instanceof Error ? err.message : 'Unable to submit report.', 'terracotta');
+                } finally {
+                  setSubmittingReport(false);
+                }
+              }}
+              className="sathi-press flex-1 py-2.5 rounded-xl bg-error text-white text-xs font-extrabold disabled:opacity-60 min-h-[42px]"
+            >
+              {submittingReport ? 'Submitting...' : 'Submit Safety Report'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setReportModalOpen(false)}
+              className="sathi-press px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold min-h-[42px]"
+            >
+              Close
+            </button>
+          </div>
         </div>
-      )}
+      </AccessibleModal>
     </div>
   );
 };

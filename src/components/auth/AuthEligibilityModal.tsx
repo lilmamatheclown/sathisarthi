@@ -9,6 +9,7 @@ import {
 } from '../../lib/supabase';
 import { CityHub, UserGender, UserSession } from '../../types/sathi';
 import { compressImageFileToDataUrl } from '../../utils/imageUpload';
+import { DraggableBottomSheet } from '../common/DraggableBottomSheet';
 import { Icon } from '../common/Icon';
 import { BrandLogo } from '../common/BrandLogo';
 import { PasswordInput } from '../common/PasswordInput';
@@ -89,17 +90,6 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
     setErrorMsg('');
     setInfoMsg('');
   }, [open, initialTab]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
-
-  if (!open) return null;
 
   const formatPhoneE164 = (raw: string): string => {
     const cleaned = raw.trim().replace(/[\s\-().]/g, '');
@@ -373,17 +363,15 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto sathi-backdrop-in"
-      onClick={onClose}
+    <DraggableBottomSheet
+      open={open}
+      onClose={onClose}
+      ariaLabel="Account Authentication"
+      desktopVariant="modal"
+      maxWidthClassName="max-w-3xl"
+      backdropClassName="bg-black/55 backdrop-blur-xs"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Account Authentication"
-        onClick={(e) => e.stopPropagation()}
-        className="bg-surface-container-lowest w-full max-w-3xl rounded-t-3xl sm:rounded-3xl border border-outline-variant/40 overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12 my-0 sm:my-auto max-h-[92dvh] overflow-y-auto sathi-scrollbar sathi-sheet-up sm:animate-none"
-      >
+      <div className="grid grid-cols-1 md:grid-cols-12">
         {/* Left Editorial Column */}
         <div className="hidden md:flex md:col-span-5 flex-col justify-between bg-[#fff5f2] dark:bg-[#221614] p-6 border-r border-outline-variant/30">
           <div className="space-y-3">
@@ -1159,6 +1147,6 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </DraggableBottomSheet>
   );
 };

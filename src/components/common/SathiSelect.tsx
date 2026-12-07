@@ -8,6 +8,10 @@ import React, {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
+import { getDropdownVariants } from '../../motion/motionVariants';
+import { useOverlayRegistration } from '../../motion/overlayRegistry';
 import { Icon } from './Icon';
 
 export interface SathiSelectOption {
@@ -66,6 +70,7 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
   className = '',
   buttonClassName = '',
 }) => {
+  const { prefersReducedMotion } = useMotionCapabilities();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [activeIndex, setActiveIndex] = useState<number>(-1);
@@ -74,6 +79,13 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const listId = useId();
+
+  const closeMenu = useCallback(() => {
+    setOpen(false);
+    window.requestAnimationFrame(() => buttonRef.current?.focus({ preventScroll: true }));
+  }, []);
+
+  useOverlayRegistration(open, closeMenu, { kind: 'dropdown', lockScroll: false });
 
   const selectedOption = useMemo(
     () => options.find((opt) => opt.value === value) || null,
@@ -166,20 +178,13 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
         setOpen(false);
       }
     };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-      }
-    };
     const handleReposition = () => updateMenuPosition();
 
     document.addEventListener('mousedown', handleOutside);
-    window.addEventListener('keydown', handleEsc);
     window.addEventListener('resize', handleReposition);
     window.addEventListener('scroll', handleReposition, true);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
-      window.removeEventListener('keydown', handleEsc);
       window.removeEventListener('resize', handleReposition);
       window.removeEventListener('scroll', handleReposition, true);
     };
@@ -224,22 +229,29 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
   };
 
   const menuPortal =
-    open && typeof document !== 'undefined'
+    typeof document !== 'undefined'
       ? createPortal(
-          <div
-            ref={menuRef}
-            id={listId}
-            role="listbox"
-            style={{
-              position: 'fixed',
-              top: menuPos ? `${menuPos.top}px` : '-9999px',
-              left: menuPos ? `${menuPos.left}px` : '-9999px',
-              minWidth: menuPos ? `${menuPos.width}px` : undefined,
-              maxWidth: menuPos ? `${menuPos.maxWidth}px` : 'calc(100vw - 24px)',
-              zIndex: 9999,
-            }}
-            className="sathi-dropdown-pop bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 overflow-x-hidden"
-          >
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                ref={menuRef}
+                id={listId}
+                role="listbox"
+                variants={getDropdownVariants(prefersReducedMotion, menuPos?.placement || 'bottom')}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                style={{
+                  position: 'fixed',
+                  top: menuPos ? `${menuPos.top}px` : '-9999px',
+                  left: menuPos ? `${menuPos.left}px` : '-9999px',
+                  minWidth: menuPos ? `${menuPos.width}px` : undefined,
+                  maxWidth: menuPos ? `${menuPos.maxWidth}px` : 'calc(100vw - 24px)',
+                  zIndex: 9999,
+                  transformOrigin: menuPos?.placement === 'top' ? 'bottom center' : 'top center',
+                }}
+                className="bg-surface-container-lowest/98 dark:bg-[#1e1b19]/98 backdrop-blur-xl rounded-2xl border border-outline-variant/65 shadow-[0_16px_42px_-8px_rgba(27,28,26,0.22)] dark:shadow-[0_20px_48px_-8px_rgba(0,0,0,0.75)] p-1.5 overflow-x-hidden"
+              >
             {shouldShowSearch && (
               <div className="px-1.5 pt-1 pb-1.5">
                 <div className="relative flex items-center">
@@ -341,7 +353,9 @@ export const SathiSelect: React.FC<SathiSelectProps> = ({
                 })
               )}
             </div>
-          </div>,
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body
         )
       : null;

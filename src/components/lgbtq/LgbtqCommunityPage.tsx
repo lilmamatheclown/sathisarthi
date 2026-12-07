@@ -3,6 +3,7 @@ import { matchesLanguagePreference } from '../../../shared/indiaCatalog';
 import { ALL_INDIAN_LANGUAGES, CITY_HUBS } from '../../data/sathiData';
 import { inferCompanionStyle, isLgbtqCompanion } from '../../domain/marketplaceRules';
 import { AppRoute, CityHub, Companion } from '../../types/sathi';
+import { HeartSaveButton } from '../common/HeartSaveButton';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
@@ -230,14 +231,12 @@ export const LgbtqCommunityBanner: React.FC<LgbtqCommunityBannerProps> = ({
                         fallbackText={comp.name}
                         className="w-full h-full object-cover object-[50%_38%]"
                       />
-                      <button
-                        type="button"
-                        aria-label={isSaved ? `Remove ${comp.name} from saved` : `Save ${comp.name}`}
-                        onClick={() => onToggleSave(comp.id)}
-                        className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 dark:bg-surface-container/90 text-rose-600 dark:text-rose-400 flex items-center justify-center shadow-sm"
-                      >
-                        <Icon name="favorite" filled={isSaved} className="text-[17px]" />
-                      </button>
+                      <HeartSaveButton
+                        isSaved={isSaved}
+                        ariaLabel={isSaved ? `Remove ${comp.name} from saved` : `Save ${comp.name}`}
+                        onToggle={() => onToggleSave(comp.id)}
+                        className="absolute top-3 right-3 text-rose-600 dark:text-rose-400"
+                      />
                       <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/75 border border-white/20 text-white text-[10px] font-bold backdrop-blur-xs inline-flex items-center gap-1.5">
                         <span
                           aria-hidden="true"
@@ -585,14 +584,12 @@ export const LgbtqCommunityPage: React.FC<LgbtqCommunityPageProps> = ({
                       fallbackText={comp.name}
                       className="w-full h-full object-cover object-[50%_38%]"
                     />
-                    <button
-                      type="button"
-                      aria-label={isSaved ? `Remove ${comp.name}` : `Save ${comp.name}`}
-                      onClick={() => onToggleSave(comp.id)}
-                      className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 dark:bg-surface-container/90 text-rose-600 dark:text-rose-400 flex items-center justify-center shadow-sm"
-                    >
-                      <Icon name="favorite" filled={isSaved} className="text-[18px]" />
-                    </button>
+                    <HeartSaveButton
+                      isSaved={isSaved}
+                      ariaLabel={isSaved ? `Remove ${comp.name}` : `Save ${comp.name}`}
+                      onToggle={() => onToggleSave(comp.id)}
+                      className="absolute top-3 right-3 text-rose-600 dark:text-rose-400"
+                    />
                     <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-black/75 border border-white/20 text-white text-[10px] font-bold inline-flex items-center gap-1.5">
                       <span
                         aria-hidden="true"

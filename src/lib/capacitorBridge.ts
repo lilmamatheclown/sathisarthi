@@ -2,10 +2,46 @@ import { Capacitor } from '@capacitor/core';
 import { App as CapApp } from '@capacitor/app';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { StatusBar, Style } from '@capacitor/status-bar';
+import { closeTopOverlay, hasOpenOverlay } from '../motion/overlayRegistry';
 
 export interface CapacitorBridgeCallbacks {
   onNavigatePath: (pathname: string) => void;
   onBackAtRoot?: () => void;
+}
+
+export type AndroidBackAction =
+  | 'close-overlay'
+  | 'history-back'
+  | 'navigate-home'
+  | 'root-callback'
+  | 'minimize';
+
+/**
+ * Pure priority resolver for Android hardware back button:
+ * 1. Close topmost open dialog, drawer, sheet, or menu
+ * 2. Navigate back through browser history if available
+ * 3. Return to home route `/` if on a sub-route without history
+ * 4. Invoke optional root callback or minimize the app
+ */
+export function resolveAndroidBackAction({
+  hasOverlay,
+  canGoBack,
+  historyLength,
+  pathname,
+  hasRootCallback,
+}: {
+  hasOverlay: boolean;
+  canGoBack: boolean;
+  historyLength: number;
+  pathname: string;
+  hasRootCallback: boolean;
+}): AndroidBackAction {
+  if (hasOverlay) return 'close-overlay';
+  if (canGoBack && historyLength > 1) return 'history-back';
+  const cleanPath = (pathname || '/').replace(/\/+$/, '') || '/';
+  if (cleanPath !== '/') return 'navigate-home';
+  if (hasRootCallback) return 'root-callback';
+  return 'minimize';
 }
 
 async function syncNativeStatusBar(isDark: boolean) {
@@ -29,6 +65,7 @@ export function initCapacitorBridge(callbacks: CapacitorBridgeCallbacks): () => 
 
   document.documentElement.classList.add('sathi-native-app');
 
+  let disposed = false;
   let backSub: { remove: () => Promise<void> } | null = null;
   let urlSub: { remove: () => Promise<void> } | null = null;
 
@@ -51,20 +88,38 @@ export function initCapacitorBridge(callbacks: CapacitorBridgeCallbacks): () => 
       // ignore if already hidden
     }
 
+    if (disposed) return;
+
     try {
-      backSub = await CapApp.addListener('backButton', ({ canGoBack }) => {
-        if (canGoBack && window.history.length > 1) {
+      const nextBackSub = await CapApp.addListener('backButton', ({ canGoBack }) => {
+        const action = resolveAndroidBackAction({
+          hasOverlay: hasOpenOverlay(),
+          canGoBack,
+          historyLength: window.history.length,
+          pathname: window.location.pathname,
+          hasRootCallback: Boolean(callbacks.onBackAtRoot),
+        });
+
+        if (action === 'close-overlay') {
+          closeTopOverlay();
+        } else if (action === 'history-back') {
           window.history.back();
-        } else if (window.location.pathname !== '/') {
+        } else if (action === 'navigate-home') {
           callbacks.onNavigatePath('/');
-        } else if (callbacks.onBackAtRoot) {
-          callbacks.onBackAtRoot();
+        } else if (action === 'root-callback') {
+          callbacks.onBackAtRoot?.();
         } else {
           void CapApp.minimizeApp();
         }
       });
 
-      urlSub = await CapApp.addListener('appUrlOpen', ({ url }) => {
+      if (disposed) {
+        void nextBackSub.remove();
+        return;
+      }
+      backSub = nextBackSub;
+
+      const nextUrlSub = await CapApp.addListener('appUrlOpen', ({ url }) => {
         try {
           const parsed = new URL(url);
           if (parsed.pathname) {
@@ -74,12 +129,19 @@ export function initCapacitorBridge(callbacks: CapacitorBridgeCallbacks): () => 
           // ignore malformed deep links
         }
       });
+
+      if (disposed) {
+        void nextUrlSub.remove();
+        return;
+      }
+      urlSub = nextUrlSub;
     } catch {
       // plugin bridge error ignored
     }
   })();
 
   return () => {
+    disposed = true;
     document.documentElement.classList.remove('sathi-native-app');
     window.removeEventListener('sathi-theme-change', onThemeChange);
     void backSub?.remove();

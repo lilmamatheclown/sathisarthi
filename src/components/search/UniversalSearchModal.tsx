@@ -1,5 +1,11 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useDragControls, type PanInfo } from 'motion/react';
 import { inferCompanionStyle, isLgbtqCompanion } from '../../domain/marketplaceRules';
+import { triggerHaptic } from '../../motion/haptics';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
+import { MOTION_SPRING, shouldDismissBottomSheet } from '../../motion/motionTokens';
+import { getBackdropVariants, getModalVariants } from '../../motion/motionVariants';
+import { useDialogFocusRestore, useOverlayRegistration } from '../../motion/overlayRegistry';
 import {
   AppRoute,
   BlogArticle,
@@ -49,41 +55,185 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
   onNavigate,
   onOpenAuth,
 }) => {
+  const { prefersReducedMotion, isMacOS, deviceClass, hasTouch, hasFinePointer } =
+    useMotionCapabilities();
+  const isMobileViewport = deviceClass === 'mobile';
+  const dragControls = useDragControls();
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const [activeResultIndex, setActiveResultIndex] = useState<number>(-1);
 
-  useEffect(() => {
-    if (!open) return;
-    const t = setTimeout(() => inputRef.current?.focus(), 40);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
+  useOverlayRegistration(open, onClose, { kind: 'modal', lockScroll: true });
+  useDialogFocusRestore(open, dialogRef, inputRef);
 
   const results = useMemo(
     () => runUniversalSearch(query, companions),
     [query, companions]
   );
 
-  if (!open) return null;
+  const selectableActions = useMemo(() => {
+    const actions: { id: string; run: () => void }[] = [];
+    if (!query.trim()) {
+      companions.slice(0, 4).forEach((comp) => {
+        actions.push({
+          id: `featured-${comp.id}`,
+          run: () => {
+            onClose();
+            onOpenCompanion(comp);
+          },
+        });
+      });
+      return actions;
+    }
+
+    results.companions.forEach((comp) => {
+      actions.push({
+        id: `comp-${comp.id}`,
+        run: () => {
+          onClose();
+          onOpenCompanion(comp);
+        },
+      });
+    });
+    results.pages.forEach((p) => {
+      actions.push({
+        id: `page-${p.id}`,
+        run: () => {
+          onClose();
+          if (p.authMode) {
+            onOpenAuth(p.authMode);
+          } else {
+            onNavigate(p.route, p.opsTab, {
+              city: p.city,
+              activitySlug: p.activitySlug,
+              legalKey: p.legalKey,
+            });
+          }
+        },
+      });
+    });
+    results.venues.forEach((v) => {
+      actions.push({
+        id: `venue-${v.id}`,
+        run: () => {
+          onClose();
+          onNavigate('venues');
+        },
+      });
+    });
+    results.articles.forEach((art) => {
+      actions.push({
+        id: `art-${art.slug}`,
+        run: () => {
+          onClose();
+          onNavigate('blog', undefined, { blogArticle: art });
+        },
+      });
+    });
+    results.faqs.forEach((faq) => {
+      actions.push({
+        id: `faq-${faq.q}`,
+        run: () => {
+          onClose();
+          onNavigate('faq');
+        },
+      });
+    });
+    return actions;
+  }, [query, companions, results, onClose, onOpenCompanion, onOpenAuth, onNavigate]);
+
+  useEffect(() => {
+    setActiveResultIndex(-1);
+  }, [query, open]);
+
+  const activeResultId =
+    activeResultIndex >= 0 && selectableActions[activeResultIndex]
+      ? selectableActions[activeResultIndex].id
+      : null;
+
+  const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (selectableActions.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveResultIndex((prev) => (prev + 1) % selectableActions.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveResultIndex((prev) =>
+        prev <= 0 ? selectableActions.length - 1 : prev - 1
+      );
+    } else if (e.key === 'Enter' && activeResultIndex >= 0 && selectableActions[activeResultIndex]) {
+      e.preventDefault();
+      selectableActions[activeResultIndex].run();
+    }
+  };
+
+  const handleDragEnd = (_e: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (!isMobileViewport) return;
+    if (
+      shouldDismissBottomSheet({
+        offsetY: info.offset.y,
+        velocityY: info.velocity.y,
+        sheetHeight: dialogRef.current?.offsetHeight,
+      })
+    ) {
+      triggerHaptic('selection');
+      onClose();
+    }
+  };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-start justify-center p-2.5 sm:p-6 pt-4 sm:pt-14 overflow-y-auto sathi-backdrop-in"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Universal Search"
-        data-testid="universal-search-modal"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl bg-surface-container-lowest rounded-3xl border border-outline-variant/55 shadow-2xl overflow-hidden flex flex-col max-h-[86dvh]"
-      >
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="universal-search-backdrop"
+          variants={getBackdropVariants(prefersReducedMotion)}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-start justify-center p-2.5 sm:p-6 pt-4 sm:pt-14 overflow-y-auto"
+          onClick={onClose}
+        >
+          <motion.div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Universal Search"
+            data-testid="universal-search-modal"
+            tabIndex={-1}
+            variants={getModalVariants(prefersReducedMotion)}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            drag={isMobileViewport ? 'y' : false}
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={{ top: 0 }}
+            dragElastic={{ top: 0.04, bottom: 0.35 }}
+            dragMomentum={false}
+            dragTransition={{
+              bounceStiffness: MOTION_SPRING.sheet.stiffness,
+              bounceDamping: MOTION_SPRING.sheet.damping,
+            }}
+            onDragEnd={handleDragEnd}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl bg-surface-container-lowest rounded-3xl border border-outline-variant/55 shadow-2xl overflow-hidden flex flex-col max-h-[86dvh] focus:outline-none"
+          >
+        {/* Mobile Touch Drag Strip */}
+        {isMobileViewport && (
+          <div
+            onPointerDown={(e) => dragControls.start(e)}
+            aria-hidden="true"
+            className="w-full pt-2 pb-1 flex flex-col items-center justify-center gap-0.5 bg-surface-container-low/60 shrink-0 cursor-grab active:cursor-grabbing touch-none select-none"
+          >
+            <div className="w-10 h-1.5 rounded-full bg-outline-variant/65" />
+            {hasTouch && (
+              <span className="text-[9px] font-bold text-outline opacity-75">
+                Swipe down to close
+              </span>
+            )}
+          </div>
+        )}
+
         {/* Top Search Input Row */}
         <form
           onSubmit={(e) => {
@@ -100,6 +250,7 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
             data-testid="universal-search-input"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
+            onKeyDown={handleInputKeyDown}
             placeholder="Search friends, cities, cafés, LGBTQ+, movies, refunds, or login..."
             className="flex-1 bg-transparent text-sm sm:text-base font-semibold text-on-surface placeholder:text-outline focus:outline-none min-w-0"
           />
@@ -161,7 +312,11 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
                         onClose();
                         onOpenCompanion(comp);
                       }}
-                      className="p-2.5 rounded-2xl bg-surface-container-low/75 hover:bg-surface-container border border-outline-variant/40 flex items-center gap-3 text-left transition-colors"
+                      className={`p-2.5 rounded-2xl bg-surface-container-low/75 hover:bg-surface-container border flex items-center gap-3 text-left transition-colors ${
+                        activeResultId === `featured-${comp.id}`
+                          ? 'border-primary ring-2 ring-primary/45 bg-surface-container'
+                          : 'border-outline-variant/40'
+                      }`}
                     >
                       <SafeImage
                         src={comp.avatar}
@@ -224,7 +379,11 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
                           onClose();
                           onOpenCompanion(comp);
                         }}
-                        className="p-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/45 flex items-center gap-3 text-left transition-colors"
+                        className={`p-2.5 rounded-2xl bg-surface-container-low hover:bg-surface-container border flex items-center gap-3 text-left transition-colors ${
+                          activeResultId === `comp-${comp.id}`
+                            ? 'border-primary ring-2 ring-primary/45 bg-surface-container'
+                            : 'border-outline-variant/45'
+                        }`}
                       >
                         <SafeImage
                           src={comp.avatar}
@@ -279,7 +438,7 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
                           p.isLgbtq
                             ? 'sathi-rainbow-badge hover:opacity-90'
                             : 'bg-surface-container-low hover:bg-surface-container border-outline-variant/40'
-                        }`}
+                        } ${activeResultId === `page-${p.id}` ? 'ring-2 ring-primary/50 border-primary' : ''}`}
                       >
                         <Icon
                           name={p.icon}
@@ -380,9 +539,14 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
 
         {/* Sticky Footer CTA */}
         <div className="px-4 py-3 border-t border-outline-variant/35 bg-surface-container-low/70 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-on-surface-variant font-medium hidden sm:inline">
-            Shortcut: <kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">Ctrl+K</kbd> anywhere
-          </span>
+          {hasFinePointer && (
+            <span className="text-on-surface-variant font-medium hidden sm:inline-flex items-center gap-2 text-[11px]">
+              <span><kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">{isMacOS ? '⌘K' : 'Ctrl+K'}</kbd> / <kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">/</kbd> Open</span>
+              <span><kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">↑↓</kbd> Select</span>
+              <span><kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">↵</kbd> Go</span>
+              <span><kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">Esc</kbd> Close</span>
+            </span>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -399,7 +563,9 @@ export const UniversalSearchModal: React.FC<UniversalSearchModalProps> = ({
             </span>
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

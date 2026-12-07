@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import QRCode from 'qrcode';
 import {
   BLOG_ARTICLES,
@@ -30,7 +31,12 @@ import {
   SubscriptionPlan,
   UserSession,
 } from '../../types/sathi';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
+import { MOTION_DURATION, MOTION_EASE_OUT, MOTION_SPRING } from '../../motion/motionTokens';
+import { getStaggerContainerVariants, getStaggerItemVariants } from '../../motion/motionVariants';
 import { DEFAULT_PAYMENT_CONFIG } from '../../utils/marketplaceConfig';
+import { HeartSaveButton } from '../common/HeartSaveButton';
+import { HorizontalCarousel } from '../common/HorizontalCarousel';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
@@ -178,6 +184,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onToggleSave,
   onOpenBlog,
 }) => {
+  const { prefersReducedMotion, canHover } = useMotionCapabilities();
   const [heroStyle, setHeroStyle] = useState<CompanionStylePreference>('all');
   const [spinIndex, setSpinIndex] = useState<number>(0);
   const [estStyle, setEstStyle] = useState<CompanionStylePreference>('girlfriend');
@@ -300,39 +307,54 @@ export const HomePage: React.FC<HomePageProps> = ({
   return (
     <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-5 md:pt-8 pb-24 md:pb-16 space-y-12 lg:space-y-16">
       {/* Mobile Native Quick-Action Snap Rail */}
-      <div className="md:hidden -mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar sathi-snap-rail">
-        {[
-          ...(!userSession?.signedIn && onOpenAuth
-            ? [
-                { label: 'Create Account', icon: 'person_add', action: () => onOpenAuth('signup') },
-                { label: 'Log In', icon: 'login', action: () => onOpenAuth('login') },
-              ]
-            : [
-                { label: 'My Profile & Bookings', icon: 'account_circle', action: () => onNavigate('operations', 'profile') },
-              ]),
-          { label: 'Rent a Girlfriend', icon: 'favorite', action: () => goExplore({ companionStyle: 'girlfriend' }) },
-          { label: 'Rent a Boyfriend', icon: 'shield_lock', action: () => goExplore({ companionStyle: 'boyfriend' }) },
-          { label: 'LGBTQ+ Circle', icon: 'sparkles', action: () => onNavigate('lgbtq') },
-          { label: 'Safe Venues', icon: 'storefront', action: () => onNavigate('venues') },
-          { label: 'About Yaarova', icon: 'verified_user', action: () => onNavigate('about') },
-          { label: 'Pricing Plans', icon: 'payments', action: () => onNavigate('pricing') },
-        ].map((chip) => (
-          <button
-            key={chip.label}
-            type="button"
-            onClick={chip.action}
-            className="sathi-snap-item sathi-press shrink-0 px-3.5 py-2.5 rounded-2xl bg-surface-container-lowest border border-outline-variant/45 text-xs font-bold text-on-surface flex items-center gap-1.5 shadow-xs min-h-[42px]"
-          >
-            <Icon name={chip.icon} className="text-primary-ink text-[15px]" />
-            <span className={`whitespace-nowrap ${chip.label.includes('LGBTQ') ? 'sathi-rainbow-text' : ''}`}>
-              {chip.label}
-            </span>
-          </button>
-        ))}
+      <div className="md:hidden -mx-4 px-4">
+        <HorizontalCarousel
+          ariaLabel="Quick actions"
+          itemCount={7}
+          showArrows={false}
+          showDots={false}
+          railClassName="gap-2 pb-0.5"
+        >
+          {[
+            ...(!userSession?.signedIn && onOpenAuth
+              ? [
+                  { label: 'Create Account', icon: 'person_add', action: () => onOpenAuth('signup') },
+                  { label: 'Log In', icon: 'login', action: () => onOpenAuth('login') },
+                ]
+              : [
+                  { label: 'My Profile & Bookings', icon: 'account_circle', action: () => onNavigate('operations', 'profile') },
+                ]),
+            { label: 'Rent a Girlfriend', icon: 'favorite', action: () => goExplore({ companionStyle: 'girlfriend' }) },
+            { label: 'Rent a Boyfriend', icon: 'shield_lock', action: () => goExplore({ companionStyle: 'boyfriend' }) },
+            { label: 'LGBTQ+ Circle', icon: 'sparkles', action: () => onNavigate('lgbtq') },
+            { label: 'Safe Venues', icon: 'storefront', action: () => onNavigate('venues') },
+            { label: 'About Yaarova', icon: 'verified_user', action: () => onNavigate('about') },
+            { label: 'Pricing Plans', icon: 'payments', action: () => onNavigate('pricing') },
+          ].map((chip) => (
+            <motion.button
+              key={chip.label}
+              type="button"
+              onClick={chip.action}
+              whileTap={!prefersReducedMotion ? { scale: 0.96 } : undefined}
+              transition={MOTION_SPRING.tactile}
+              className="sathi-snap-item shrink-0 px-3.5 py-2.5 rounded-2xl bg-surface-container-lowest border border-outline-variant/45 text-xs font-bold text-on-surface flex items-center gap-1.5 shadow-xs min-h-[44px]"
+            >
+              <Icon name={chip.icon} className="text-primary-ink text-[15px]" />
+              <span className={`whitespace-nowrap ${chip.label.includes('LGBTQ') ? 'sathi-rainbow-text' : ''}`}>
+                {chip.label}
+              </span>
+            </motion.button>
+          ))}
+        </HorizontalCarousel>
       </div>
 
       {/* 1. Asymmetric Editorial Hero Split */}
-      <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch shadow-xs">
+      <motion.section
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: MOTION_DURATION.modal, ease: MOTION_EASE_OUT }}
+        className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch shadow-xs"
+      >
         <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div className="text-xs font-extrabold uppercase tracking-[0.08em] text-emerald-900 dark:text-emerald-200 bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-300/80 dark:border-emerald-700/50 px-3.5 py-1.5 rounded-full inline-flex flex-wrap items-center gap-x-2 gap-y-1 w-fit">
@@ -403,14 +425,17 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <button
+              <motion.button
                 type="button"
+                whileHover={canHover && !prefersReducedMotion ? { y: -1 } : undefined}
+                whileTap={!prefersReducedMotion ? { scale: 0.98 } : undefined}
+                transition={MOTION_SPRING.tactile}
                 onClick={() =>
                   heroStyle === 'lgbtq'
                     ? onNavigate('lgbtq')
                     : goExplore({ companionStyle: heroStyle })
                 }
-                className="sathi-press px-6 py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-sm transition-colors flex items-center gap-2 min-h-[48px] whitespace-nowrap"
+                className="px-6 py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-sm transition-colors flex items-center gap-2 min-h-[48px] whitespace-nowrap"
               >
                 <Icon name="explore" className="text-[18px]" />
                 <span>
@@ -423,16 +448,19 @@ export const HomePage: React.FC<HomePageProps> = ({
                         : 'Explore All Verified Companions'}
                 </span>
                 <Icon name="arrow_forward" className="text-[17px]" />
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={canHover && !prefersReducedMotion ? { y: -1 } : undefined}
+                whileTap={!prefersReducedMotion ? { scale: 0.98 } : undefined}
+                transition={MOTION_SPRING.tactile}
                 onClick={() => onNavigate('onboarding')}
-                className="sathi-press px-5 py-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-on-surface text-sm font-bold transition-colors flex items-center gap-2 min-h-[48px] whitespace-nowrap"
+                className="px-5 py-3.5 rounded-2xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/60 text-on-surface text-sm font-bold transition-colors flex items-center gap-2 min-h-[48px] whitespace-nowrap"
               >
                 <Icon name="heart_handshake" className="text-primary-ink text-[18px]" />
                 <span>Earn ₹18k–₹42k/mo as Host</span>
-              </button>
+              </motion.button>
             </div>
 
             {/* Instant Account / Login Bar right inside Hero */}
@@ -561,35 +589,44 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </button>
               </div>
 
-              <div className="rounded-2xl bg-surface-container-lowest border border-outline-variant/45 p-3 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <SafeImage
-                    src={luckyCompanion.avatar}
-                    alt={luckyCompanion.avatarAlt}
-                    fallbackText={luckyCompanion.name}
-                    className="w-12 h-12 rounded-2xl object-cover object-[50%_38%] shrink-0 border border-outline-variant/40"
-                  />
-                  <div className="min-w-0">
-                    <div className="text-sm font-extrabold text-on-surface truncate">
-                      {luckyCompanion.name}, {luckyCompanion.age} · {luckyCompanion.city}
-                    </div>
-                    <div className="text-xs font-bold text-tertiary-ink truncate">
-                      ₹{luckyCompanion.hourlyRate}/hr · ⭐ {luckyCompanion.rating.toFixed(1)}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={luckyCompanion.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: MOTION_DURATION.small, ease: MOTION_EASE_OUT }}
+                  className="rounded-2xl bg-surface-container-lowest border border-outline-variant/45 p-3 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <SafeImage
+                      src={luckyCompanion.avatar}
+                      alt={luckyCompanion.avatarAlt}
+                      fallbackText={luckyCompanion.name}
+                      className="w-12 h-12 rounded-2xl object-cover object-[50%_38%] shrink-0 border border-outline-variant/40"
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-extrabold text-on-surface truncate">
+                        {luckyCompanion.name}, {luckyCompanion.age} · {luckyCompanion.city}
+                      </div>
+                      <div className="text-xs font-bold text-tertiary-ink truncate">
+                        ₹{luckyCompanion.hourlyRate}/hr · ⭐ {luckyCompanion.rating.toFixed(1)}
+                      </div>
                     </div>
                   </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onOpenProfile(luckyCompanion)}
-                  className="sathi-press px-4 py-2.5 rounded-xl bg-tertiary hover:opacity-95 text-white text-xs font-extrabold shrink-0 whitespace-nowrap"
-                >
-                  Meet Now →
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenProfile(luckyCompanion)}
+                    className="sathi-press px-4 py-2.5 rounded-xl bg-tertiary hover:opacity-95 text-white text-xs font-extrabold shrink-0 whitespace-nowrap"
+                  >
+                    Meet Now →
+                  </button>
+                </motion.div>
+              </AnimatePresence>
             </div>
           )}
         </div>
-      </section>
+      </motion.section>
 
       {/* 1.2 Simple Account & Profile Onboarding Card (Visible when signed out) */}
       {!userSession?.signedIn && onOpenAuth && (
@@ -727,13 +764,22 @@ export const HomePage: React.FC<HomePageProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <motion.div
+          variants={getStaggerContainerVariants(prefersReducedMotion, 0.05)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.12 }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+        >
           {SCENARIO_CARDS.map((card) => (
-            <button
+            <motion.button
               key={card.id}
               type="button"
+              variants={getStaggerItemVariants(prefersReducedMotion)}
+              whileHover={canHover && !prefersReducedMotion ? { y: -3 } : undefined}
+              whileTap={!prefersReducedMotion ? { scale: 0.985 } : undefined}
               onClick={() => goExplore({ activity: card.id })}
-              className="sathi-card-interactive group text-left rounded-3xl bg-surface-container-lowest border border-outline-variant/45 hover:border-primary/60 overflow-hidden shadow-xs hover:shadow-md flex flex-col justify-between"
+              className="group text-left rounded-3xl bg-surface-container-lowest border border-outline-variant/45 hover:border-primary/60 overflow-hidden shadow-xs hover:shadow-md flex flex-col justify-between transition-colors"
             >
               <div>
                 <div className="aspect-[4/3] w-full overflow-hidden bg-surface-container-low border-b border-outline-variant/30 flex items-center justify-center">
@@ -763,9 +809,9 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <span>Find Companion</span>
                 <Icon name="arrow_forward" className="text-[16px] group-hover:translate-x-0.5 transition-transform" />
               </div>
-            </button>
+            </motion.button>
           ))}
-        </div>
+        </motion.div>
 
         {/* All 10 Social Hangout & Lifestyle Services Matrix */}
         <div className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-5 md:p-7 space-y-4 shadow-xs">
@@ -1214,7 +1260,13 @@ export const HomePage: React.FC<HomePageProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <motion.div
+          variants={getStaggerContainerVariants(prefersReducedMotion, 0.05)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.12 }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+        >
           {featuredCompanions.map((comp) => {
             const isSaved = savedIds.includes(comp.id);
             const roleTag = isLgbtqCompanion(comp)
@@ -1223,9 +1275,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                 ? 'Rent a Girlfriend Host'
                 : 'Rent a Boyfriend Host';
             return (
-              <article
+              <motion.article
                 key={comp.id}
-                className="sathi-card-interactive bg-surface-container-lowest rounded-3xl border border-outline-variant/45 overflow-hidden shadow-xs hover:shadow-md flex flex-col justify-between"
+                variants={getStaggerItemVariants(prefersReducedMotion)}
+                whileHover={canHover && !prefersReducedMotion ? { y: -3 } : undefined}
+                className="group bg-surface-container-lowest rounded-3xl border border-outline-variant/45 overflow-hidden shadow-xs hover:shadow-md hover:border-primary/45 transition-colors flex flex-col justify-between"
               >
                 <div>
                   <div className="relative aspect-[5/4] w-full bg-surface-container-high overflow-hidden">
@@ -1233,16 +1287,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                       src={comp.avatar}
                       alt={comp.avatarAlt}
                       fallbackText={comp.name}
-                      className="w-full h-full object-cover object-[50%_38%]"
+                      className="w-full h-full object-cover object-[50%_38%] group-hover:scale-[1.03] transition-transform duration-300"
                     />
-                    <button
-                      type="button"
-                      aria-label={isSaved ? `Remove ${comp.name} from saved` : `Save ${comp.name}`}
-                      onClick={() => onToggleSave(comp.id)}
-                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 dark:bg-surface-container/90 text-primary-ink flex items-center justify-center shadow-sm"
-                    >
-                      <Icon name="favorite" filled={isSaved} className="text-[17px]" />
-                    </button>
+                    <HeartSaveButton
+                      isSaved={isSaved}
+                      ariaLabel={isSaved ? `Remove ${comp.name} from saved` : `Save ${comp.name}`}
+                      onToggle={() => onToggleSave(comp.id)}
+                      className="absolute top-3 right-3"
+                    />
                   </div>
 
                   <div className="p-4 space-y-1.5">
@@ -1286,15 +1338,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenProfile(comp)}
-                    className="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold whitespace-nowrap"
+                    className="sathi-press px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-bold whitespace-nowrap min-h-[38px]"
                   >
                     View &amp; Book
                   </button>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
-        </div>
+        </motion.div>
       </section>
 
       {/* 6. Visual Trust Strip + 4 Simple Steps */}
@@ -1807,11 +1859,21 @@ export const HomePage: React.FC<HomePageProps> = ({
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-4 pb-3.5 text-xs text-on-surface-variant leading-relaxed">
-                      {faq.a}
-                    </div>
-                  )}
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={prefersReducedMotion ? undefined : { opacity: 0, height: 0 }}
+                        transition={{ duration: MOTION_DURATION.small, ease: MOTION_EASE_OUT }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-4 pb-3.5 text-xs text-on-surface-variant leading-relaxed">
+                          {faq.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}

@@ -1,7 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import { getPublicVenuesForCity } from '../../data/venuesData';
 import { calculateBookingQuote, inferCompanionStyle } from '../../domain/marketplaceRules';
 import { BookingDraft, Companion, MapConfig, PaymentConfig } from '../../types/sathi';
+import { triggerHaptic } from '../../motion/haptics';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
+import { MOTION_DURATION, MOTION_EASE_OUT } from '../../motion/motionTokens';
+import { DraggableBottomSheet } from '../common/DraggableBottomSheet';
+import { HeartSaveButton } from '../common/HeartSaveButton';
+import { HorizontalCarousel } from '../common/HorizontalCarousel';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
@@ -28,6 +35,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
   onProceedToCheckout,
   onToast,
 }) => {
+  const { prefersReducedMotion } = useMotionCapabilities();
   const effectiveMinHours = Math.max(companion.minHours, paymentConfig?.minBookingHours ?? 2);
   const cityVenues = useMemo(
     () =>
@@ -46,6 +54,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
     cityVenues[0]?.name || companion.preferredVenues[0] || 'Caffé Palladio'
   );
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
 
   useEffect(() => {
     setDurationHours((prev) => Math.max(prev, effectiveMinHours));
@@ -229,16 +238,25 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
           <span className="text-xs font-extrabold text-on-surface">
             Total Escrow Lock
           </span>
-          <span className="text-lg font-extrabold text-primary-ink tabular-nums">
+          <motion.span
+            key={pricing.totalEscrow}
+            initial={prefersReducedMotion ? false : { opacity: 0.65, y: -3 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: MOTION_DURATION.micro, ease: MOTION_EASE_OUT }}
+            className="text-lg font-extrabold text-primary-ink tabular-nums"
+          >
             ₹{pricing.totalEscrow.toLocaleString('en-IN')}
-          </span>
+          </motion.span>
         </div>
       </div>
 
       <button
         type="button"
-        onClick={handleBookNow}
-        className="w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-md transition-colors flex items-center justify-center gap-2 min-h-[48px]"
+        onClick={() => {
+          triggerHaptic('selection');
+          handleBookNow();
+        }}
+        className="sathi-press w-full py-3.5 rounded-2xl bg-primary hover:bg-primary-container text-white text-sm font-extrabold shadow-md transition-colors flex items-center justify-center gap-2 min-h-[48px]"
       >
         <Icon name="lock" className="text-[18px]" />
         Authorize & Lock Escrow
@@ -264,28 +282,25 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
         </button>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => onToggleSave(companion.id)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-colors ${
-              isSaved
-                ? 'bg-primary-fixed/50 border-primary text-primary-ink'
-                : 'bg-surface-container-lowest border-outline-variant/40 text-on-surface-variant hover:text-primary-ink'
-            }`}
-          >
-            <Icon name="favorite" filled={isSaved} className="text-[16px]" />
-            {isSaved ? 'Saved' : 'Save'}
-          </button>
+          <HeartSaveButton
+            variant="pill"
+            isSaved={isSaved}
+            ariaLabel={isSaved ? `Remove ${companion.name} from saved` : `Save ${companion.name}`}
+            onToggle={() => onToggleSave(companion.id)}
+          />
           <button
             type="button"
             onClick={() => {
+              triggerHaptic('selection');
               navigator.clipboard?.writeText(window.location.href).catch(() => {});
+              setShareCopied(true);
+              window.setTimeout(() => setShareCopied(false), 2000);
               onToast(`${companion.name}'s profile link copied.`, 'teal');
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface-variant hover:text-primary-ink"
+            className="sathi-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/40 text-xs font-bold text-on-surface-variant hover:text-primary-ink min-h-[40px]"
           >
-            <Icon name="share" className="text-[16px]" />
-            Share Profile
+            <Icon name={shareCopied ? 'check' : 'share'} className="text-[16px]" />
+            <span>{shareCopied ? 'Copied ✓' : 'Share Profile'}</span>
           </button>
         </div>
       </div>
@@ -602,7 +617,58 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
               heightClassName="h-[300px] sm:h-[340px]"
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Mobile swipeable carousel for pre-approved venues when > 1 */}
+            {companion.publicSpots.length > 1 && (
+              <div className="md:hidden">
+                <HorizontalCarousel
+                  ariaLabel="Pre-approved public venues"
+                  itemCount={companion.publicSpots.length}
+                  showArrows={false}
+                  swipeHintLabel="Swipe venues ← →"
+                  railClassName="gap-3 pb-1"
+                >
+                  {companion.publicSpots.map((spot) => {
+                    const chosen = selectedVenue === spot.name;
+                    return (
+                      <button
+                        key={spot.id}
+                        type="button"
+                        onClick={() => {
+                          triggerHaptic('selection');
+                          setSelectedVenue(spot.name);
+                        }}
+                        className={`sathi-snap-item shrink-0 w-[82%] text-left rounded-2xl border overflow-hidden transition-all ${
+                          chosen
+                            ? 'border-primary ring-2 ring-primary/25 bg-primary-fixed/15'
+                            : 'border-outline-variant/40 bg-surface-container-low/50'
+                        }`}
+                      >
+                        <div className="aspect-[16/10] w-full bg-surface-container overflow-hidden relative">
+                          <SafeImage
+                            src={spot.image}
+                            alt={spot.imageAlt}
+                            fallbackText={spot.name}
+                            className="w-full h-full object-cover object-center"
+                          />
+                          {chosen && (
+                            <span className="absolute top-2 right-2 px-2 py-0.5 rounded bg-primary text-white text-[10px] font-bold">
+                              Selected
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-3 space-y-1">
+                          <div className="text-xs font-extrabold text-on-surface">{spot.name}</div>
+                          <div className="text-[11px] font-semibold text-primary-ink">{spot.area}</div>
+                          <p className="text-[11px] text-on-surface-variant line-clamp-2">{spot.description}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </HorizontalCarousel>
+              </div>
+            )}
+
+            <div className={`${companion.publicSpots.length > 1 ? 'hidden md:grid' : 'grid'} grid-cols-1 md:grid-cols-3 gap-4`}>
               {companion.publicSpots.map((spot) => {
                 const chosen = selectedVenue === spot.name;
                 return (
@@ -712,7 +778,7 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
       </div>
 
       {/* Mobile Sticky Booking Bar (compact dock above mobile nav) */}
-      <div className="lg:hidden fixed bottom-[58px] inset-x-0 z-30 bg-surface-container-lowest/95 dark:bg-[#1a1817]/95 backdrop-blur-md border-t border-outline-variant/40 px-4 py-2 flex items-center justify-between gap-3 shadow-lg">
+      <div className="lg:hidden fixed bottom-[calc(58px+env(safe-area-inset-bottom,0px))] inset-x-0 z-30 bg-surface-container-lowest/95 dark:bg-[#1a1817]/95 backdrop-blur-md border-t border-outline-variant/40 px-4 py-2 flex items-center justify-between gap-3 shadow-lg">
         <div>
           <div className="text-sm font-extrabold text-on-surface tabular-nums">
             ₹{pricing.totalEscrow.toLocaleString('en-IN')}{' '}
@@ -726,41 +792,42 @@ export const CompanionProfile: React.FC<CompanionProfileProps> = ({
         </div>
         <button
           type="button"
-          onClick={() => setMobileSheetOpen(true)}
-          className="sathi-press px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-sm min-h-[42px]"
+          onClick={() => {
+            triggerHaptic('selection');
+            setMobileSheetOpen(true);
+          }}
+          className="sathi-press px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-sm min-h-[44px]"
         >
           Configure &amp; Book
         </button>
       </div>
 
       {/* Mobile Booking Sheet */}
-      {mobileSheetOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end justify-center sathi-backdrop-in"
-          onClick={() => setMobileSheetOpen(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="sathi-sheet-up bg-surface-container-lowest w-full max-h-[88vh] overflow-y-auto sathi-scrollbar rounded-t-3xl px-5 pt-2.5 pb-6 shadow-2xl space-y-4"
-          >
-            <div className="w-10 h-1.5 rounded-full bg-outline-variant/60 mx-auto" />
-            <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
-              <span className="text-sm font-extrabold text-on-surface">
-                Book {companion.name} via Escrow
-              </span>
-              <button
-                type="button"
-                aria-label="Close booking sheet"
-                onClick={() => setMobileSheetOpen(false)}
-                className="p-1.5 rounded-xl bg-surface-container-low min-h-[36px] min-w-[36px] flex items-center justify-center"
-              >
-                <Icon name="close" className="text-[18px]" />
-              </button>
-            </div>
-            {renderCalculatorBody()}
+      <DraggableBottomSheet
+        open={mobileSheetOpen}
+        onClose={() => setMobileSheetOpen(false)}
+        ariaLabel={`Book ${companion.name} via Escrow`}
+        desktopVariant="sheet"
+        maxWidthClassName="max-w-lg"
+        className="px-5 pb-6 space-y-4"
+      >
+        <div className="space-y-4 pt-1">
+          <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
+            <span className="text-sm font-extrabold text-on-surface">
+              Book {companion.name} via Escrow
+            </span>
+            <button
+              type="button"
+              aria-label="Close booking sheet"
+              onClick={() => setMobileSheetOpen(false)}
+              className="w-9 h-9 rounded-xl bg-surface-container-low flex items-center justify-center"
+            >
+              <Icon name="close" className="text-[18px]" />
+            </button>
           </div>
+          {renderCalculatorBody()}
         </div>
-      )}
+      </DraggableBottomSheet>
     </div>
   );
 };

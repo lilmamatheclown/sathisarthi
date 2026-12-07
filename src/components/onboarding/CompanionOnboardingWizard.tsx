@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ACTIVITY_FORMATS, ALL_INDIAN_LANGUAGES, CITY_HUBS } from '../../data/sathiData';
 import { getPublicVenuesForCity } from '../../data/venuesData';
 import { SERVICE_RATE_BENCHMARKS } from '../../domain/pincodeLookup';
 import { SATHI_VECTORS } from '../../data/vectorIllustrations';
 import { CityHub, Companion } from '../../types/sathi';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
+import { MOTION_DURATION, MOTION_EASE_OUT } from '../../motion/motionTokens';
+import { getStepVariants } from '../../motion/motionVariants';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
@@ -38,7 +42,13 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
   onSubmitApplication,
   onToast,
 }) => {
+  const { prefersReducedMotion } = useMotionCapabilities();
   const [step, setStep] = useState<1 | 2 | 3 | 4>(2);
+  const [stepDirection, setStepDirection] = useState<number>(1);
+  const goToStep = (nextStep: 1 | 2 | 3 | 4) => {
+    setStepDirection(nextStep >= step ? 1 : -1);
+    setStep(nextStep);
+  };
   const [submitting, setSubmitting] = useState(false);
   const [submittedCompanion, setSubmittedCompanion] = useState<Companion | null>(null);
 
@@ -228,35 +238,53 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
           </div>
         </div>
 
-        {/* 4-Step Indicator */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-          {[
-            { num: 1 as const, label: '1. Eligibility & Phone' },
-            { num: 2 as const, label: '2. Public Profile' },
-            { num: 3 as const, label: '3. Rates & Escrow' },
-            { num: 4 as const, label: '4. Aadhaar & Oath' },
-          ].map((s) => (
-            <button
-              key={s.num}
-              type="button"
-              onClick={() => setStep(s.num)}
-              className={`py-2.5 px-3 rounded-xl text-xs font-bold text-left border transition-all ${
-                step === s.num
-                  ? 'bg-primary text-white border-primary shadow-sm'
-                  : step > s.num
-                    ? 'bg-tertiary-fixed/50 text-on-tertiary-fixed border-tertiary/30'
-                    : 'bg-surface-container-low text-on-surface-variant border-outline-variant/30'
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
+        {/* 4-Step Indicator + Animated Progress Bar */}
+        <div className="space-y-2">
+          <div className="h-1.5 w-full rounded-full bg-surface-container-low overflow-hidden">
+            <motion.div
+              className="h-full rounded-full bg-gradient-to-r from-primary to-tertiary"
+              initial={false}
+              animate={{ width: `${(step / 4) * 100}%` }}
+              transition={{ duration: prefersReducedMotion ? 0.05 : MOTION_DURATION.wizard, ease: MOTION_EASE_OUT }}
+            />
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+            {[
+              { num: 1 as const, label: '1. Eligibility & Phone' },
+              { num: 2 as const, label: '2. Public Profile' },
+              { num: 3 as const, label: '3. Rates & Escrow' },
+              { num: 4 as const, label: '4. Aadhaar & Oath' },
+            ].map((s) => (
+              <button
+                key={s.num}
+                type="button"
+                onClick={() => goToStep(s.num)}
+                className={`sathi-press py-2.5 px-3 rounded-xl text-xs font-bold text-left border transition-all min-h-[40px] ${
+                  step === s.num
+                    ? 'bg-primary text-white border-primary shadow-sm'
+                    : step > s.num
+                      ? 'bg-tertiary-fixed/50 text-on-tertiary-fixed border-tertiary/30'
+                      : 'bg-surface-container-low text-on-surface-variant border-outline-variant/30'
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* 60/40 Desktop Layout: Form + Live Public Card Preview */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-7 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-7 shadow-xs space-y-5">
+        <section className="lg:col-span-7 bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-6 md:p-7 shadow-xs space-y-5 overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={step}
+              variants={getStepVariants(stepDirection, prefersReducedMotion)}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+            >
           {step === 1 && (
             <div className="space-y-4">
               <h2 className="text-lg font-extrabold text-on-surface">
@@ -566,14 +594,16 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
               </label>
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
 
           {/* Wizard Navigation Footer */}
           <div className="pt-4 border-t border-outline-variant/30 flex items-center justify-between gap-3">
             <button
               type="button"
               disabled={step === 1}
-              onClick={() => setStep((s) => Math.max(1, s - 1) as 1 | 2 | 3 | 4)}
-              className="px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold text-on-surface disabled:opacity-40"
+              onClick={() => goToStep(Math.max(1, step - 1) as 1 | 2 | 3 | 4)}
+              className="sathi-press px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold text-on-surface disabled:opacity-40 min-h-[42px]"
             >
               Previous
             </button>
@@ -581,8 +611,8 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
             {step < 4 ? (
               <button
                 type="button"
-                onClick={() => setStep((s) => Math.min(4, s + 1) as 1 | 2 | 3 | 4)}
-                className="px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold hover:bg-primary-container"
+                onClick={() => goToStep(Math.min(4, step + 1) as 1 | 2 | 3 | 4)}
+                className="sathi-press px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold hover:bg-primary-container min-h-[42px]"
               >
                 Continue to Step {step + 1}
               </button>
@@ -591,7 +621,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
                 type="button"
                 disabled={submitting}
                 onClick={handlePublish}
-                className="px-5 py-2.5 rounded-xl bg-tertiary text-white text-xs font-extrabold hover:opacity-95 flex items-center gap-1.5 disabled:opacity-60"
+                className="sathi-press px-5 py-2.5 rounded-xl bg-tertiary text-white text-xs font-extrabold hover:opacity-95 flex items-center gap-1.5 disabled:opacity-60 min-h-[42px]"
               >
                 <Icon name="publish" className="text-[16px]" />
                 {submitting ? 'Submitting Application...' : 'Submit for Moderation Review'}

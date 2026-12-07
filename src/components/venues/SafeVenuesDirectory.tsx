@@ -198,8 +198,7 @@ export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
             return (
               <article
                 key={venue.id}
-                onClick={() => setSelectedVenueId(venue.id)}
-                className={`sathi-card-interactive cursor-pointer rounded-3xl bg-surface-container-lowest border p-5 flex flex-col justify-between gap-4 shadow-xs ${
+                className={`sathi-card-interactive rounded-3xl bg-surface-container-lowest border p-5 flex flex-col justify-between gap-4 shadow-xs ${
                   isSelected
                     ? 'border-tertiary ring-2 ring-tertiary/25'
                     : 'border-outline-variant/45 hover:border-primary/45'
@@ -210,17 +209,31 @@ export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
                     <span className="text-tertiary-ink">
                       {venue.city} · {venue.category}
                     </span>
-                    <span className="text-primary-ink tabular-nums">
-                      {venue.crowdLevel}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedVenueId(venue.id)}
+                      className={`px-2 py-0.5 rounded-lg text-[10px] font-extrabold border transition-colors ${
+                        isSelected
+                          ? 'bg-tertiary text-white border-tertiary'
+                          : 'bg-surface-container-low text-primary-ink border-outline-variant/40 hover:border-primary/50'
+                      }`}
+                    >
+                      {isSelected ? 'Pinned ✓' : 'Pin on Map'}
+                    </button>
                   </div>
 
                   <div>
                     <h2 className="text-base font-extrabold text-on-surface leading-snug">
-                      {venue.name}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedVenueId(venue.id)}
+                        className="text-left hover:text-primary-ink transition-colors"
+                      >
+                        {venue.name}
+                      </button>
                     </h2>
                     <p className="text-xs font-semibold text-on-surface-variant mt-0.5">
-                      {venue.area}
+                      {venue.area} · {venue.crowdLevel}
                     </p>
                   </div>
 
@@ -258,7 +271,6 @@ export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
                       href={buildDirectionsUrl(coords, venue.name)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
                       className="px-2.5 py-2 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/40 text-xs font-bold text-on-surface whitespace-nowrap inline-flex items-center gap-1"
                     >
                       <Icon name="location_on" className="text-tertiary-ink text-[14px]" />
@@ -266,10 +278,7 @@ export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
                     </a>
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onBookInCityAndActivity(venue.city, venue.activityMatch);
-                      }}
+                      onClick={() => onBookInCityAndActivity(venue.city, venue.activityMatch)}
                       className="sathi-press px-3 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold whitespace-nowrap"
                     >
                       Plan Hangout →

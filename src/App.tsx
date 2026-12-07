@@ -1,4 +1,5 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   getAuthToken,
   getCachedUserSession,
@@ -11,8 +12,14 @@ import { AuthEligibilityModal } from './components/auth/AuthEligibilityModal';
 import { AdminPopupHost } from './components/common/AdminPopupHost';
 import { SathiInlineLoader } from './components/common/BrandLogo';
 import { Icon } from './components/common/Icon';
+import { KeyboardShortcutsModal } from './components/common/KeyboardShortcutsModal';
 import { RouteErrorBoundary } from './components/common/RouteErrorBoundary';
 import { SathiSplashLoader } from './components/common/SathiSplashLoader';
+import { useMotionCapabilities } from './motion/MotionProvider';
+import { getRouteVariants } from './motion/motionVariants';
+import { useKeyboardShortcuts } from './motion/useKeyboardShortcuts';
+import { triggerHaptic } from './motion/haptics';
+import { MOTION_DURATION, MOTION_EASE_OUT } from './motion/motionTokens';
 import { AboutSathiPage } from './components/about/AboutSathiPage';
 import { BookingCheckout } from './components/checkout/BookingCheckout';
 import { RoleGuideAndSitemap } from './components/docs/RoleGuideAndSitemap';
@@ -77,6 +84,7 @@ import {
 } from './types/sathi';
 import { DEFAULT_MAP_CONFIG, DEFAULT_PAYMENT_CONFIG } from './utils/marketplaceConfig';
 import { applySeoMetadata, buildRoutePath, parseLocationToRoute } from './utils/seoManager';
+import { useTheme } from './utils/themeManager';
 import { ensureSupabaseClient, getSupabaseClient } from './lib/supabase';
 
 export default function App() {
@@ -137,6 +145,26 @@ export default function App() {
       initialCleanPath === '/register'
   );
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [shortcutsHelpOpen, setShortcutsHelpOpen] = useState(false);
+  const [goChordPending, setGoChordPending] = useState(false);
+  const { prefersReducedMotion, hasFinePointer, deviceClass, hasTouch } = useMotionCapabilities();
+  const { toggleTheme } = useTheme();
+  const savingIdsRef = useRef<Set<string>>(new Set());
+  const scrollPositionsRef = useRef<Map<string, number>>(new Map());
+  const currentScrollKeyRef = useRef<string>(
+    (window.history.state && typeof window.history.state.__sathiScrollKey === 'string'
+      ? window.history.state.__sathiScrollKey
+      : `entry-${Date.now()}`)
+  );
+
+  useKeyboardShortcuts({
+    onOpenSearch: () => setSearchModalOpen(true),
+    onToggleHelp: () => setShortcutsHelpOpen((prev) => !prev),
+    onToggleTheme: toggleTheme,
+    onNavigateRoute: (route) => navigate(route, route === 'operations' ? 'live-meetups' : undefined),
+    onChordPendingChange: setGoChordPending,
+    enableHelpShortcut: hasFinePointer || deviceClass === 'desktop',
+  });
   const openAuthModal = (mode: 'login' | 'signup' = 'signup') => {
     setAuthModalMode(mode);
     setAuthModalOpen(true);
@@ -390,9 +418,25 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  // Browser back/forward sync
+  // Browser back/forward sync with per-entry scroll restoration
   useEffect(() => {
-    const handlePopState = () => {
+    if (typeof window !== 'undefined' && (!window.history.state || !window.history.state.__sathiScrollKey)) {
+      window.history.replaceState(
+        { ...(window.history.state || {}), __sathiScrollKey: currentScrollKeyRef.current },
+        '',
+        window.location.pathname + window.location.search
+      );
+    }
+
+    const handlePopState = (e: PopStateEvent) => {
+      // Save scroll of outgoing entry before restoring incoming entry
+      scrollPositionsRef.current.set(currentScrollKeyRef.current, window.scrollY);
+      const nextKey =
+        e.state && typeof e.state.__sathiScrollKey === 'string'
+          ? e.state.__sathiScrollKey
+          : window.location.pathname + window.location.search;
+      currentScrollKeyRef.current = nextKey;
+
       const clean = window.location.pathname.replace(/\/+$/, '') || '/';
       if (clean === '/__ops-portal') {
         setAdminGateUnlocked(true);
@@ -418,6 +462,13 @@ export default function App() {
           (c) => c.slug === parsed.companionSlug || c.id === parsed.companionSlug
         );
         if (match) setSelectedCompanion(match);
+      }
+
+      const savedY = scrollPositionsRef.current.get(nextKey);
+      if (typeof savedY === 'number') {
+        window.requestAnimationFrame(() => {
+          window.scrollTo({ top: savedY, behavior: 'auto' });
+        });
       }
     };
     window.addEventListener('popstate', handlePopState);
@@ -479,7 +530,10 @@ export default function App() {
       legalKey: nextLegal,
     });
     if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
+      scrollPositionsRef.current.set(currentScrollKeyRef.current, window.scrollY);
+      const nextScrollKey = `entry-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      currentScrollKeyRef.current = nextScrollKey;
+      window.history.pushState({ __sathiScrollKey: nextScrollKey }, '', nextPath);
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -495,14 +549,18 @@ export default function App() {
 
   const handleToggleSave = async (companionId: string) => {
     if (!userSession.signedIn) {
+      triggerHaptic('warning');
       setAuthModalOpen(true);
       showToast('Sign in to save companions to your shortlist.', 'terracotta');
       return;
     }
+    if (savingIdsRef.current.has(companionId)) return;
+    savingIdsRef.current.add(companionId);
     try {
       const res = await sathiApi.toggleSaveCompanion(companionId);
       setUserSession((prev) => ({ ...prev, savedCompanionIds: res.savedCompanionIds }));
       const isNowSaved = res.savedCompanionIds.includes(companionId);
+      triggerHaptic(isNowSaved ? 'success' : 'selection');
       showToast(
         isNowSaved
           ? 'Companion saved to your shortlist.'
@@ -510,7 +568,10 @@ export default function App() {
         'teal'
       );
     } catch (err) {
+      triggerHaptic('warning');
       showToast(err instanceof Error ? err.message : 'Unable to update shortlist.', 'terracotta');
+    } finally {
+      savingIdsRef.current.delete(companionId);
     }
   };
 
@@ -772,6 +833,7 @@ export default function App() {
         }}
         onSearchChange={setSearchQuery}
         onOpenSearch={() => setSearchModalOpen(true)}
+        onOpenShortcutsHelp={() => setShortcutsHelpOpen(true)}
         onOpenAuth={openAuthModal}
         onMarkNotificationRead={async (id) => {
           setNotifications((prev) =>
@@ -817,7 +879,14 @@ export default function App() {
       <OfflineIndicator />
 
       <main className="flex-1">
-        <div key={activeRoute} className="sathi-view-enter">
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={activeRoute}
+          variants={getRouteVariants(prefersReducedMotion)}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+        >
         <RouteErrorBoundary routeKey={activeRoute} onResetHome={() => navigate('home')}>
         <Suspense fallback={<SathiInlineLoader label="Loading Yaarova..." />}>
         {activeRoute === 'home' && (
@@ -1217,7 +1286,8 @@ export default function App() {
         )}
         </Suspense>
         </RouteErrorBoundary>
-        </div>
+        </motion.div>
+        </AnimatePresence>
       </main>
 
       <Footer
@@ -1225,6 +1295,7 @@ export default function App() {
         onNavigate={(route, opsTab) => navigate(route, opsTab)}
         onSelectCityPage={(city) => navigate('city', undefined, { city })}
         onSelectLegal={(legalKey) => navigate('legal', undefined, { legalKey })}
+        onOpenShortcutsHelp={() => setShortcutsHelpOpen(true)}
       />
 
       <AdminPopupHost
@@ -1295,29 +1366,80 @@ export default function App() {
         }}
       />
 
-      {/* Non-blocking In-App Toast Banner */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 max-w-sm rounded-2xl px-4 py-3 shadow-xl border flex items-center gap-2.5 text-xs font-bold ${
-            toast.tone === 'terracotta'
-              ? 'bg-primary text-white border-primary-container'
-              : 'bg-tertiary text-white border-tertiary-container'
-          }`}
-        >
-          <Icon name="verified_user" filled className="text-[18px] shrink-0" />
-          <span className="flex-1">{toast.message}</span>
-          <button
-            type="button"
-            aria-label="Dismiss alert"
-            onClick={() => setToast(null)}
-            className="opacity-80 hover:opacity-100"
+      {/* Keyboard Shortcuts Help Dialog (Desktop / Fine Pointer) */}
+      <KeyboardShortcutsModal
+        open={shortcutsHelpOpen}
+        onClose={() => setShortcutsHelpOpen(false)}
+      />
+
+      {/* Desktop G-Chord Quick Jump Hint Pill */}
+      <AnimatePresence>
+        {goChordPending && (
+          <motion.div
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            transition={{ duration: MOTION_DURATION.micro, ease: MOTION_EASE_OUT }}
+            role="status"
+            aria-live="polite"
+            className="hidden lg:flex fixed bottom-6 left-6 z-50 items-center gap-2 rounded-2xl bg-surface-container-lowest/95 dark:bg-[#1e1b19]/95 backdrop-blur-xl border border-outline-variant/65 shadow-xl px-3.5 py-2 text-[11px] font-bold text-on-surface"
           >
-            <Icon name="close" className="text-[16px]" />
-          </button>
-        </div>
-      )}
+            <span className="text-primary-ink font-extrabold">Go to:</span>
+            <span className="inline-flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">H</kbd> Home</span>
+            <span className="inline-flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">E</kbd> Explore</span>
+            <span className="inline-flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">V</kbd> Venues</span>
+            <span className="inline-flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">D</kbd> Hub</span>
+            <span className="inline-flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/50 font-mono text-[10px]">L</kbd> LGBTQ+</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Non-blocking In-App Toast Banner (swipe sideways to dismiss on touch) */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.message}
+            role="status"
+            aria-live="polite"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.96 }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+            transition={{ duration: MOTION_DURATION.small, ease: MOTION_EASE_OUT }}
+            drag={prefersReducedMotion ? false : 'x'}
+            dragConstraints={{ left: -140, right: 200 }}
+            dragElastic={0.35}
+            onDragEnd={(_e, info) => {
+              if (Math.abs(info.offset.x) > 64 || Math.abs(info.velocity.x) > 380) {
+                triggerHaptic('selection');
+                setToast(null);
+              }
+            }}
+            className={`fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 max-w-sm rounded-2xl px-4 py-3 shadow-xl border flex items-center gap-2.5 text-xs font-bold cursor-grab active:cursor-grabbing ${
+              toast.tone === 'terracotta'
+                ? 'bg-primary text-white border-primary-container'
+                : 'bg-tertiary text-white border-tertiary-container'
+            }`}
+          >
+            <Icon name="verified_user" filled className="text-[18px] shrink-0" />
+            <div className="flex-1 min-w-0">
+              <span>{toast.message}</span>
+              {hasTouch && (
+                <span className="block text-[9px] opacity-75 font-semibold mt-0.5">
+                  Swipe sideways to dismiss
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              aria-label="Dismiss alert"
+              onClick={() => setToast(null)}
+              className="opacity-80 hover:opacity-100 p-0.5 rounded-lg shrink-0"
+            >
+              <Icon name="close" className="text-[16px]" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

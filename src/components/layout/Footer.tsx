@@ -9,6 +9,7 @@ interface FooterProps {
   onNavigate: (route: AppRoute, opsTab?: OperationsSubTab) => void;
   onSelectCityPage: (city: CityHub) => void;
   onSelectLegal: (doc: LegalDocKey) => void;
+  onOpenShortcutsHelp?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -16,6 +17,7 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigate,
   onSelectCityPage,
   onSelectLegal,
+  onOpenShortcutsHelp,
 }) => {
   return (
     <footer className="relative overflow-hidden bg-surface-container-low border-t border-outline-variant/40 mt-16 pb-24 md:pb-10">
@@ -277,6 +279,16 @@ export const Footer: React.FC<FooterProps> = ({
                 >
                   Safety Charter &amp; FAQ →
                 </button>
+                {onOpenShortcutsHelp && (
+                  <button
+                    type="button"
+                    onClick={onOpenShortcutsHelp}
+                    className="hidden lg:inline-flex items-center gap-1 text-xs font-bold text-on-surface-variant hover:text-primary-ink"
+                  >
+                    <span>Keyboard Shortcuts</span>
+                    <kbd className="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant/45 font-mono text-[10px]">?</kbd>
+                  </button>
+                )}
               </div>
             </div>
           </div>

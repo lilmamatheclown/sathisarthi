@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ACTIVITY_FORMATS,
   ALL_INDIAN_LANGUAGES,
@@ -12,6 +13,12 @@ import {
   isLgbtqCompanion,
 } from '../../domain/marketplaceRules';
 import { CityHub, Companion, MapConfig } from '../../types/sathi';
+import { useMotionCapabilities } from '../../motion/MotionProvider';
+import { MOTION_DURATION, MOTION_EASE_OUT } from '../../motion/motionTokens';
+import { AccessibleModal } from '../common/AccessibleModal';
+import { DraggableBottomSheet } from '../common/DraggableBottomSheet';
+import { HeartSaveButton } from '../common/HeartSaveButton';
+import { HorizontalCarousel } from '../common/HorizontalCarousel';
 import { Icon } from '../common/Icon';
 import { SafeImage } from '../common/SafeImage';
 import { SathiSelect } from '../common/SathiSelect';
@@ -49,6 +56,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
   onToggleSave,
   onToast,
 }) => {
+  const { prefersReducedMotion, canHover } = useMotionCapabilities();
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const [cityScopeAll, setCityScopeAll] = useState<boolean>(false);
   const [companionStyle, setCompanionStyle] = useState<CompanionStylePreference>(
@@ -140,6 +148,17 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
     filteredCompanions.find((c) => c.id === activeMapCompanionId) ||
     filteredCompanions[0] ||
     companions[0];
+
+  const activeFilterCount =
+    (companionStyle !== 'all' ? 1 : 0) +
+    selectedNeighborhoods.length +
+    (selectedActivity !== 'All' ? 1 : 0) +
+    (minVettingTier > 1 ? 1 : 0) +
+    (maxHourlyRate < 5000 ? 1 : 0) +
+    (availableTodayOnly ? 1 : 0) +
+    (weekendOnly ? 1 : 0) +
+    (selectedLanguage !== 'All' ? 1 : 0) +
+    (searchQuery.trim() ? 1 : 0);
 
   const renderFiltersContent = () => (
     <div className="space-y-6">
@@ -559,10 +578,15 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden flex-1 md:flex-none px-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-xs font-bold text-on-surface flex items-center justify-center gap-1.5 border border-outline-variant/40"
+              className="sathi-press lg:hidden flex-1 md:flex-none px-3.5 py-2.5 rounded-xl bg-surface-container-lowest text-xs font-bold text-on-surface flex items-center justify-center gap-1.5 border border-outline-variant/40 min-h-[42px]"
             >
               <Icon name="tune" className="text-[16px]" />
-              Filters
+              <span>Filters</span>
+              {activeFilterCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-primary text-white text-[10px] font-extrabold tabular-nums">
+                  {activeFilterCount}
+                </span>
+              )}
             </button>
 
             <div className="flex items-center bg-surface-container-lowest p-1 rounded-xl border border-outline-variant/30 shrink-0">
@@ -595,11 +619,16 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
         </div>
 
         {/* Quick Vibe & Activity Strip */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <HorizontalCarousel
+          ariaLabel="Activity format filters"
+          itemCount={ACTIVITY_FORMATS.length + 2}
+          showDots={false}
+          railClassName="gap-2 pb-1"
+        >
           <button
             type="button"
             onClick={() => setAvailableTodayOnly((prev) => !prev)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5 transition-colors min-h-[36px] ${
+            className={`sathi-press px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap flex items-center gap-1.5 transition-colors min-h-[38px] shrink-0 ${
               availableTodayOnly
                 ? 'bg-tertiary text-white shadow-xs'
                 : 'bg-tertiary-fixed/45 border border-tertiary/30 text-on-tertiary-fixed hover:bg-tertiary-fixed/80'
@@ -611,7 +640,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
           <button
             type="button"
             onClick={() => setSelectedActivity('All')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors min-h-[36px] ${
+            className={`sathi-press px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-colors min-h-[38px] shrink-0 ${
               selectedActivity === 'All'
                 ? 'bg-on-surface text-surface'
                 : 'bg-surface-container-low border border-outline-variant/40 text-on-surface-variant hover:border-primary/40'
@@ -626,7 +655,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 key={act.id}
                 type="button"
                 onClick={() => setSelectedActivity(act.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors min-h-[36px] ${
+                className={`sathi-press px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-colors min-h-[38px] shrink-0 ${
                   active
                     ? 'bg-primary text-white shadow-xs'
                     : 'bg-surface-container-low border border-outline-variant/40 text-on-surface-variant hover:border-primary/40'
@@ -637,7 +666,71 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
               </button>
             );
           })}
-        </div>
+        </HorizontalCarousel>
+
+        {/* Active Filter Chips Summary */}
+        <AnimatePresence>
+          {activeFilterCount > 0 && (
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: MOTION_DURATION.micro, ease: MOTION_EASE_OUT }}
+              className="flex flex-wrap items-center gap-1.5 pt-1"
+            >
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-on-surface-variant mr-1">
+                Active ({activeFilterCount}):
+              </span>
+              {companionStyle !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setCompanionStyle('all')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-fixed/50 text-primary-ink text-[11px] font-bold"
+                >
+                  <span>Style: {companionStyle}</span>
+                  <Icon name="close" className="text-[12px]" />
+                </button>
+              )}
+              {selectedActivity !== 'All' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedActivity('All')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-fixed/50 text-primary-ink text-[11px] font-bold"
+                >
+                  <span>{selectedActivity}</span>
+                  <Icon name="close" className="text-[12px]" />
+                </button>
+              )}
+              {selectedLanguage !== 'All' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedLanguage('All')}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-tertiary-fixed/60 text-on-tertiary-fixed text-[11px] font-bold"
+                >
+                  <span>{selectedLanguage}</span>
+                  <Icon name="close" className="text-[12px]" />
+                </button>
+              )}
+              {availableTodayOnly && (
+                <button
+                  type="button"
+                  onClick={() => setAvailableTodayOnly(false)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-tertiary-fixed/60 text-on-tertiary-fixed text-[11px] font-bold"
+                >
+                  <span>Available Today</span>
+                  <Icon name="close" className="text-[12px]" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-[11px] font-extrabold text-primary-ink hover:underline ml-1"
+              >
+                Clear All
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
 
       {/* Main Split */}
@@ -732,8 +825,16 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
             </div>
           )}
 
+          <AnimatePresence mode="wait" initial={false}>
           {filteredCompanions.length === 0 ? (
-            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-10 text-center space-y-3">
+            <motion.div
+              key="empty-state"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: MOTION_DURATION.small, ease: MOTION_EASE_OUT }}
+              className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-10 text-center space-y-3"
+            >
               <div className="w-12 h-12 rounded-2xl bg-primary-fixed/40 text-primary-ink flex items-center justify-center mx-auto">
                 <Icon name="search_off" className="text-[24px]" />
               </div>
@@ -774,9 +875,16 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                   Reset Discovery Filters
                 </button>
               </div>
-            </div>
+            </motion.div>
           ) : viewMode === 'map' ? (
-            <div className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 shadow-xs">
+            <motion.div
+              key="map-view"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: MOTION_DURATION.small, ease: MOTION_EASE_OUT }}
+              className="bg-surface-container-lowest rounded-3xl border border-outline-variant/40 p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 shadow-xs"
+            >
               <div className="lg:col-span-7 space-y-2.5">
                 <SathiInteractiveMap
                   mode="discovery"
@@ -909,15 +1017,31 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                   </div>
                 </div>
               )}
-            </div>
+            </motion.div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredCompanions.map((comp) => {
+            <motion.div
+              key="grid-view"
+              initial={prefersReducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+              transition={{ duration: MOTION_DURATION.small, ease: MOTION_EASE_OUT }}
+              className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
+            >
+              {filteredCompanions.map((comp, idx) => {
                 const isSaved = savedIds.includes(comp.id);
+                const shouldAnimateEntrance = !prefersReducedMotion && idx < 9;
                 return (
-                  <article
+                  <motion.article
                     key={comp.id}
-                    className="sathi-card-interactive bg-surface-container-lowest rounded-3xl border border-outline-variant/45 overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 transition-all flex flex-col justify-between"
+                    initial={shouldAnimateEntrance ? { opacity: 0, y: 10 } : false}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={
+                      shouldAnimateEntrance
+                        ? { duration: MOTION_DURATION.modal, delay: idx * 0.03, ease: MOTION_EASE_OUT }
+                        : undefined
+                    }
+                    whileHover={canHover && !prefersReducedMotion ? { y: -3 } : undefined}
+                    className="group bg-surface-container-lowest rounded-3xl border border-outline-variant/45 overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 transition-colors flex flex-col justify-between"
                   >
                     <div>
                       <div className="relative aspect-[5/4] w-full bg-surface-container-high overflow-hidden">
@@ -925,7 +1049,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                           src={comp.avatar}
                           alt={comp.avatarAlt}
                           fallbackText={comp.name}
-                          className="w-full h-full object-cover object-[50%_38%]"
+                          className="w-full h-full object-cover object-[50%_38%] group-hover:scale-[1.03] transition-transform duration-300"
                         />
                         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
@@ -941,20 +1065,18 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                           </span>
                           {comp.availableToday && (
                             <span className="px-2 py-0.5 rounded-lg bg-black/65 backdrop-blur-sm text-emerald-200 text-[10px] font-extrabold inline-flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" />
                               Today
                             </span>
                           )}
                         </div>
 
-                        <button
-                          type="button"
-                          aria-label={isSaved ? `Unsave ${comp.name}` : `Save ${comp.name}`}
-                          onClick={() => onToggleSave(comp.id)}
-                          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 dark:bg-surface-container/95 text-primary-ink flex items-center justify-center shadow-sm hover:scale-105 transition-transform"
-                        >
-                          <Icon name="favorite" filled={isSaved} className="text-[18px]" />
-                        </button>
+                        <HeartSaveButton
+                          isSaved={isSaved}
+                          ariaLabel={isSaved ? `Unsave ${comp.name}` : `Save ${comp.name}`}
+                          onToggle={() => onToggleSave(comp.id)}
+                          className="absolute top-3 right-3"
+                        />
 
                         <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2 text-white">
                           <div className="min-w-0">
@@ -1048,60 +1170,77 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                             setEnquiryActivity(comp.activities[0] || 'Cafe Chats');
                             setEnquiryNote('');
                           }}
-                          className="px-3 py-2 rounded-xl border border-outline-variant/65 bg-surface-container-lowest text-xs font-bold text-on-surface hover:bg-surface-container transition-colors min-h-[40px]"
+                          className="sathi-press px-3 py-2 rounded-xl border border-outline-variant/65 bg-surface-container-lowest text-xs font-bold text-on-surface hover:bg-surface-container transition-colors min-h-[40px]"
                         >
                           Say Hi 👋
                         </button>
                         <button
                           type="button"
                           onClick={() => onOpenProfile(comp)}
-                          className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-extrabold hover:bg-primary-container transition-colors min-h-[40px]"
+                          className="sathi-press px-4 py-2 rounded-xl bg-primary text-white text-xs font-extrabold hover:bg-primary-container transition-colors min-h-[40px]"
                         >
                           Book / Slots →
                         </button>
                       </div>
                     </div>
-                  </article>
+                  </motion.article>
                 );
               })}
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </div>
       </div>
 
       {/* Mobile Filter Drawer */}
-      {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-end md:items-center justify-center p-0 md:p-4">
-          <div className="bg-surface-container-lowest w-full md:max-w-md max-h-[85vh] overflow-y-auto sathi-scrollbar rounded-t-3xl md:rounded-3xl p-5 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
-              <span className="text-sm font-extrabold text-on-surface">
-                Filter Companions
-              </span>
-              <button
-                type="button"
-                aria-label="Close filters"
-                onClick={() => setMobileFiltersOpen(false)}
-                className="p-1.5 rounded-xl bg-surface-container-low text-on-surface"
-              >
-                <Icon name="close" className="text-[18px]" />
-              </button>
-            </div>
-            {renderFiltersContent()}
+      <DraggableBottomSheet
+        open={mobileFiltersOpen}
+        onClose={() => setMobileFiltersOpen(false)}
+        ariaLabel="Filter Companions"
+        desktopVariant="modal"
+        maxWidthClassName="md:max-w-md"
+        className="px-5 pb-5 space-y-4"
+      >
+        <div className="space-y-5 pt-1">
+          <div className="flex items-center justify-between border-b border-outline-variant/30 pb-3">
+            <span className="text-sm font-extrabold text-on-surface">
+              Filter Companions {activeFilterCount > 0 ? `(${activeFilterCount})` : ''}
+            </span>
+            <button
+              type="button"
+              aria-label="Close filters"
+              onClick={() => setMobileFiltersOpen(false)}
+              className="w-9 h-9 rounded-xl bg-surface-container-low text-on-surface flex items-center justify-center"
+            >
+              <Icon name="close" className="text-[18px]" />
+            </button>
+          </div>
+          {renderFiltersContent()}
+          <div className="sticky bottom-0 pt-2 pb-1 bg-surface-container-lowest">
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(false)}
-              className="w-full py-3 rounded-xl bg-primary text-white text-xs font-bold"
+              className="sathi-press w-full py-3 rounded-xl bg-primary text-white text-xs font-bold min-h-[44px]"
             >
               Show {filteredCompanions.length} Companions
             </button>
           </div>
         </div>
-      )}
+      </DraggableBottomSheet>
 
       {/* Quick Enquiry Modal */}
-      {quickEnquiryTarget && (
-        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface-container-lowest w-full max-w-md rounded-3xl border border-outline-variant/40 p-6 shadow-2xl space-y-4">
+      <AccessibleModal
+        open={Boolean(quickEnquiryTarget)}
+        onClose={() => setQuickEnquiryTarget(null)}
+        ariaLabel={
+          quickEnquiryTarget
+            ? `Quick Platonic Enquiry with ${quickEnquiryTarget.name}`
+            : 'Quick Platonic Enquiry'
+        }
+        maxWidthClassName="max-w-md"
+      >
+        {quickEnquiryTarget && (
+          <div className="p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <SafeImage
@@ -1123,7 +1262,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                 type="button"
                 aria-label="Close enquiry dialog"
                 onClick={() => setQuickEnquiryTarget(null)}
-                className="p-1.5 rounded-xl hover:bg-surface-container-low"
+                className="w-9 h-9 rounded-xl hover:bg-surface-container-low flex items-center justify-center"
               >
                 <Icon name="close" className="text-[18px]" />
               </button>
@@ -1168,7 +1307,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                   setQuickEnquiryTarget(null);
                   onToast(`Moderated enquiry sent to ${targetName}.`, 'teal');
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-colors"
+                className="sathi-press flex-1 py-2.5 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-container transition-colors min-h-[42px]"
               >
                 Send Moderated Enquiry
               </button>
@@ -1179,14 +1318,14 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
                   setQuickEnquiryTarget(null);
                   onOpenProfile(target);
                 }}
-                className="px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold text-on-surface hover:bg-surface-container"
+                className="sathi-press px-4 py-2.5 rounded-xl bg-surface-container-low text-xs font-bold text-on-surface hover:bg-surface-container min-h-[42px]"
               >
                 Full Profile
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </AccessibleModal>
     </div>
   );
 };

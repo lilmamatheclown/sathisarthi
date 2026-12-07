@@ -5,6 +5,8 @@ import {
   evaluateActivePopups,
   safeHttpOrRelativeUrl,
 } from '../../utils/marketplaceConfig';
+import { AccessibleModal } from './AccessibleModal';
+import { DraggableBottomSheet } from './DraggableBottomSheet';
 import { Icon } from './Icon';
 import { SafeImage } from './SafeImage';
 import { parseLocationToRoute } from '../../utils/seoManager';
@@ -330,122 +332,139 @@ export const AdminPopupHost: React.FC<AdminPopupHostProps> = ({
 
   // center_modal or bottom_sheet
   const isSheet = topCandidate.layout === 'bottom_sheet';
-
-  return (
+  const bodyContent = (
     <div
-      role="dialog"
-      aria-modal={topCandidate.showBackdrop !== false}
-      aria-label={topCandidate.title}
-      data-testid="admin-popup-active"
-      className={`fixed inset-0 z-50 flex justify-center p-4 ${
-        topCandidate.showBackdrop === false
-          ? 'pointer-events-none'
-          : 'bg-black/55 backdrop-blur-xs sathi-backdrop-in'
-      } ${isSheet ? 'items-end pb-safe' : 'items-center'}`}
+      style={safeAccent ? { borderColor: safeAccent } : undefined}
+      className={`w-full overflow-hidden ${tone.surface}`}
     >
-      <div
-        style={safeAccent ? { borderColor: safeAccent } : undefined}
-        className={`pointer-events-auto w-full border shadow-2xl overflow-hidden ${tone.surface} ${
-          isSheet ? 'max-w-xl rounded-t-3xl rounded-b-2xl sathi-sheet-up' : `${maxWidthClass} rounded-3xl sathi-view-enter`
-        }`}
-      >
-        {safeImg && (
-          <div className="aspect-[16/9] max-h-52 w-full overflow-hidden relative bg-surface-container">
-            <SafeImage
-              src={safeImg}
-              alt={topCandidate.title}
-              fallbackText={topCandidate.title}
-              className="w-full h-full object-cover object-center"
-            />
-            {topCandidate.dismissible && (
-              <button
-                type="button"
-                aria-label="Close popup"
-                onClick={dismiss}
-                className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75"
-              >
-                <Icon name="close" className="text-[18px]" />
-              </button>
-            )}
-          </div>
-        )}
+      {safeImg && (
+        <div className="aspect-[16/9] max-h-52 w-full overflow-hidden relative bg-surface-container">
+          <SafeImage
+            src={safeImg}
+            alt={topCandidate.title}
+            fallbackText={topCandidate.title}
+            className="w-full h-full object-cover object-center"
+          />
+          {topCandidate.dismissible && (
+            <button
+              type="button"
+              aria-label="Close popup"
+              onClick={dismiss}
+              className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center hover:bg-black/75"
+            >
+              <Icon name="close" className="text-[18px]" />
+            </button>
+          )}
+        </div>
+      )}
 
-        <div className="p-6 space-y-4">
-          <div className="flex items-start justify-between gap-3">
-            <span className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 ${tone.badge}`}>
-              <Icon name={typeIcon} className="text-[13px]" />
-              {topCandidate.badgeText}
-            </span>
-            {!safeImg && topCandidate.dismissible && (
-              <button
-                type="button"
-                aria-label="Close popup"
-                onClick={dismiss}
-                className="p-1.5 rounded-xl bg-surface-container-low/80 text-on-surface-variant hover:text-on-surface"
-              >
-                <Icon name="close" className="text-[18px]" />
-              </button>
-            )}
-          </div>
+      <div className="p-6 space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <span className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase tracking-wider inline-flex items-center gap-1 ${tone.badge}`}>
+            <Icon name={typeIcon} className="text-[13px]" />
+            {topCandidate.badgeText}
+          </span>
+          {!safeImg && topCandidate.dismissible && (
+            <button
+              type="button"
+              aria-label="Close popup"
+              onClick={dismiss}
+              className="p-1.5 rounded-xl bg-surface-container-low/80 text-on-surface-variant hover:text-on-surface"
+            >
+              <Icon name="close" className="text-[18px]" />
+            </button>
+          )}
+        </div>
 
-          <div className="space-y-1.5">
-            <h2 className={`text-xl font-extrabold leading-tight ${isObsidian ? 'text-white' : 'text-on-surface'}`}>
-              {topCandidate.title}
-            </h2>
-            {topCandidate.subtitle && (
-              <p className={`text-xs font-bold ${isObsidian ? 'text-amber-300' : 'text-primary-ink'}`}>
-                {topCandidate.subtitle}
-              </p>
-            )}
-            <p className={`text-xs md:text-sm leading-relaxed pt-1 ${isObsidian ? 'text-stone-300' : 'text-on-surface-variant'}`}>
-              {topCandidate.body}
+        <div className="space-y-1.5">
+          <h2 className={`text-xl font-extrabold leading-tight ${isObsidian ? 'text-white' : 'text-on-surface'}`}>
+            {topCandidate.title}
+          </h2>
+          {topCandidate.subtitle && (
+            <p className={`text-xs font-bold ${isObsidian ? 'text-amber-300' : 'text-primary-ink'}`}>
+              {topCandidate.subtitle}
             </p>
-            {topCandidate.promoCode && (
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(topCandidate.promoCode || '').catch(() => {});
-                    setPromoCopied(true);
-                    window.setTimeout(() => setPromoCopied(false), 1800);
-                  }}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-dashed border-primary/50 bg-primary-fixed/35 text-xs font-extrabold text-primary-ink"
-                >
-                  <span>Code: {topCandidate.promoCode}</span>
-                  <Icon name={promoCopied ? 'check' : 'content_copy'} className="text-[14px]" />
-                  <span className="text-[10px] font-bold">{promoCopied ? 'Copied!' : 'Copy'}</span>
-                </button>
-              </div>
-            )}
-          </div>
+          )}
+          <p className={`text-xs md:text-sm leading-relaxed pt-1 ${isObsidian ? 'text-stone-300' : 'text-on-surface-variant'}`}>
+            {topCandidate.body}
+          </p>
+          {topCandidate.promoCode && (
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(topCandidate.promoCode || '').catch(() => {});
+                  setPromoCopied(true);
+                  window.setTimeout(() => setPromoCopied(false), 1800);
+                }}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-dashed border-primary/50 bg-primary-fixed/35 text-xs font-extrabold text-primary-ink"
+              >
+                <span>Code: {topCandidate.promoCode}</span>
+                <Icon name={promoCopied ? 'check' : 'content_copy'} className="text-[14px]" />
+                <span className="text-[10px] font-bold">{promoCopied ? 'Copied!' : 'Copy'}</span>
+              </button>
+            </div>
+          )}
+        </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
-            {topCandidate.ctaLabel && (
-              <button
-                type="button"
-                onClick={handlePrimaryCta}
-                style={safeAccent ? { backgroundColor: safeAccent } : undefined}
-                className={`flex-1 py-3 px-4 rounded-xl text-xs font-extrabold shadow-sm transition-colors ${tone.cta}`}
-              >
-                {topCandidate.ctaLabel}
-              </button>
-            )}
-            {topCandidate.dismissible && topCandidate.secondaryCtaLabel && (
-              <button
-                type="button"
-                onClick={dismiss}
-                className={`py-3 px-4 rounded-xl border text-xs font-bold transition-colors ${
-                  isObsidian
-                    ? 'border-stone-600 text-stone-200 hover:bg-stone-800'
-                    : 'border-outline-variant/50 text-on-surface-variant hover:bg-surface-container-low'
-                }`}
-              >
-                {topCandidate.secondaryCtaLabel}
-              </button>
-            )}
-          </div>
+        <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+          {topCandidate.ctaLabel && (
+            <button
+              type="button"
+              onClick={handlePrimaryCta}
+              style={safeAccent ? { backgroundColor: safeAccent } : undefined}
+              className={`sathi-press flex-1 py-3 px-4 rounded-xl text-xs font-extrabold shadow-sm transition-colors ${tone.cta}`}
+            >
+              {topCandidate.ctaLabel}
+            </button>
+          )}
+          {topCandidate.dismissible && topCandidate.secondaryCtaLabel && (
+            <button
+              type="button"
+              onClick={dismiss}
+              className={`sathi-press py-3 px-4 rounded-xl border text-xs font-bold transition-colors ${
+                isObsidian
+                  ? 'border-stone-600 text-stone-200 hover:bg-stone-800'
+                  : 'border-outline-variant/50 text-on-surface-variant hover:bg-surface-container-low'
+              }`}
+            >
+              {topCandidate.secondaryCtaLabel}
+            </button>
+          )}
         </div>
       </div>
     </div>
+  );
+
+  if (isSheet) {
+    return (
+      <DraggableBottomSheet
+        open={true}
+        onClose={topCandidate.dismissible ? dismiss : () => {}}
+        ariaLabel={topCandidate.title}
+        desktopVariant="sheet"
+        maxWidthClassName="max-w-xl"
+        backdropClassName={topCandidate.showBackdrop === false ? 'pointer-events-none bg-transparent' : 'bg-black/55 backdrop-blur-xs'}
+        testId="admin-popup-active"
+        className={tone.surface}
+      >
+        {bodyContent}
+      </DraggableBottomSheet>
+    );
+  }
+
+  return (
+    <AccessibleModal
+      open={true}
+      onClose={topCandidate.dismissible ? dismiss : () => {}}
+      ariaLabel={topCandidate.title}
+      maxWidthClassName={maxWidthClass}
+      backdropClassName={topCandidate.showBackdrop === false ? 'pointer-events-none bg-transparent' : 'bg-black/55 backdrop-blur-xs'}
+      closeOnBackdropClick={topCandidate.dismissible !== false}
+      testId="admin-popup-active"
+      className={tone.surface}
+    >
+      {bodyContent}
+    </AccessibleModal>
   );
 };
