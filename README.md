@@ -1,10 +1,10 @@
-# SathiSarthi — Apni Vibe. Apne Log.
+# Yaarova — Apni Vibe. Apne Log.
 
-**SathiSarthi** is a strictly platonic, 18+ KYC-vetted, public-venue-only social companionship marketplace covering **50 Indian cities across Indian States & UTs** and **40 Indian & visitor languages** (all 22 Eighth Schedule Constitutional languages + major regional dialects + English/French) — with a dedicated **LGBTQ+ Safe Circle**, interactive public-venue maps, UPI/Razorpay escrow, and native Capacitor 9 Android APK/AAB support.
+**Yaarova** is a strictly platonic, 18+ KYC-vetted, public-venue-only social companionship marketplace covering **50 Indian cities across Indian States & UTs** and **40 Indian & visitor languages** (all 22 Eighth Schedule Constitutional languages + major regional dialects + English/French) — with a dedicated **LGBTQ+ Safe Circle**, interactive public-venue maps, UPI/Razorpay escrow, and native Capacitor 9 Android APK/AAB support.
 
-- **Production URL**: `https://sathisarthi.vercel.app/`
+- **Production URL**: `https://yaarova.vercel.app/` (legacy alias: `https://sathisarthi.vercel.app/`)
 - **Local Dev URL**: `http://localhost:3000/`
-- **Android Application ID**: `com.sathisarthi.app` (`minSdk 26`, `targetSdk 37`)
+- **Android Application ID**: `com.yaarova.app` (`minSdk 26`, `targetSdk 37`)
 - **Repository**: `https://github.com/lilmamatheclown/sathisarthi`
 
 ---
@@ -31,16 +31,16 @@ The Admin portal link is hidden from public navigation bars:
 | **Keyboard Shortcut (Any Page)** | `Ctrl + Shift + Alt + A` | `Ctrl + Shift + Alt + A` | Unlocks & navigates immediately to `/__ops-portal` |
 | **Guarded Admin Route** | `https://sathisarthi.vercel.app/admin` | `http://localhost:3000/admin` | Stealth-gated unless unlocked via `/__ops-portal` or shortcut |
 
-#### Admin Provisioning Methods (`admin@sathisarthi.com`):
+#### Admin Provisioning Methods (`admin@yaarova.com`):
 1. **First-Run Claim UI**: When no admin exists yet and `ADMIN_PASSCODE` is unset, open `/__ops-portal`, enter email + strong password (`min 8 chars`), and claim the workspace (`POST /api/admin/claim`).
 2. **CLI Provisioner**:
    ```bash
-   npx tsx scripts/create-admin.ts --email admin@sathisarthi.com --password "<strong-min-10-char>" --role admin
+   npx tsx scripts/create-admin.ts --email admin@yaarova.com --password "<strong-min-10-char>" --role admin
    ```
 3. **Server Passcode (`ADMIN_PASSCODE`)**: Set `ADMIN_PASSCODE` in Vercel/server env to authenticate via `POST /api/admin/login`.
 4. **Promote Existing User in SQL**:
    ```sql
-   UPDATE public.users SET role = 'admin' WHERE email = 'admin@sathisarthi.com';
+   UPDATE public.users SET role = 'admin' WHERE email = 'admin@yaarova.com';
    ```
 
 ---
@@ -151,8 +151,8 @@ Verify readiness at `/api/health`.
 
 ## 6. Android APK, `.aab` & Google Play Store Guide (Capacitor 9)
 
-Everything inside `android/` is already configured for **Google Play Store production** (`com.sathisarthi.app`, `minSdkVersion 26`, `targetSdkVersion 37`):
-- Branded SathiSarthi squircle, round & adaptive launcher icons (`mdpi`–`xxxhdpi`) + portrait/landscape splash screens (`#fbf9f5`)
+Everything inside `android/` is already configured for **Google Play Store production** (`com.yaarova.app`, `minSdkVersion 26`, `targetSdkVersion 37`):
+- Branded Yaarova squircle, round & adaptive launcher icons (`mdpi`–`xxxhdpi`) + portrait/landscape splash screens (`#fbf9f5`)
 - Play Console graphics generated inside `android/play-store-assets/`:
   - `play-store-icon-512x512.png` (`512×512`)
   - `feature-graphic-1024x500.png` (`1024×500`)
@@ -180,12 +180,12 @@ Everything inside `android/` is already configured for **Google Play Store produ
 
 ### Step 2: Generate Upload Signing Keystore (One-Time, Outside Git)
 ```powershell
-keytool -genkey -v -keystore C:\Users\hp\sathisarthi-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias sathisarthi
+keytool -genkey -v -keystore C:\Users\hp\yaarova-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias yaarova
 ```
 Copy `android/keystore.properties.example` to `android/keystore.properties` (already gitignored) and fill in your real values:
 ```properties
-SATHI_UPLOAD_STORE_FILE=C:/Users/hp/sathisarthi-upload.jks
-SATHI_UPLOAD_KEY_ALIAS=sathisarthi
+SATHI_UPLOAD_STORE_FILE=C:/Users/hp/yaarova-upload.jks
+SATHI_UPLOAD_KEY_ALIAS=yaarova
 SATHI_UPLOAD_STORE_PASSWORD=YOUR_STRONG_STORE_PASSWORD
 SATHI_UPLOAD_KEY_PASSWORD=YOUR_STRONG_KEY_PASSWORD
 ```
@@ -219,7 +219,7 @@ cd android
    - Upload `android/app/build/outputs/bundle/release/app-release.aab` to **Internal Testing / Closed Testing / Production** and opt into **Play App Signing**.
    - Copy your **App signing key certificate (SHA-256)** from **Play Console → Setup → App integrity**, replace `REPLACE_WITH_PLAY_CONSOLE_APP_SIGNING_SHA256_FINGERPRINT` in `public/.well-known/assetlinks.json`, and redeploy Vercel so `https://sathisarthi.vercel.app/.well-known/assetlinks.json` verifies App Links cleanly.
 2. **Store Listing Assets (`android/play-store-assets/`)**:
-   - App Name: `SathiSarthi`
+   - App Name: `Yaarova`
    - App Icon (512×512 PNG): `android/play-store-assets/play-store-icon-512x512.png`
    - Feature Graphic (1024×500 PNG): `android/play-store-assets/feature-graphic-1024x500.png`
    - Screenshots: Upload 4–8 phone & 7"/10" tablet screenshots covering Home, Discovery, Profile, LGBTQ+ Safe Circle, and Safety/Checkout.

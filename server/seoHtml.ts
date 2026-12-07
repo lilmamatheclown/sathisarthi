@@ -52,7 +52,7 @@ export function loadBuiltHtmlTemplate(): string {
   if (fs.existsSync(rawIndex)) {
     return fs.readFileSync(rawIndex, 'utf8');
   }
-  return `<!doctype html><html lang="en" prefix="og: https://ogp.me/ns#"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><!-- SATHI_META_START --><title>SathiSarthi</title><!-- SATHI_META_END --></head><body><div id="root"></div></body></html>`;
+  return `<!doctype html><html lang="en" prefix="og: https://ogp.me/ns#"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><!-- SATHI_META_START --><title>Yaarova</title><!-- SATHI_META_END --></head><body><div id="root"></div></body></html>`;
 }
 
 export function renderRouteSeoHtml(
@@ -103,7 +103,7 @@ export function renderRouteSeoHtml(
     `    <meta property="og:url" content="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
     `    <meta property="og:type" content="${meta.ogType}" />`,
     `    <meta property="og:locale" content="en_IN" />`,
-    `    <meta property="og:site_name" content="SathiSarthi — Apni Vibe. Apne Log." />`,
+    `    <meta property="og:site_name" content="Yaarova — Apni Vibe. Apne Log." />`,
     `    <meta property="og:title" content="${escapeHtmlAttr(meta.ogTitle)}" />`,
     `    <meta property="og:description" content="${escapeHtmlAttr(meta.ogDescription)}" />`,
     `    <meta property="og:image" content="${escapeHtmlAttr(meta.ogImage)}" />`,

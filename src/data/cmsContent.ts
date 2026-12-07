@@ -8,7 +8,7 @@ import {
 export const INITIAL_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     key: 'customer-free',
-    name: 'Sathi Free',
+    name: 'Yaarova Free',
     audience: 'customer',
     monthlyPriceInr: 0,
     annualPriceInr: 0,
@@ -25,7 +25,7 @@ export const INITIAL_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   },
   {
     key: 'customer-plus',
-    name: 'Sathi Plus',
+    name: 'Yaarova Plus',
     audience: 'customer',
     monthlyPriceInr: 499,
     annualPriceInr: 399,
@@ -42,7 +42,7 @@ export const INITIAL_SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   },
   {
     key: 'customer-patron',
-    name: 'Sathi Patron',
+    name: 'Yaarova Patron',
     audience: 'customer',
     monthlyPriceInr: 999,
     annualPriceInr: 799,
@@ -114,7 +114,7 @@ export const CITY_SEO_GUIDES: CitySeoGuide[] = [
     topActivities: ['Heritage Walks', 'Cafe Chats', 'Bazaar Sourcing', 'Movie & Theatre'],
     safetyTips: [
       'Meet in daylight or well-lit public cultural centers.',
-      'Confirm venue check-in inside Sathi before departing.',
+      'Confirm venue check-in inside Yaarova before departing.',
     ],
   },
   {
@@ -127,7 +127,7 @@ export const CITY_SEO_GUIDES: CitySeoGuide[] = [
     topActivities: ['Movie & Theatre', 'Heritage Walks', 'Cafe Chats'],
     safetyTips: [
       'Use metro-accessible public hubs like Mandi House and Khan Market.',
-      'Keep all itinerary discussions inside moderated Sathi chat.',
+      'Keep all itinerary discussions inside moderated Yaarova chat.',
     ],
   },
   {
@@ -277,13 +277,13 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       'From solo travelers exploring Jaipur stepwells to professionals attending theatre in Bengaluru, dignified platonic companionship bridges urban isolation safely.',
     body: [
       'Solo travel and remote work across Indian metros have created a clear gap: people want intelligent, respectful local company for museum walks, coffee dialogues, and cultural evenings without the ambiguity or pressure of dating apps.',
-      'Sathi is engineered around three guardrails: mandatory 18+ eligibility, public-venue-only meetups, and transparent hourly rates settled outside cash exchanges.',
+      'Yaarova is engineered around three guardrails: mandatory 18+ eligibility, public-venue-only meetups, and transparent hourly rates settled outside cash exchanges.',
       'Neither identity verification nor badges are presented as an absolute guarantee of safety; instead, clear behavioral boundaries, in-app moderation, and one-tap block/report tools empower every participant.',
     ],
   },
   {
     slug: 'public-venues-safety-checklist-for-first-time-sathi-meetups',
-    title: 'The Public Venues Checklist for First-Time Sathi Meetups',
+    title: 'The Public Venues Checklist for First-Time Yaarova Meetups',
     category: 'Safety & Trust',
     readTime: '3 min read',
     publishedAt: 'Nov 2026',
@@ -292,19 +292,19 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     body: [
       'Always confirm a well-known public venue—such as Caffé Palladio, Jawahar Kala Kendra, or MAP Museum Cafe—before confirming a request.',
       'Both participants arrange their own independent transportation to and from the venue. Never accept or ask for rides in private vehicles on a first meetup.',
-      'Keep communication inside Sathi’s moderated chat where phone numbers and off-app handles remain protected.',
+      'Keep communication inside Yaarova’s moderated chat where phone numbers and off-app handles remain protected.',
     ],
   },
   {
     slug: 'understanding-dpdp-act-and-privacy-first-profiles',
-    title: 'How Sathi Protects Your Privacy Under India’s DPDP Framework',
+    title: 'How Yaarova Protects Your Privacy Under India’s DPDP Framework',
     category: 'Privacy & Policy',
     readTime: '5 min read',
     publishedAt: 'Nov 2026',
     summary:
       'Why legal names stay private, why exact home addresses are never collected, and how data minimization protects both customers and companions.',
     body: [
-      'Traditional listing directories often expose raw phone numbers publicly. Sathi separates private account attributes from public companion dossiers.',
+      'Traditional listing directories often expose raw phone numbers publicly. Yaarova separates private account attributes from public companion dossiers.',
       'Public pages show display aliases, broad neighborhood zones, and approved activity formats—never legal ID numbers, exact home coordinates, or private contact handles.',
       'Users can request data export or account deletion directly from their dashboard privacy settings.',
     ],
@@ -316,9 +316,9 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     readTime: '5 min read',
     publishedAt: 'Dec 2026',
     summary:
-      'Complete guide to hiring a friend, verified girlfriend companion, or boyfriend companion online in India via SathiSarthi — pricing, KYC, public cafés, and LGBTQ+ Safe Circle.',
+      'Complete guide to hiring a friend, verified girlfriend companion, or boyfriend companion online in India via Yaarova — pricing, KYC, public cafés, and LGBTQ+ Safe Circle.',
     body: [
-      'Searching for a trusted rent a girlfriend website, rent a boyfriend app, or hire a friend service in India? SathiSarthi connects 18+ adults with Govt-ID verified social companions across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune, and Ahmedabad—purely for respectful, public-venue company.',
+      'Searching for a trusted rent a girlfriend website, rent a boyfriend app, or hire a friend service in India? Yaarova connects 18+ adults with Govt-ID verified social companions across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune, and Ahmedabad—purely for respectful, public-venue company.',
       'Whether you want to book a rent a gf hangout for coffee chats, hire a girlfriend companion for a weekend movie, hire a boyfriend friend for a wedding plus-one, or connect inside our judgement-free LGBTQ+ Safe Circle (Gay, Lesbian, Queer & Ally hosts), every booking happens online with transparent ₹500–₹2,500/hr pricing.',
       'Unlike unverified classified sites, a genuine rental girlfriend website or hire a friend app must protect both sides: DigiLocker KYC & 3D Liveness checks, masked phone numbers inside moderated chat, platform-tracked digital booking payments, and strict no-dating, no-matrimony, public-places-only rules.',
     ],
@@ -334,20 +334,20 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     body: [
       'Creator Reiji Miyajima’s hit manga and anime series Kanojo, Okarishimasu (widely searched as Rent-a-Girlfriend or Rent a GF) introduced millions of viewers across Season 1, Season 2, Season 3, Season 4, live action adaptations, and Hindi dubbed streams to Japanese rental girlfriend etiquette through characters like Chizuru Mizuhara (Chizuru Ichinose), Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa.',
       'If you are looking for official Kanojo, Okarishimasu anime episodes (ep 1 to latest finale), Season 2 / Season 3 release guides, trailers, figures, or licensed manga chapters and volumes, always use official licensed anime streaming platforms and publishers rather than unsafe download sites.',
-      'If the show sparked a real-world question—“Do verified rent a girlfriend or hire a boyfriend websites exist outside anime in India?”—the answer is yes through structured social companionship like SathiSarthi. Real-life bookings are strictly PG, platonic, non-sexual (never adult or uncensored), and limited strictly to open public cafés, bookstores, cinemas, and social events.',
+      'If the show sparked a real-world question—“Do verified rent a girlfriend or hire a boyfriend websites exist outside anime in India?”—the answer is yes through structured social companionship like Yaarova. Real-life bookings are strictly PG, platonic, non-sexual (never adult or uncensored), and limited strictly to open public cafés, bookstores, cinemas, and social events.',
     ],
   },
   {
     slug: 'japanese-rental-girlfriend-culture-explained-for-india',
-    title: 'Japanese Girlfriend Rental Rules Explained — And How SathiSarthi Adapts Trust for India',
+    title: 'Japanese Girlfriend Rental Rules Explained — And How Yaarova Adapts Trust for India',
     category: 'Safety & Culture',
     readTime: '4 min read',
     publishedAt: 'Dec 2026',
     summary:
-      'How real-world Japanese rental girlfriend agencies enforce public-only etiquette, time tracking, and boundary rules—and why SathiSarthi adds DigiLocker KYC and Escrow for Indian cities.',
+      'How real-world Japanese rental girlfriend agencies enforce public-only etiquette, time tracking, and boundary rules—and why Yaarova adds DigiLocker KYC and Escrow for Indian cities.',
     body: [
       'Real Japanese girlfriend rental and hire a friend services in Tokyo operate with firm public boundaries: no private residences, strict hourly scheduling, transparent etiquette, and advance online reservation.',
-      'SathiSarthi brings that clear social structure to Indian cities while adding modern digital safeguards: mandatory 18+ age affirmation, Govt-ID KYC tiers, live GPS venue check-in, one-tap SOS support, and escrow protection so neither host nor guest deals with awkward cash handling.',
+      'Yaarova brings that clear social structure to Indian cities while adding modern digital safeguards: mandatory 18+ age affirmation, Govt-ID KYC tiers, live GPS venue check-in, one-tap SOS support, and escrow protection so neither host nor guest deals with awkward cash handling.',
       'From solo professionals looking for Friday movie company to LGBTQ+ community members seeking welcoming café buddies, clear rules create comfortable, memorable everyday conversations.',
     ],
   },
@@ -363,7 +363,7 @@ export const LEGAL_DOCUMENTS: Record<
     sections: [
       {
         heading: '1. Data Minimization & Purpose Limitation',
-        body: 'Sathi collects only the personal data necessary to operate verified 18+ platonic bookings: display alias, private account email/phone, broad city hub, and booking history. Exact residential addresses and raw Aadhaar scans are not stored on public profile tables.',
+        body: 'Yaarova collects only the personal data necessary to operate verified 18+ platonic bookings: display alias, private account email/phone, broad city hub, and booking history. Exact residential addresses and raw Aadhaar scans are not stored on public profile tables.',
       },
       {
         heading: '2. Your Rights (Access, Correction, Erasure)',
@@ -381,7 +381,7 @@ export const LEGAL_DOCUMENTS: Record<
     sections: [
       {
         heading: '1. Strictly Platonic & 18+ Scope',
-        body: 'Sathi provides an online marketplace connecting adults (18+) for strictly non-romantic, non-sexual, public-venue social companionship. Solicitation of romantic, intimate, or escort services is permanently prohibited.',
+        body: 'Yaarova provides an online marketplace connecting adults (18+) for strictly non-romantic, non-sexual, public-venue social companionship. Solicitation of romantic, intimate, or escort services is permanently prohibited.',
       },
       {
         heading: '2. Payment Provider & Pilot Disclosure',
@@ -389,7 +389,7 @@ export const LEGAL_DOCUMENTS: Record<
       },
       {
         heading: '3. No Safety Guarantee Disclaimer',
-        body: 'While Sathi facilitates moderation, verification status indicators, and reporting workflows, platform badges indicate checks completed at a point in time and do not guarantee personal safety.',
+        body: 'While Yaarova facilitates moderation, verification status indicators, and reporting workflows, platform badges indicate checks completed at a point in time and do not guarantee personal safety.',
       },
     ],
   },
@@ -435,7 +435,7 @@ export const LEGAL_DOCUMENTS: Record<
     sections: [
       {
         heading: '1. Marketplace Intermediary & Independent Hosts',
-        body: 'SathiSarthi operates strictly as a technology marketplace for verified public-venue social companionship and does not guarantee personal conduct or real-world safety.',
+        body: 'Yaarova operates strictly as a technology marketplace for verified public-venue social companionship and does not guarantee personal conduct or real-world safety.',
       },
     ],
   },

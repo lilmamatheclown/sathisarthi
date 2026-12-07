@@ -19,7 +19,7 @@ export const DEFAULT_PAYMENT_CONFIG: PaymentConfig = {
   payAtVenueEnabled: false,
   planPaymentsEnabled: true,
   upiMerchantId: '',
-  upiMerchantName: 'SathiSarthi Platform Operator',
+  upiMerchantName: 'Yaarova Platform Operator',
   qrImageUrl: '',
   qrCaption: 'Scan with Google Pay, PhonePe, Paytm, or BHIM UPI (when configured)',
   bankAccountDetails: '',
@@ -68,7 +68,7 @@ export const DEFAULT_NOTIFICATION_RULES: NotificationRule[] = [
     priority: 'important',
     titleTemplate: 'Meetup Departure Verified ({{bookingId}})',
     bodyTemplate:
-      'Your public-venue departure with {{companionName}} is verified. Share your post-meetup rating inside Sathi.',
+      'Your public-venue departure with {{companionName}} is verified. Share your post-meetup rating inside Yaarova.',
   },
   {
     type: 'sos_safety_alert',
@@ -78,7 +78,7 @@ export const DEFAULT_NOTIFICATION_RULES: NotificationRule[] = [
     inAppEnabled: true,
     whatsappEnabled: true,
     priority: 'urgent',
-    titleTemplate: 'Sathi Safety & Trust Update ({{refId}})',
+    titleTemplate: 'Yaarova Safety & Trust Update ({{refId}})',
     bodyTemplate:
       'Trust Desk update for {{userName}}: {{detail}}. Emergency line +91 (080) 4122-7788 remains active 24/7.',
   },
@@ -167,7 +167,7 @@ export const MAP_PROVIDER_CATALOG: MapProviderMeta[] = [
     engine: 'leaflet',
     requiresKey: false,
     pricingTier: 'Free / Open',
-    description: 'High-contrast dark cartography matched to SathiSarthi Warm Obsidian theme.',
+    description: 'High-contrast dark cartography matched to Yaarova Warm Obsidian theme.',
     supportsDark: true,
   },
   {
@@ -473,7 +473,7 @@ export function resolveMapTileSpec(
         engine: 'svg',
         provider: 'svg_offline',
         tileUrl: '',
-        attribution: 'SathiSarthi Privacy Vector Overlay',
+        attribution: 'Yaarova Privacy Vector Overlay',
         maxZoom: 18,
       };
   }
@@ -523,7 +523,7 @@ export function buildUpiPaymentUri(params: {
   const vpa = params.vpa.trim() || DEFAULT_PAYMENT_CONFIG.upiMerchantId;
   const pn = params.merchantName.trim() || DEFAULT_PAYMENT_CONFIG.upiMerchantName;
   const amount = Math.max(1, Number(params.amountInr) || 1).toFixed(2);
-  const tn = (params.note || 'Sathi Platonic Booking Escrow').slice(0, 60);
+  const tn = (params.note || 'Yaarova Platonic Booking Escrow').slice(0, 60);
   const query = new URLSearchParams({
     pa: vpa,
     pn,

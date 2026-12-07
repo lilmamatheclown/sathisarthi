@@ -391,7 +391,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
               <BrandLogo size="sm" />
               <div>
                 <span className="font-extrabold text-primary-ink text-lg block leading-none">
-                  SathiSarthi
+                  Yaarova
                 </span>
                 <span className="text-[10px] font-bold text-tertiary-ink tracking-wide">
                   Apni Vibe. Apne Log.
@@ -410,7 +410,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
             <SafeImage
               src={AUTH_HERO_URL}
               alt="Platonic cafe companions in warm sunlit setting"
-              fallbackText="Sathi"
+              fallbackText="Yaarova"
               className="w-full h-full object-cover object-center"
             />
           </div>
@@ -1103,7 +1103,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                       : 'Send 6-Digit SMS OTP'
                     : authTab === 'signup'
                       ? 'Create Free 18+ Account'
-                      : 'Log In to SathiSarthi'}
+                      : 'Log In to Yaarova'}
             </button>
 
             <div className="text-center text-[11px] text-on-surface-variant pt-0.5">
@@ -1124,7 +1124,7 @@ export const AuthEligibilityModal: React.FC<AuthEligibilityModalProps> = ({
                 </>
               ) : (
                 <>
-                  New to SathiSarthi?{' '}
+                  New to Yaarova?{' '}
                   <button
                     type="button"
                     onClick={() => {

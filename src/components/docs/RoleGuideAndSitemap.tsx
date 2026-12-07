@@ -81,7 +81,7 @@ const ROLE_DOCS: Record<GuideRoleKey, RoleDocConfig> = {
       { label: 'Explore Companions', path: '/companions', route: 'explore', desc: 'Filter Girlfriend, Boyfriend & LGBTQ+ hosts', icon: 'explore' },
       { label: 'LGBTQ+ Safe Circle', path: '/lgbtq', route: 'lgbtq', desc: 'Gay, Lesbian, Queer & Ally safe circle', icon: 'sparkles' },
       { label: 'Safe Venues Directory', path: '/venues', route: 'venues', desc: 'Pre-vetted open cafés, malls & cinemas', icon: 'storefront' },
-      { label: 'Membership Pricing', path: '/pricing', route: 'pricing', desc: 'Compare Sathi Free, Plus & Patron INR plans', icon: 'gem' },
+      { label: 'Membership Pricing', path: '/pricing', route: 'pricing', desc: 'Compare Yaarova Free, Plus & Patron INR plans', icon: 'gem' },
     ],
   },
   customer: {
@@ -149,7 +149,7 @@ const ROLE_DOCS: Record<GuideRoleKey, RoleDocConfig> = {
     badge: 'Trust & Safety Moderator Console',
     title: 'Protect Community Standards & Review Queues',
     subtitle:
-      'Keep SathiSarthi clean, vetted, and respectful by auditing KYC verification, companion onboarding approvals, member safety reports, and support tickets.',
+      'Keep Yaarova clean, vetted, and respectful by auditing KYC verification, companion onboarding approvals, member safety reports, and support tickets.',
     accentClass: 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200',
     flowSteps: [
       { step: '01', icon: 'trending_up', title: 'Analytics Hub', detail: 'Spot pending KYC, review & report backlogs immediately' },
@@ -283,7 +283,7 @@ export const RoleGuideAndSitemap: React.FC<RoleGuideAndSitemapProps> = ({
               <span>Visual Platform Handbook · Workflow Diagrams &amp; Sitemap</span>
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-on-surface">
-              How Every Role Works on SathiSarthi — Visual Guide &amp; Interactive Sitemap
+              How Every Role Works on Yaarova — Visual Guide &amp; Interactive Sitemap
             </h1>
             <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
               Easy visual flowcharts, step-by-step journeys, safety boundaries, and 1-click navigation links tailored for every role.
@@ -405,7 +405,7 @@ export const RoleGuideAndSitemap: React.FC<RoleGuideAndSitemapProps> = ({
               <svg
                 viewBox="0 0 600 120"
                 role="img"
-                aria-label="Four-tier SathiSarthi verification progression from Tier 1 Phone/Email to Tier 4 Legal Platonic Oath"
+                aria-label="Four-tier Yaarova verification progression from Tier 1 Phone/Email to Tier 4 Legal Platonic Oath"
                 className="w-full h-auto rounded-xl bg-surface-container-lowest border border-outline-variant/30 p-2"
               >
                 <line x1="75" y1="45" x2="525" y2="45" stroke="currentColor" strokeOpacity="0.22" strokeWidth="3" strokeDasharray="6 4" />
@@ -566,8 +566,8 @@ export const RoleGuideAndSitemap: React.FC<RoleGuideAndSitemapProps> = ({
                   { label: 'Safe Public Venues Map', path: '/venues', route: 'venues' as AppRoute },
                   { label: 'Become a Companion Host', path: '/become-a-companion', route: 'onboarding' as AppRoute },
                   { label: 'INR Membership Plans', path: '/pricing', route: 'pricing' as AppRoute },
-                  { label: 'How Sathi Works & Safety', path: '/how-it-works', route: 'how-it-works' as AppRoute },
-                  { label: 'About SathiSarthi Charter', path: '/about', route: 'about' as AppRoute },
+                  { label: 'How Yaarova Works & Safety', path: '/how-it-works', route: 'how-it-works' as AppRoute },
+                  { label: 'About Yaarova Charter', path: '/about', route: 'about' as AppRoute },
                 ].map((item) => (
                   <button
                     key={item.path}

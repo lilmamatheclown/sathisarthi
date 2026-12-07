@@ -216,17 +216,17 @@ export function resolveRouteSeoMeta(
   originInput = 'https://sathisarthi.vercel.app'
 ): ResolvedRouteSeoMeta {
   const origin = originInput.replace(/\/+$/, '') || 'https://sathisarthi.vercel.app';
-  let title = 'SathiSarthi — Verified Platonic Hangouts & Social Companions India';
-  let ogTitle = 'SathiSarthi — Apni Vibe. Apne Log. | Verified Platonic Companions';
+  let title = 'Yaarova — Verified Platonic Hangouts & Social Companions India';
+  let ogTitle = 'Yaarova — Apni Vibe. Apne Log. | Verified Platonic Companions';
   let description =
     'Book 18+ KYC-verified companions for coffee, movies, city walks & weddings across India — 100% platonic public venues & LGBTQ+ Safe Circle.';
   let keywords =
-    'rent a girlfriend, rent a boyfriend, hire a friend, hire a girlfriend, hire a boyfriend, rent a girlfriend app, rental girlfriend website, lgbtq social companion india, platonic companion india, sathisarthi';
+    'rent a girlfriend, rent a boyfriend, hire a friend, hire a girlfriend, hire a boyfriend, rent a girlfriend app, rental girlfriend website, lgbtq social companion india, platonic companion india, yaarova, yaarova app';
   let noindex = false;
   let ogType: 'website' | 'profile' | 'article' = 'website';
   let ogPath = DEFAULT_OG_PATH;
   let ogImageAlt =
-    'SathiSarthi — Apni Vibe. Apne Log. Verified Platonic Companionship Marketplace India';
+    'Yaarova — Apni Vibe. Apne Log. Verified Platonic Companionship Marketplace India';
   let extraSchema: Record<string, unknown> | null = null;
 
   if (state.route === 'home') {
@@ -240,16 +240,16 @@ export function resolveRouteSeoMeta(
       })),
     };
   } else if (state.route === 'explore') {
-    title = `Verified Companions in ${state.city} | Hire a Friend — SathiSarthi`;
-    ogTitle = `Explore Verified Companions in ${state.city} | SathiSarthi`;
+    title = `Verified Companions in ${state.city} | Hire a Friend — Yaarova`;
+    ogTitle = `Explore Verified Companions in ${state.city} | Yaarova`;
     description = `Browse 18+ KYC-verified Girlfriend, Boyfriend & LGBTQ+ Safe Circle companions in ${state.city} with clear ₹500–₹2,500/hr public-venue bookings.`;
-    keywords = `rent a girlfriend ${state.city}, rent a boyfriend ${state.city}, hire a friend ${state.city}, platonic companion ${state.city}, sathisarthi`;
+    keywords = `rent a girlfriend ${state.city}, rent a boyfriend ${state.city}, hire a friend ${state.city}, platonic companion ${state.city}, yaarova`;
     ogPath = '/og/companions.jpg';
-    ogImageAlt = `Verified SathiSarthi social companions available in ${state.city}`;
+    ogImageAlt = `Verified Yaarova social companions available in ${state.city}`;
   } else if (state.route === 'city') {
     const guide = CITY_SEO_GUIDES.find((g) => g.city === state.city) || CITY_SEO_GUIDES[0];
-    title = `${guide.headline} | SathiSarthi`;
-    ogTitle = `${guide.city} Verified Platonic Companions | SathiSarthi`;
+    title = `${guide.headline} | Yaarova`;
+    ogTitle = `${guide.city} Verified Platonic Companions | Yaarova`;
     description = guide.summary;
     ogPath = '/og/companions.jpg';
     ogImageAlt = `Explore verified companions and public hangout spots in ${guide.city}`;
@@ -257,15 +257,15 @@ export function resolveRouteSeoMeta(
     const act =
       ACTIVITY_SEO_GUIDES.find((a) => a.slug === state.activitySlug) ||
       ACTIVITY_SEO_GUIDES[0];
-    title = `${act.title} Companions in India | SathiSarthi`;
-    ogTitle = `${act.title} Companions | SathiSarthi India`;
+    title = `${act.title} Companions in India | Yaarova`;
+    ogTitle = `${act.title} Companions | Yaarova India`;
     description = act.description;
     ogPath = '/og/companions.jpg';
     ogImageAlt = `${act.title} — verified strictly platonic companions across India`;
   } else if (state.route === 'profile' && state.companion) {
     ogType = 'profile';
-    title = `${state.companion.name} (${state.companion.city}) — ${state.companion.tagline} | SathiSarthi`;
-    ogTitle = `${state.companion.name}, ${state.companion.age} · ${state.companion.city} | SathiSarthi`;
+    title = `${state.companion.name} (${state.companion.city}) — ${state.companion.tagline} | Yaarova`;
+    ogTitle = `${state.companion.name}, ${state.companion.age} · ${state.companion.city} | Yaarova`;
     description = `${state.companion.tagline} in ${state.companion.neighborhood}, ${state.companion.city} (₹${state.companion.hourlyRate}/hr). ${state.companion.bio}`.slice(
       0,
       158
@@ -273,7 +273,7 @@ export function resolveRouteSeoMeta(
     ogPath = SEEDED_OG_COMPANION_IDS.has(state.companion.id)
       ? `/og/companions/${state.companion.id}.jpg`
       : '/og/companions.jpg';
-    ogImageAlt = `${state.companion.name} — Verified SathiSarthi Companion in ${state.companion.city}`;
+    ogImageAlt = `${state.companion.name} — Verified Yaarova Companion in ${state.companion.city}`;
     if (state.companion.status !== 'approved') {
       noindex = true;
     } else {
@@ -290,67 +290,67 @@ export function resolveRouteSeoMeta(
       };
     }
   } else if (state.route === 'pricing') {
-    title = 'Membership & Pricing Plans (INR) | SathiSarthi';
-    ogTitle = 'Transparent INR Pricing & Memberships | SathiSarthi';
+    title = 'Membership & Pricing Plans (INR) | Yaarova';
+    ogTitle = 'Transparent INR Pricing & Memberships | Yaarova';
     description =
       'Transparent customer and companion membership plans in INR with clear fee breakdown, UPI/Razorpay checkout, and 1-click cancellation.';
     ogPath = '/og/pricing.jpg';
-    ogImageAlt = 'SathiSarthi transparent INR pricing and membership plans';
+    ogImageAlt = 'Yaarova transparent INR pricing and membership plans';
   } else if (state.route === 'onboarding') {
-    title = 'Become a Verified Platonic Companion | SathiSarthi';
-    ogTitle = 'Apply as a Verified Companion Host | SathiSarthi India';
+    title = 'Become a Verified Platonic Companion | Yaarova';
+    ogTitle = 'Apply as a Verified Companion Host | Yaarova India';
     description =
       'Apply to host strictly platonic cafe chats, cinema outings, heritage walks, and public social events across Indian metros.';
     ogPath = '/og/companions.jpg';
   } else if (state.route === 'how-it-works') {
-    title = 'How SathiSarthi Works — Public Venues & Safety Protocol';
-    ogTitle = 'How SathiSarthi Works · 18+ KYC & Public Venues Only';
+    title = 'How Yaarova Works — Public Venues & Safety Protocol';
+    ogTitle = 'How Yaarova Works · 18+ KYC & Public Venues Only';
     description =
-      'Learn how SathiSarthi enforces 18+ age affirmation, public-only meetups, OTP start pins, moderated chat, and transparent bookings.';
+      'Learn how Yaarova enforces 18+ age affirmation, public-only meetups, OTP start pins, moderated chat, and transparent bookings.';
     ogPath = '/og/safety.jpg';
   } else if (state.route === 'about') {
-    title = 'About SathiSarthi — Apni Vibe. Apne Log.';
-    ogTitle = 'About SathiSarthi — Strictly Platonic Social Companionship';
+    title = 'About Yaarova — Apni Vibe. Apne Log.';
+    ogTitle = 'About Yaarova — Strictly Platonic Social Companionship';
     description =
-      'Why SathiSarthi built an 18+ KYC-verified strictly platonic social companionship marketplace for public cafes, movies, malls & events in India.';
+      'Why Yaarova built an 18+ KYC-verified strictly platonic social companionship marketplace for public cafes, movies, malls & events in India.';
   } else if (state.route === 'venues') {
-    title = 'Safe Public Venues Directory Across India | SathiSarthi';
+    title = 'Safe Public Venues Directory Across India | Yaarova';
     ogTitle = 'Safe Public Venues Directory Across 6 Indian Cities';
     description =
       'Browse curated public cafes, bookstores, cinemas, bazaars & event hubs across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune & Ahmedabad.';
     ogPath = '/og/venues.jpg';
     ogImageAlt = 'Curated public hangout venues across Indian metro cities';
   } else if (state.route === 'lgbtq') {
-    title = 'LGBTQ+ Safe Circle — Queer, Gay, Lesbian & Ally Friends | SathiSarthi';
+    title = 'LGBTQ+ Safe Circle — Queer, Gay, Lesbian & Ally Friends | Yaarova';
     ogTitle = 'LGBTQ+ Safe Circle India · Zero-Outing Public Hangouts';
     description =
       'Dedicated judgement-free, 18+ KYC-verified platonic hangouts for the LGBTQ+ community across India in safe public cafes, cinemas & events.';
     keywords =
       'lgbtq companion india, gay friendly hangout india, lesbian social companion india, queer safe friend app, pride event plus one india';
     ogPath = '/og/lgbtq.jpg';
-    ogImageAlt = 'SathiSarthi LGBTQ+ Safe Circle — Judgement-Free Public Companionship India';
+    ogImageAlt = 'Yaarova LGBTQ+ Safe Circle — Judgement-Free Public Companionship India';
   } else if (state.route === 'docs' || state.route === 'sitemap') {
     title =
       state.route === 'sitemap'
-        ? 'Visual Platform Sitemap & Role Directory | SathiSarthi'
-        : 'Role Handbook, Workflow Diagrams & Guide | SathiSarthi';
+        ? 'Visual Platform Sitemap & Role Directory | Yaarova'
+        : 'Role Handbook, Workflow Diagrams & Guide | Yaarova';
     ogTitle =
       state.route === 'sitemap'
-        ? 'SathiSarthi Platform Sitemap & Directory'
-        : 'SathiSarthi Role Guides & Workflow Diagrams';
+        ? 'Yaarova Platform Sitemap & Directory'
+        : 'Yaarova Role Guides & Workflow Diagrams';
     description =
       'Interactive visual workflow diagrams, role-by-role guides (Visitor, Customer, Companion Host, Moderator, Admin), and full HTML sitemap.';
     keywords =
-      'sathisarthi guide, sathisarthi sitemap, companion handbook, rent a boyfriend guide, rent a girlfriend guide india';
+      'yaarova guide, yaarova sitemap, companion handbook, rent a boyfriend guide, rent a girlfriend guide india';
     ogPath = '/og/docs.jpg';
-    ogImageAlt = 'SathiSarthi Role Handbook, Workflow Diagrams & Visual Sitemap';
+    ogImageAlt = 'Yaarova Role Handbook, Workflow Diagrams & Visual Sitemap';
   } else if (state.route === 'safety-support' || state.route === 'faq') {
-    title = 'Safety Center, FAQs & Grievance Redressal | SathiSarthi';
-    ogTitle = 'Safety Protocol, FAQs & Grievance Redressal | SathiSarthi';
+    title = 'Safety Center, FAQs & Grievance Redressal | Yaarova';
+    ogTitle = 'Safety Protocol, FAQs & Grievance Redressal | Yaarova';
     description =
       'Read answers on verification, cancellation refunds, public venue rules, and contact our IT Rules / DPDP Grievance Officer.';
     ogPath = '/og/safety.jpg';
-    ogImageAlt = 'SathiSarthi Safety Center, FAQs & DPDP Grievance Desk';
+    ogImageAlt = 'Yaarova Safety Center, FAQs & DPDP Grievance Desk';
     extraSchema = {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
@@ -361,15 +361,15 @@ export function resolveRouteSeoMeta(
       })),
     };
   } else if (state.route === 'delete-account') {
-    title = 'Account & Data Deletion (DPDP Act 2023) | SathiSarthi';
-    ogTitle = 'Account & Data Deletion — DPDP Act 2023 | SathiSarthi';
+    title = 'Account & Data Deletion (DPDP Act 2023) | Yaarova';
+    ogTitle = 'Account & Data Deletion — DPDP Act 2023 | Yaarova';
     description =
-      'Submit a permanent account and personal data deletion request for SathiSarthi under India DPDP Act 2023 & data protection rules.';
+      'Submit a permanent account and personal data deletion request for Yaarova under India DPDP Act 2023 & data protection rules.';
     ogPath = '/og/legal.jpg';
   } else if (state.route === 'blog') {
     if (state.blogArticle) {
       ogType = 'article';
-      title = `${state.blogArticle.title} | SathiSarthi Journal`;
+      title = `${state.blogArticle.title} | Yaarova Journal`;
       ogTitle = state.blogArticle.title;
       description = state.blogArticle.summary;
       extraSchema = {
@@ -377,11 +377,11 @@ export function resolveRouteSeoMeta(
         '@type': 'Article',
         headline: state.blogArticle.title,
         description: state.blogArticle.summary,
-        author: { '@type': 'Organization', name: 'SathiSarthi Editorial & Trust Team' },
+        author: { '@type': 'Organization', name: 'Yaarova Editorial & Trust Team' },
       };
     } else {
-      title = 'SathiSarthi Journal — City Guides & Urban Community';
-      ogTitle = 'SathiSarthi Journal — City Guides, Safety & Community';
+      title = 'Yaarova Journal — City Guides & Urban Community';
+      ogTitle = 'Yaarova Journal — City Guides, Safety & Community';
       description =
         'Guides on platonic social companionship, public-venue safety checklists, and DPDP privacy practices in India.';
     }
@@ -392,16 +392,16 @@ export function resolveRouteSeoMeta(
     });
     const activeKey: LegalDocKey = state.legalKey && legalDocs[state.legalKey] ? state.legalKey : 'privacy';
     const doc = legalDocs[activeKey];
-    title = `${doc.title} | SathiSarthi`;
-    ogTitle = `${doc.title} | SathiSarthi Legal & Trust Center`;
+    title = `${doc.title} | Yaarova`;
+    ogTitle = `${doc.title} | Yaarova Legal & Trust Center`;
     description = `${doc.subtitle} Transparent policies for India's strictly platonic companionship marketplace.`;
     ogPath = '/og/legal.jpg';
-    ogImageAlt = `${doc.title} — SathiSarthi Legal & Trust Center`;
+    ogImageAlt = `${doc.title} — Yaarova Legal & Trust Center`;
     if (activeKey === 'contact') {
       extraSchema = {
         '@context': 'https://schema.org',
         '@type': 'ContactPage',
-        name: 'Contact & Grievance Redressal — SathiSarthi',
+        name: 'Contact & Grievance Redressal — Yaarova',
         description,
       };
     }
@@ -411,7 +411,7 @@ export function resolveRouteSeoMeta(
     state.route === 'admin' ||
     state.route === 'review'
   ) {
-    title = `${state.route === 'admin' ? 'Admin & Moderation Center' : 'Account & Meetup Hub'} | SathiSarthi`;
+    title = `${state.route === 'admin' ? 'Admin & Moderation Center' : 'Account & Meetup Hub'} | Yaarova`;
     ogTitle = title;
     noindex = true;
   }
@@ -485,7 +485,7 @@ export function applySeoMetadata(state: RouteSeoState): void {
   const orgSchema = {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'SathiSarthi',
+    name: 'Yaarova',
     logo: `${origin}/pwa-512x512.png`,
     image: meta.ogImage,
     description:
@@ -497,7 +497,7 @@ export function applySeoMetadata(state: RouteSeoState): void {
   const siteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'SathiSarthi — Apni Vibe. Apne Log.',
+    name: 'Yaarova — Apni Vibe. Apne Log.',
     url: origin,
     potentialAction: {
       '@type': 'SearchAction',
@@ -509,9 +509,9 @@ export function applySeoMetadata(state: RouteSeoState): void {
   const serviceSchema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    name: 'SathiSarthi Verified Platonic Social Companionship (Rent a Boyfriend, Rent a Girlfriend, Hire a Friend & LGBTQ+ Safe Circle)',
+    name: 'Yaarova Verified Platonic Social Companionship (Rent a Boyfriend, Rent a Girlfriend, Hire a Friend & LGBTQ+ Safe Circle)',
     serviceType: 'Social Companionship & Verified Public Hangouts',
-    provider: { '@type': 'Organization', name: 'SathiSarthi' },
+    provider: { '@type': 'Organization', name: 'Yaarova' },
     areaServed: [
       { '@type': 'Country', name: 'India' },
       ...CITY_SEO_GUIDES.map((g) => ({ '@type': 'City', name: g.city })),

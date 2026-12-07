@@ -229,7 +229,7 @@ const RAW_COMPANIONS: SeedCompanion[] = [
         rating: 5,
         date: 'Nov 02, 2024',
         comment:
-          "As an urban design researcher from Germany, having someone who could discuss Vidyadhar Bhattacharya's 1727 city plan over black coffee at Palladio was brilliant. Aanya is exceptionally articulate and dignified. Sathi’s escrow system gave me total clarity on pricing.",
+          "As an urban design researcher from Germany, having someone who could discuss Vidyadhar Bhattacharya's 1727 city plan over black coffee at Palladio was brilliant. Aanya is exceptionally articulate and dignified. Yaarova’s escrow system gave me total clarity on pricing.",
         activity: 'Cafe Conversation',
         duration: '2 Hours',
       },
@@ -1010,7 +1010,7 @@ export const INITIAL_USER_SESSION: UserSession = {
   email: 'aarav.s@example.in',
   city: 'Jaipur',
   kycStatus: 'KYC Verified',
-  planName: 'Sathi Plus',
+  planName: 'Yaarova Plus',
   enquiriesRemaining: 4,
   enquiriesTotal: 10,
   livenessCompleted: false,
@@ -1019,11 +1019,11 @@ export const INITIAL_USER_SESSION: UserSession = {
 
 export const SUPPORT_FAQS = [
   {
-    q: 'Is Sathi a dating, hookup, or matrimony app? (Kya ye dating site hai?)',
-    a: 'Bilkul nahi. Sathi lets you book a verified Boyfriend or Girlfriend style social companion purely for platonic everyday hangouts — like café coffee, movies, mall shopping, gaming arcades, or wedding plus-one accompaniment in 100% public places. Zero romance, zero marriage proposals, zero private meetings.',
+    q: 'Is Yaarova a dating, hookup, or matrimony app? (Kya ye dating site hai?)',
+    a: 'Bilkul nahi. Yaarova lets you book a verified Boyfriend or Girlfriend style social companion purely for platonic everyday hangouts — like café coffee, movies, mall shopping, gaming arcades, or wedding plus-one accompaniment in 100% public places. Zero romance, zero marriage proposals, zero private meetings.',
   },
   {
-    q: 'What all social hangouts can I book on Sathi?',
+    q: 'What all social hangouts can I book on Yaarova?',
     a: 'Choose across 10+ practical everyday services: Coffee & Chai Talks, Movies & Standup Shows, Mall Shopping & Bazaar Guidance, Wedding & Party Plus-One, City Heritage & Food Walks, Art Galleries & Bookstores, Live Concerts, Board Games & Arcades, Startup Coffee Brainstorming, and Senior Walk Escorts.',
   },
   {
@@ -1032,11 +1032,11 @@ export const SUPPORT_FAQS = [
   },
   {
     q: 'How do escrow refunds work if a meetup is cancelled?',
-    a: 'Booking funds are held safely inside Sathi and refunded 100% to your original payment method within 3–5 business days if cancelled 4+ hours before the scheduled meetup.',
+    a: 'Booking funds are held safely inside Yaarova and refunded 100% to your original payment method within 3–5 business days if cancelled 4+ hours before the scheduled meetup.',
   },
   {
     q: 'Is my phone number or personal address shared with anyone?',
-    a: 'Never. Both your phone number and home address remain private. Chat happens inside Sathi with automatic phone/handle masking, and only public cafés or malls are selectable as venues.',
+    a: 'Never. Both your phone number and home address remain private. Chat happens inside Yaarova with automatic phone/handle masking, and only public cafés or malls are selectable as venues.',
   },
   {
     q: 'How do I complete DigiLocker KYC verification?',
@@ -1047,15 +1047,15 @@ export const SUPPORT_FAQS = [
     a: 'Use the Discreet Safety Check or SOS button in the Live Meetup Hub, or submit a boundary ticket. We enforce a zero-tolerance policy and permanently ban offenders.',
   },
   {
-    q: 'Is SathiSarthi a Rent a Girlfriend, Rent a Boyfriend & Hire a Friend app like Japanese rental services?',
-    a: 'Yes — SathiSarthi is India’s 18+ verified rent a girlfriend, rent a boyfriend, hire a friend, and LGBTQ+ Safe Circle website & web app. Similar to structured Japanese rental companion agencies, all bookings happen online in public cafés, malls, cinemas, and events with DigiLocker KYC and escrow protection.',
+    q: 'Is Yaarova a Rent a Girlfriend, Rent a Boyfriend & Hire a Friend app like Japanese rental services?',
+    a: 'Yes — Yaarova is India’s 18+ verified rent a girlfriend, rent a boyfriend, hire a friend, and LGBTQ+ Safe Circle website & web app. Similar to structured Japanese rental companion agencies, all bookings happen online in public cafés, malls, cinemas, and events with DigiLocker KYC and escrow protection.',
   },
   {
-    q: 'How is SathiSarthi different from the Kanojo, Okarishimasu (Rent-a-Girlfriend) anime & manga?',
-    a: 'Kanojo, Okarishimasu (Rent-a-Girlfriend) is a fictional manga & anime series by Reiji Miyajima (Seasons 1–4, featuring Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa). For anime episodes or manga chapters use licensed streaming platforms; SathiSarthi is a real-world, strictly platonic social companion booking service in India.',
+    q: 'How is Yaarova different from the Kanojo, Okarishimasu (Rent-a-Girlfriend) anime & manga?',
+    a: 'Kanojo, Okarishimasu (Rent-a-Girlfriend) is a fictional manga & anime series by Reiji Miyajima (Seasons 1–4, featuring Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa). For anime episodes or manga chapters use licensed streaming platforms; Yaarova is a real-world, strictly platonic social companion booking service in India.',
   },
   {
     q: 'Are Rent a Girlfriend & Rent a Boyfriend meetups PG-safe (no adult or uncensored services)?',
-    a: 'Yes, 100%. SathiSarthi enforces strict zero-nudity, zero-adult, zero-romantic boundaries across every chat and meetup. All hangouts occur only in bustling public venues with masked phone numbers and GPS check-in safety.',
+    a: 'Yes, 100%. Yaarova enforces strict zero-nudity, zero-adult, zero-romantic boundaries across every chat and meetup. All hangouts occur only in bustling public venues with masked phone numbers and GPS check-in safety.',
   },
 ];

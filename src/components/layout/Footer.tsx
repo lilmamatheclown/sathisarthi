@@ -46,7 +46,7 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="flex items-center gap-2.5 group">
               <BrandLogo size="md" animated />
               <div>
-                <span className="text-lg font-extrabold text-primary-ink">SathiSarthi</span>
+                <span className="text-lg font-extrabold text-primary-ink">Yaarova</span>
                 <span className="text-xs text-outline font-semibold ml-1.5">
                   Apni Vibe. Apne Log.
                 </span>
@@ -102,7 +102,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigate('about')}
                   className="hover:text-primary-ink transition-colors"
                 >
-                  About Sathi &amp; Our Charter
+                  About Yaarova &amp; Our Charter
                 </button>
               </li>
               <li>
@@ -130,7 +130,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigate('blog')}
                   className="hover:text-primary-ink transition-colors"
                 >
-                  Sathi Journal (Blog)
+                  Yaarova Journal (Blog)
                 </button>
               </li>
               <li>

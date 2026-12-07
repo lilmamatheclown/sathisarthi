@@ -1,8 +1,8 @@
-# SathiSarthi System Architecture
+# Yaarova System Architecture
 
-**Brand:** SathiSarthi — *Apni Vibe. Apne Log.*  
+**Brand:** Yaarova — *Apni Vibe. Apne Log.*  
 **Website:** https://sathisarthi.vercel.app/  
-**Android Application ID:** `com.sathisarthi.app`
+**Android Application ID:** `com.yaarova.app`
 
 ---
 
@@ -57,4 +57,4 @@
 - `scripts/create-admin.ts` — Safe CLI admin provisioning tool
 - `supabase/migrations/` — Forward-only SQL migrations (`0001` through `0006`)
 - `src/` — React SPA, `sathiApi` client (`src/api/client.ts`), Capacitor native bridge (`src/lib/capacitorBridge.ts`)
-- `android/` — Capacitor 9 Android Studio project (`com.sathisarthi.app`)
+- `android/` — Capacitor 9 Android Studio project (`com.yaarova.app`)

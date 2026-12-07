@@ -10,7 +10,7 @@ test('createSignedSessionToken and verifySignedSessionToken round-trip valid cla
       uid: 'usr-admin-primary',
       role: 'admin',
       name: 'Trust Administrator',
-      email: 'admin@sathisarthi.com',
+      email: 'admin@yaarova.com',
       city: 'Bengaluru',
       exp: now + 60_000,
     },
@@ -21,7 +21,7 @@ test('createSignedSessionToken and verifySignedSessionToken round-trip valid cla
   assert.ok(verified);
   assert.equal(verified.uid, 'usr-admin-primary');
   assert.equal(verified.role, 'admin');
-  assert.equal(verified.email, 'admin@sathisarthi.com');
+  assert.equal(verified.email, 'admin@yaarova.com');
 });
 
 test('verifySignedSessionToken rejects tampered signature, wrong secret, and expired tokens', () => {

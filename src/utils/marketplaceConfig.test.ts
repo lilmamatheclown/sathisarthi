@@ -52,7 +52,7 @@ test('safeHttpOrRelativeUrl permits safe URLs and blocks script schemes', () => 
 test('buildUpiPaymentUri constructs standard INR UPI payment link', () => {
   const uri = buildUpiPaymentUri({
     vpa: 'sathi.escrow@icici',
-    merchantName: 'Sathi Technologies',
+    merchantName: 'Yaarova Technologies',
     amountInr: 1877,
     note: 'Booking STH-JP-8842',
   });
@@ -207,7 +207,7 @@ test('AdminPopupSchema validates promoCode, scroll_50 trigger, and whatsapp CTA'
     maxWidth: 'lg',
     showBackdrop: false,
     ctaActionType: 'whatsapp',
-    ctaTarget: 'Hello Sathi Desk!',
+    ctaTarget: 'Hello Yaarova Desk!',
     triggerMode: 'scroll_50',
   });
   assert.equal(res.success, true);

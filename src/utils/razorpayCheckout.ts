@@ -61,7 +61,7 @@ export async function openRazorpayModal(
       key: payload.keyId,
       amount: payload.amountPaise,
       currency: payload.currency || 'INR',
-      name: payload.name || 'SathiSarthi',
+      name: payload.name || 'Yaarova',
       description: payload.description,
       order_id: payload.orderId,
       prefill: {

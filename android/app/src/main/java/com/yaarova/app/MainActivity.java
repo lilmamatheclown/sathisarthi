@@ -1,4 +1,4 @@
-package com.sathisarthi.app;
+package com.yaarova.app;
 
 import android.content.res.Configuration;
 import android.graphics.Color;

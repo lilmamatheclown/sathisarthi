@@ -24,7 +24,7 @@ const SCREENING_STAGES = [
   {
     step: '03',
     title: 'Police & Boundary Screening',
-    desc: 'Tier 4 hosts submit Police Clearance Certificates plus mandatory passing scores on Sathi’s Strictly Platonic Conduct charter.',
+    desc: 'Tier 4 hosts submit Police Clearance Certificates plus mandatory passing scores on Yaarova’s Strictly Platonic Conduct charter.',
     icon: 'shield_lock',
   },
   {
@@ -42,7 +42,7 @@ export const AboutSathiPage: React.FC<AboutSathiPageProps> = ({ onNavigate }) =>
       <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center shadow-xs">
         <div className="lg:col-span-7 space-y-4">
           <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-tertiary-ink">
-            About Sathi (सार्थी) · India’s Platonic Social Hangout Platform
+            About Yaarova · India’s Platonic Social Hangout Platform
           </p>
           <h1 className="font-display text-3xl md:text-4xl font-extrabold leading-tight text-on-surface">
             Friendly Boyfriend &amp; Girlfriend Style Company — Without Dating Pressure
@@ -53,7 +53,7 @@ export const AboutSathiPage: React.FC<AboutSathiPageProps> = ({ onNavigate }) =>
             shaadi — without endless dating app swipes or matrimony family calls.
           </p>
           <p className="text-sm font-semibold text-on-surface leading-relaxed">
-            Sathi gives you instant access to verified Girlfriend and Boyfriend hangout buddies
+            Yaarova gives you instant access to verified Girlfriend and Boyfriend hangout buddies
             across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune, and Ahmedabad in 100% public places.
           </p>
 
@@ -81,7 +81,7 @@ export const AboutSathiPage: React.FC<AboutSathiPageProps> = ({ onNavigate }) =>
           <SafeImage
             src={SATHI_VECTORS.platonicPromise}
             alt="Editorial illustration of two smiling companions walking comfortably past an outdoor bookstore and cafe"
-            fallbackText="Sathi Strictly Platonic Charter"
+            fallbackText="Yaarova Strictly Platonic Charter"
             className="w-full h-full object-cover object-center"
           />
         </div>
@@ -115,7 +115,7 @@ export const AboutSathiPage: React.FC<AboutSathiPageProps> = ({ onNavigate }) =>
             4-Layer Verification System
           </p>
           <h2 className="font-display text-2xl font-extrabold text-on-surface">
-            How Every Sathi Companion Earns Approval
+            How Every Yaarova Companion Earns Approval
           </h2>
           <p className="text-xs md:text-sm text-on-surface-variant">
             No unverified profiles ever go live. Every host passes identity, boundary, and live moderation review.

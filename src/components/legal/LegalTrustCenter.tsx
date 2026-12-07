@@ -133,7 +133,7 @@ export const LegalTrustCenter: React.FC<LegalTrustCenterProps> = ({
         <div className="rounded-2xl bg-amber-50/90 dark:bg-amber-950/45 border border-amber-300/70 dark:border-amber-700/50 px-4 py-3 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
           <Icon name="info" className="text-amber-700 dark:text-amber-300 text-[18px] shrink-0 mt-0.5" />
           <div>
-            <strong>Pre-Commercial Compliance Transparency Notice:</strong> Registered legal entity, corporate address, GSTIN (if applicable), support email, and statutory Grievance Officer contact fields are currently pending operator configuration. SathiSarthi intentionally withholds unverified sample addresses or placeholder names rather than displaying inaccurate corporate claims.
+            <strong>Pre-Commercial Compliance Transparency Notice:</strong> Registered legal entity, corporate address, GSTIN (if applicable), support email, and statutory Grievance Officer contact fields are currently pending operator configuration. Yaarova intentionally withholds unverified sample addresses or placeholder names rather than displaying inaccurate corporate claims.
           </div>
         </div>
       )}
@@ -144,7 +144,7 @@ export const LegalTrustCenter: React.FC<LegalTrustCenterProps> = ({
           <header className="space-y-2 pb-4 border-b border-outline-variant/35">
             <div className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-tertiary-ink">
               <Icon name="policy" className="text-[15px]" />
-              <span>SathiSarthi Legal &amp; Trust Center · {doc.path}</span>
+              <span>Yaarova Legal &amp; Trust Center · {doc.path}</span>
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-on-surface">
               {doc.title}

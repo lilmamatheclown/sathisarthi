@@ -314,7 +314,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           { label: 'Rent a Boyfriend', icon: 'shield_lock', action: () => goExplore({ companionStyle: 'boyfriend' }) },
           { label: 'LGBTQ+ Circle', icon: 'sparkles', action: () => onNavigate('lgbtq') },
           { label: 'Safe Venues', icon: 'storefront', action: () => onNavigate('venues') },
-          { label: 'About Sathi', icon: 'verified_user', action: () => onNavigate('about') },
+          { label: 'About Yaarova', icon: 'verified_user', action: () => onNavigate('about') },
           { label: 'Pricing Plans', icon: 'payments', action: () => onNavigate('pricing') },
         ].map((chip) => (
           <button
@@ -513,7 +513,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <SafeImage
                 src={SATHI_VECTORS.heroHangout}
                 alt="Editorial vector illustration of two friendly companions talking happily over coffee at a public outdoor Indian cafe"
-                fallbackText="Sathi Public Cafe Hangout"
+                fallbackText="Yaarova Public Cafe Hangout"
                 loading="eager"
                 className="w-full h-full object-cover object-center"
               />
@@ -712,7 +712,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               Zero Confusion · Clear Purpose
             </p>
             <h2 className="font-display text-2xl md:text-[28px] font-extrabold text-on-surface mt-1">
-              When Can You Book a Sathi Companion?
+              When Can You Book a Yaarova Companion?
             </h2>
             <p className="text-xs md:text-sm text-on-surface-variant mt-1">
               Real-life everyday moments where genuine, respectful company makes your day better.
@@ -1112,7 +1112,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         </div>
       </section>
 
-      {/* 4. Zero-Confusion Comparison Matrix (Sathi vs Dating vs Matrimony) */}
+      {/* 4. Zero-Confusion Comparison Matrix (Yaarova vs Dating vs Matrimony) */}
       <section className="rounded-3xl bg-surface-container-lowest border border-outline-variant/45 p-6 md:p-8 shadow-xs space-y-5">
         <div className="max-w-2xl">
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-primary-ink">
@@ -1122,7 +1122,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             Not a Dating App. Not a Matrimony Site.
           </h2>
           <p className="text-xs md:text-sm text-on-surface-variant mt-1">
-            Know exactly what Sathi is built for — respectful social hangouts with clear
+            Know exactly what Yaarova is built for — respectful social hangouts with clear
             boundaries, public venues, and zero hidden expectations.
           </p>
         </div>
@@ -1133,7 +1133,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <tr className="border-b border-outline-variant/45 text-xs uppercase tracking-wider text-on-surface-variant">
                 <th className="py-3 pr-4 font-extrabold">What Matters</th>
                 <th className="py-3 px-4 font-extrabold text-tertiary-ink">
-                  Sathi (Rent a Boyfriend / Girlfriend Hangout)
+                  Yaarova (Rent a Boyfriend / Girlfriend Hangout)
                 </th>
                 <th className="py-3 px-4 font-extrabold">Dating Apps</th>
                 <th className="py-3 pl-4 font-extrabold">Matrimony Sites</th>
@@ -1304,7 +1304,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             <SafeImage
               src={SATHI_VECTORS.safetyShield}
               alt="Flat vector illustration of verified safety shield, public cafe location pin, and secure booking lock"
-              fallbackText="Sathi Safety Protocol"
+              fallbackText="Yaarova Safety Protocol"
               className="w-full h-full object-cover object-center"
             />
           </div>
@@ -1316,7 +1316,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               Simple &amp; Transparent · Sirf 4 Steps
             </p>
             <h2 className="font-display text-2xl md:text-[28px] font-extrabold text-on-surface mt-1">
-              How Your Sathi Hangout Works
+              How Your Yaarova Hangout Works
             </h2>
           </div>
 
@@ -1337,7 +1337,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {
                 step: '03',
                 title: 'Lock Escrow / UPI Payment',
-                desc: 'Pay transparently inside Sathi with GST receipt & 4-hour free cancellation window.',
+                desc: 'Pay transparently inside Yaarova with GST receipt & 4-hour free cancellation window.',
                 icon: 'lock',
               },
               {
@@ -1371,7 +1371,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               Real Hangouts · Verified Experiences
             </p>
             <h2 className="font-display text-2xl md:text-[28px] font-extrabold text-on-surface mt-1">
-              How Real Members Use Sathi Across Indian Cities
+              How Real Members Use Yaarova Across Indian Cities
             </h2>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -1387,7 +1387,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               onClick={() => onNavigate('about')}
               className="sathi-press px-3.5 py-2 rounded-xl bg-surface-container-lowest border border-outline-variant/45 text-xs font-bold text-primary-ink hover:border-primary/50"
             >
-              Read About Sathi →
+              Read About Yaarova →
             </button>
           </div>
         </div>
@@ -1644,10 +1644,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               <span>Mobile Web App · Instant Home-Screen Install</span>
             </p>
             <h2 className="font-display text-xl md:text-2xl font-extrabold text-on-surface">
-              Take Sathi Live Check-In &amp; SOS Safety On Your Phone
+              Take Yaarova Live Check-In &amp; SOS Safety On Your Phone
             </h2>
             <p className="text-xs text-on-surface-variant leading-relaxed">
-              Scan this live QR code with your phone camera to open Sathi directly on mobile
+              Scan this live QR code with your phone camera to open Yaarova directly on mobile
               and add it to your Home Screen — works on iOS Safari &amp; Android Chrome.
             </p>
           </div>
@@ -1657,7 +1657,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               {mobileQrDataUrl ? (
                 <img
                   src={mobileQrDataUrl}
-                  alt="Scannable QR code to open Sathi mobile web app on your phone"
+                  alt="Scannable QR code to open Yaarova mobile web app on your phone"
                   className="w-full h-full object-contain"
                 />
               ) : (
@@ -1738,7 +1738,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="pt-2 border-t border-outline-variant/30 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold text-on-surface">
-                Sathi Culture Journal
+                Yaarova Culture Journal
               </span>
               <button
                 type="button"

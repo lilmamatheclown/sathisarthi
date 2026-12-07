@@ -819,7 +819,7 @@ export default function App() {
       <main className="flex-1">
         <div key={activeRoute} className="sathi-view-enter">
         <RouteErrorBoundary routeKey={activeRoute} onResetHome={() => navigate('home')}>
-        <Suspense fallback={<SathiInlineLoader label="Loading SathiSarthi..." />}>
+        <Suspense fallback={<SathiInlineLoader label="Loading Yaarova..." />}>
         {activeRoute === 'home' && (
           <HomePage
             companions={companions}
@@ -1145,7 +1145,7 @@ export default function App() {
               if (session.token) setAuthToken(session.token);
               setUserSession(session);
               await hydrateProtectedData();
-              showToast('Signed in to Sathi Admin & Moderation Center.', 'teal');
+              showToast('Signed in to Yaarova Admin & Moderation Center.', 'teal');
             }}
             onSignOut={async () => {
               try {

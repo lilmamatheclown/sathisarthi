@@ -217,7 +217,7 @@ test('Non-admin gets 403 on admin routes and admin claim is locked once admin ex
 test('Payments verify server-side totals, reject invalid webhook HMAC, and enforce strict admin approvals/refunds', async () => {
   const adminLogin = await api('/api/admin/login', {
     method: 'POST',
-    body: { passcode: 'TestAdminPass@999', email: 'admin@sathisarthi.com' },
+    body: { passcode: 'TestAdminPass@999', email: 'admin@yaarova.com' },
   });
   assert.equal(adminLogin.status, 200);
   const adminToken = adminLogin.body.session.token as string;
@@ -380,7 +380,7 @@ test('Blocking prevents companion booking/messaging & WhatsApp reports honest ma
     recipientPhone: '+919829044120',
     recipientName: 'Safety Tester',
     title: 'Booking Update',
-    body: 'Test SathiSarthi alert',
+    body: 'Test Yaarova alert',
     defaultCountryCode: '+91',
   });
   assert.equal(waRes.status, 'manual_wa_link');
@@ -424,7 +424,7 @@ test('Production fail-closed guard disables SQLite fallback and /api/health repo
 test('Admin Map Control endpoints enforce RBAC and sync chosen map provider publicly', async () => {
   const adminLogin = await api('/api/admin/login', {
     method: 'POST',
-    body: { passcode: 'TestAdminPass@999', email: 'admin@sathisarthi.com' },
+    body: { passcode: 'TestAdminPass@999', email: 'admin@yaarova.com' },
   });
   assert.equal(adminLogin.status, 200);
   const adminToken = adminLogin.body.session.token as string;

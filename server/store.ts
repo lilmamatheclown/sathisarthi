@@ -677,7 +677,7 @@ export function toAuthedUser(row: Record<string, unknown>): AuthedUser {
   return {
     id: String(row.id),
     role: row.role as UserRole,
-    displayName: String(row.display_name || 'SathiSarthi Member'),
+    displayName: String(row.display_name || 'Yaarova Member'),
     email: sanitizePublicEmail(row.email),
     phone: row.phone ? String(row.phone) : '',
     city: String(row.city || 'Jaipur'),
@@ -731,7 +731,7 @@ function toAdminUserRecord(row: Record<string, unknown>): AdminUserRecord {
   return {
     id: String(row.id),
     role: (row.role as UserRole) || 'customer',
-    displayName: String(row.display_name || 'SathiSarthi Member'),
+    displayName: String(row.display_name || 'Yaarova Member'),
     email: sanitizePublicEmail(row.email),
     phone,
     city: (String(row.city || 'Jaipur') as CityHub),
@@ -1036,7 +1036,7 @@ export async function ensureStoreSeeded(): Promise<void> {
     }
 
     if (userErr) {
-      console.warn('[Sathi Store] Supabase users check notice:', userErr.message);
+      console.warn('[Yaarova Store] Supabase users check notice:', userErr.message);
       return;
     }
 
@@ -1045,7 +1045,7 @@ export async function ensureStoreSeeded(): Promise<void> {
         .from('users')
         .upsert(getDemoUsersSeedRows(now), { onConflict: 'id' });
       if (userSeedErr) {
-        console.warn('[Sathi Store] Demo user seed notice:', userSeedErr.message);
+        console.warn('[Yaarova Store] Demo user seed notice:', userSeedErr.message);
       }
     }
 
@@ -1053,7 +1053,7 @@ export async function ensureStoreSeeded(): Promise<void> {
       .from('companions')
       .select('id, is_demo, avatar');
     if (error) {
-      console.warn('[Sathi Store] Supabase companions seed check skipped:', error.message);
+      console.warn('[Yaarova Store] Supabase companions seed check skipped:', error.message);
       return;
     }
 
@@ -1243,7 +1243,7 @@ export async function ensureStoreSeeded(): Promise<void> {
 
     seededOnce = true;
   } catch (err) {
-    console.warn('[Sathi Store] Supabase seed notice:', err);
+    console.warn('[Yaarova Store] Supabase seed notice:', err);
   }
 }
 
@@ -1295,7 +1295,7 @@ export const store = {
     }
 
     if (sb) {
-      // 1. Check custom Sathi session token in DB
+      // 1. Check custom Yaarova session token in DB
       const { data: sess, error: sessErr } = await sb
         .from('sessions')
         .select('user_id, role, expires_at')
@@ -1467,7 +1467,7 @@ export const store = {
     const meta = authUser.user_metadata || {};
     const displayName =
       overrides?.displayName ||
-      String(meta.display_name || meta.full_name || (email ? email.split('@')[0] : '') || 'Sathi Member');
+      String(meta.display_name || meta.full_name || (email ? email.split('@')[0] : '') || 'Yaarova Member');
     const city = overrides?.city || String(meta.city || 'Jaipur');
     const id = `usr-${authUser.id.replace(/-/g, '')}`;
     const coreInsert = {
@@ -1531,7 +1531,7 @@ export const store = {
       if (error) {
         if (isMissingTableOrColumnError(error) || error.code === '23503') {
           // Graceful pre-0002 or preview fallback: stateless HMAC signature remains enforced on s1.* token
-          console.warn('[Sathi Store] Using signed stateless session fallback:', error.message);
+          console.warn('[Yaarova Store] Using signed stateless session fallback:', error.message);
           return;
         }
         throw new Error(
@@ -1606,7 +1606,7 @@ export const store = {
         email: user.email,
         city: user.city,
         kycStatus: user.kycStatus,
-        planName: plan?.name || 'Sathi Plus',
+        planName: plan?.name || 'Yaarova Plus',
         enquiriesRemaining: user.enquiriesRemaining,
         enquiriesTotal: user.enquiriesTotal,
         livenessCompleted: user.livenessCompleted,
@@ -1625,7 +1625,7 @@ export const store = {
         email: user.email,
         city: user.city,
         kycStatus: user.kycStatus,
-        planName: 'Sathi Plus',
+        planName: 'Yaarova Plus',
         enquiriesRemaining: user.enquiriesRemaining,
         enquiriesTotal: user.enquiriesTotal,
         livenessCompleted: user.livenessCompleted,
@@ -1650,7 +1650,7 @@ export const store = {
       email: user.email,
       city: user.city,
       kycStatus: user.kycStatus,
-      planName: plan?.name || 'Sathi Plus',
+      planName: plan?.name || 'Yaarova Plus',
       enquiriesRemaining: user.enquiriesRemaining,
       enquiriesTotal: user.enquiriesTotal,
       livenessCompleted: user.livenessCompleted,
@@ -1858,7 +1858,7 @@ export const store = {
     }
 
     let valid = false;
-    const adminEmail = cleanEmail || claimed?.email || 'admin@sathisarthi.com';
+    const adminEmail = cleanEmail || claimed?.email || 'admin@yaarova.com';
 
     if (envPass) {
       const a = Buffer.from(passcode);
@@ -2256,7 +2256,7 @@ export const store = {
     age?: number;
   }): Promise<{ user: AuthedUser }> {
     const tag = crypto.randomBytes(2).toString('hex').toUpperCase();
-    const cleanName = params.name?.trim() || `Sathi Visitor #${tag}`;
+    const cleanName = params.name?.trim() || `Yaarova Visitor #${tag}`;
     const userId = `usr-anon-${crypto.randomBytes(6).toString('hex')}`;
     const passHash = hashPassword(crypto.randomBytes(18).toString('hex'));
     const now = new Date().toISOString();

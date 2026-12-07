@@ -48,7 +48,7 @@ export const SathiSplashLoader: React.FC<SathiSplashLoaderProps> = ({
     <div
       data-testid="sathi-splash-loader"
       role="status"
-      aria-label="Sathi launching"
+      aria-label="Yaarova launching"
       className={`fixed inset-0 z-[100] bg-surface flex flex-col items-center justify-center px-6 transition-all duration-200 ease-out ${
         exiting ? 'opacity-0 scale-[1.015] pointer-events-none' : 'opacity-100 scale-100'
       }`}
@@ -60,7 +60,7 @@ export const SathiSplashLoader: React.FC<SathiSplashLoaderProps> = ({
       />
 
       <div className="relative flex flex-col items-center text-center space-y-4 max-w-xs w-full sathi-splash-reveal">
-        {/* Official Sathi Emblem + Whisper-thin Dual-Arc Orbital Shimmer */}
+        {/* Official Yaarova Emblem + Whisper-thin Dual-Arc Orbital Shimmer */}
         <div className="relative w-24 h-24 flex items-center justify-center">
           <span
             aria-hidden="true"
@@ -76,10 +76,10 @@ export const SathiSplashLoader: React.FC<SathiSplashLoaderProps> = ({
         <div className="space-y-1">
           <div className="flex items-center justify-center gap-2">
             <span className="font-display text-2xl font-extrabold tracking-tight text-primary-ink">
-              Sathi
+              Yaarova
             </span>
             <span className="font-display text-base font-bold text-outline">
-              सार्थी
+              यारोवा
             </span>
           </div>
           <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-tertiary-ink">

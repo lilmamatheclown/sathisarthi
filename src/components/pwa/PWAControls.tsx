@@ -91,7 +91,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
               <div className="flex items-center gap-2.5">
                 <BrandLogo size="sm" />
                 <h3 className="text-base font-extrabold text-on-surface">
-                  Install Sathi on iPhone / iPad
+                  Install Yaarova on iPhone / iPad
                 </h3>
               </div>
               <p className="text-xs text-on-surface-variant leading-relaxed">

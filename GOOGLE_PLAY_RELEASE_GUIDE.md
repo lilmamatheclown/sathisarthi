@@ -1,6 +1,6 @@
 # Google Play Store Release Guide
 
-Complete production submission checklist for **SathiSarthi — Apni Vibe. Apne Log.** (`com.sathisarthi.app`).
+Complete production submission checklist for **Yaarova — Apni Vibe. Apne Log.** (`com.yaarova.app`).
 
 ---
 
@@ -20,7 +20,7 @@ Located in `android/play-store-assets/`:
 - **Mobile & Tablet Screenshots**: Capture 4–8 clean light/dark screenshots from Home, Discovery filters, Companion Profile, LGBTQ+ Circle, Safety/Venues, and Checkout on phone + 7"/10" tablet aspect ratios.
 
 Store Listing Copy:
-- **App Name**: `SathiSarthi`
+- **App Name**: `Yaarova`
 - **Short Description**: `Verified platonic hangout companions across 50 Indian cities. Safe public venues only.`
 - **Target Audience**: **18+ Only** (Strictly prohibit minors; mark "Not designed for children" under Families policy).
 - **Content Rating (IARC)**: Complete Social / Peer-to-Peer Companion questionnaire accurately (user-generated profiles, moderation, 18+ age gate, safety controls).
@@ -34,9 +34,9 @@ Store Listing Copy:
 2. **Privacy Policy URL**:
    - Submit `https://sathisarthi.vercel.app/privacy`.
 3. **Data Safety Disclosures**:
-   - Declare Personal Info (name, email/phone, optional city/address, user photos), Financial Info (Razorpay transaction IDs processed via PCI-compliant gateway — card/UPI PINs never stored on SathiSarthi servers), and App Activity/Safety Reports (strictly encrypted in transit via HTTPS/TLS, deletable on user request).
+   - Declare Personal Info (name, email/phone, optional city/address, user photos), Financial Info (Razorpay transaction IDs processed via PCI-compliant gateway — card/UPI PINs never stored on Yaarova servers), and App Activity/Safety Reports (strictly encrypted in transit via HTTPS/TLS, deletable on user request).
 4. **UGC Safety, Moderation & LGBTQ+ Protection Policy**:
-   - Play Console requires active moderation, reporting, and blocking on social/companion apps. SathiSarthi ships with `user_reports`, `user_blocks`, automated chat word/contact filtering (`moderateMessageContent`), and admin/moderator approval queues.
+   - Play Console requires active moderation, reporting, and blocking on social/companion apps. Yaarova ships with `user_reports`, `user_blocks`, automated chat word/contact filtering (`moderateMessageContent`), and admin/moderator approval queues.
 5. **Physical Services vs Digital Billing Policy**:
    - In-person hangout bookings (`physical_meetup`) comply as physical real-world services under Google Play's Payments Policy (Razorpay / UPI / Escrow supported).
    - If you sell **purely digital in-app membership unlocks** inside the Play Store APK without a web-only flow, Google Play requires using Google Play Billing for Android users. Keep digital memberships web-managed or add Play Billing SDK (`@revenuecat/purchases-capacitor` or Google Play Billing Library) before offering in-app digital subscriptions inside the Play binary.

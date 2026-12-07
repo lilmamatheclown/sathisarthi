@@ -855,7 +855,7 @@ export const adminControlStore = {
         activity_categories_json: d.activities,
         preferred_venues_json: preferredVenues,
         avatar,
-        avatar_alt: `Verified SathiSarthi companion portrait for ${d.name}`,
+        avatar_alt: `Verified Yaarova companion portrait for ${d.name}`,
         available_today: d.availableToday,
         weekend_only: d.weekendOnly,
         member_since: memberSince,
@@ -914,7 +914,7 @@ export const adminControlStore = {
         activityCategories: d.activities,
         preferredVenues,
         avatar,
-        avatarAlt: `Verified Sathi companion portrait for ${d.name}`,
+        avatarAlt: `Verified Yaarova companion portrait for ${d.name}`,
         availableToday: d.availableToday,
         weekendOnly: d.weekendOnly,
         memberSince,
@@ -968,7 +968,7 @@ export const adminControlStore = {
       JSON.stringify(d.activities),
       JSON.stringify(preferredVenues),
       avatar,
-      `Verified SathiSarthi companion portrait for ${d.name}`,
+      `Verified Yaarova companion portrait for ${d.name}`,
       d.availableToday ? 1 : 0,
       d.weekendOnly ? 1 : 0,
       memberSince,
@@ -1016,7 +1016,7 @@ export const adminControlStore = {
       activityCategories: d.activities,
       preferredVenues,
       avatar,
-      avatarAlt: `Verified Sathi companion portrait for ${d.name}`,
+      avatarAlt: `Verified Yaarova companion portrait for ${d.name}`,
       availableToday: d.availableToday,
       weekendOnly: d.weekendOnly,
       memberSince,
@@ -1487,7 +1487,7 @@ export const adminControlStore = {
       config.whatsappEnabled && (params.forceWhatsapp ?? (rule ? rule.whatsappEnabled : true));
     const priority = params.priorityOverride || rule?.priority || 'normal';
 
-    const rawTitle = params.titleOverride || rule?.titleTemplate || 'SathiSarthi Notification';
+    const rawTitle = params.titleOverride || rule?.titleTemplate || 'Yaarova Notification';
     const rawBody = params.bodyOverride || rule?.bodyTemplate || '';
 
     // Resolve recipient users
@@ -1587,7 +1587,7 @@ export const adminControlStore = {
 
       recipients = userRows.map((u) => ({
         id: String(u.id),
-        displayName: String(u.display_name || 'Sathi Member'),
+        displayName: String(u.display_name || 'Yaarova Member'),
         phone: String(u.whatsapp_number || u.phone || ''),
         whatsappOptIn: u.whatsapp_opt_in !== 0 && u.whatsapp_opt_in !== false,
         email: String(u.email || ''),
@@ -1781,7 +1781,7 @@ export const adminControlStore = {
     const waResult = await dispatchWhatsAppMessage({
       recipientPhone: existing.recipientPhone || config.whatsappBusinessNumber,
       recipientName: existing.recipientName || 'Member',
-      title: titlePart || 'SathiSarthi Update',
+      title: titlePart || 'Yaarova Update',
       body: bodyParts.join(': ') || existing.messageText,
       provider: config.whatsappProvider,
       webhookUrl: config.whatsappWebhookUrl,

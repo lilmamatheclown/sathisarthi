@@ -84,7 +84,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
             </h2>
             <p className="text-xs text-on-surface-variant mt-0.5">
               For live meetup escalations, also tap SOS inside the Live Meetup Hub or call
-              Sathi Trust Desk at +91 (080) 4122-7788.
+              Yaarova Trust Desk at +91 (080) 4122-7788.
             </p>
           </div>
         </div>
@@ -105,7 +105,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
               DPDP Act 2023 · Google Play Data Deletion Portal
             </span>
             <h1 className="font-display text-2xl md:text-3xl font-extrabold text-on-surface">
-              Request SathiSarthi Account &amp; Data Deletion
+              Request Yaarova Account &amp; Data Deletion
             </h1>
             <p className="text-xs md:text-sm text-on-surface-variant max-w-2xl leading-relaxed">
               Signed-in members can erase their account immediately inside{' '}
@@ -217,7 +217,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             <div className="lg:col-span-7 space-y-3">
               <p className="text-xs font-extrabold uppercase tracking-wider text-tertiary-ink">
-                How Sathi Works · Sirf 4 Simple Steps
+                How Yaarova Works · Sirf 4 Simple Steps
               </p>
               <h1 className="font-display text-2xl md:text-4xl leading-tight font-extrabold text-on-surface">
                 Rent a Verified Boyfriend or Girlfriend — 100% Public Places Only
@@ -253,7 +253,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
               <SafeImage
                 src={SATHI_VECTORS.platonicPromise}
                 alt="Editorial vector illustration of two friendly companions walking side by side past a bookstore and outdoor cafe"
-                fallbackText="How Sathi Works"
+                fallbackText="How Yaarova Works"
                 className="w-full h-full object-cover object-center"
               />
             </div>
@@ -276,7 +276,7 @@ export const SafetyAndSupportHub: React.FC<SafetyAndSupportHubProps> = ({
               {
                 step: '03',
                 title: 'Pay Safely via UPI / QR Escrow',
-                desc: 'Pay inside Sathi with GST invoice — free refund if cancelled at least 4 hours prior.',
+                desc: 'Pay inside Yaarova with GST invoice — free refund if cancelled at least 4 hours prior.',
                 icon: 'lock',
               },
               {

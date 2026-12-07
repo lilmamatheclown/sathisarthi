@@ -1,6 +1,6 @@
 # Admin Control Center & Operator Guide
 
-SathiSarthi separates public customer views from internal Trust & Operations workflows.
+Yaarova separates public customer views from internal Trust & Operations workflows.
 
 ---
 
@@ -15,7 +15,7 @@ SathiSarthi separates public customer views from internal Trust & Operations wor
 - Once any user in `users` has `role = 'admin'`, public first-run admin claiming (`POST /api/admin/claim`) is **permanently disabled** (`403`).
 - To provision the first or additional admin/moderator accounts safely via CLI:
 ```bash
-npx tsx scripts/create-admin.ts --email ops@sathisarthi.in --password "StrongAdminPassword!" --name "Operations Lead" --role admin
+npx tsx scripts/create-admin.ts --email ops@yaarova.in --password "StrongAdminPassword!" --name "Operations Lead" --role admin
 ```
 
 ## 3. Role-Based Access Control (RBAC)

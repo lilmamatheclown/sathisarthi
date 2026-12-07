@@ -25,7 +25,7 @@ const DEFAULT_POPUP_DRAFT: PopupDraft = {
   title: '',
   subtitle: '',
   body: '',
-  badgeText: 'Sathi Update',
+  badgeText: 'Yaarova Update',
   popupType: 'announcement',
   themeTone: 'terracotta',
   layout: 'center_modal',

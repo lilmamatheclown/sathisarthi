@@ -1,6 +1,6 @@
 # Supabase Setup Guide
 
-Follow these steps to connect **SathiSarthi** to a persistent production Supabase project.
+Follow these steps to connect **Yaarova** to a persistent production Supabase project.
 
 ---
 
@@ -26,7 +26,7 @@ Execute the files in `supabase/migrations/` in exact numeric order via **Supabas
 ## 3. Configure Authentication Providers
 Under **Authentication -> Providers**:
 - **Email**: Enabled. Customize password reset redirect URL to include `https://sathisarthi.vercel.app`.
-- **Phone (Optional SMS OTP)**: Enable and link Twilio / MessageBird / MSG91 credentials in Supabase Auth if you want OTP SMS delivery. Even without paid SMS OTP, SathiSarthi's **Phone + Password** registration and **Email + Password** work at zero cost.
+- **Phone (Optional SMS OTP)**: Enable and link Twilio / MessageBird / MSG91 credentials in Supabase Auth if you want OTP SMS delivery. Even without paid SMS OTP, Yaarova's **Phone + Password** registration and **Email + Password** work at zero cost.
 - **Anonymous Sign-Ins**: Optional for guest preview browsing (`signInAnonymously`), disabled from booking/checkout privileges unless upgraded.
 
 ## 4. Storage Buckets & RLS

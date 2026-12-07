@@ -1,6 +1,6 @@
-# Changelog — SathiSarthi Production Hardening
+# Changelog — Yaarova Production Hardening
 
-## Production Hardening Release (`SathiSarthi — Apni Vibe. Apne Log.`)
+## Production Hardening Release (`Yaarova — Apni Vibe. Apne Log.`)
 
 ### Security & Database Reliability
 - **Fail-Closed Production Persistence**: Disabled SQLite and `/tmp` fallback when `NODE_ENV=production` or `VERCEL=1`; added HTTP `503 DATABASE_NOT_CONFIGURED` protection.
@@ -17,4 +17,4 @@
 - Implemented real Razorpay Orders API (`v1/orders`), HMAC checkout verification, timing-safe signed webhooks, Razorpay Refunds API, and Admin verification workflow for Manual UPI QR receipts.
 - Added user safety reporting (`user_reports`) and mutual blocking (`user_blocks`) enforced across bookings and chat.
 - Upgraded WhatsApp ledger to report genuine outcomes (`sent_cloud_api`, `sent_webhook`, `manual_wa_link`, `failed`) with Retry & CSV export.
-- Added `React.lazy()` route code-splitting + Vite `manualChunks`, unified **SathiSarthi — Apni Vibe. Apne Log.** branding, configured Capacitor 9 Android lifecycle bridge, deep links, and `.env.example` sanitization.
+- Added `React.lazy()` route code-splitting + Vite `manualChunks`, unified **Yaarova — Apni Vibe. Apne Log.** branding, configured Capacitor 9 Android lifecycle bridge, deep links, and `.env.example` sanitization.

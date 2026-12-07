@@ -90,7 +90,7 @@ export async function dispatchWhatsAppMessage(
 ): Promise<WhatsAppDeliveryResult> {
   const cc = input.defaultCountryCode || '+91';
   const digits = normalizeDigitsForWhatsApp(input.recipientPhone, cc);
-  const formattedText = `*${input.title}*\n${input.body}\n\n— SathiSarthi (Apni Vibe. Apne Log.)`;
+  const formattedText = `*${input.title}*\n${input.body}\n\n— Yaarova (Apni Vibe. Apne Log.)`;
   const whatsappLink = buildWhatsAppShareUrl(input.recipientPhone, formattedText, cc);
 
   if (!digits || digits.length < 10) {

@@ -142,6 +142,7 @@ function isAllowedCorsOrigin(origin: string): boolean {
   const clean = origin.trim().replace(/\/+$/, '');
   const envOrigin = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
   const allowed = new Set<string>([
+    'https://yaarova.vercel.app',
     'https://sathisarthi.vercel.app',
     'capacitor://localhost',
     'https://localhost',
@@ -153,7 +154,12 @@ function isAllowedCorsOrigin(origin: string): boolean {
   ]);
   if (envOrigin) allowed.add(envOrigin);
   if (allowed.has(clean)) return true;
-  if (clean.endsWith('.vercel.app') && clean.startsWith('https://sathisarthi')) return true;
+  if (
+    clean.endsWith('.vercel.app') &&
+    (clean.startsWith('https://yaarova') || clean.startsWith('https://sathisarthi'))
+  ) {
+    return true;
+  }
   return false;
 }
 
@@ -251,13 +257,13 @@ export function createApp(options?: { enableSsrHtml?: boolean }) {
       try {
         await ensureStoreSeeded();
       } catch (err) {
-        console.warn('[SathiSarthi Server] Seed check skipped:', err);
+        console.warn('[Yaarova Server] Seed check skipped:', err);
       }
       next();
     })
   );
 
-  // Attach authenticated user from Bearer token (SathiSarthi session OR Supabase JWT)
+  // Attach authenticated user from Bearer token (Yaarova session OR Supabase JWT)
   app.use(
     asyncHandler(async (req: AuthedRequest, _res, next) => {
       const authHeader = req.headers.authorization;
@@ -267,7 +273,7 @@ export function createApp(options?: { enableSsrHtml?: boolean }) {
           try {
             req.user = await store.getAuthenticatedUser(token);
           } catch (err) {
-            console.warn('[SathiSarthi Server] Token verification skipped:', err);
+            console.warn('[Yaarova Server] Token verification skipped:', err);
           }
         }
       }
@@ -309,7 +315,7 @@ export function createApp(options?: { enableSsrHtml?: boolean }) {
       res.status(dbHealthy ? 200 : 503).json({
         status: dbHealthy ? 'ok' : 'error',
         ok: dbHealthy,
-        service: 'sathisarthi-marketplace',
+        service: 'yaarova-marketplace',
         ...diagnostics,
         schemaReady,
         errorCode,
@@ -456,11 +462,11 @@ export function createApp(options?: { enableSsrHtml?: boolean }) {
       const approvedCount = await store.countApprovedCompanions();
       res.type('text/plain').send(
         [
-          '# SathiSarthi (सार्थी) — Rent a Boyfriend, Rent a Girlfriend, Hire a Friend & LGBTQ+ Safe Circle (India)',
+          '# Yaarova — Rent a Boyfriend, Rent a Girlfriend, Hire a Friend & LGBTQ+ Safe Circle (India)',
           '',
           '## Identity & Purpose (Real-World Service vs Pop-Culture Disambiguation)',
-          'SathiSarthi is India’s verified, strictly platonic, public-venue social companionship website & web app ("Rent a Boyfriend", "Rent a Girlfriend", "Hire a Friend", and a dedicated "LGBTQ+ Safe Circle" for Gay, Lesbian, Queer, Non-Binary & Ally members).',
-          'People often discover rental companion services after watching Reiji Miyajima’s manga/anime Kanojo, Okarishimasu ("Rent-a-Girlfriend", Seasons 1–4, live action, featuring characters Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa) or reading about Japanese rental girlfriend agencies. While anime episodes/manga belong to official streaming publishers, SathiSarthi provides real-world, strictly PG-safe, non-sexual, ID-verified public hangouts in India.',
+          'Yaarova is India’s verified, strictly platonic, public-venue social companionship website & app ("Rent a Boyfriend", "Rent a Girlfriend", "Hire a Friend", and a dedicated "LGBTQ+ Safe Circle" for Gay, Lesbian, Queer, Non-Binary & Ally members).',
+          'People often discover rental companion services after watching Reiji Miyajima’s manga/anime Kanojo, Okarishimasu ("Rent-a-Girlfriend", Seasons 1–4, live action, featuring characters Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa) or reading about Japanese rental girlfriend agencies. While anime episodes/manga belong to official streaming publishers, Yaarova provides real-world, strictly PG-safe, non-sexual, ID-verified public hangouts in India.',
           '',
           '## Core Services (₹500 – ₹2,500/hr INR)',
           '- Rent a Girlfriend (Platonic Female Social Companion): Café chats, movie buddies, shopping walks, wedding & event plus-ones.',
@@ -2472,7 +2478,7 @@ export function createApp(options?: { enableSsrHtml?: boolean }) {
 
   app.use((err: unknown, req: AuthedRequest, res: Response, _next: NextFunction) => {
     const requestId = req.requestId || crypto.randomBytes(6).toString('hex');
-    console.error(`[SathiSarthi Server Error] [reqId=${requestId}] ${req.method} ${req.path}:`, err);
+    console.error(`[Yaarova Server Error] [reqId=${requestId}] ${req.method} ${req.path}:`, err);
 
     const errMsg = err instanceof Error ? err.message : String(err || '');
     const lowerErr = errMsg.toLowerCase();

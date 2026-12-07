@@ -157,7 +157,7 @@ const PLATFORM_DIRECTORY: UniversalSearchPageResult[] = [
   },
   {
     id: 'page-how',
-    title: 'How SathiSarthi Works (3 Simple Steps)',
+    title: 'How Yaarova Works (3 Simple Steps)',
     subtitle: 'Platonic etiquette, public-only promise & safety checks',
     badge: 'Guide',
     icon: 'tour',

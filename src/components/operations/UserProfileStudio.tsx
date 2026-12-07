@@ -861,7 +861,7 @@ export const UserProfileStudio: React.FC<UserProfileStudioProps> = ({
               try {
                 await sathiApi.deleteMyAccount();
                 setDeleteConfirm('');
-                onToast('Your SathiSarthi account and personal data have been permanently deleted.', 'teal');
+                onToast('Your Yaarova account and personal data have been permanently deleted.', 'teal');
                 onAccountDeleted?.();
               } catch (err) {
                 onToast(err instanceof Error ? err.message : 'Unable to delete account.', 'terracotta');

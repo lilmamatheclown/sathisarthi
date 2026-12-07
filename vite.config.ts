@@ -28,10 +28,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: '/',
-          name: 'SathiSarthi — Apni Vibe. Apne Log.',
-          short_name: 'SathiSarthi',
+          name: 'Yaarova — Apni Vibe. Apne Log.',
+          short_name: 'Yaarova',
           description:
-            'Apni Vibe. Apne Log. Discover 18+ KYC-verified platonic companions in India for heritage walks, cafe chats, cultural events, and city exploration.',
+            'Yaarova — Apni Vibe. Apne Log. Discover 18+ KYC-verified platonic companions across 50 Indian cities for heritage walks, cafe chats, cultural events, and city exploration.',
           theme_color: '#a83223',
           background_color: '#fbf9f5',
           display: 'standalone',

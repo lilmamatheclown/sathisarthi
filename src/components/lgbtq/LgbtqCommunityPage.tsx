@@ -300,7 +300,7 @@ export const LgbtqCommunityBanner: React.FC<LgbtqCommunityBannerProps> = ({
               {
                 icon: 'shield_lock',
                 title: 'Zero Outing & Masked Numbers',
-                desc: 'Phone numbers stay private inside Sathi chat. Identity preferences never get shared publicly.',
+                desc: 'Phone numbers stay private inside Yaarova chat. Identity preferences never get shared publicly.',
                 cardClass: 'border-rose-400/35 bg-rose-500/[0.05] dark:bg-rose-500/[0.08]',
                 iconWrap: 'bg-gradient-to-br from-rose-500 to-orange-500 text-white',
               },
@@ -412,7 +412,7 @@ export const LgbtqCommunityPage: React.FC<LgbtqCommunityPageProps> = ({
                     style={RAINBOW_SPECTRUM_STYLE}
                   />
                   <span className="bg-gradient-to-r from-rose-600 via-amber-600 via-emerald-600 to-violet-600 dark:from-rose-400 dark:via-amber-300 dark:via-emerald-400 dark:to-violet-400 bg-clip-text text-transparent">
-                    SathiSarthi Pride &amp; Ally Circle
+                    Yaarova Pride &amp; Ally Circle
                   </span>
                   <span className="text-on-surface-variant">·</span>
                   <span className="text-on-surface-variant">18+ Verified &amp; Public Places Only</span>

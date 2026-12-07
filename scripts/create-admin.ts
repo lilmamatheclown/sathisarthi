@@ -15,7 +15,7 @@ async function main() {
 
   if (!email || !email.includes('@') || !password || password.length < 10) {
     console.error(
-      'Usage: npx tsx scripts/create-admin.ts --email admin@sathisarthi.in --password "<strong-min-10-char>" [--name "Owner"] [--role admin|moderator]'
+      'Usage: npx tsx scripts/create-admin.ts --email admin@yaarova.com --password "<strong-min-10-char>" [--name "Owner"] [--role admin|moderator]'
     );
     process.exit(1);
   }

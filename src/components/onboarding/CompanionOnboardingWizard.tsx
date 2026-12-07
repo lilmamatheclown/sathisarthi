@@ -92,7 +92,7 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
       const created = await onSubmitApplication({
         name: fullName.trim() || 'Kavya M.',
         age: Math.max(18, age),
-        tagline: tagline.trim() || 'Verified Sathi Host',
+        tagline: tagline.trim() || 'Verified Yaarova Host',
         city,
         neighborhood: neighborhood.trim() || 'C-Scheme',
         hourlyRate,
@@ -213,8 +213,8 @@ export const CompanionOnboardingWizard: React.FC<CompanionOnboardingWizardProps>
             <div className="rounded-2xl overflow-hidden border border-outline-variant/40 bg-surface-container-low w-full max-w-[260px] aspect-[4/3] flex items-center justify-center">
               <SafeImage
                 src={SATHI_VECTORS.companionHost}
-                alt="Editorial vector illustration of a friendly verified Sathi companion host at a sunlit cafe table"
-                fallbackText="Earn on Sathi"
+                alt="Editorial vector illustration of a friendly verified Yaarova companion host at a sunlit cafe table"
+                fallbackText="Earn on Yaarova"
                 className="w-full h-full object-cover object-center"
               />
             </div>

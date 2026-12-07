@@ -1,6 +1,6 @@
 # WhatsApp Notifications Setup Guide
 
-SathiSarthi supports genuine delivery status tracking (`server/whatsapp.ts`, `server/adminControlStore.ts`). It never claims automated delivery when falling back to manual links.
+Yaarova supports genuine delivery status tracking (`server/whatsapp.ts`, `server/adminControlStore.ts`). It never claims automated delivery when falling back to manual links.
 
 ---
 
@@ -23,5 +23,5 @@ SathiSarthi supports genuine delivery status tracking (`server/whatsapp.ts`, `se
 4. In *Admin -> Notifications & WA*, choose provider `cloud_api` and save.
 
 ## 4. Option C: Custom Webhook (n8n / Zapier / WATI / Interakt)
-- Choose provider `webhook`, enter your HTTPS endpoint URL and optional Bearer header, and SathiSarthi posts structured JSON `{ recipientPhone, recipientName, type, messageText }`.
+- Choose provider `webhook`, enter your HTTPS endpoint URL and optional Bearer header, and Yaarova posts structured JSON `{ recipientPhone, recipientName, type, messageText }`.
 - Use the **Retry** button in Admin dispatch logs to re-attempt failed deliveries or **Export CSV** for audit records.

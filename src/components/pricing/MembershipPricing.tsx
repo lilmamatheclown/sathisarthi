@@ -106,7 +106,7 @@ export const MembershipPricing: React.FC<MembershipPricingProps> = ({
             <SafeImage
               src={SATHI_VECTORS.heroHangout}
               alt="Friends sharing conversation over coffee at a public sunlit cafe"
-              fallbackText="Sathi Membership"
+              fallbackText="Yaarova Membership"
               className="w-full h-full object-cover object-center"
             />
           </div>

@@ -1,4 +1,4 @@
-# SathiSarthi Production Readiness Checklist
+# Yaarova Production Readiness Checklist
 
 **Status:** Core codebase, schema (`0001`–`0006`), API security, payment integrity, admin controls, Capacitor Android config, and tests are implemented. Final live activation requires supplying your external provider credentials in Vercel & Supabase.
 
@@ -16,7 +16,7 @@
 - [x] Safety: `user_reports` moderation + mutual `user_blocks` enforced in chat & bookings
 - [x] WhatsApp genuine status (`sent_cloud_api`, `sent_webhook`, `manual_wa_link`, `failed`), Retry & CSV export
 - [x] Frontend `React.lazy` route splitting + Vite `manualChunks`
-- [x] Unified **SathiSarthi — Apni Vibe. Apne Log.** branding across UI, PWA manifest, HTML/OG meta, SEO & Android
+- [x] Unified **Yaarova — Apni Vibe. Apne Log.** branding across UI, PWA manifest, HTML/OG meta, SEO & Android
 
 ## 2. Owner External Setup Checklist (Required Before Public Launch)
 1. **Supabase**:
@@ -34,5 +34,5 @@
 5. **WhatsApp Automation (Optional)**:
    - Configure Meta WhatsApp Business Cloud API (`WHATSAPP_CLOUD_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`) or HTTPS webhook if automated server push is desired instead of `wa.me` manual links.
 6. **Android & Google Play Release**:
-   - Build signed `.aab` in Android Studio (`com.sathisarthi.app`) with Play Asset/Signing keystore (outside repo!).
+   - Build signed `.aab` in Android Studio (`com.yaarova.app`) with Play Asset/Signing keystore (outside repo!).
    - Place real `google-services.json` into `android/app/` if enabling Firebase Cloud Messaging (`FIREBASE_SERVER_KEY` on server).

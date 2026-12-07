@@ -23,7 +23,7 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
     return app(req as any, res as any);
   } catch (err) {
     const requestId = crypto.randomBytes(6).toString('hex');
-    console.error(`[SathiSarthi Vercel Init Error] [reqId=${requestId}]`, err);
+    console.error(`[Yaarova Vercel Init Error] [reqId=${requestId}]`, err);
     if (!res.headersSent) {
       res.statusCode = 500;
       res.setHeader('Content-Type', 'application/json');

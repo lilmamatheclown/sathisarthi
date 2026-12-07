@@ -55,7 +55,7 @@ export const SafeVenuesDirectory: React.FC<SafeVenuesDirectoryProps> = ({
             Safe Public Venues Directory Across India
           </h1>
           <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
-            Every Sathi meetup must take place at a bright, high-footfall public spot. Explore our
+            Every Yaarova meetup must take place at a bright, high-footfall public spot. Explore our
             trusted cafés, bookstores, cinema plazas, heritage bazaars, and reception lawns across
             6 Indian metro hubs before locking your slot.
           </p>

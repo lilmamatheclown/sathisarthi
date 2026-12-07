@@ -97,7 +97,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
         vpa: paymentConfig.upiMerchantId,
         merchantName: paymentConfig.upiMerchantName,
         amountInr: draft.totalEscrow,
-        note: `Sathi ${draft.companion.name} ${draft.durationHours}h`,
+        note: `Yaarova ${draft.companion.name} ${draft.durationHours}h`,
       }),
     [paymentConfig.upiMerchantId, paymentConfig.upiMerchantName, draft.totalEscrow, draft.companion.name, draft.durationHours]
   );
@@ -245,7 +245,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
                         value={upiUri}
                         customImageUrl={paymentConfig.qrImageUrl}
                         size={168}
-                        alt={`Scan to pay ${paymentConfig.upiMerchantName || 'SathiSarthi'}`}
+                        alt={`Scan to pay ${paymentConfig.upiMerchantName || 'Yaarova'}`}
                       />
                       <span className="text-[10px] font-extrabold uppercase tracking-wider text-tertiary-ink">
                         ₹{draft.totalEscrow.toLocaleString('en-IN')} Exact Amount
@@ -258,7 +258,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
                           Merchant QR (Manual Verification)
                         </span>
                         <h3 className="text-sm font-extrabold text-on-surface mt-1.5">
-                          {paymentConfig.upiMerchantName || 'SathiSarthi Platform Payment'}
+                          {paymentConfig.upiMerchantName || 'Yaarova Platform Payment'}
                         </h3>
                         <p className="text-xs text-on-surface-variant mt-0.5">
                           {paymentConfig.qrCaption}
@@ -461,7 +461,7 @@ export const BookingCheckout: React.FC<BookingCheckoutProps> = ({
             {paymentTab === 'pay_at_venue' && (
               <div className="rounded-2xl border border-tertiary/35 bg-tertiary-fixed/25 p-4 text-xs text-on-surface space-y-1.5">
                 <div className="font-extrabold text-tertiary-ink">
-                  Verified Public Venue Hold (Pay via Sathi Desk at Arrival)
+                  Verified Public Venue Hold (Pay via Yaarova Desk at Arrival)
                 </div>
                 <p className="text-on-surface-variant leading-relaxed">
                   Your time slot is locked upon confirmation. Complete digital payment at the verified public venue arrival check-in. Zero off-platform cash tipping permitted.

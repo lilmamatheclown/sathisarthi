@@ -29,7 +29,7 @@ test('SERVICE_RATE_BENCHMARKS and HOST_SUCCESS_STORIES cover realistic INR bench
   }
 });
 
-test('resolveIndianPincode maps all 6 live Sathi metro hubs accurately', () => {
+test('resolveIndianPincode maps all 6 live Yaarova metro hubs accurately', () => {
   const checks: [string, string][] = [
     ['302001', 'Jaipur'],
     ['110001', 'Delhi NCR'],

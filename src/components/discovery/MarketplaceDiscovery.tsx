@@ -431,7 +431,7 @@ export const MarketplaceDiscovery: React.FC<MarketplaceDiscoveryProps> = ({
             </h1>
             <p className="text-xs md:text-sm text-on-surface-variant leading-relaxed">
               Coffee, movies, bazaar shopping ya wedding plus-one — friendly 18+ KYC-verified hosts
-              with clear INR rates. Save ♥ favorites to compare vibes; numbers stay private inside Sathi.
+              with clear INR rates. Save ♥ favorites to compare vibes; numbers stay private inside Yaarova.
             </p>
           </div>
 

@@ -1,6 +1,6 @@
 # Android Build Guide (Capacitor 9)
 
-SathiSarthi (`com.sathisarthi.app`) packages cleanly as a production Android `.apk` (direct test/install) and `.aab` Android App Bundle (Google Play Store release) using Capacitor 9.
+Yaarova (`com.yaarova.app`) packages cleanly as a production Android `.apk` (direct test/install) and `.aab` Android App Bundle (Google Play Store release) using Capacitor 9.
 
 ---
 
@@ -25,12 +25,12 @@ VITE_API_BASE_URL=https://sathisarthi.vercel.app
 ## 3. Generate Upload Signing Keystore (One-Time Setup)
 Never commit `.jks` keystores or signing passwords to Git. Create the upload key outside the repository:
 ```powershell
-keytool -genkey -v -keystore C:\Users\<USER>\sathisarthi-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias sathisarthi
+keytool -genkey -v -keystore C:\Users\<USER>\yaarova-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias yaarova
 ```
 Then copy `android/keystore.properties.example` to `android/keystore.properties` (already gitignored) and fill in your keystore path and passwords:
 ```properties
-SATHI_UPLOAD_STORE_FILE=C:/Users/<USER>/sathisarthi-upload.jks
-SATHI_UPLOAD_KEY_ALIAS=sathisarthi
+SATHI_UPLOAD_STORE_FILE=C:/Users/<USER>/yaarova-upload.jks
+SATHI_UPLOAD_KEY_ALIAS=yaarova
 SATHI_UPLOAD_STORE_PASSWORD=your_store_password
 SATHI_UPLOAD_KEY_PASSWORD=your_key_password
 ```
@@ -60,7 +60,7 @@ cd android
 ---
 
 ## 5. Production Security & Native Integrations Pre-Configured
-- **Branded Adaptive Icons & Splash Screens:** Generated from SathiSarthi branding across `mdpi`–`xxxhdpi` (`npm run android:assets`).
+- **Branded Adaptive Icons & Splash Screens:** Generated from Yaarova branding across `mdpi`–`xxxhdpi` (`npm run android:assets`).
 - **HTTPS-Only Network Security:** `android:usesCleartextTraffic="false"` and `res/xml/network_security_config.xml` block insecure HTTP traffic.
 - **No Sensitive Auto Backup Leakage:** `android:allowBackup="false"` in `AndroidManifest.xml`.
 - **R8 / ProGuard Hardening:** `minifyEnabled true` + `shrinkResources true` + Capacitor WebView keep rules in `android/app/proguard-rules.pro`.

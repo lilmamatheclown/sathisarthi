@@ -70,7 +70,7 @@ export function buildLegalIdentityConfig(
   const missingFields = requiredChecks.filter(([, val]) => !val).map(([key]) => key);
 
   return {
-    brandName: 'SathiSarthi',
+    brandName: 'Yaarova',
     tagline: 'Apni Vibe. Apne Log.',
     websiteUrl,
     legalEntityName,

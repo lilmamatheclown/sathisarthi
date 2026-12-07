@@ -1204,7 +1204,7 @@ import crypto6 from "node:crypto";
 var INITIAL_SUBSCRIPTION_PLANS = [
   {
     key: "customer-free",
-    name: "Sathi Free",
+    name: "Yaarova Free",
     audience: "customer",
     monthlyPriceInr: 0,
     annualPriceInr: 0,
@@ -1221,7 +1221,7 @@ var INITIAL_SUBSCRIPTION_PLANS = [
   },
   {
     key: "customer-plus",
-    name: "Sathi Plus",
+    name: "Yaarova Plus",
     audience: "customer",
     monthlyPriceInr: 499,
     annualPriceInr: 399,
@@ -1238,7 +1238,7 @@ var INITIAL_SUBSCRIPTION_PLANS = [
   },
   {
     key: "customer-patron",
-    name: "Sathi Patron",
+    name: "Yaarova Patron",
     audience: "customer",
     monthlyPriceInr: 999,
     annualPriceInr: 799,
@@ -1298,7 +1298,7 @@ var CITY_SEO_GUIDES = [
     topActivities: ["Heritage Walks", "Cafe Chats", "Bazaar Sourcing", "Movie & Theatre"],
     safetyTips: [
       "Meet in daylight or well-lit public cultural centers.",
-      "Confirm venue check-in inside Sathi before departing."
+      "Confirm venue check-in inside Yaarova before departing."
     ]
   },
   {
@@ -1310,7 +1310,7 @@ var CITY_SEO_GUIDES = [
     topActivities: ["Movie & Theatre", "Heritage Walks", "Cafe Chats"],
     safetyTips: [
       "Use metro-accessible public hubs like Mandi House and Khan Market.",
-      "Keep all itinerary discussions inside moderated Sathi chat."
+      "Keep all itinerary discussions inside moderated Yaarova chat."
     ]
   },
   {
@@ -1440,13 +1440,13 @@ var BLOG_ARTICLES = [
     summary: "From solo travelers exploring Jaipur stepwells to professionals attending theatre in Bengaluru, dignified platonic companionship bridges urban isolation safely.",
     body: [
       "Solo travel and remote work across Indian metros have created a clear gap: people want intelligent, respectful local company for museum walks, coffee dialogues, and cultural evenings without the ambiguity or pressure of dating apps.",
-      "Sathi is engineered around three guardrails: mandatory 18+ eligibility, public-venue-only meetups, and transparent hourly rates settled outside cash exchanges.",
+      "Yaarova is engineered around three guardrails: mandatory 18+ eligibility, public-venue-only meetups, and transparent hourly rates settled outside cash exchanges.",
       "Neither identity verification nor badges are presented as an absolute guarantee of safety; instead, clear behavioral boundaries, in-app moderation, and one-tap block/report tools empower every participant."
     ]
   },
   {
     slug: "public-venues-safety-checklist-for-first-time-sathi-meetups",
-    title: "The Public Venues Checklist for First-Time Sathi Meetups",
+    title: "The Public Venues Checklist for First-Time Yaarova Meetups",
     category: "Safety & Trust",
     readTime: "3 min read",
     publishedAt: "Nov 2026",
@@ -1454,18 +1454,18 @@ var BLOG_ARTICLES = [
     body: [
       "Always confirm a well-known public venue\u2014such as Caff\xE9 Palladio, Jawahar Kala Kendra, or MAP Museum Cafe\u2014before confirming a request.",
       "Both participants arrange their own independent transportation to and from the venue. Never accept or ask for rides in private vehicles on a first meetup.",
-      "Keep communication inside Sathi\u2019s moderated chat where phone numbers and off-app handles remain protected."
+      "Keep communication inside Yaarova\u2019s moderated chat where phone numbers and off-app handles remain protected."
     ]
   },
   {
     slug: "understanding-dpdp-act-and-privacy-first-profiles",
-    title: "How Sathi Protects Your Privacy Under India\u2019s DPDP Framework",
+    title: "How Yaarova Protects Your Privacy Under India\u2019s DPDP Framework",
     category: "Privacy & Policy",
     readTime: "5 min read",
     publishedAt: "Nov 2026",
     summary: "Why legal names stay private, why exact home addresses are never collected, and how data minimization protects both customers and companions.",
     body: [
-      "Traditional listing directories often expose raw phone numbers publicly. Sathi separates private account attributes from public companion dossiers.",
+      "Traditional listing directories often expose raw phone numbers publicly. Yaarova separates private account attributes from public companion dossiers.",
       "Public pages show display aliases, broad neighborhood zones, and approved activity formats\u2014never legal ID numbers, exact home coordinates, or private contact handles.",
       "Users can request data export or account deletion directly from their dashboard privacy settings."
     ]
@@ -1476,9 +1476,9 @@ var BLOG_ARTICLES = [
     category: "Platform Guide",
     readTime: "5 min read",
     publishedAt: "Dec 2026",
-    summary: "Complete guide to hiring a friend, verified girlfriend companion, or boyfriend companion online in India via SathiSarthi \u2014 pricing, KYC, public caf\xE9s, and LGBTQ+ Safe Circle.",
+    summary: "Complete guide to hiring a friend, verified girlfriend companion, or boyfriend companion online in India via Yaarova \u2014 pricing, KYC, public caf\xE9s, and LGBTQ+ Safe Circle.",
     body: [
-      "Searching for a trusted rent a girlfriend website, rent a boyfriend app, or hire a friend service in India? SathiSarthi connects 18+ adults with Govt-ID verified social companions across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune, and Ahmedabad\u2014purely for respectful, public-venue company.",
+      "Searching for a trusted rent a girlfriend website, rent a boyfriend app, or hire a friend service in India? Yaarova connects 18+ adults with Govt-ID verified social companions across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune, and Ahmedabad\u2014purely for respectful, public-venue company.",
       "Whether you want to book a rent a gf hangout for coffee chats, hire a girlfriend companion for a weekend movie, hire a boyfriend friend for a wedding plus-one, or connect inside our judgement-free LGBTQ+ Safe Circle (Gay, Lesbian, Queer & Ally hosts), every booking happens online with transparent \u20B9500\u2013\u20B92,500/hr pricing.",
       "Unlike unverified classified sites, a genuine rental girlfriend website or hire a friend app must protect both sides: DigiLocker KYC & 3D Liveness checks, masked phone numbers inside moderated chat, platform-tracked digital booking payments, and strict no-dating, no-matrimony, public-places-only rules."
     ]
@@ -1493,19 +1493,19 @@ var BLOG_ARTICLES = [
     body: [
       "Creator Reiji Miyajima\u2019s hit manga and anime series Kanojo, Okarishimasu (widely searched as Rent-a-Girlfriend or Rent a GF) introduced millions of viewers across Season 1, Season 2, Season 3, Season 4, live action adaptations, and Hindi dubbed streams to Japanese rental girlfriend etiquette through characters like Chizuru Mizuhara (Chizuru Ichinose), Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa.",
       "If you are looking for official Kanojo, Okarishimasu anime episodes (ep 1 to latest finale), Season 2 / Season 3 release guides, trailers, figures, or licensed manga chapters and volumes, always use official licensed anime streaming platforms and publishers rather than unsafe download sites.",
-      "If the show sparked a real-world question\u2014\u201CDo verified rent a girlfriend or hire a boyfriend websites exist outside anime in India?\u201D\u2014the answer is yes through structured social companionship like SathiSarthi. Real-life bookings are strictly PG, platonic, non-sexual (never adult or uncensored), and limited strictly to open public caf\xE9s, bookstores, cinemas, and social events."
+      "If the show sparked a real-world question\u2014\u201CDo verified rent a girlfriend or hire a boyfriend websites exist outside anime in India?\u201D\u2014the answer is yes through structured social companionship like Yaarova. Real-life bookings are strictly PG, platonic, non-sexual (never adult or uncensored), and limited strictly to open public caf\xE9s, bookstores, cinemas, and social events."
     ]
   },
   {
     slug: "japanese-rental-girlfriend-culture-explained-for-india",
-    title: "Japanese Girlfriend Rental Rules Explained \u2014 And How SathiSarthi Adapts Trust for India",
+    title: "Japanese Girlfriend Rental Rules Explained \u2014 And How Yaarova Adapts Trust for India",
     category: "Safety & Culture",
     readTime: "4 min read",
     publishedAt: "Dec 2026",
-    summary: "How real-world Japanese rental girlfriend agencies enforce public-only etiquette, time tracking, and boundary rules\u2014and why SathiSarthi adds DigiLocker KYC and Escrow for Indian cities.",
+    summary: "How real-world Japanese rental girlfriend agencies enforce public-only etiquette, time tracking, and boundary rules\u2014and why Yaarova adds DigiLocker KYC and Escrow for Indian cities.",
     body: [
       "Real Japanese girlfriend rental and hire a friend services in Tokyo operate with firm public boundaries: no private residences, strict hourly scheduling, transparent etiquette, and advance online reservation.",
-      "SathiSarthi brings that clear social structure to Indian cities while adding modern digital safeguards: mandatory 18+ age affirmation, Govt-ID KYC tiers, live GPS venue check-in, one-tap SOS support, and escrow protection so neither host nor guest deals with awkward cash handling.",
+      "Yaarova brings that clear social structure to Indian cities while adding modern digital safeguards: mandatory 18+ age affirmation, Govt-ID KYC tiers, live GPS venue check-in, one-tap SOS support, and escrow protection so neither host nor guest deals with awkward cash handling.",
       "From solo professionals looking for Friday movie company to LGBTQ+ community members seeking welcoming caf\xE9 buddies, clear rules create comfortable, memorable everyday conversations."
     ]
   }
@@ -1685,7 +1685,7 @@ var RAW_COMPANIONS = [
         initials: "MK",
         rating: 5,
         date: "Nov 02, 2024",
-        comment: "As an urban design researcher from Germany, having someone who could discuss Vidyadhar Bhattacharya's 1727 city plan over black coffee at Palladio was brilliant. Aanya is exceptionally articulate and dignified. Sathi\u2019s escrow system gave me total clarity on pricing.",
+        comment: "As an urban design researcher from Germany, having someone who could discuss Vidyadhar Bhattacharya's 1727 city plan over black coffee at Palladio was brilliant. Aanya is exceptionally articulate and dignified. Yaarova\u2019s escrow system gave me total clarity on pricing.",
         activity: "Cafe Conversation",
         duration: "2 Hours"
       }
@@ -2419,11 +2419,11 @@ var INITIAL_INCOMING_REQUEST = {
 };
 var SUPPORT_FAQS = [
   {
-    q: "Is Sathi a dating, hookup, or matrimony app? (Kya ye dating site hai?)",
-    a: "Bilkul nahi. Sathi lets you book a verified Boyfriend or Girlfriend style social companion purely for platonic everyday hangouts \u2014 like caf\xE9 coffee, movies, mall shopping, gaming arcades, or wedding plus-one accompaniment in 100% public places. Zero romance, zero marriage proposals, zero private meetings."
+    q: "Is Yaarova a dating, hookup, or matrimony app? (Kya ye dating site hai?)",
+    a: "Bilkul nahi. Yaarova lets you book a verified Boyfriend or Girlfriend style social companion purely for platonic everyday hangouts \u2014 like caf\xE9 coffee, movies, mall shopping, gaming arcades, or wedding plus-one accompaniment in 100% public places. Zero romance, zero marriage proposals, zero private meetings."
   },
   {
-    q: "What all social hangouts can I book on Sathi?",
+    q: "What all social hangouts can I book on Yaarova?",
     a: "Choose across 10+ practical everyday services: Coffee & Chai Talks, Movies & Standup Shows, Mall Shopping & Bazaar Guidance, Wedding & Party Plus-One, City Heritage & Food Walks, Art Galleries & Bookstores, Live Concerts, Board Games & Arcades, Startup Coffee Brainstorming, and Senior Walk Escorts."
   },
   {
@@ -2432,11 +2432,11 @@ var SUPPORT_FAQS = [
   },
   {
     q: "How do escrow refunds work if a meetup is cancelled?",
-    a: "Booking funds are held safely inside Sathi and refunded 100% to your original payment method within 3\u20135 business days if cancelled 4+ hours before the scheduled meetup."
+    a: "Booking funds are held safely inside Yaarova and refunded 100% to your original payment method within 3\u20135 business days if cancelled 4+ hours before the scheduled meetup."
   },
   {
     q: "Is my phone number or personal address shared with anyone?",
-    a: "Never. Both your phone number and home address remain private. Chat happens inside Sathi with automatic phone/handle masking, and only public caf\xE9s or malls are selectable as venues."
+    a: "Never. Both your phone number and home address remain private. Chat happens inside Yaarova with automatic phone/handle masking, and only public caf\xE9s or malls are selectable as venues."
   },
   {
     q: "How do I complete DigiLocker KYC verification?",
@@ -2447,16 +2447,16 @@ var SUPPORT_FAQS = [
     a: "Use the Discreet Safety Check or SOS button in the Live Meetup Hub, or submit a boundary ticket. We enforce a zero-tolerance policy and permanently ban offenders."
   },
   {
-    q: "Is SathiSarthi a Rent a Girlfriend, Rent a Boyfriend & Hire a Friend app like Japanese rental services?",
-    a: "Yes \u2014 SathiSarthi is India\u2019s 18+ verified rent a girlfriend, rent a boyfriend, hire a friend, and LGBTQ+ Safe Circle website & web app. Similar to structured Japanese rental companion agencies, all bookings happen online in public caf\xE9s, malls, cinemas, and events with DigiLocker KYC and escrow protection."
+    q: "Is Yaarova a Rent a Girlfriend, Rent a Boyfriend & Hire a Friend app like Japanese rental services?",
+    a: "Yes \u2014 Yaarova is India\u2019s 18+ verified rent a girlfriend, rent a boyfriend, hire a friend, and LGBTQ+ Safe Circle website & web app. Similar to structured Japanese rental companion agencies, all bookings happen online in public caf\xE9s, malls, cinemas, and events with DigiLocker KYC and escrow protection."
   },
   {
-    q: "How is SathiSarthi different from the Kanojo, Okarishimasu (Rent-a-Girlfriend) anime & manga?",
-    a: "Kanojo, Okarishimasu (Rent-a-Girlfriend) is a fictional manga & anime series by Reiji Miyajima (Seasons 1\u20134, featuring Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa). For anime episodes or manga chapters use licensed streaming platforms; SathiSarthi is a real-world, strictly platonic social companion booking service in India."
+    q: "How is Yaarova different from the Kanojo, Okarishimasu (Rent-a-Girlfriend) anime & manga?",
+    a: "Kanojo, Okarishimasu (Rent-a-Girlfriend) is a fictional manga & anime series by Reiji Miyajima (Seasons 1\u20134, featuring Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa). For anime episodes or manga chapters use licensed streaming platforms; Yaarova is a real-world, strictly platonic social companion booking service in India."
   },
   {
     q: "Are Rent a Girlfriend & Rent a Boyfriend meetups PG-safe (no adult or uncensored services)?",
-    a: "Yes, 100%. SathiSarthi enforces strict zero-nudity, zero-adult, zero-romantic boundaries across every chat and meetup. All hangouts occur only in bustling public venues with masked phone numbers and GPS check-in safety."
+    a: "Yes, 100%. Yaarova enforces strict zero-nudity, zero-adult, zero-romantic boundaries across every chat and meetup. All hangouts occur only in bustling public venues with masked phone numbers and GPS check-in safety."
   }
 ];
 
@@ -2794,7 +2794,7 @@ function moderateMessageContent(text) {
   if (offPlatformPattern.test(cleaned)) {
     return {
       allowed: false,
-      reason: "Safety Moderation Guard: Off-app handles, direct cash requests, and private locations violate Sathi Platonic Code."
+      reason: "Safety Moderation Guard: Off-app handles, direct cash requests, and private locations violate Yaarova Platonic Code."
     };
   }
   return { allowed: true };
@@ -2810,7 +2810,7 @@ var DEFAULT_PAYMENT_CONFIG = {
   payAtVenueEnabled: false,
   planPaymentsEnabled: true,
   upiMerchantId: "",
-  upiMerchantName: "SathiSarthi Platform Operator",
+  upiMerchantName: "Yaarova Platform Operator",
   qrImageUrl: "",
   qrCaption: "Scan with Google Pay, PhonePe, Paytm, or BHIM UPI (when configured)",
   bankAccountDetails: "",
@@ -2853,7 +2853,7 @@ var DEFAULT_NOTIFICATION_RULES = [
     whatsappEnabled: true,
     priority: "important",
     titleTemplate: "Meetup Departure Verified ({{bookingId}})",
-    bodyTemplate: "Your public-venue departure with {{companionName}} is verified. Share your post-meetup rating inside Sathi."
+    bodyTemplate: "Your public-venue departure with {{companionName}} is verified. Share your post-meetup rating inside Yaarova."
   },
   {
     type: "sos_safety_alert",
@@ -2863,7 +2863,7 @@ var DEFAULT_NOTIFICATION_RULES = [
     inAppEnabled: true,
     whatsappEnabled: true,
     priority: "urgent",
-    titleTemplate: "Sathi Safety & Trust Update ({{refId}})",
+    titleTemplate: "Yaarova Safety & Trust Update ({{refId}})",
     bodyTemplate: "Trust Desk update for {{userName}}: {{detail}}. Emergency line +91 (080) 4122-7788 remains active 24/7."
   },
   {
@@ -3778,7 +3778,7 @@ function seedDatabaseIfEmpty() {
       "important",
       "Open Live Hub",
       "/dashboard",
-      "https://wa.me/?text=SathiSarthi%20Active%20Meetup%20Check-In%20STH-JP-8842",
+      "https://wa.me/?text=Yaarova%20Active%20Meetup%20Check-In%20STH-JP-8842",
       now
     );
   }
@@ -3975,7 +3975,7 @@ function buildLegalIdentityConfig(env = typeof process !== "undefined" ? process
   ];
   const missingFields = requiredChecks.filter(([, val]) => !val).map(([key]) => key);
   return {
-    brandName: "SathiSarthi",
+    brandName: "Yaarova",
     tagline: "Apni Vibe. Apne Log.",
     websiteUrl,
     legalEntityName,
@@ -4042,7 +4042,7 @@ async function dispatchWhatsAppMessage(input) {
   const formattedText = `*${input.title}*
 ${input.body}
 
-\u2014 SathiSarthi (Apni Vibe. Apne Log.)`;
+\u2014 Yaarova (Apni Vibe. Apne Log.)`;
   const whatsappLink = buildWhatsAppShareUrl(input.recipientPhone, formattedText, cc);
   if (!digits || digits.length < 10) {
     return {
@@ -4750,7 +4750,7 @@ function toAuthedUser(row) {
   return {
     id: String(row.id),
     role: row.role,
-    displayName: String(row.display_name || "SathiSarthi Member"),
+    displayName: String(row.display_name || "Yaarova Member"),
     email: sanitizePublicEmail(row.email),
     phone: row.phone ? String(row.phone) : "",
     city: String(row.city || "Jaipur"),
@@ -4794,7 +4794,7 @@ function toAdminUserRecord(row) {
   return {
     id: String(row.id),
     role: row.role || "customer",
-    displayName: String(row.display_name || "SathiSarthi Member"),
+    displayName: String(row.display_name || "Yaarova Member"),
     email: sanitizePublicEmail(row.email),
     phone,
     city: String(row.city || "Jaipur"),
@@ -5056,18 +5056,18 @@ async function ensureStoreSeeded() {
       }
     }
     if (userErr) {
-      console.warn("[Sathi Store] Supabase users check notice:", userErr.message);
+      console.warn("[Yaarova Store] Supabase users check notice:", userErr.message);
       return;
     }
     if (!demoExists) {
       const { error: userSeedErr } = await sb.from("users").upsert(getDemoUsersSeedRows(now), { onConflict: "id" });
       if (userSeedErr) {
-        console.warn("[Sathi Store] Demo user seed notice:", userSeedErr.message);
+        console.warn("[Yaarova Store] Demo user seed notice:", userSeedErr.message);
       }
     }
     const { data: existingCompRows, error } = await sb.from("companions").select("id, is_demo, avatar");
     if (error) {
-      console.warn("[Sathi Store] Supabase companions seed check skipped:", error.message);
+      console.warn("[Yaarova Store] Supabase companions seed check skipped:", error.message);
       return;
     }
     const existingMap = new Map(
@@ -5225,7 +5225,7 @@ async function ensureStoreSeeded() {
     }
     seededOnce = true;
   } catch (err) {
-    console.warn("[Sathi Store] Supabase seed notice:", err);
+    console.warn("[Yaarova Store] Supabase seed notice:", err);
   }
 }
 var store = {
@@ -5372,7 +5372,7 @@ var store = {
       }
     }
     const meta = authUser.user_metadata || {};
-    const displayName = overrides?.displayName || String(meta.display_name || meta.full_name || (email ? email.split("@")[0] : "") || "Sathi Member");
+    const displayName = overrides?.displayName || String(meta.display_name || meta.full_name || (email ? email.split("@")[0] : "") || "Yaarova Member");
     const city = overrides?.city || String(meta.city || "Jaipur");
     const id = `usr-${authUser.id.replace(/-/g, "")}`;
     const coreInsert = {
@@ -5421,7 +5421,7 @@ var store = {
       });
       if (error) {
         if (isMissingTableOrColumnError(error) || error.code === "23503") {
-          console.warn("[Sathi Store] Using signed stateless session fallback:", error.message);
+          console.warn("[Yaarova Store] Using signed stateless session fallback:", error.message);
           return;
         }
         throw new Error(
@@ -5492,7 +5492,7 @@ var store = {
         email: user.email,
         city: user.city,
         kycStatus: user.kycStatus,
-        planName: plan2?.name || "Sathi Plus",
+        planName: plan2?.name || "Yaarova Plus",
         enquiriesRemaining: user.enquiriesRemaining,
         enquiriesTotal: user.enquiriesTotal,
         livenessCompleted: user.livenessCompleted,
@@ -5510,7 +5510,7 @@ var store = {
         email: user.email,
         city: user.city,
         kycStatus: user.kycStatus,
-        planName: "Sathi Plus",
+        planName: "Yaarova Plus",
         enquiriesRemaining: user.enquiriesRemaining,
         enquiriesTotal: user.enquiriesTotal,
         livenessCompleted: user.livenessCompleted,
@@ -5529,7 +5529,7 @@ var store = {
       email: user.email,
       city: user.city,
       kycStatus: user.kycStatus,
-      planName: plan?.name || "Sathi Plus",
+      planName: plan?.name || "Yaarova Plus",
       enquiriesRemaining: user.enquiriesRemaining,
       enquiriesTotal: user.enquiriesTotal,
       livenessCompleted: user.livenessCompleted,
@@ -5690,7 +5690,7 @@ var store = {
       claimed = db.prepare("SELECT email, password_hash FROM admin_credentials WHERE id = 1").get();
     }
     let valid = false;
-    const adminEmail = cleanEmail || claimed?.email || "admin@sathisarthi.com";
+    const adminEmail = cleanEmail || claimed?.email || "admin@yaarova.com";
     if (envPass) {
       const a = Buffer.from(passcode);
       const b = Buffer.from(envPass);
@@ -5949,7 +5949,7 @@ var store = {
   },
   async registerAnonymousVisitor(params) {
     const tag = crypto5.randomBytes(2).toString("hex").toUpperCase();
-    const cleanName = params.name?.trim() || `Sathi Visitor #${tag}`;
+    const cleanName = params.name?.trim() || `Yaarova Visitor #${tag}`;
     const userId = `usr-anon-${crypto5.randomBytes(6).toString("hex")}`;
     const passHash = hashPassword(crypto5.randomBytes(18).toString("hex"));
     const now = (/* @__PURE__ */ new Date()).toISOString();
@@ -8904,7 +8904,7 @@ var adminControlStore = {
         activity_categories_json: d.activities,
         preferred_venues_json: preferredVenues,
         avatar,
-        avatar_alt: `Verified SathiSarthi companion portrait for ${d.name}`,
+        avatar_alt: `Verified Yaarova companion portrait for ${d.name}`,
         available_today: d.availableToday,
         weekend_only: d.weekendOnly,
         member_since: memberSince,
@@ -8963,7 +8963,7 @@ var adminControlStore = {
         activityCategories: d.activities,
         preferredVenues,
         avatar,
-        avatarAlt: `Verified Sathi companion portrait for ${d.name}`,
+        avatarAlt: `Verified Yaarova companion portrait for ${d.name}`,
         availableToday: d.availableToday,
         weekendOnly: d.weekendOnly,
         memberSince,
@@ -9014,7 +9014,7 @@ var adminControlStore = {
       JSON.stringify(d.activities),
       JSON.stringify(preferredVenues),
       avatar,
-      `Verified SathiSarthi companion portrait for ${d.name}`,
+      `Verified Yaarova companion portrait for ${d.name}`,
       d.availableToday ? 1 : 0,
       d.weekendOnly ? 1 : 0,
       memberSince,
@@ -9060,7 +9060,7 @@ var adminControlStore = {
       activityCategories: d.activities,
       preferredVenues,
       avatar,
-      avatarAlt: `Verified Sathi companion portrait for ${d.name}`,
+      avatarAlt: `Verified Yaarova companion portrait for ${d.name}`,
       availableToday: d.availableToday,
       weekendOnly: d.weekendOnly,
       memberSince,
@@ -9436,7 +9436,7 @@ var adminControlStore = {
     const sendInApp = params.forceInApp ?? (rule ? rule.inAppEnabled : true);
     const sendWhatsapp = config.whatsappEnabled && (params.forceWhatsapp ?? (rule ? rule.whatsappEnabled : true));
     const priority = params.priorityOverride || rule?.priority || "normal";
-    const rawTitle = params.titleOverride || rule?.titleTemplate || "SathiSarthi Notification";
+    const rawTitle = params.titleOverride || rule?.titleTemplate || "Yaarova Notification";
     const rawBody = params.bodyOverride || rule?.bodyTemplate || "";
     let recipients = [];
     const sb = getSupabaseAdmin();
@@ -9513,7 +9513,7 @@ var adminControlStore = {
       }
       recipients = userRows.map((u) => ({
         id: String(u.id),
-        displayName: String(u.display_name || "Sathi Member"),
+        displayName: String(u.display_name || "Yaarova Member"),
         phone: String(u.whatsapp_number || u.phone || ""),
         whatsappOptIn: u.whatsapp_opt_in !== 0 && u.whatsapp_opt_in !== false,
         email: String(u.email || "")
@@ -9691,7 +9691,7 @@ var adminControlStore = {
     const waResult = await dispatchWhatsAppMessage({
       recipientPhone: existing.recipientPhone || config.whatsappBusinessNumber,
       recipientName: existing.recipientName || "Member",
-      title: titlePart || "SathiSarthi Update",
+      title: titlePart || "Yaarova Update",
       body: bodyParts.join(": ") || existing.messageText,
       provider: config.whatsappProvider,
       webhookUrl: config.whatsappWebhookUrl,
@@ -9773,10 +9773,10 @@ function buildAllLegalDocuments(params) {
       shortLabel: "Terms & Conditions",
       path: "/terms",
       title: "Terms & Conditions of Use",
-      subtitle: "Contractual marketplace terms governing customer bookings, verified companion listings, payments, safety rules, and dispute resolution on SathiSarthi.",
+      subtitle: "Contractual marketplace terms governing customer bookings, verified companion listings, payments, safety rules, and dispute resolution on Yaarova.",
       summaryPoints: [
         "18+ adults only; strictly platonic social hangouts in open public venues.",
-        "SathiSarthi operates as a marketplace intermediary connecting customers with independent companions.",
+        "Yaarova operates as a marketplace intermediary connecting customers with independent companions.",
         "All prices, platform service fees, and GST are itemized transparently prior to payment authorization."
       ],
       sections: [
@@ -9792,7 +9792,7 @@ function buildAllLegalDocuments(params) {
           id: "eligibility",
           heading: "2. Eligibility (18+ Adults Only)",
           paragraphs: [
-            "Access to SathiSarthi accounts, bookings, and companion hosting is strictly limited to individuals who are at least 18 years of age and legally competent to enter into a binding contract under the Indian Contract Act, 1872."
+            "Access to Yaarova accounts, bookings, and companion hosting is strictly limited to individuals who are at least 18 years of age and legally competent to enter into a binding contract under the Indian Contract Act, 1872."
           ],
           bullets: [
             "Minors (persons under 18 years) are strictly prohibited from creating accounts, booking companions, or accompanying meetups.",
@@ -9804,8 +9804,8 @@ function buildAllLegalDocuments(params) {
           id: "nature-of-platform",
           heading: "3. Nature of the Marketplace & Strictly Platonic Boundaries",
           paragraphs: [
-            "SathiSarthi acts as an online marketplace intermediary that connects registered customers with independent companion hosts for respectful, non-romantic, strictly platonic social company in public places (such as open caf\xE9s, cinemas, bookstores, heritage walks, art galleries, shopping malls, and formal social events).",
-            "SathiSarthi is not a dating platform, matrimonial bureau, adult entertainment site, or escort agency. At the same time, paid bookings are genuine commercial service transactions subject to transparent pricing, tax invoicing rules where applicable, and consumer protection disclosures."
+            "Yaarova acts as an online marketplace intermediary that connects registered customers with independent companion hosts for respectful, non-romantic, strictly platonic social company in public places (such as open caf\xE9s, cinemas, bookstores, heritage walks, art galleries, shopping malls, and formal social events).",
+            "Yaarova is not a dating platform, matrimonial bureau, adult entertainment site, or escort agency. At the same time, paid bookings are genuine commercial service transactions subject to transparent pricing, tax invoicing rules where applicable, and consumer protection disclosures."
           ],
           bullets: [
             "Strictly prohibited: sexual services, paid intimacy, erotic content, escort arrangements, exploitation, coercion, harassment, or any unlawful act.",
@@ -9820,7 +9820,7 @@ function buildAllLegalDocuments(params) {
           ],
           bullets: [
             "Do not create duplicate accounts to bypass a suspension, block, or booking restriction.",
-            "SathiSarthi reserves the right to restrict booking access, suspend, or permanently terminate accounts exhibiting policy violations, chargeback abuse, or safety risks.",
+            "Yaarova reserves the right to restrict booking access, suspend, or permanently terminate accounts exhibiting policy violations, chargeback abuse, or safety risks.",
             "You may export your personal data in JSON format from Dashboard \u2192 Trust & KYC Tiers or request permanent account erasure at /delete-account."
           ]
         },
@@ -9828,7 +9828,7 @@ function buildAllLegalDocuments(params) {
           id: "companion-responsibilities",
           heading: "5. Companion Host Responsibilities (Summary)",
           paragraphs: [
-            "Companions operate as independent service providers rather than employees or agents of SathiSarthi. Additional detailed terms apply under /companion-terms."
+            "Companions operate as independent service providers rather than employees or agents of Yaarova. Additional detailed terms apply under /companion-terms."
           ],
           bullets: [
             "Maintain accurate photographs, biographical details, city hub, languages, hourly rates, and real-time booking availability.",
@@ -9870,7 +9870,7 @@ function buildAllLegalDocuments(params) {
           id: "reviews-ugc",
           heading: "9. Reviews & User-Generated Content",
           paragraphs: [
-            "Completed meetup reviews (/review) may only be submitted by genuine participants for real bookings. Fake, coerced, defamatory, or sexually explicit reviews are prohibited and subject to moderation removal. Users grant SathiSarthi a limited license to display uploaded profile images and permitted descriptions strictly to operate and moderate the marketplace, and warrant they hold legal rights to any media uploaded."
+            "Completed meetup reviews (/review) may only be submitted by genuine participants for real bookings. Fake, coerced, defamatory, or sexually explicit reviews are prohibited and subject to moderation removal. Users grant Yaarova a limited license to display uploaded profile images and permitted descriptions strictly to operate and moderate the marketplace, and warrant they hold legal rights to any media uploaded."
           ]
         },
         {
@@ -9885,7 +9885,7 @@ function buildAllLegalDocuments(params) {
           heading: "11. Restrictions, Appeals, Liability & Governing Law",
           paragraphs: [
             "Members restricted or suspended by moderation may submit a written appeal within 15 days through our Grievance Redressal Desk (/contact).",
-            "To the maximum extent permitted under applicable law, SathiSarthi does not waive mandatory statutory consumer rights, liability for intentional misconduct, or statutory obligations that cannot legally be excluded. Subject to mandatory consumer protections, SathiSarthi\u2019s aggregate contractual liability arising from any single booking shall not exceed the total fees actually paid through the platform for that booking.",
+            "To the maximum extent permitted under applicable law, Yaarova does not waive mandatory statutory consumer rights, liability for intentional misconduct, or statutory obligations that cannot legally be excluded. Subject to mandatory consumer protections, Yaarova\u2019s aggregate contractual liability arising from any single booking shall not exceed the total fees actually paid through the platform for that booking.",
             `These Terms are governed by the laws of India, with exclusive jurisdiction vested in competent courts at ${jurisdictionDisplay}.`
           ]
         }
@@ -9896,7 +9896,7 @@ function buildAllLegalDocuments(params) {
       shortLabel: "Privacy Policy",
       path: "/privacy",
       title: "Privacy Policy & DPDP Act 2023 Compliance Notice",
-      subtitle: "Exact transparency on what personal data SathiSarthi collects in code, why we collect it, our audited service providers, location behavior, and your DPDP rights.",
+      subtitle: "Exact transparency on what personal data Yaarova collects in code, why we collect it, our audited service providers, location behavior, and your DPDP rights.",
       summaryPoints: [
         "We do not publish personal phone numbers, legal names, Aadhaar numbers, or home addresses on public companion pages.",
         'GPS location is requested ONLY when you tap "Locate Me" or "Venue Check-In" \u2014 zero continuous background GPS tracking.',
@@ -9907,7 +9907,7 @@ function buildAllLegalDocuments(params) {
           id: "data-collected",
           heading: "1. Exact Information Collected in Our Systems",
           paragraphs: [
-            `Data Fiduciary Notice: ${entityDisplay}. Privacy Inquiries: ${privacyEmailDisplay}. Based on a direct audit of SathiSarthi\u2019s database schema and APIs, we process only the following categories:`
+            `Data Fiduciary Notice: ${entityDisplay}. Privacy Inquiries: ${privacyEmailDisplay}. Based on a direct audit of Yaarova\u2019s database schema and APIs, we process only the following categories:`
           ],
           bullets: [
             "Account Information: Display alias, optional legal name (private), email address, mobile number (+91), hashed password (scrypt salted digest), age affirmation, platonic consent flag, account role, and session token hashes.",
@@ -9937,7 +9937,7 @@ function buildAllLegalDocuments(params) {
           id: "third-parties",
           heading: "3. Audited Third-Party Service Providers & Data Sharing",
           paragraphs: [
-            "We never sell your personal data to brokers or marketers. Only the following technical service providers receive limited data strictly necessary to operate SathiSarthi (and only when configured):"
+            "We never sell your personal data to brokers or marketers. Only the following technical service providers receive limited data strictly necessary to operate Yaarova (and only when configured):"
           ],
           bullets: [
             "Supabase (PostgreSQL Database, Authentication & Storage): Stores application records, auth accounts (when Email/Phone OTP or Supabase Auth is used), and uploaded media under Row-Level Security.",
@@ -9946,7 +9946,7 @@ function buildAllLegalDocuments(params) {
             "Map & Tile Providers (Carto / OpenStreetMap / Esri / OpenTopoMap, or Google Maps / Mapbox / MapTiler / Stadia Maps if selected by Admin): Receive tile viewport coordinates and map display requests; your private identity is not transmitted to map tile servers.",
             "WhatsApp Delivery (User-initiated wa.me links by default; Meta WhatsApp Cloud API or configured HTTPS webhook only if enabled by Operator): Delivers booking/safety alerts to opted-in phone numbers.",
             "Google Fonts CDN: Serves interface typography fonts; no personal account profile fields are shared.",
-            "No Ad Pixels or Behavioral Analytics: SathiSarthi does not embed Google Analytics, Meta Pixel, or third-party ad-retargeting trackers. Local browser storage (localStorage / PWA cache) stores theme preference and session auth tokens while explicitly excluding private API responses."
+            "No Ad Pixels or Behavioral Analytics: Yaarova does not embed Google Analytics, Meta Pixel, or third-party ad-retargeting trackers. Local browser storage (localStorage / PWA cache) stores theme preference and session auth tokens while explicitly excluding private API responses."
           ]
         },
         {
@@ -10032,7 +10032,7 @@ function buildAllLegalDocuments(params) {
       subtitle: "Honest disclosures on intermediary role, scope of verification checks, payment mode status, personal safety responsibility, and cultural disambiguation.",
       summaryPoints: [
         "KYC & Liveness badges confirm checks performed at a point in time \u2014 never an absolute guarantee of future human conduct.",
-        "SathiSarthi is not a dating, matrimony, or adult service, and has no affiliation with unrelated anime/manga franchises.",
+        "Yaarova is not a dating, matrimony, or adult service, and has no affiliation with unrelated anime/manga franchises.",
         "Sandbox/test checkout mode never processes live funds until production payment gateway keys are configured."
       ],
       sections: [
@@ -10040,7 +10040,7 @@ function buildAllLegalDocuments(params) {
           id: "intermediary-role",
           heading: "1. Marketplace Intermediary Role",
           paragraphs: [
-            "SathiSarthi provides software technology enabling adults (18+) to discover and schedule platonic public hangouts with independent companion hosts. Companions are independent third parties and are not employees, legal representatives, medical professionals, or security personnel of SathiSarthi."
+            "Yaarova provides software technology enabling adults (18+) to discover and schedule platonic public hangouts with independent companion hosts. Companions are independent third parties and are not employees, legal representatives, medical professionals, or security personnel of Yaarova."
           ]
         },
         {
@@ -10055,7 +10055,7 @@ function buildAllLegalDocuments(params) {
           id: "payment-disclosure",
           heading: "3. Payment & Settlement Disclosure",
           paragraphs: [
-            'Words such as "Protected Hold" or "Escrow Ledger" inside booking summaries refer solely to internal platform booking-state tracking and settlement timing rules until meetup completion \u2014 SathiSarthi does not claim to be an RBI-licensed banking institution or statutory financial escrow trustee unless explicitly stated with regulated bank nodal agreements in production.',
+            'Words such as "Protected Hold" or "Escrow Ledger" inside booking summaries refer solely to internal platform booking-state tracking and settlement timing rules until meetup completion \u2014 Yaarova does not claim to be an RBI-licensed banking institution or statutory financial escrow trustee unless explicitly stated with regulated bank nodal agreements in production.',
             `Where live payment gateway credentials are unconfigured (${paymentModeLabel}), test-mode orders simulate authorization strictly for evaluation and no real money is debited.`
           ]
         },
@@ -10063,7 +10063,7 @@ function buildAllLegalDocuments(params) {
           id: "pop-culture",
           heading: "4. No Affiliation With Unrelated Fictional Media",
           paragraphs: [
-            "Editorial guides mentioning Japanese rental companion culture or popular fiction (such as Kanojo, Okarishimasu / Rent-a-Girlfriend manga and anime) are purely educational cultural comparisons. SathiSarthi is an independent Indian social companionship platform with no commercial affiliation to manga creators, anime studios, or external streaming websites."
+            "Editorial guides mentioning Japanese rental companion culture or popular fiction (such as Kanojo, Okarishimasu / Rent-a-Girlfriend manga and anime) are purely educational cultural comparisons. Yaarova is an independent Indian social companionship platform with no commercial affiliation to manga creators, anime studios, or external streaming websites."
           ]
         }
       ]
@@ -10091,14 +10091,14 @@ function buildAllLegalDocuments(params) {
           id: "strictly-platonic",
           heading: "2. Strictly Platonic Boundaries",
           paragraphs: [
-            "SathiSarthi exists solely for friendly social companionship (coffee talks, movies, shopping opinions, heritage walks, event plus-ones). Asking for or offering romantic relationships, kissing, physical intimacy, erotic photos, massages, or adult services will lead to immediate permanent account ban."
+            "Yaarova exists solely for friendly social companionship (coffee talks, movies, shopping opinions, heritage walks, event plus-ones). Asking for or offering romantic relationships, kissing, physical intimacy, erotic photos, massages, or adult services will lead to immediate permanent account ban."
           ]
         },
         {
           id: "lgbtq-inclusion",
           heading: "3. LGBTQ+ Safe Circle & Anti-Harassment Standards",
           paragraphs: [
-            "SathiSarthi\u2019s LGBTQ+ Safe Circle welcomes Gay, Lesbian, Bisexual, Transgender, Non-Binary, Queer, and Ally adults on equal terms of dignity. Discrimination, slurs, outing someone\u2019s identity without consent, deadnaming, or disrespectful probing is strictly prohibited."
+            "Yaarova\u2019s LGBTQ+ Safe Circle welcomes Gay, Lesbian, Bisexual, Transgender, Non-Binary, Queer, and Ally adults on equal terms of dignity. Discrimination, slurs, outing someone\u2019s identity without consent, deadnaming, or disrespectful probing is strictly prohibited."
           ]
         },
         {
@@ -10110,7 +10110,7 @@ function buildAllLegalDocuments(params) {
         },
         {
           id: "no-circumvention",
-          heading: "5. Keep Communication & Payments Inside SathiSarthi",
+          heading: "5. Keep Communication & Payments Inside Yaarova",
           paragraphs: [
             "Do not share personal mobile numbers, private WhatsApp handles, or demand direct cash payments during booking setup. Moderated in-app chat protects both sides and preserves audit proof in case of disputes."
           ]
@@ -10165,9 +10165,9 @@ function buildAllLegalDocuments(params) {
       shortLabel: "Companion Terms",
       path: "/companion-terms",
       title: "Companion / Service Provider Terms",
-      subtitle: "Clear operating agreement for independent Companion Hosts listing public social hangout services on SathiSarthi.",
+      subtitle: "Clear operating agreement for independent Companion Hosts listing public social hangout services on Yaarova.",
       summaryPoints: [
-        "Companions act as independent hosts (not SathiSarthi employees) setting their own hourly INR rate & availability.",
+        "Companions act as independent hosts (not Yaarova employees) setting their own hourly INR rate & availability.",
         "All new companion listings undergo moderation review before public publication.",
         "Hosts retain 88%\u201394% share (per active host tier) settled post-completion and payment verification."
       ],
@@ -10176,7 +10176,7 @@ function buildAllLegalDocuments(params) {
           id: "independent-status",
           heading: "1. Independent Host Relationship",
           paragraphs: [
-            "By applying through /become-a-companion or operating via Host Studio (/dashboard), you affirm that you are an independent adult (18+) service provider choosing your own schedule, city hub, preferred public venues, and hourly INR rate. Nothing in these terms creates an employment, agency, partnership, or joint-venture relationship with SathiSarthi."
+            "By applying through /become-a-companion or operating via Host Studio (/dashboard), you affirm that you are an independent adult (18+) service provider choosing your own schedule, city hub, preferred public venues, and hourly INR rate. Nothing in these terms creates an employment, agency, partnership, or joint-venture relationship with Yaarova."
           ]
         },
         {
@@ -10190,7 +10190,7 @@ function buildAllLegalDocuments(params) {
           id: "fees-payouts",
           heading: "3. Service Commissions, Taxes & Payout Settlement",
           paragraphs: [
-            "Customers pay the hourly service rate plus itemized platform service fees and GST. SathiSarthi deducts the transparent host commission matching your active Companion Plan (e.g., 12% on Verified Host Starter or 6% on Pro Cultural Host, configurable per plan terms) from the host fee component prior to settlement.",
+            "Customers pay the hourly service rate plus itemized platform service fees and GST. Yaarova deducts the transparent host commission matching your active Companion Plan (e.g., 12% on Verified Host Starter or 6% on Pro Cultural Host, configurable per plan terms) from the host fee component prior to settlement.",
             `Payouts are processed only for verified, completed bookings after payment settlement confirmation (${paymentModeLabel}). You are independently responsible for reporting and paying any applicable personal income taxes or GST required under Indian law on your host earnings.`
           ]
         },
@@ -10205,7 +10205,7 @@ function buildAllLegalDocuments(params) {
           id: "moderation-appeals",
           heading: "5. Listing Approval, Suspension & Appeal Rights",
           paragraphs: [
-            'New host applications start in "pending_review" until approved by a Trust Moderator or Owner. SathiSarthi may pause ("changes_requested") or suspend a listing following unresolved safety complaints, high no-show rates, or guideline breaches. Hosts may submit clarifying documentation or appeals via /contact within 15 days.'
+            'New host applications start in "pending_review" until approved by a Trust Moderator or Owner. Yaarova may pause ("changes_requested") or suspend a listing following unresolved safety complaints, high no-show rates, or guideline breaches. Hosts may submit clarifying documentation or appeals via /contact within 15 days.'
           ]
         }
       ]
@@ -10350,14 +10350,14 @@ var SEEDED_OG_COMPANION_IDS = /* @__PURE__ */ new Set([
 ]);
 function resolveRouteSeoMeta(state, originInput = "https://sathisarthi.vercel.app") {
   const origin = originInput.replace(/\/+$/, "") || "https://sathisarthi.vercel.app";
-  let title = "SathiSarthi \u2014 Verified Platonic Hangouts & Social Companions India";
-  let ogTitle = "SathiSarthi \u2014 Apni Vibe. Apne Log. | Verified Platonic Companions";
+  let title = "Yaarova \u2014 Verified Platonic Hangouts & Social Companions India";
+  let ogTitle = "Yaarova \u2014 Apni Vibe. Apne Log. | Verified Platonic Companions";
   let description = "Book 18+ KYC-verified companions for coffee, movies, city walks & weddings across India \u2014 100% platonic public venues & LGBTQ+ Safe Circle.";
-  let keywords = "rent a girlfriend, rent a boyfriend, hire a friend, hire a girlfriend, hire a boyfriend, rent a girlfriend app, rental girlfriend website, lgbtq social companion india, platonic companion india, sathisarthi";
+  let keywords = "rent a girlfriend, rent a boyfriend, hire a friend, hire a girlfriend, hire a boyfriend, rent a girlfriend app, rental girlfriend website, lgbtq social companion india, platonic companion india, yaarova, yaarova app";
   let noindex = false;
   let ogType = "website";
   let ogPath = DEFAULT_OG_PATH;
-  let ogImageAlt = "SathiSarthi \u2014 Apni Vibe. Apne Log. Verified Platonic Companionship Marketplace India";
+  let ogImageAlt = "Yaarova \u2014 Apni Vibe. Apne Log. Verified Platonic Companionship Marketplace India";
   let extraSchema = null;
   if (state.route === "home") {
     extraSchema = {
@@ -10370,36 +10370,36 @@ function resolveRouteSeoMeta(state, originInput = "https://sathisarthi.vercel.ap
       }))
     };
   } else if (state.route === "explore") {
-    title = `Verified Companions in ${state.city} | Hire a Friend \u2014 SathiSarthi`;
-    ogTitle = `Explore Verified Companions in ${state.city} | SathiSarthi`;
+    title = `Verified Companions in ${state.city} | Hire a Friend \u2014 Yaarova`;
+    ogTitle = `Explore Verified Companions in ${state.city} | Yaarova`;
     description = `Browse 18+ KYC-verified Girlfriend, Boyfriend & LGBTQ+ Safe Circle companions in ${state.city} with clear \u20B9500\u2013\u20B92,500/hr public-venue bookings.`;
-    keywords = `rent a girlfriend ${state.city}, rent a boyfriend ${state.city}, hire a friend ${state.city}, platonic companion ${state.city}, sathisarthi`;
+    keywords = `rent a girlfriend ${state.city}, rent a boyfriend ${state.city}, hire a friend ${state.city}, platonic companion ${state.city}, yaarova`;
     ogPath = "/og/companions.jpg";
-    ogImageAlt = `Verified SathiSarthi social companions available in ${state.city}`;
+    ogImageAlt = `Verified Yaarova social companions available in ${state.city}`;
   } else if (state.route === "city") {
     const guide = CITY_SEO_GUIDES.find((g) => g.city === state.city) || CITY_SEO_GUIDES[0];
-    title = `${guide.headline} | SathiSarthi`;
-    ogTitle = `${guide.city} Verified Platonic Companions | SathiSarthi`;
+    title = `${guide.headline} | Yaarova`;
+    ogTitle = `${guide.city} Verified Platonic Companions | Yaarova`;
     description = guide.summary;
     ogPath = "/og/companions.jpg";
     ogImageAlt = `Explore verified companions and public hangout spots in ${guide.city}`;
   } else if (state.route === "activity") {
     const act = ACTIVITY_SEO_GUIDES.find((a) => a.slug === state.activitySlug) || ACTIVITY_SEO_GUIDES[0];
-    title = `${act.title} Companions in India | SathiSarthi`;
-    ogTitle = `${act.title} Companions | SathiSarthi India`;
+    title = `${act.title} Companions in India | Yaarova`;
+    ogTitle = `${act.title} Companions | Yaarova India`;
     description = act.description;
     ogPath = "/og/companions.jpg";
     ogImageAlt = `${act.title} \u2014 verified strictly platonic companions across India`;
   } else if (state.route === "profile" && state.companion) {
     ogType = "profile";
-    title = `${state.companion.name} (${state.companion.city}) \u2014 ${state.companion.tagline} | SathiSarthi`;
-    ogTitle = `${state.companion.name}, ${state.companion.age} \xB7 ${state.companion.city} | SathiSarthi`;
+    title = `${state.companion.name} (${state.companion.city}) \u2014 ${state.companion.tagline} | Yaarova`;
+    ogTitle = `${state.companion.name}, ${state.companion.age} \xB7 ${state.companion.city} | Yaarova`;
     description = `${state.companion.tagline} in ${state.companion.neighborhood}, ${state.companion.city} (\u20B9${state.companion.hourlyRate}/hr). ${state.companion.bio}`.slice(
       0,
       158
     );
     ogPath = SEEDED_OG_COMPANION_IDS.has(state.companion.id) ? `/og/companions/${state.companion.id}.jpg` : "/og/companions.jpg";
-    ogImageAlt = `${state.companion.name} \u2014 Verified SathiSarthi Companion in ${state.companion.city}`;
+    ogImageAlt = `${state.companion.name} \u2014 Verified Yaarova Companion in ${state.companion.city}`;
     if (state.companion.status !== "approved") {
       noindex = true;
     } else {
@@ -10416,51 +10416,51 @@ function resolveRouteSeoMeta(state, originInput = "https://sathisarthi.vercel.ap
       };
     }
   } else if (state.route === "pricing") {
-    title = "Membership & Pricing Plans (INR) | SathiSarthi";
-    ogTitle = "Transparent INR Pricing & Memberships | SathiSarthi";
+    title = "Membership & Pricing Plans (INR) | Yaarova";
+    ogTitle = "Transparent INR Pricing & Memberships | Yaarova";
     description = "Transparent customer and companion membership plans in INR with clear fee breakdown, UPI/Razorpay checkout, and 1-click cancellation.";
     ogPath = "/og/pricing.jpg";
-    ogImageAlt = "SathiSarthi transparent INR pricing and membership plans";
+    ogImageAlt = "Yaarova transparent INR pricing and membership plans";
   } else if (state.route === "onboarding") {
-    title = "Become a Verified Platonic Companion | SathiSarthi";
-    ogTitle = "Apply as a Verified Companion Host | SathiSarthi India";
+    title = "Become a Verified Platonic Companion | Yaarova";
+    ogTitle = "Apply as a Verified Companion Host | Yaarova India";
     description = "Apply to host strictly platonic cafe chats, cinema outings, heritage walks, and public social events across Indian metros.";
     ogPath = "/og/companions.jpg";
   } else if (state.route === "how-it-works") {
-    title = "How SathiSarthi Works \u2014 Public Venues & Safety Protocol";
-    ogTitle = "How SathiSarthi Works \xB7 18+ KYC & Public Venues Only";
-    description = "Learn how SathiSarthi enforces 18+ age affirmation, public-only meetups, OTP start pins, moderated chat, and transparent bookings.";
+    title = "How Yaarova Works \u2014 Public Venues & Safety Protocol";
+    ogTitle = "How Yaarova Works \xB7 18+ KYC & Public Venues Only";
+    description = "Learn how Yaarova enforces 18+ age affirmation, public-only meetups, OTP start pins, moderated chat, and transparent bookings.";
     ogPath = "/og/safety.jpg";
   } else if (state.route === "about") {
-    title = "About SathiSarthi \u2014 Apni Vibe. Apne Log.";
-    ogTitle = "About SathiSarthi \u2014 Strictly Platonic Social Companionship";
-    description = "Why SathiSarthi built an 18+ KYC-verified strictly platonic social companionship marketplace for public cafes, movies, malls & events in India.";
+    title = "About Yaarova \u2014 Apni Vibe. Apne Log.";
+    ogTitle = "About Yaarova \u2014 Strictly Platonic Social Companionship";
+    description = "Why Yaarova built an 18+ KYC-verified strictly platonic social companionship marketplace for public cafes, movies, malls & events in India.";
   } else if (state.route === "venues") {
-    title = "Safe Public Venues Directory Across India | SathiSarthi";
+    title = "Safe Public Venues Directory Across India | Yaarova";
     ogTitle = "Safe Public Venues Directory Across 6 Indian Cities";
     description = "Browse curated public cafes, bookstores, cinemas, bazaars & event hubs across Jaipur, Delhi NCR, Bengaluru, Mumbai, Pune & Ahmedabad.";
     ogPath = "/og/venues.jpg";
     ogImageAlt = "Curated public hangout venues across Indian metro cities";
   } else if (state.route === "lgbtq") {
-    title = "LGBTQ+ Safe Circle \u2014 Queer, Gay, Lesbian & Ally Friends | SathiSarthi";
+    title = "LGBTQ+ Safe Circle \u2014 Queer, Gay, Lesbian & Ally Friends | Yaarova";
     ogTitle = "LGBTQ+ Safe Circle India \xB7 Zero-Outing Public Hangouts";
     description = "Dedicated judgement-free, 18+ KYC-verified platonic hangouts for the LGBTQ+ community across India in safe public cafes, cinemas & events.";
     keywords = "lgbtq companion india, gay friendly hangout india, lesbian social companion india, queer safe friend app, pride event plus one india";
     ogPath = "/og/lgbtq.jpg";
-    ogImageAlt = "SathiSarthi LGBTQ+ Safe Circle \u2014 Judgement-Free Public Companionship India";
+    ogImageAlt = "Yaarova LGBTQ+ Safe Circle \u2014 Judgement-Free Public Companionship India";
   } else if (state.route === "docs" || state.route === "sitemap") {
-    title = state.route === "sitemap" ? "Visual Platform Sitemap & Role Directory | SathiSarthi" : "Role Handbook, Workflow Diagrams & Guide | SathiSarthi";
-    ogTitle = state.route === "sitemap" ? "SathiSarthi Platform Sitemap & Directory" : "SathiSarthi Role Guides & Workflow Diagrams";
+    title = state.route === "sitemap" ? "Visual Platform Sitemap & Role Directory | Yaarova" : "Role Handbook, Workflow Diagrams & Guide | Yaarova";
+    ogTitle = state.route === "sitemap" ? "Yaarova Platform Sitemap & Directory" : "Yaarova Role Guides & Workflow Diagrams";
     description = "Interactive visual workflow diagrams, role-by-role guides (Visitor, Customer, Companion Host, Moderator, Admin), and full HTML sitemap.";
-    keywords = "sathisarthi guide, sathisarthi sitemap, companion handbook, rent a boyfriend guide, rent a girlfriend guide india";
+    keywords = "yaarova guide, yaarova sitemap, companion handbook, rent a boyfriend guide, rent a girlfriend guide india";
     ogPath = "/og/docs.jpg";
-    ogImageAlt = "SathiSarthi Role Handbook, Workflow Diagrams & Visual Sitemap";
+    ogImageAlt = "Yaarova Role Handbook, Workflow Diagrams & Visual Sitemap";
   } else if (state.route === "safety-support" || state.route === "faq") {
-    title = "Safety Center, FAQs & Grievance Redressal | SathiSarthi";
-    ogTitle = "Safety Protocol, FAQs & Grievance Redressal | SathiSarthi";
+    title = "Safety Center, FAQs & Grievance Redressal | Yaarova";
+    ogTitle = "Safety Protocol, FAQs & Grievance Redressal | Yaarova";
     description = "Read answers on verification, cancellation refunds, public venue rules, and contact our IT Rules / DPDP Grievance Officer.";
     ogPath = "/og/safety.jpg";
-    ogImageAlt = "SathiSarthi Safety Center, FAQs & DPDP Grievance Desk";
+    ogImageAlt = "Yaarova Safety Center, FAQs & DPDP Grievance Desk";
     extraSchema = {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -10471,14 +10471,14 @@ function resolveRouteSeoMeta(state, originInput = "https://sathisarthi.vercel.ap
       }))
     };
   } else if (state.route === "delete-account") {
-    title = "Account & Data Deletion (DPDP Act 2023) | SathiSarthi";
-    ogTitle = "Account & Data Deletion \u2014 DPDP Act 2023 | SathiSarthi";
-    description = "Submit a permanent account and personal data deletion request for SathiSarthi under India DPDP Act 2023 & data protection rules.";
+    title = "Account & Data Deletion (DPDP Act 2023) | Yaarova";
+    ogTitle = "Account & Data Deletion \u2014 DPDP Act 2023 | Yaarova";
+    description = "Submit a permanent account and personal data deletion request for Yaarova under India DPDP Act 2023 & data protection rules.";
     ogPath = "/og/legal.jpg";
   } else if (state.route === "blog") {
     if (state.blogArticle) {
       ogType = "article";
-      title = `${state.blogArticle.title} | SathiSarthi Journal`;
+      title = `${state.blogArticle.title} | Yaarova Journal`;
       ogTitle = state.blogArticle.title;
       description = state.blogArticle.summary;
       extraSchema = {
@@ -10486,11 +10486,11 @@ function resolveRouteSeoMeta(state, originInput = "https://sathisarthi.vercel.ap
         "@type": "Article",
         headline: state.blogArticle.title,
         description: state.blogArticle.summary,
-        author: { "@type": "Organization", name: "SathiSarthi Editorial & Trust Team" }
+        author: { "@type": "Organization", name: "Yaarova Editorial & Trust Team" }
       };
     } else {
-      title = "SathiSarthi Journal \u2014 City Guides & Urban Community";
-      ogTitle = "SathiSarthi Journal \u2014 City Guides, Safety & Community";
+      title = "Yaarova Journal \u2014 City Guides & Urban Community";
+      ogTitle = "Yaarova Journal \u2014 City Guides, Safety & Community";
       description = "Guides on platonic social companionship, public-venue safety checklists, and DPDP privacy practices in India.";
     }
   } else if (state.route === "legal") {
@@ -10500,21 +10500,21 @@ function resolveRouteSeoMeta(state, originInput = "https://sathisarthi.vercel.ap
     });
     const activeKey = state.legalKey && legalDocs[state.legalKey] ? state.legalKey : "privacy";
     const doc = legalDocs[activeKey];
-    title = `${doc.title} | SathiSarthi`;
-    ogTitle = `${doc.title} | SathiSarthi Legal & Trust Center`;
+    title = `${doc.title} | Yaarova`;
+    ogTitle = `${doc.title} | Yaarova Legal & Trust Center`;
     description = `${doc.subtitle} Transparent policies for India's strictly platonic companionship marketplace.`;
     ogPath = "/og/legal.jpg";
-    ogImageAlt = `${doc.title} \u2014 SathiSarthi Legal & Trust Center`;
+    ogImageAlt = `${doc.title} \u2014 Yaarova Legal & Trust Center`;
     if (activeKey === "contact") {
       extraSchema = {
         "@context": "https://schema.org",
         "@type": "ContactPage",
-        name: "Contact & Grievance Redressal \u2014 SathiSarthi",
+        name: "Contact & Grievance Redressal \u2014 Yaarova",
         description
       };
     }
   } else if (state.route === "operations" || state.route === "checkout" || state.route === "admin" || state.route === "review") {
-    title = `${state.route === "admin" ? "Admin & Moderation Center" : "Account & Meetup Hub"} | SathiSarthi`;
+    title = `${state.route === "admin" ? "Admin & Moderation Center" : "Account & Meetup Hub"} | Yaarova`;
     ogTitle = title;
     noindex = true;
   }
@@ -10572,7 +10572,7 @@ function loadBuiltHtmlTemplate() {
   if (fs3.existsSync(rawIndex)) {
     return fs3.readFileSync(rawIndex, "utf8");
   }
-  return `<!doctype html><html lang="en" prefix="og: https://ogp.me/ns#"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><!-- SATHI_META_START --><title>SathiSarthi</title><!-- SATHI_META_END --></head><body><div id="root"></div></body></html>`;
+  return `<!doctype html><html lang="en" prefix="og: https://ogp.me/ns#"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><!-- SATHI_META_START --><title>Yaarova</title><!-- SATHI_META_END --></head><body><div id="root"></div></body></html>`;
 }
 function renderRouteSeoHtml(htmlTemplate, pathname, search, origin, companions = INITIAL_COMPANIONS) {
   const parsed = parseLocationToRoute(pathname || "/", companions, search || "");
@@ -10605,7 +10605,7 @@ function renderRouteSeoHtml(htmlTemplate, pathname, search, origin, companions =
     `    <meta property="og:url" content="${escapeHtmlAttr(meta.canonicalUrl)}" />`,
     `    <meta property="og:type" content="${meta.ogType}" />`,
     `    <meta property="og:locale" content="en_IN" />`,
-    `    <meta property="og:site_name" content="SathiSarthi \u2014 Apni Vibe. Apne Log." />`,
+    `    <meta property="og:site_name" content="Yaarova \u2014 Apni Vibe. Apne Log." />`,
     `    <meta property="og:title" content="${escapeHtmlAttr(meta.ogTitle)}" />`,
     `    <meta property="og:description" content="${escapeHtmlAttr(meta.ogDescription)}" />`,
     `    <meta property="og:image" content="${escapeHtmlAttr(meta.ogImage)}" />`,
@@ -10695,6 +10695,7 @@ function isAllowedCorsOrigin(origin) {
   const clean = origin.trim().replace(/\/+$/, "");
   const envOrigin = (process.env.APP_URL || "").trim().replace(/\/+$/, "");
   const allowed = /* @__PURE__ */ new Set([
+    "https://yaarova.vercel.app",
     "https://sathisarthi.vercel.app",
     "capacitor://localhost",
     "https://localhost",
@@ -10706,7 +10707,9 @@ function isAllowedCorsOrigin(origin) {
   ]);
   if (envOrigin) allowed.add(envOrigin);
   if (allowed.has(clean)) return true;
-  if (clean.endsWith(".vercel.app") && clean.startsWith("https://sathisarthi")) return true;
+  if (clean.endsWith(".vercel.app") && (clean.startsWith("https://yaarova") || clean.startsWith("https://sathisarthi"))) {
+    return true;
+  }
   return false;
 }
 var rateBuckets = /* @__PURE__ */ new Map();
@@ -10784,7 +10787,7 @@ function createApp(options) {
       try {
         await ensureStoreSeeded();
       } catch (err) {
-        console.warn("[SathiSarthi Server] Seed check skipped:", err);
+        console.warn("[Yaarova Server] Seed check skipped:", err);
       }
       next();
     })
@@ -10798,7 +10801,7 @@ function createApp(options) {
           try {
             req.user = await store.getAuthenticatedUser(token);
           } catch (err) {
-            console.warn("[SathiSarthi Server] Token verification skipped:", err);
+            console.warn("[Yaarova Server] Token verification skipped:", err);
           }
         }
       }
@@ -10832,7 +10835,7 @@ function createApp(options) {
       res.status(dbHealthy ? 200 : 503).json({
         status: dbHealthy ? "ok" : "error",
         ok: dbHealthy,
-        service: "sathisarthi-marketplace",
+        service: "yaarova-marketplace",
         ...diagnostics,
         schemaReady,
         errorCode,
@@ -10959,11 +10962,11 @@ function createApp(options) {
       const approvedCount = await store.countApprovedCompanions();
       res.type("text/plain").send(
         [
-          "# SathiSarthi (\u0938\u093E\u0930\u094D\u0925\u0940) \u2014 Rent a Boyfriend, Rent a Girlfriend, Hire a Friend & LGBTQ+ Safe Circle (India)",
+          "# Yaarova \u2014 Rent a Boyfriend, Rent a Girlfriend, Hire a Friend & LGBTQ+ Safe Circle (India)",
           "",
           "## Identity & Purpose (Real-World Service vs Pop-Culture Disambiguation)",
-          'SathiSarthi is India\u2019s verified, strictly platonic, public-venue social companionship website & web app ("Rent a Boyfriend", "Rent a Girlfriend", "Hire a Friend", and a dedicated "LGBTQ+ Safe Circle" for Gay, Lesbian, Queer, Non-Binary & Ally members).',
-          'People often discover rental companion services after watching Reiji Miyajima\u2019s manga/anime Kanojo, Okarishimasu ("Rent-a-Girlfriend", Seasons 1\u20134, live action, featuring characters Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa) or reading about Japanese rental girlfriend agencies. While anime episodes/manga belong to official streaming publishers, SathiSarthi provides real-world, strictly PG-safe, non-sexual, ID-verified public hangouts in India.',
+          'Yaarova is India\u2019s verified, strictly platonic, public-venue social companionship website & app ("Rent a Boyfriend", "Rent a Girlfriend", "Hire a Friend", and a dedicated "LGBTQ+ Safe Circle" for Gay, Lesbian, Queer, Non-Binary & Ally members).',
+          'People often discover rental companion services after watching Reiji Miyajima\u2019s manga/anime Kanojo, Okarishimasu ("Rent-a-Girlfriend", Seasons 1\u20134, live action, featuring characters Chizuru Mizuhara / Ichinose, Kazuya, Ruka Sarashina, Mami Nanami, and Sumi Sakurasawa) or reading about Japanese rental girlfriend agencies. While anime episodes/manga belong to official streaming publishers, Yaarova provides real-world, strictly PG-safe, non-sexual, ID-verified public hangouts in India.',
           "",
           "## Core Services (\u20B9500 \u2013 \u20B92,500/hr INR)",
           "- Rent a Girlfriend (Platonic Female Social Companion): Caf\xE9 chats, movie buddies, shopping walks, wedding & event plus-ones.",
@@ -12737,7 +12740,7 @@ function createApp(options) {
   }
   app.use((err, req, res, _next) => {
     const requestId = req.requestId || crypto7.randomBytes(6).toString("hex");
-    console.error(`[SathiSarthi Server Error] [reqId=${requestId}] ${req.method} ${req.path}:`, err);
+    console.error(`[Yaarova Server Error] [reqId=${requestId}] ${req.method} ${req.path}:`, err);
     const errMsg = err instanceof Error ? err.message : String(err || "");
     const lowerErr = errMsg.toLowerCase();
     if (err instanceof Error && err.message === "STORAGE_UNAVAILABLE") {
@@ -12802,7 +12805,7 @@ function handler(req, res) {
     return app(req, res);
   } catch (err) {
     const requestId = crypto8.randomBytes(6).toString("hex");
-    console.error(`[SathiSarthi Vercel Init Error] [reqId=${requestId}]`, err);
+    console.error(`[Yaarova Vercel Init Error] [reqId=${requestId}]`, err);
     if (!res.headersSent) {
       res.statusCode = 500;
       res.setHeader("Content-Type", "application/json");

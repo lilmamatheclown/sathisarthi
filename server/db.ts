@@ -835,7 +835,7 @@ export function seedDatabaseIfEmpty(): void {
       'important',
       'Open Live Hub',
       '/dashboard',
-      'https://wa.me/?text=SathiSarthi%20Active%20Meetup%20Check-In%20STH-JP-8842',
+      'https://wa.me/?text=Yaarova%20Active%20Meetup%20Check-In%20STH-JP-8842',
       now
     );
   }

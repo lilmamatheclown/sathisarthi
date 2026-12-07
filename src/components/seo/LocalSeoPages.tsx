@@ -336,7 +336,7 @@ export const BlogAndLegalView: React.FC<BlogAndLegalViewProps> = ({
             className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-ink"
           >
             <Icon name="arrow_back" className="text-[16px]" />
-            All Sathi Journal Articles
+            All Yaarova Journal Articles
           </button>
           <div className="text-xs font-bold uppercase text-tertiary-ink">
             {article.category} • {article.publishedAt} • {article.readTime}
@@ -357,7 +357,7 @@ export const BlogAndLegalView: React.FC<BlogAndLegalViewProps> = ({
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-extrabold text-on-surface">
-                Sathi Journal — Culture, Cities & Safety
+                Yaarova Journal — Culture, Cities & Safety
               </h1>
               <p className="text-xs text-on-surface-variant">
                 Educational guides on platonic companionship & India privacy compliance

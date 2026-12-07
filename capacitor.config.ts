@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.sathisarthi.app',
-  appName: 'SathiSarthi',
+  appId: 'com.yaarova.app',
+  appName: 'Yaarova',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

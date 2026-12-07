@@ -34,7 +34,7 @@ test('decodeJwtParts & verifyJwtSignatureWithJwk verify ES256 Supabase-style tok
   const payload = toBase64Url(
     JSON.stringify({
       sub: 'usr-123',
-      email: 'admin@sathisarthi.com',
+      email: 'admin@yaarova.com',
       iss: 'https://wontutqqkrsvtdiyvowq.supabase.co/auth/v1',
       exp: now + 3600,
     })

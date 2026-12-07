@@ -58,9 +58,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [adminStatus, setAdminStatus] = useState<'loading' | 'unclaimed' | 'claimed' | 'error'>('loading');
   const [adminStatusError, setAdminStatusError] = useState('');
   const [useExistingLogin, setUseExistingLogin] = useState(false);
-  const [claimEmail, setClaimEmail] = useState('admin@sathisarthi.com');
+  const [claimEmail, setClaimEmail] = useState('admin@yaarova.com');
   const [claimPassword, setClaimPassword] = useState('');
-  const [loginEmail, setLoginEmail] = useState('admin@sathisarthi.com');
+  const [loginEmail, setLoginEmail] = useState('admin@yaarova.com');
   const [loginPasscode, setLoginPasscode] = useState('');
   const [authError, setAuthError] = useState('');
 
@@ -92,7 +92,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [companions, setCompanions] = useState<Companion[]>([]);
   const [tickets, setTickets] = useState<SupportTicketRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
-  const [reasonNote, setReasonNote] = useState('Verified profile meets SathiSarthi platonic & public-venue standards.');
+  const [reasonNote, setReasonNote] = useState('Verified profile meets Yaarova platonic & public-venue standards.');
   const [busyActionId, setBusyActionId] = useState<string | null>(null);
 
   const isAdmin = userSession.role === 'admin' || userSession.role === 'moderator';
@@ -196,7 +196,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </h1>
             <p className="text-xs text-on-surface-variant leading-relaxed">
               The page you requested does not exist or has moved. Continue exploring verified
-              platonic meetups across Sathi.
+              platonic meetups across Yaarova.
             </p>
             <button
               type="button"
@@ -315,7 +315,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="email"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="admin@sathisarthi.com"
+                  placeholder="admin@yaarova.com"
                   className="w-full rounded-xl border border-outline-variant/50 bg-surface-container-low px-3.5 py-2.5 text-xs font-semibold"
                 />
               </div>
@@ -374,7 +374,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span>Admin RBAC Active · {userSession.role.toUpperCase()} · {userSession.email}</span>
               </span>
               <h1 className="text-xl sm:text-2xl font-extrabold text-on-surface">
-                SathiSarthi Platform Operations &amp; Moderation Center
+                Yaarova Platform Operations &amp; Moderation Center
               </h1>
             </div>
           </div>

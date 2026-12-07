@@ -50,10 +50,10 @@ export function buildAllLegalDocuments(params: {
       path: '/terms',
       title: 'Terms & Conditions of Use',
       subtitle:
-        'Contractual marketplace terms governing customer bookings, verified companion listings, payments, safety rules, and dispute resolution on SathiSarthi.',
+        'Contractual marketplace terms governing customer bookings, verified companion listings, payments, safety rules, and dispute resolution on Yaarova.',
       summaryPoints: [
         '18+ adults only; strictly platonic social hangouts in open public venues.',
-        'SathiSarthi operates as a marketplace intermediary connecting customers with independent companions.',
+        'Yaarova operates as a marketplace intermediary connecting customers with independent companions.',
         'All prices, platform service fees, and GST are itemized transparently prior to payment authorization.',
       ],
       sections: [
@@ -69,7 +69,7 @@ export function buildAllLegalDocuments(params: {
           id: 'eligibility',
           heading: '2. Eligibility (18+ Adults Only)',
           paragraphs: [
-            'Access to SathiSarthi accounts, bookings, and companion hosting is strictly limited to individuals who are at least 18 years of age and legally competent to enter into a binding contract under the Indian Contract Act, 1872.',
+            'Access to Yaarova accounts, bookings, and companion hosting is strictly limited to individuals who are at least 18 years of age and legally competent to enter into a binding contract under the Indian Contract Act, 1872.',
           ],
           bullets: [
             'Minors (persons under 18 years) are strictly prohibited from creating accounts, booking companions, or accompanying meetups.',
@@ -81,8 +81,8 @@ export function buildAllLegalDocuments(params: {
           id: 'nature-of-platform',
           heading: '3. Nature of the Marketplace & Strictly Platonic Boundaries',
           paragraphs: [
-            'SathiSarthi acts as an online marketplace intermediary that connects registered customers with independent companion hosts for respectful, non-romantic, strictly platonic social company in public places (such as open cafés, cinemas, bookstores, heritage walks, art galleries, shopping malls, and formal social events).',
-            'SathiSarthi is not a dating platform, matrimonial bureau, adult entertainment site, or escort agency. At the same time, paid bookings are genuine commercial service transactions subject to transparent pricing, tax invoicing rules where applicable, and consumer protection disclosures.',
+            'Yaarova acts as an online marketplace intermediary that connects registered customers with independent companion hosts for respectful, non-romantic, strictly platonic social company in public places (such as open cafés, cinemas, bookstores, heritage walks, art galleries, shopping malls, and formal social events).',
+            'Yaarova is not a dating platform, matrimonial bureau, adult entertainment site, or escort agency. At the same time, paid bookings are genuine commercial service transactions subject to transparent pricing, tax invoicing rules where applicable, and consumer protection disclosures.',
           ],
           bullets: [
             'Strictly prohibited: sexual services, paid intimacy, erotic content, escort arrangements, exploitation, coercion, harassment, or any unlawful act.',
@@ -97,7 +97,7 @@ export function buildAllLegalDocuments(params: {
           ],
           bullets: [
             'Do not create duplicate accounts to bypass a suspension, block, or booking restriction.',
-            'SathiSarthi reserves the right to restrict booking access, suspend, or permanently terminate accounts exhibiting policy violations, chargeback abuse, or safety risks.',
+            'Yaarova reserves the right to restrict booking access, suspend, or permanently terminate accounts exhibiting policy violations, chargeback abuse, or safety risks.',
             'You may export your personal data in JSON format from Dashboard → Trust & KYC Tiers or request permanent account erasure at /delete-account.',
           ],
         },
@@ -105,7 +105,7 @@ export function buildAllLegalDocuments(params: {
           id: 'companion-responsibilities',
           heading: '5. Companion Host Responsibilities (Summary)',
           paragraphs: [
-            'Companions operate as independent service providers rather than employees or agents of SathiSarthi. Additional detailed terms apply under /companion-terms.',
+            'Companions operate as independent service providers rather than employees or agents of Yaarova. Additional detailed terms apply under /companion-terms.',
           ],
           bullets: [
             'Maintain accurate photographs, biographical details, city hub, languages, hourly rates, and real-time booking availability.',
@@ -147,7 +147,7 @@ export function buildAllLegalDocuments(params: {
           id: 'reviews-ugc',
           heading: '9. Reviews & User-Generated Content',
           paragraphs: [
-            'Completed meetup reviews (/review) may only be submitted by genuine participants for real bookings. Fake, coerced, defamatory, or sexually explicit reviews are prohibited and subject to moderation removal. Users grant SathiSarthi a limited license to display uploaded profile images and permitted descriptions strictly to operate and moderate the marketplace, and warrant they hold legal rights to any media uploaded.',
+            'Completed meetup reviews (/review) may only be submitted by genuine participants for real bookings. Fake, coerced, defamatory, or sexually explicit reviews are prohibited and subject to moderation removal. Users grant Yaarova a limited license to display uploaded profile images and permitted descriptions strictly to operate and moderate the marketplace, and warrant they hold legal rights to any media uploaded.',
           ],
         },
         {
@@ -162,7 +162,7 @@ export function buildAllLegalDocuments(params: {
           heading: '11. Restrictions, Appeals, Liability & Governing Law',
           paragraphs: [
             'Members restricted or suspended by moderation may submit a written appeal within 15 days through our Grievance Redressal Desk (/contact).',
-            'To the maximum extent permitted under applicable law, SathiSarthi does not waive mandatory statutory consumer rights, liability for intentional misconduct, or statutory obligations that cannot legally be excluded. Subject to mandatory consumer protections, SathiSarthi’s aggregate contractual liability arising from any single booking shall not exceed the total fees actually paid through the platform for that booking.',
+            'To the maximum extent permitted under applicable law, Yaarova does not waive mandatory statutory consumer rights, liability for intentional misconduct, or statutory obligations that cannot legally be excluded. Subject to mandatory consumer protections, Yaarova’s aggregate contractual liability arising from any single booking shall not exceed the total fees actually paid through the platform for that booking.',
             `These Terms are governed by the laws of India, with exclusive jurisdiction vested in competent courts at ${jurisdictionDisplay}.`,
           ],
         },
@@ -175,7 +175,7 @@ export function buildAllLegalDocuments(params: {
       path: '/privacy',
       title: 'Privacy Policy & DPDP Act 2023 Compliance Notice',
       subtitle:
-        'Exact transparency on what personal data SathiSarthi collects in code, why we collect it, our audited service providers, location behavior, and your DPDP rights.',
+        'Exact transparency on what personal data Yaarova collects in code, why we collect it, our audited service providers, location behavior, and your DPDP rights.',
       summaryPoints: [
         'We do not publish personal phone numbers, legal names, Aadhaar numbers, or home addresses on public companion pages.',
         'GPS location is requested ONLY when you tap "Locate Me" or "Venue Check-In" — zero continuous background GPS tracking.',
@@ -186,7 +186,7 @@ export function buildAllLegalDocuments(params: {
           id: 'data-collected',
           heading: '1. Exact Information Collected in Our Systems',
           paragraphs: [
-            `Data Fiduciary Notice: ${entityDisplay}. Privacy Inquiries: ${privacyEmailDisplay}. Based on a direct audit of SathiSarthi’s database schema and APIs, we process only the following categories:`,
+            `Data Fiduciary Notice: ${entityDisplay}. Privacy Inquiries: ${privacyEmailDisplay}. Based on a direct audit of Yaarova’s database schema and APIs, we process only the following categories:`,
           ],
           bullets: [
             'Account Information: Display alias, optional legal name (private), email address, mobile number (+91), hashed password (scrypt salted digest), age affirmation, platonic consent flag, account role, and session token hashes.',
@@ -216,7 +216,7 @@ export function buildAllLegalDocuments(params: {
           id: 'third-parties',
           heading: '3. Audited Third-Party Service Providers & Data Sharing',
           paragraphs: [
-            'We never sell your personal data to brokers or marketers. Only the following technical service providers receive limited data strictly necessary to operate SathiSarthi (and only when configured):',
+            'We never sell your personal data to brokers or marketers. Only the following technical service providers receive limited data strictly necessary to operate Yaarova (and only when configured):',
           ],
           bullets: [
             'Supabase (PostgreSQL Database, Authentication & Storage): Stores application records, auth accounts (when Email/Phone OTP or Supabase Auth is used), and uploaded media under Row-Level Security.',
@@ -225,7 +225,7 @@ export function buildAllLegalDocuments(params: {
             'Map & Tile Providers (Carto / OpenStreetMap / Esri / OpenTopoMap, or Google Maps / Mapbox / MapTiler / Stadia Maps if selected by Admin): Receive tile viewport coordinates and map display requests; your private identity is not transmitted to map tile servers.',
             'WhatsApp Delivery (User-initiated wa.me links by default; Meta WhatsApp Cloud API or configured HTTPS webhook only if enabled by Operator): Delivers booking/safety alerts to opted-in phone numbers.',
             'Google Fonts CDN: Serves interface typography fonts; no personal account profile fields are shared.',
-            'No Ad Pixels or Behavioral Analytics: SathiSarthi does not embed Google Analytics, Meta Pixel, or third-party ad-retargeting trackers. Local browser storage (localStorage / PWA cache) stores theme preference and session auth tokens while explicitly excluding private API responses.',
+            'No Ad Pixels or Behavioral Analytics: Yaarova does not embed Google Analytics, Meta Pixel, or third-party ad-retargeting trackers. Local browser storage (localStorage / PWA cache) stores theme preference and session auth tokens while explicitly excluding private API responses.',
           ],
         },
         {
@@ -315,7 +315,7 @@ export function buildAllLegalDocuments(params: {
         'Honest disclosures on intermediary role, scope of verification checks, payment mode status, personal safety responsibility, and cultural disambiguation.',
       summaryPoints: [
         'KYC & Liveness badges confirm checks performed at a point in time — never an absolute guarantee of future human conduct.',
-        'SathiSarthi is not a dating, matrimony, or adult service, and has no affiliation with unrelated anime/manga franchises.',
+        'Yaarova is not a dating, matrimony, or adult service, and has no affiliation with unrelated anime/manga franchises.',
         'Sandbox/test checkout mode never processes live funds until production payment gateway keys are configured.',
       ],
       sections: [
@@ -323,7 +323,7 @@ export function buildAllLegalDocuments(params: {
           id: 'intermediary-role',
           heading: '1. Marketplace Intermediary Role',
           paragraphs: [
-            'SathiSarthi provides software technology enabling adults (18+) to discover and schedule platonic public hangouts with independent companion hosts. Companions are independent third parties and are not employees, legal representatives, medical professionals, or security personnel of SathiSarthi.',
+            'Yaarova provides software technology enabling adults (18+) to discover and schedule platonic public hangouts with independent companion hosts. Companions are independent third parties and are not employees, legal representatives, medical professionals, or security personnel of Yaarova.',
           ],
         },
         {
@@ -338,7 +338,7 @@ export function buildAllLegalDocuments(params: {
           id: 'payment-disclosure',
           heading: '3. Payment & Settlement Disclosure',
           paragraphs: [
-            'Words such as "Protected Hold" or "Escrow Ledger" inside booking summaries refer solely to internal platform booking-state tracking and settlement timing rules until meetup completion — SathiSarthi does not claim to be an RBI-licensed banking institution or statutory financial escrow trustee unless explicitly stated with regulated bank nodal agreements in production.',
+            'Words such as "Protected Hold" or "Escrow Ledger" inside booking summaries refer solely to internal platform booking-state tracking and settlement timing rules until meetup completion — Yaarova does not claim to be an RBI-licensed banking institution or statutory financial escrow trustee unless explicitly stated with regulated bank nodal agreements in production.',
             `Where live payment gateway credentials are unconfigured (${paymentModeLabel}), test-mode orders simulate authorization strictly for evaluation and no real money is debited.`,
           ],
         },
@@ -346,7 +346,7 @@ export function buildAllLegalDocuments(params: {
           id: 'pop-culture',
           heading: '4. No Affiliation With Unrelated Fictional Media',
           paragraphs: [
-            'Editorial guides mentioning Japanese rental companion culture or popular fiction (such as Kanojo, Okarishimasu / Rent-a-Girlfriend manga and anime) are purely educational cultural comparisons. SathiSarthi is an independent Indian social companionship platform with no commercial affiliation to manga creators, anime studios, or external streaming websites.',
+            'Editorial guides mentioning Japanese rental companion culture or popular fiction (such as Kanojo, Okarishimasu / Rent-a-Girlfriend manga and anime) are purely educational cultural comparisons. Yaarova is an independent Indian social companionship platform with no commercial affiliation to manga creators, anime studios, or external streaming websites.',
           ],
         },
       ],
@@ -376,14 +376,14 @@ export function buildAllLegalDocuments(params: {
           id: 'strictly-platonic',
           heading: '2. Strictly Platonic Boundaries',
           paragraphs: [
-            'SathiSarthi exists solely for friendly social companionship (coffee talks, movies, shopping opinions, heritage walks, event plus-ones). Asking for or offering romantic relationships, kissing, physical intimacy, erotic photos, massages, or adult services will lead to immediate permanent account ban.',
+            'Yaarova exists solely for friendly social companionship (coffee talks, movies, shopping opinions, heritage walks, event plus-ones). Asking for or offering romantic relationships, kissing, physical intimacy, erotic photos, massages, or adult services will lead to immediate permanent account ban.',
           ],
         },
         {
           id: 'lgbtq-inclusion',
           heading: '3. LGBTQ+ Safe Circle & Anti-Harassment Standards',
           paragraphs: [
-            'SathiSarthi’s LGBTQ+ Safe Circle welcomes Gay, Lesbian, Bisexual, Transgender, Non-Binary, Queer, and Ally adults on equal terms of dignity. Discrimination, slurs, outing someone’s identity without consent, deadnaming, or disrespectful probing is strictly prohibited.',
+            'Yaarova’s LGBTQ+ Safe Circle welcomes Gay, Lesbian, Bisexual, Transgender, Non-Binary, Queer, and Ally adults on equal terms of dignity. Discrimination, slurs, outing someone’s identity without consent, deadnaming, or disrespectful probing is strictly prohibited.',
           ],
         },
         {
@@ -395,7 +395,7 @@ export function buildAllLegalDocuments(params: {
         },
         {
           id: 'no-circumvention',
-          heading: '5. Keep Communication & Payments Inside SathiSarthi',
+          heading: '5. Keep Communication & Payments Inside Yaarova',
           paragraphs: [
             'Do not share personal mobile numbers, private WhatsApp handles, or demand direct cash payments during booking setup. Moderated in-app chat protects both sides and preserves audit proof in case of disputes.',
           ],
@@ -456,9 +456,9 @@ export function buildAllLegalDocuments(params: {
       path: '/companion-terms',
       title: 'Companion / Service Provider Terms',
       subtitle:
-        'Clear operating agreement for independent Companion Hosts listing public social hangout services on SathiSarthi.',
+        'Clear operating agreement for independent Companion Hosts listing public social hangout services on Yaarova.',
       summaryPoints: [
-        'Companions act as independent hosts (not SathiSarthi employees) setting their own hourly INR rate & availability.',
+        'Companions act as independent hosts (not Yaarova employees) setting their own hourly INR rate & availability.',
         'All new companion listings undergo moderation review before public publication.',
         'Hosts retain 88%–94% share (per active host tier) settled post-completion and payment verification.',
       ],
@@ -467,7 +467,7 @@ export function buildAllLegalDocuments(params: {
           id: 'independent-status',
           heading: '1. Independent Host Relationship',
           paragraphs: [
-            'By applying through /become-a-companion or operating via Host Studio (/dashboard), you affirm that you are an independent adult (18+) service provider choosing your own schedule, city hub, preferred public venues, and hourly INR rate. Nothing in these terms creates an employment, agency, partnership, or joint-venture relationship with SathiSarthi.',
+            'By applying through /become-a-companion or operating via Host Studio (/dashboard), you affirm that you are an independent adult (18+) service provider choosing your own schedule, city hub, preferred public venues, and hourly INR rate. Nothing in these terms creates an employment, agency, partnership, or joint-venture relationship with Yaarova.',
           ],
         },
         {
@@ -481,7 +481,7 @@ export function buildAllLegalDocuments(params: {
           id: 'fees-payouts',
           heading: '3. Service Commissions, Taxes & Payout Settlement',
           paragraphs: [
-            'Customers pay the hourly service rate plus itemized platform service fees and GST. SathiSarthi deducts the transparent host commission matching your active Companion Plan (e.g., 12% on Verified Host Starter or 6% on Pro Cultural Host, configurable per plan terms) from the host fee component prior to settlement.',
+            'Customers pay the hourly service rate plus itemized platform service fees and GST. Yaarova deducts the transparent host commission matching your active Companion Plan (e.g., 12% on Verified Host Starter or 6% on Pro Cultural Host, configurable per plan terms) from the host fee component prior to settlement.',
             `Payouts are processed only for verified, completed bookings after payment settlement confirmation (${paymentModeLabel}). You are independently responsible for reporting and paying any applicable personal income taxes or GST required under Indian law on your host earnings.`,
           ],
         },
@@ -496,7 +496,7 @@ export function buildAllLegalDocuments(params: {
           id: 'moderation-appeals',
           heading: '5. Listing Approval, Suspension & Appeal Rights',
           paragraphs: [
-            'New host applications start in "pending_review" until approved by a Trust Moderator or Owner. SathiSarthi may pause ("changes_requested") or suspend a listing following unresolved safety complaints, high no-show rates, or guideline breaches. Hosts may submit clarifying documentation or appeals via /contact within 15 days.',
+            'New host applications start in "pending_review" until approved by a Trust Moderator or Owner. Yaarova may pause ("changes_requested") or suspend a listing following unresolved safety complaints, high no-show rates, or guideline breaches. Hosts may submit clarifying documentation or appeals via /contact within 15 days.',
           ],
         },
       ],

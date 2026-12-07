@@ -1,6 +1,6 @@
 # Payments, Razorpay & Manual UPI Verification Guide
 
-SathiSarthi uses server-authoritative pricing (`server/payments.ts`, `server/store.ts`) across both Razorpay Checkout and Manual UPI QR transfers.
+Yaarova uses server-authoritative pricing (`server/payments.ts`, `server/store.ts`) across both Razorpay Checkout and Manual UPI QR transfers.
 
 ---
 

@@ -1,6 +1,6 @@
 # Authentication Setup & Account Security Guide
 
-SathiSarthi supports flexible authentication with persistent sessions and DPDP-compliant account deletion.
+Yaarova supports flexible authentication with persistent sessions and DPDP-compliant account deletion.
 
 ---
 

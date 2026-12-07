@@ -330,7 +330,7 @@ export const AdminPaymentsPanel: React.FC<AdminPaymentsPanelProps> = ({
                 vpa: config.upiMerchantId,
                 merchantName: config.upiMerchantName,
                 amountInr: 2577,
-                note: 'Sathi Sample Booking',
+                note: 'Yaarova Sample Booking',
               })}
               customImageUrl={config.qrImageUrl}
               size={188}

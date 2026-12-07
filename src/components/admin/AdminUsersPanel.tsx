@@ -265,7 +265,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `sathi-users-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `yaarova-users-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     onToast(`Exported ${filteredUsers.length} user records.`, 'teal');

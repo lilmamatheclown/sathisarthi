@@ -48,7 +48,7 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
     targetCity: 'Jaipur' as CityHub,
     targetUserIdsText: '',
     directPhoneOrEmail: '',
-    ctaLabel: 'Open Sathi Marketplace',
+    ctaLabel: 'Open Yaarova Marketplace',
     ctaRoute: '/companions',
     sendInApp: true,
     sendWhatsapp: true,
@@ -723,7 +723,7 @@ export const AdminNotificationsPanel: React.FC<AdminNotificationsPanelProps> = (
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `sathisarthi-wa-dispatch-${new Date().toISOString().slice(0, 10)}.csv`;
+                a.download = `yaarova-wa-dispatch-${new Date().toISOString().slice(0, 10)}.csv`;
                 a.click();
                 URL.revokeObjectURL(url);
                 onToast(`Exported ${dispatchLogs.length} WhatsApp dispatch logs to CSV.`, 'teal');

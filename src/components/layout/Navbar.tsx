@@ -68,7 +68,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     explore: 'Explore Companions',
     city: `${selectedCity} Guide`,
     activity: 'Hangout Guide',
-    about: 'About SathiSarthi',
+    about: 'About Yaarova',
     venues: 'Safe Public Venues',
     lgbtq: 'LGBTQ+ Safe Circle',
     docs: 'Role Handbook',
@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     'safety-support': 'Safety & Support',
     faq: 'Quick Answers & FAQ',
     'delete-account': 'Delete Account (DPDP)',
-    blog: 'SathiSarthi Journal',
+    blog: 'Yaarova Journal',
     legal: 'Policies & Legal',
     admin: 'Admin Control Center',
     review: 'Meetup Review',
@@ -155,10 +155,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {activeRoute !== 'home' && mobilePageTitles[activeRoute] ? (
                     <>
                       <span className="sm:hidden">{mobilePageTitles[activeRoute]}</span>
-                      <span className="hidden sm:inline">SathiSarthi</span>
+                      <span className="hidden sm:inline">Yaarova</span>
                     </>
                   ) : (
-                    'SathiSarthi'
+                    'Yaarova'
                   )}
                 </span>
                 <span className="hidden 2xl:flex items-center gap-1 text-[10px] font-semibold text-on-surface-variant whitespace-nowrap mt-1">
@@ -481,8 +481,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       { route: 'how-it-works' as AppRoute, label: 'How It Works', desc: '4-step public meetup flow', icon: 'tour' },
                       { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: '50 Indian city safe spots', icon: 'storefront' },
                       { route: 'safety-support' as AppRoute, label: 'Safety & Support Desk', desc: '24/7 helplines & tickets', icon: 'support_agent' },
-                      { route: 'about' as AppRoute, label: 'About SathiSarthi', desc: 'Platonic charter & trust', icon: 'verified_user' },
-                      { route: 'blog' as AppRoute, label: 'SathiSarthi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
+                      { route: 'about' as AppRoute, label: 'About Yaarova', desc: 'Platonic charter & trust', icon: 'verified_user' },
+                      { route: 'blog' as AppRoute, label: 'Yaarova Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
                       { route: 'sitemap' as AppRoute, label: 'Role Guide & Sitemap', desc: 'Diagrams & all routes', icon: 'apps' },
                       { route: 'legal' as AppRoute, label: 'Legal & Trust Center', desc: 'Terms, Privacy & Refund', icon: 'policy' },
                       { route: 'faq' as AppRoute, label: 'Quick Help & FAQ', desc: 'Answers, safety & billing', icon: 'help' },
@@ -786,7 +786,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   data-testid="navbar-login-btn"
-                  aria-label="Log in to existing SathiSarthi account"
+                  aria-label="Log in to existing Yaarova account"
                   onClick={() => onOpenAuth('login')}
                   className="sathi-press px-2.5 sm:px-3 py-1.5 rounded-xl bg-surface-container-low hover:bg-surface-container border border-outline-variant/65 text-[11px] sm:text-xs font-extrabold text-on-surface inline-flex items-center gap-1.5 min-h-[34px] sm:min-h-[38px] whitespace-nowrap transition-colors"
                 >
@@ -796,7 +796,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   data-testid="navbar-signup-btn"
-                  aria-label="Create free SathiSarthi account"
+                  aria-label="Create free Yaarova account"
                   onClick={() => onOpenAuth('signup')}
                   className="sathi-press hidden min-[360px]:inline-flex px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary-container text-white text-[11px] sm:text-xs font-extrabold shadow-xs items-center gap-1.5 min-h-[34px] sm:min-h-[38px] whitespace-nowrap transition-colors"
                 >
@@ -976,14 +976,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="SathiSarthi Navigation and Account Menu"
+            aria-label="Yaarova Navigation and Account Menu"
             data-testid="mobile-app-sheet"
             onClick={(e) => e.stopPropagation()}
             className="sathi-sheet-up md:animate-none w-full max-w-md bg-surface-container-lowest rounded-t-3xl md:rounded-none md:rounded-l-3xl border-t md:border-t-0 md:border-l border-outline-variant/50 shadow-2xl px-4 sm:px-5 pt-2 md:pt-5 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] md:pb-6 space-y-4 max-h-[88dvh] md:max-h-dvh md:h-full overflow-y-auto sathi-scrollbar"
           >
             <div className="md:hidden flex items-center justify-between pt-1 pb-0.5">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">
-                SathiSarthi Menu
+                Yaarova Menu
               </span>
               <div className="w-10 h-1.5 rounded-full bg-outline-variant/60" />
               <button
@@ -1001,7 +1001,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <BrandLogo size="sm" />
                 <div>
                   <div className="text-sm font-extrabold text-primary-ink leading-none">
-                    SathiSarthi Menu
+                    Yaarova Menu
                   </div>
                   <div className="text-[10px] font-semibold text-on-surface-variant mt-0.5">
                     Account, Cities &amp; Platform Pages
@@ -1257,11 +1257,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 { route: 'onboarding' as AppRoute, label: 'Become a Host', desc: 'Create host profile', icon: 'heart_handshake' },
                 { route: 'lgbtq' as AppRoute, label: 'LGBTQ+ Safe Circle', desc: 'Gay, Lesbian & Ally', icon: 'sparkles' },
                 { route: 'venues' as AppRoute, label: 'Safe Public Venues', desc: '50 Indian cities', icon: 'storefront' },
-                { route: 'how-it-works' as AppRoute, label: 'How Sathi Works', desc: '4 simple steps', icon: 'tour' },
+                { route: 'how-it-works' as AppRoute, label: 'How Yaarova Works', desc: '4 simple steps', icon: 'tour' },
                 { route: 'pricing' as AppRoute, label: 'Membership Plans', desc: 'INR plans & zero fees', icon: 'payments' },
-                { route: 'about' as AppRoute, label: 'About SathiSarthi', desc: 'Our story & vetting', icon: 'verified_user' },
+                { route: 'about' as AppRoute, label: 'About Yaarova', desc: 'Our story & vetting', icon: 'verified_user' },
                 { route: 'safety-support' as AppRoute, label: 'Safety & Support', desc: '24/7 SOS & grievance', icon: 'support_agent' },
-                { route: 'blog' as AppRoute, label: 'SathiSarthi Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
+                { route: 'blog' as AppRoute, label: 'Yaarova Journal', desc: 'City & etiquette guides', icon: 'menu_book' },
                 { route: 'sitemap' as AppRoute, label: 'Visual Sitemap & Docs', desc: 'Role flowcharts', icon: 'apps' },
                 { route: 'legal' as AppRoute, label: 'Legal & Trust Center', desc: 'Terms, Privacy, Refund', icon: 'policy' },
                 { route: 'delete-account' as AppRoute, label: 'Delete Account', desc: 'DPDP data erasure', icon: 'delete_forever' },

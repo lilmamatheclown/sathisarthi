@@ -135,7 +135,7 @@ export function moderateMessageContent(text: string): ModerationResult {
     return {
       allowed: false,
       reason:
-        'Safety Moderation Guard: Off-app handles, direct cash requests, and private locations violate Sathi Platonic Code.',
+        'Safety Moderation Guard: Off-app handles, direct cash requests, and private locations violate Yaarova Platonic Code.',
     };
   }
 

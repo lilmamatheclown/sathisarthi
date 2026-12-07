@@ -33,11 +33,11 @@ def configuredVersionCode = (project.findProperty('sathiVersionCode') ?: System.
 def configuredVersionName = (project.findProperty('sathiVersionName') ?: System.getenv('SATHI_VERSION_NAME') ?: '1.0.0').toString()
 
 android {
-    namespace = "com.sathisarthi.app"
+    namespace = "com.yaarova.app"
     compileSdk = rootProject.ext.compileSdkVersion
 
     defaultConfig {
-        applicationId "com.sathisarthi.app"
+        applicationId "com.yaarova.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode configuredVersionCode

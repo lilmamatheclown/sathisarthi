@@ -38,7 +38,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     >
       <img
         src={src}
-        alt="Sathi (सार्थी) emblem"
+        alt="Yaarova emblem"
         loading="eager"
         decoding="async"
         onError={() => {
@@ -54,7 +54,7 @@ export const SathiInlineLoader: React.FC<{
   label?: string;
   compact?: boolean;
   className?: string;
-}> = ({ label = 'Loading Sathi...', compact = false, className = '' }) => {
+}> = ({ label = 'Loading Yaarova...', compact = false, className = '' }) => {
   return (
     <div
       role="status"
@@ -117,7 +117,7 @@ export const BrandSplashLoader: React.FC<{
   return (
     <div
       role="status"
-      aria-label="Loading Sathi"
+      aria-label="Loading Yaarova"
       data-testid="sathi-splash-loader"
       onClick={() => {
         setPhase('gone');
@@ -147,7 +147,7 @@ export const BrandSplashLoader: React.FC<{
           <span className="relative z-10 w-16 h-16 rounded-2xl bg-[#fffdf9] dark:bg-[#fcf8f3] border border-[#e0bfba]/60 shadow-lg p-2.5 flex items-center justify-center">
             <img
               src="/sathisarthi.svg"
-              alt="Sathi (सार्थी)"
+              alt="Yaarova"
               className="w-full h-full object-contain sathi-emblem-breathe"
             />
           </span>
@@ -157,9 +157,9 @@ export const BrandSplashLoader: React.FC<{
         <div className="text-center space-y-0.5">
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-display text-2xl font-extrabold tracking-tight text-primary-ink">
-              Sathi
+              Yaarova
             </span>
-            <span className="text-sm font-bold text-outline">सार्थी</span>
+            <span className="text-sm font-bold text-outline">यारोवा</span>
           </div>
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-tertiary-ink">
             Strictly Platonic · Public Venues

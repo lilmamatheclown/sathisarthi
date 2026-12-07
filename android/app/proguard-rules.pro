@@ -1,4 +1,4 @@
-# SathiSarthi Release R8 / ProGuard Rules
+# Yaarova Release R8 / ProGuard Rules
 
 # Preserve WebView JavaScript bridge methods exposed by Capacitor plugins
 -keepclassmembers class * {
@@ -11,7 +11,7 @@
 -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
 -keep @com.getcapacitor.annotation.PermissionCallback class * { *; }
 -keep @com.getcapacitor.annotation.ActivityCallback class * { *; }
--keep class com.sathisarthi.app.** { *; }
+-keep class com.yaarova.app.** { *; }
 
 # Keep AndroidX SplashScreen & Webkit integration symbols
 -keep class androidx.core.splashscreen.** { *; }

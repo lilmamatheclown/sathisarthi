@@ -641,7 +641,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                       type="button"
                       onClick={() =>
                         onToast(
-                          'Discreet Safety Check logged. Sathi Trust Desk is monitoring.',
+                          'Discreet Safety Check logged. Yaarova Trust Desk is monitoring.',
                           'teal'
                         )
                       }
@@ -1531,7 +1531,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                     ? 'KYC Verified'
                     : userSession.kycStatus || 'Pending',
                 done: userSession.kycStatus === 'KYC Verified',
-                desc: 'Manual/API identity document check completed by SathiSarthi Trust Desk. Zero auto-approval.',
+                desc: 'Manual/API identity document check completed by Yaarova Trust Desk. Zero auto-approval.',
               },
               {
                 tier: 'Tier 3',
@@ -1597,7 +1597,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                 Public Zones Only & Full Personal Data Portability
               </h3>
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                Sathi prohibits private residences, hotel rooms, closed-door vehicles, and
+                Yaarova prohibits private residences, hotel rooms, closed-door vehicles, and
                 off-platform cash payments. Under the DPDP Act 2023, you may download your
                 stored account and booking records anytime.
               </p>
@@ -1802,7 +1802,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
               <p>
                 Both <strong>Aarav S.</strong> and <strong>Aanya S.</strong> affirm that this
                 session at <strong>The Stepwell Cafe</strong> is 100% platonic, in open
-                public view, and governed by SathiSarthi Terms &amp; Cancellation Rules.
+                public view, and governed by Yaarova Terms &amp; Cancellation Rules.
               </p>
             </div>
             <button
@@ -1823,7 +1823,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
             <div className="flex items-center gap-2 text-error-ink">
               <Icon name="emergency" filled className="text-[24px]" />
               <h3 className="text-base font-extrabold">
-                Sathi Priority SOS Protocol
+                Yaarova Priority SOS Protocol
               </h3>
             </div>
             {!sosDispatched ? (
@@ -2035,7 +2035,7 @@ export const OperationsHub: React.FC<OperationsHubProps> = ({
                     });
                     setReportDetails('');
                     setReportModalOpen(false);
-                    onToast('Safety report submitted to SathiSarthi Trust Desk.', 'teal');
+                    onToast('Safety report submitted to Yaarova Trust Desk.', 'teal');
                   } catch (err) {
                     onToast(err instanceof Error ? err.message : 'Unable to submit report.', 'terracotta');
                   } finally {
